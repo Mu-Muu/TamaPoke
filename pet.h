@@ -73,19 +73,20 @@ enum : uint8_t {
   ITEM_EGG_WATER, ITEM_EGG_FOSSIL,
   ITEM_POTION_END,  // pocion de resistencia: no se vende (ocio y hierba); al final por la mochila guardada
   ITEM_MINT,        // menta (issue #19): otro caracter al azar. Se vende; al final por la mochila guardada
+  ITEM_SHINY_CANDY, // caramelo shiny: el compañero sale shiny ya. Se vende; al final por la mochila guardada
   ITEM_COUNT
 };
-// lo que se vende, en el orden de la tienda y de la pagina de la mochila (la menta, abajo sola)
+// lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
 static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
                                      ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
-                                     ITEM_MEGA_STONE, ITEM_MINT };
+                                     ITEM_MEGA_STONE, ITEM_MINT, ITEM_SHINY_CANDY };
 #define SHOP_COUNT ((int)(sizeof(SHOP_LIST) / sizeof(SHOP_LIST[0])))
 #define FUN_ITEM0 ITEM_FRUIT_STA          // los del ocio: la pagina "cosecha" de la mochila
-#define FUN_ITEMS (ITEM_POTION_END + 1 - FUN_ITEM0)  // la menta no: va con lo de la tienda
+#define FUN_ITEMS (ITEM_POTION_END + 1 - FUN_ITEM0)  // la menta y el caramelo shiny no: van con lo de la tienda
 // un precio por objeto (0: no se vende); los que no son 0, los de SHOP_LIST
 static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150,  // los de la tienda
                                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,            // del ocio y la hierba
-                                       50 };                                   // la menta
+                                       50, 500 };                              // la menta y el caramelo shiny
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos
@@ -356,6 +357,7 @@ public:
   bool buy(uint8_t item);      // paga y lo mete en la mochila
   bool usePotion(uint8_t item);  // ITEM_POTION_STR / _SPD / _END: +POTION_GAIN
   bool useMint();                // otro caracter al azar, nunca el mismo (dormido tambien vale)
+  bool useShinyCandy();          // sale shiny ya (y en la pokedex shiny); no si ya lo es
   bool hatchEgg(uint8_t kind);   // sin compañero: abre un huevo de la mochila
   bool hatchRegionEgg();         // sin compañero: abre un huevo de region (el de la region mas baja)
   // pocion de evolucion: si aun le falta tiempo para evolucionar, ya puede. No
@@ -468,6 +470,8 @@ public:
   void startCollect();   // se va a la granja (el sketch ya guardo su PetRec)
   void exportRec(PetRec &r) const;   // el individuo actual, para guardarlo
   void importRec(const PetRec &r);   // sacar uno de la granja como compañero
+  // registra una especie en la pokedex: uno que no es el compañero (intercambio), con su shiny
+  void registerSpecies(int16_t dex, bool sh);
   bool inFarm(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (farmReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }

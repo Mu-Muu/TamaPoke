@@ -44,6 +44,9 @@ struct PmdMon {
   bool has(uint8_t a) const { return loaded && a < PMD_NACTS && acts[a].frames > 0; }
 };
 
+// hay sprite shiny de esa especie en la SD (/mons/psNNN.bin; 10 especies no tienen)
+bool pmdHasShiny(uint16_t dexNum);
+
 // miniaturas de la galeria (thumbs.bin entero en PSRAM)
 struct SdThumbs {
   bool loaded = false;

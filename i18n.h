@@ -219,6 +219,11 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_UNLOCK_EASY_HINT,  // region cerrada con las regiones faciles del portal (issue #13)
   S_ITEM_MINT,  // la menta de la tienda (issue #19)
   S_FARM_HAS_ONE,  // la granja guarda uno por especie: otro igual no entra (issue #20)
+  // intercambio de uno de la granja con un amigo (friend_play.ino)
+  S_FR_TRADE, S_FR_TRADE_SUB, S_FR_TRADE_IN_FMT, S_FR_TRADE_GO, S_FR_TRADE_GOT_FMT, S_FR_TRADE_NO,
+  S_FR_TRADE_HAS_FMT, S_FR_TRADE_SAME,
+  // caramelo shiny de la tienda (shop.ino)
+  S_ITEM_SHINY_CANDY, S_SHINY_NOW_FMT, S_NO_SHINY_ART,
   STR_COUNT
 };
 

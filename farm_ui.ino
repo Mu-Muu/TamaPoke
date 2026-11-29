@@ -116,18 +116,23 @@ const char *sportsBlocked() {
   return nullptr;
 }
 
-static void hubRow(int row, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
-  int y = HUB_ROW_Y0 + row * HUB_ROW_STEP;
-  gfx->fillRoundRect(HUB_ROW_X, y, HUB_ROW_W, HUB_ROW_H, 18, on ? fill : UI_TRACK);
-  gfx->drawRoundRect(HUB_ROW_X, y, HUB_ROW_W, HUB_ROW_H, 18, UI_INK);
-  drawMap(icon, 16, HUB_ROW_X + 14, y + 4, 3, !on);
+// una fila de alto h en y (la pagina del amigo tiene una fila mas y las pone mas juntas)
+static void hubRowAt(int y, int h, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
+  gfx->fillRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, on ? fill : UI_TRACK);
+  gfx->drawRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, UI_INK);
+  drawMap(icon, 16, HUB_ROW_X + 14, y + (h - 48) / 2, 3, !on);
+  int dy = (h - HUB_ROW_H) / 2;  // una fila mas baja: el texto, centrado igual
   gfx->setTextColor(UI_INK);
   setSize(3);
-  setCur(HUB_ROW_X + 76, y + 5);
+  setCur(HUB_ROW_X + 76, y + 5 + dy);
   printT(title);
   setSize(2);
-  setCur(HUB_ROW_X + 76, y + 34);
+  setCur(HUB_ROW_X + 76, y + 34 + dy);
   printT(sub);
+}
+
+static void hubRow(int row, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
+  hubRowAt(HUB_ROW_Y0 + row * HUB_ROW_STEP, HUB_ROW_H, fill, icon, on, title, sub);
 }
 
 void renderHub() {

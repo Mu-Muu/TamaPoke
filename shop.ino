@@ -82,6 +82,19 @@ void drawItemIcon(int item, int x, int y) {
       gfx->drawLine(x + 36, y + 42, x + 40, y + 20, UI_INK);
       gfx->drawLine(x + 40, y + 20, x + 24, y + 6, UI_INK);
       break;
+    case ITEM_SHINY_CANDY: {  // caramelo dorado envuelto en rosa, con un destello
+      const uint16_t oro = C565(0xf8, 0xc8, 0x40), rosa = C565(0xf8, 0x90, 0xc0), brillo = C565(0xf8, 0x50, 0xa0);
+      gfx->fillTriangle(x + 4, y + 16, x + 4, y + 36, x + 16, y + 26, rosa);
+      gfx->fillTriangle(x + 44, y + 16, x + 44, y + 36, x + 32, y + 26, rosa);
+      gfx->fillCircle(x + 24, y + 26, 11, oro);
+      gfx->drawCircle(x + 24, y + 26, 11, C565(0xb0, 0x70, 0x10));
+      gfx->fillCircle(x + 20, y + 22, 3, UI_WHITE);
+      gfx->fillTriangle(x + 38, y + 0, x + 36, y + 6, x + 40, y + 6, brillo);  // destello de 4 puntas
+      gfx->fillTriangle(x + 38, y + 12, x + 36, y + 6, x + 40, y + 6, brillo);
+      gfx->fillTriangle(x + 32, y + 6, x + 38, y + 4, x + 38, y + 8, brillo);
+      gfx->fillTriangle(x + 44, y + 6, x + 38, y + 4, x + 38, y + 8, brillo);
+      break;
+    }
     case ITEM_CANDY:       drawMap(SPR_ICON_CANDY, 16, x, y, 3, false); break;
     case ITEM_MEDICINE:    drawMap(SPR_ICON_PILL, 16, x, y, 3, false); break;
     case ITEM_POTION_STR:  drawMap(SPR_ICON_POTION_STR, 16, x, y, 3, false); break;
@@ -123,11 +136,10 @@ void drawItemIcon(int item, int x, int y) {
   }
 }
 
-#define SHOP_X0 56     // 2 columnas x 5 filas de casillas
+#define SHOP_X0 56     // 2 columnas x 6 filas de casillas (la menta y el caramelo shiny, en la sexta)
 #define SHOP_Y0 84
 #define SHOP_W 177
-#define SHOP_H 56      // 56 y no 58: cabe una sexta fila con la casilla 11, sola y centrada
-#define SHOP_GRID 10   // casillas de la cuadricula; la 11 (la menta) va debajo, en tienda y mochila
+#define SHOP_H 51      // 6 filas enteras: las esquinas de la de abajo (y = 390) caen aun dentro del circulo
 
 static int8_t shopAsk = -1;      // confirmando la compra de esto (objeto o complemento); -1 = nada
 static bool shopAskAcc = false;
@@ -206,6 +218,18 @@ void useItem(int item) {
       if (pet.useMint()) { sfxPlay(SFX_EAT); toast(T((StrId)(S_NAT_EASY + pet.nature))); }
       else toast(T(S_CANT_USE));
       break;
+    case ITEM_SHINY_CANDY: {  // sale shiny ya; si no puede (o no hay sprite shiny), no se gasta
+      if (pet.isEgg() || pet.vacant || pet.ceremony != CER_NONE) { toast(T(S_CANT_USE)); break; }
+      if (pet.shiny) { toast(T(S_IS_SHINY)); break; }
+      if (!pmdHasShiny(pet.speciesId)) { toast(T(S_NO_SHINY_ART)); break; }  // 10 especies: se veria igual
+      if (!pet.useShinyCandy()) { toast(T(S_CANT_USE)); break; }
+      static char t[64];
+      char nb[24];
+      snprintf(t, sizeof(t), T(S_SHINY_NOW_FMT), petName(nb, sizeof(nb)));
+      toast(t);
+      sfxPlay(SFX_MEDAL);
+      break;
+    }
     default:  // huevos: solo con el hueco libre
       if (!pet.vacant) { toast(T(S_EGG_NEED_EMPTY)); return; }
       if (pet.hatchEgg(eggKindOfItem(item))) closeShop();
@@ -237,8 +261,7 @@ void shopTap(int16_t x, int16_t y) {
   if (x < SHOP_X0 || y < SHOP_Y0) return;
   int c = (x - SHOP_X0) / SHOP_W, r = (y - SHOP_Y0) / SHOP_H;
   int item = r * 2 + c;
-  if (r == SHOP_GRID / 2 && shopPage < 2 && abs(x - CX) <= SHOP_W / 2) item = SHOP_GRID;  // la de abajo
-  else if (c > 1 || r > 4) return;
+  if (c > 1 || r > 5) return;
   if (shopPage == 2) {  // cosecha: lo del ocio
     if (item < FUN_ITEMS) useItem(FUN_ITEM0 + item);
     shopDirty = true;
@@ -352,32 +375,32 @@ void renderShop() {
     bool apagado = !tiene && pet.points < ACC_PRICE[i];
     gfx->fillRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, apagado ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, puesto ? UI_BAR_OK : UI_INK);
-    drawAccessory(i, x + 30, y + 48);
+    drawAccessory(i, x + 30, y + 44);
     gfx->setTextColor(UI_INK);
     setSize(2);
-    setCur(x + 58, y + 12);
+    setCur(x + 58, y + 8);
     printT(T((StrId)(S_ACC_BOW + i)));
     char l2[20];
     if (tiene) snprintf(l2, sizeof(l2), "%s", T(puesto ? S_WEARING : S_OWNED));
     else snprintf(l2, sizeof(l2), "%u", ACC_PRICE[i]);
     gfx->setTextColor(tiene ? (puesto ? UI_BAR_OK : UI_INK) : UI_BAR_WARN);
-    setCur(x + 58, y + 36);
+    setCur(x + 58, y + 31);
     printT(l2);
   }
   int nItems = shopPage < 2 ? SHOP_COUNT : (shopPage == 2 ? FUN_ITEMS : 0);
   for (int k = 0; k < nItems; k++) {
     int i = shopPage == 2 ? FUN_ITEM0 + k : SHOP_LIST[k];  // la cosecha: los del ocio
-    int x = k < SHOP_GRID ? SHOP_X0 + (k % 2) * SHOP_W : CX - SHOP_W / 2, y = SHOP_Y0 + (k / 2) * SHOP_H;
+    int x = SHOP_X0 + (k % 2) * SHOP_W, y = SHOP_Y0 + (k / 2) * SHOP_H;
     bool apagado = (shopPage == 0) ? pet.points < ITEM_PRICE[i]
                    : pet.bag[i] == 0 || (i == ITEM_MEGA_STONE && !pet.canMega());  // sin mega: no se puede
     gfx->fillRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, apagado ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, UI_INK);
-    drawItemIcon(i, x + 3, y + 7);
+    drawItemIcon(i, x + 3, y + 3);
     gfx->setTextColor(UI_INK);
     const char *nm = T(ITEM_NAME[i]);
-    int ns = (textW(nm, 2) <= SHOP_W - 56) ? 2 : 1;  // los nombres ya caben todos a 2 (10 letras)
+    int ns = (textW(nm, 2) <= SHOP_W - 56) ? 2 : 1;  // los largos ("CARAMELO SHINY"), a 1
     setSize(ns);
-    setCur(x + 53, y + 12);
+    setCur(x + 53, y + 8);
     printT(nm);
     // debajo: precio (con su moneda) y, a la derecha, cuantos tienes
     char own[16];
@@ -386,18 +409,18 @@ void renderShop() {
     if (shopPage == 0) {
       char pr[8];
       snprintf(pr, sizeof(pr), "%u", ITEM_PRICE[i]);
-      gfx->fillCircle(x + 59, y + 42, 6, UI_BAR_WARN);
-      gfx->drawCircle(x + 59, y + 42, 6, UI_INK);
+      gfx->fillCircle(x + 59, y + 38, 6, UI_BAR_WARN);
+      gfx->drawCircle(x + 59, y + 38, 6, UI_INK);
       gfx->setTextColor(C565(0xb0, 0x60, 0x10));
-      setCur(x + 69, y + 35);
+      setCur(x + 69, y + 31);
       printT(pr);
     }
     gfx->setTextColor(UI_INK);
-    setCur(x + SHOP_W - 8 - textW(own, 2), y + 35);
+    setCur(x + SHOP_W - 8 - textW(own, 2), y + 31);
     printT(own);
   }
   if (shopPage == 4) renderBook();
-  // paginas: tienda / mochila / cosecha / complementos / libro (abajo del todo, bajo la casilla 11)
+  // paginas: tienda / mochila / cosecha / complementos / libro (abajo del todo, bajo la sexta fila)
   for (int i = 0; i < 5; i++) {
     if (i == shopPage) gfx->fillCircle(CX - 40 + i * 20, 436, 5, UI_INK);
     else gfx->drawCircle(CX - 40 + i * 20, 436, 4, UI_INK);

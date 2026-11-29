@@ -75,7 +75,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
 | Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |
 | Fun | — | orchard, fishing, mining and treasure hunts by type; cost chess points, give fruits that raise training, eggs and Mega Stone shards |
-| Friends | — | put two boards side by side to become friends: play together, gifts, photos, races and gyms together; when apart, visits, postcards and gifts (all encrypted) |
+| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards and gifts (all encrypted) |
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
@@ -371,6 +371,7 @@ You start with 10 points. Basic care is free.
 | Mega Stone (also from a tournament gold, one a day) | 150 |
 | Mint (gives your companion a new random nature) | 50 |
 | Shiny charm | 50 |
+| Shiny Candy (makes your companion shiny right away) | 500 |
 | Common / rare / legendary egg | 10 / 30 / 100 |
 | Accessories (bow, flower, cap, witch hat, top hat, crown) | 15-80 |
 
@@ -526,6 +527,7 @@ With a friend nearby:
 
 - **Play**: the two Pokémon run, catch and dance together; when both kids tap their own Pokémon at once, they high-five.
 - **Gift**: pick something from the bag; it only goes if the friend accepts, otherwise it comes back.
+- **Trade**: each kid picks one Pokémon from their farm, both see the pair, and once both say yes they swap. Only farm Pokémon (never the companion), two different species, and not one the other farm already has. A lost message or a friend walking away never loses a Pokémon: at worst both keep a copy.
 - **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third.
 - **Photo**: one per friend per day, the first time you meet, kept on the SD card and shown on the friend page. The Pokédex also marks species a friend has raised (they don't count as raised by you).
 

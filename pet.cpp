@@ -409,11 +409,13 @@ void Pet::setEasyRegions(bool on) {
   save();
 }
 
-void Pet::registerSpecies(int16_t dex) {
+void Pet::registerSpecies(int16_t dex) { registerSpecies(dex, shiny); }
+
+void Pet::registerSpecies(int16_t dex, bool sh) {
   if (dex < 1 || dex > DEX_COUNT) return;
   bool nueva = !isRegistered(dex);
   dexReg[(dex - 1) >> 3] |= (1 << ((dex - 1) & 7));
-  if (shiny) dexShinyReg[(dex - 1) >> 3] |= (1 << ((dex - 1) & 7));
+  if (sh) dexShinyReg[(dex - 1) >> 3] |= (1 << ((dex - 1) & 7));
   if (nueva) checkRegionOf(dex);
 }
 
@@ -1206,6 +1208,15 @@ bool Pet::useMint() {
   uint8_t n = (uint8_t)random(NAT_COUNT - 1);  // uno de los otros: se salta el de ahora
   if (n >= nature) n++;  // con uno fuera de rango n se queda por debajo: tambien vale
   nature = n;
+  save();
+  return true;
+}
+
+bool Pet::useShinyCandy() {
+  if (bag[ITEM_SHINY_CANDY] == 0 || isEgg() || vacant || ceremony != CER_NONE || shiny) return false;
+  bag[ITEM_SHINY_CANDY]--;
+  shiny = true;
+  registerSpecies(speciesId);  // ya registrado: ahora tambien en la pokedex shiny
   save();
   return true;
 }

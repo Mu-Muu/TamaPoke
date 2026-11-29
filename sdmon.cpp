@@ -398,3 +398,10 @@ bool SdBg::load(int r, uint8_t luz) {
   tint = luz;
   return true;
 }
+
+bool pmdHasShiny(uint16_t dexNum) {
+  if (!sdReady) return false;
+  char path[24];
+  snprintf(path, sizeof(path), "/mons/ps%03u.bin", dexNum);
+  return SD_MMC.exists(path);
+}

@@ -166,6 +166,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Register 10 Pokemon of",
     "MINT",
     "One is already in the farm",
+    "TRADE",
+    "Swap a farm Pokemon",
+    "%s wants to trade:",
+    "Trade!",
+    "You got %s!",
+    "No trade this time",
+    "%s has that one",
+    "Pick a different one",
+    "SHINY CANDY",
+    "%s is shiny now!",
+    "No shiny colours for it",
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -368,6 +379,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "登记上一地区的 10 只宝可梦",
     "薄荷",
     "农场里已经有一只了",
+    "交换",
+    "换一只农场宝可梦",
+    "%s 想和你交换：",
+    "交换！",
+    "换到了 %s！",
+    "这次没换成",
+    "%s 已经有这种了",
+    "换一只不一样的",
+    "闪光糖",
+    "%s 变成异色了！",
+    "它没有异色的样子",
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -913,6 +935,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Registra 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "Ya hay uno en la granja",  // S_FARM_HAS_ONE
+    "CAMBIAR",  // S_FR_TRADE
+    "Cambia un Pok\202mon",  // S_FR_TRADE_SUB
+    "%s quiere cambiar:",  // S_FR_TRADE_IN_FMT
+    "Cambiar!",  // S_FR_TRADE_GO
+    "Ya tienes a %s!",  // S_FR_TRADE_GOT_FMT
+    "Esta vez no hubo cambio",  // S_FR_TRADE_NO
+    "%s ya tiene uno",  // S_FR_TRADE_HAS_FMT
+    "Elige otro distinto",  // S_FR_TRADE_SAME
+    "CARAMELO SHINY",  // S_ITEM_SHINY_CANDY
+    "%s ya es shiny!",  // S_SHINY_NOW_FMT
+    "No tiene colores shiny",  // S_NO_SHINY_ART
   },
   // ---------------- FR ----------------
   {
@@ -1455,6 +1488,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Enregistre 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTHE",  // S_ITEM_MINT
     "Il y en a d\202j\205 un \205 la ferme",  // S_FARM_HAS_ONE
+    "\220CHANGER",  // S_FR_TRADE
+    "Pok\202mon de la ferme",  // S_FR_TRADE_SUB
+    "%s veut \202changer :",  // S_FR_TRADE_IN_FMT
+    "\220changer!",  // S_FR_TRADE_GO
+    "Tu as re\207u %s!",  // S_FR_TRADE_GOT_FMT
+    "Pas d'\202change cette fois",  // S_FR_TRADE_NO
+    "%s en a d\202j\205 un",  // S_FR_TRADE_HAS_FMT
+    "Choisis-en un autre",  // S_FR_TRADE_SAME
+    "BONBON CHROMA",  // S_ITEM_SHINY_CANDY
+    "%s est chromatique!",  // S_SHINY_NOW_FMT
+    "Pas de couleurs chroma",  // S_NO_SHINY_ART
   },
   // ---------------- DE ----------------
   {
@@ -1997,6 +2041,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Registriere 10 Pok\202mon aus",  // S_UNLOCK_EASY_HINT
     "MINZE",  // S_ITEM_MINT
     "Eins ist schon auf der Farm",  // S_FARM_HAS_ONE
+    "TAUSCHEN",  // S_FR_TRADE
+    "Farm-Pok\202mon tauschen",  // S_FR_TRADE_SUB
+    "%s will tauschen:",  // S_FR_TRADE_IN_FMT
+    "Tauschen!",  // S_FR_TRADE_GO
+    "Du bekommst %s!",  // S_FR_TRADE_GOT_FMT
+    "Diesmal kein Tausch",  // S_FR_TRADE_NO
+    "%s hat es schon",  // S_FR_TRADE_HAS_FMT
+    "W\204hle ein anderes",  // S_FR_TRADE_SAME
+    "SCHILLER-BONBON",  // S_ITEM_SHINY_CANDY
+    "%s schillert jetzt!",  // S_SHINY_NOW_FMT
+    "Keine Schillerfarben",  // S_NO_SHINY_ART
   },
   // ---------------- IT ----------------
   {
@@ -2539,6 +2594,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Registra 10 Pok\202mon di",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "Ce n'\212 gi\205 uno al ranch",  // S_FARM_HAS_ONE
+    "SCAMBIA",  // S_FR_TRADE
+    "Pok\202mon del ranch",  // S_FR_TRADE_SUB
+    "%s vuole scambiare:",  // S_FR_TRADE_IN_FMT
+    "Scambia!",  // S_FR_TRADE_GO
+    "Hai ricevuto %s!",  // S_FR_TRADE_GOT_FMT
+    "Niente scambio stavolta",  // S_FR_TRADE_NO
+    "%s ce l'ha gi\205",  // S_FR_TRADE_HAS_FMT
+    "Scegline un altro",  // S_FR_TRADE_SAME
+    "CARAMELLA SHINY",  // S_ITEM_SHINY_CANDY
+    "%s ora \212 cromatico!",  // S_SHINY_NOW_FMT
+    "Niente colori cromatici",  // S_NO_SHINY_ART
   },
   // ---------------- PT ----------------
   {
@@ -3081,6 +3147,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Registre 10 Pok\202mon de",  // S_UNLOCK_EASY_HINT
     "MENTA",  // S_ITEM_MINT
     "J\240 tem um na fazenda",  // S_FARM_HAS_ONE
+    "TROCAR",  // S_FR_TRADE
+    "Pok\202mon da fazenda",  // S_FR_TRADE_SUB
+    "%s quer trocar:",  // S_FR_TRADE_IN_FMT
+    "Trocar!",  // S_FR_TRADE_GO
+    "Voc\210 ganhou %s!",  // S_FR_TRADE_GOT_FMT
+    "Sem troca desta vez",  // S_FR_TRADE_NO
+    "%s j\240 tem esse",  // S_FR_TRADE_HAS_FMT
+    "Escolha outro",  // S_FR_TRADE_SAME
+    "DOCE BRILHANTE",  // S_ITEM_SHINY_CANDY
+    "%s agora \202 brilhante!",  // S_SHINY_NOW_FMT
+    "Sem cores brilhantes",  // S_NO_SHINY_ART
   },
   // ---------------- JA ----------------
   {
@@ -3623,6 +3700,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ポケモンを 10ぴき とうろく",  // S_UNLOCK_EASY_HINT
     "ミント",  // S_ITEM_MINT
     "おなじポケモンが まきばにいる",  // S_FARM_HAS_ONE
+    "こうかん",  // S_FR_TRADE
+    "まきばの ポケモンを こうかん",  // S_FR_TRADE_SUB
+    "%sが こうかんしたいって",  // S_FR_TRADE_IN_FMT
+    "こうかん！",  // S_FR_TRADE_GO
+    "%sが きた！",  // S_FR_TRADE_GOT_FMT
+    "こんかいは こうかんなし",  // S_FR_TRADE_NO
+    "%sは もう もってる",  // S_FR_TRADE_HAS_FMT
+    "ちがう ポケモンを えらんでね",  // S_FR_TRADE_SAME
+    "いろちがいアメ",  // S_ITEM_SHINY_CANDY
+    "%sが いろちがいに なった！",  // S_SHINY_NOW_FMT
+    "いろちがいの すがたが ない",  // S_NO_SHINY_ART
   },
   // ---------------- KO ----------------
   {
@@ -4165,6 +4253,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "포켓몬 10마리 등록하기:",  // S_UNLOCK_EASY_HINT
     "민트",  // S_ITEM_MINT
     "농장에 이미 한 마리 있어요",  // S_FARM_HAS_ONE
+    "교환",  // S_FR_TRADE
+    "농장 포켓몬 교환",  // S_FR_TRADE_SUB
+    "%s 님이 교환하고 싶대요",  // S_FR_TRADE_IN_FMT
+    "교환!",  // S_FR_TRADE_GO
+    "%s 받았어요!",  // S_FR_TRADE_GOT_FMT
+    "이번엔 교환 안 했어요",  // S_FR_TRADE_NO
+    "%s 님은 이미 있어요",  // S_FR_TRADE_HAS_FMT
+    "다른 포켓몬을 골라요",  // S_FR_TRADE_SAME
+    "이로치 사탕",  // S_ITEM_SHINY_CANDY
+    "%s 이로치가 됐어요!",  // S_SHINY_NOW_FMT
+    "이로치 모습이 없어요",  // S_NO_SHINY_ART
   },
 };
 

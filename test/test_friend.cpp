@@ -128,3 +128,319 @@ TEST(friend, lo_criado_por_un_amigo_es_solo_una_marca) {
   CHECK(!p.isRegistered(1025));            // no es criado
   CHECK_EQ(p.unlockedRegions(), antes);    // ni abre regiones
 }
+
+// ---------- intercambio (Trade): dos placas de mentira y un enlace que pierde o repite ----------
+#include <set>
+#include <vector>
+#include <functional>
+
+struct FakeBoard : TradeIO {
+  std::set<int16_t> farm;
+  std::vector<std::pair<uint8_t, std::vector<uint8_t>>> out;
+  uint8_t can = FT_OK;
+  bool sdOk = true;
+  int stores = 0, removes = 0;
+  std::vector<uint8_t> ev;  // los TE_* que le llegan a la pantalla
+  Trade tr;
+  bool send(uint8_t type, const uint8_t *b, uint16_t n) override {
+    out.push_back({ type, std::vector<uint8_t>(b, b + n) });
+    return true;
+  }
+  bool farmHas(int16_t d) override { return farm.count(d) > 0; }
+  uint8_t canTrade() override { return can; }
+  bool store(const uint8_t *rec, uint8_t len) override {
+    if (!sdOk || len < 2) return false;
+    int16_t d;
+    memcpy(&d, rec, 2);
+    farm.insert(d);
+    stores++;
+    return true;
+  }
+  bool remove(int16_t d) override {
+    removes++;
+    return farm.erase(d) > 0;
+  }
+};
+
+// la "ficha": la especie delante y algo de relleno
+static std::vector<uint8_t> fakeRec(int16_t d) {
+  std::vector<uint8_t> r(64, 0x5A);
+  memcpy(r.data(), &d, 2);
+  return r;
+}
+
+typedef std::function<bool(uint8_t type)> Drop;  // true: ese mensaje se pierde
+
+// lo que from mando, a to (una o dos veces); vacia la bandeja de from
+static void deliver(FakeBoard &from, FakeBoard &to, uint32_t now, Drop drop = nullptr, bool twice = false) {
+  auto msgs = from.out;
+  from.out.clear();
+  for (auto &m : msgs) {
+    for (int k = 0; k < (twice ? 2 : 1); k++) {
+      if (drop && drop(m.first)) continue;
+      uint8_t e = to.tr.rx(to, m.first, m.second.data(), (uint16_t)m.second.size(), now);
+      if (e != TE_NONE) to.ev.push_back(e);
+    }
+  }
+}
+
+// cada vuelta: los dos bucles y los mensajes en las dos direcciones, durante ms
+static uint32_t run(FakeBoard &a, FakeBoard &b, uint32_t now, uint32_t ms, Drop dropAB = nullptr, Drop dropBA = nullptr,
+                    bool twice = false) {
+  for (uint32_t t = 0; t <= ms; t += 100, now += 100) {
+    uint8_t e = a.tr.loop(a, now);
+    if (e != TE_NONE) a.ev.push_back(e);
+    e = b.tr.loop(b, now);
+    if (e != TE_NONE) b.ev.push_back(e);
+    deliver(a, b, now, dropAB, twice);
+    deliver(b, a, now, dropBA, twice);
+  }
+  return now;
+}
+
+static bool hasEv(const FakeBoard &f, uint8_t e) {
+  for (uint8_t x : f.ev)
+    if (x == e) return true;
+  return false;
+}
+
+// A ofrece da (txid 77), B contesta con db: los dos ven la pareja
+static uint32_t pairUp(FakeBoard &a, FakeBoard &b, int16_t da, int16_t db, uint32_t now = 1000) {
+  auto ra = fakeRec(da), rb = fakeRec(db);
+  CHECK(a.tr.offer(a, 77, da, ra.data(), (uint8_t)ra.size(), now));
+  deliver(a, b, now);
+  CHECK(hasEv(b, TE_OFFER_IN));
+  CHECK(b.tr.pick(b, db, rb.data(), (uint8_t)rb.size(), now + 2000));
+  deliver(b, a, now + 2000);
+  CHECK(hasEv(a, TE_PAIR));
+  return now + 2000;
+}
+
+TEST(trade, el_intercambio_normal_cambia_uno_por_otro) {
+  FakeBoard a, b;
+  a.farm = { 1, 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  CHECK(a.tr.confirm(a, now));
+  CHECK(b.tr.confirm(b, now + 500));
+  run(a, b, now + 500, 3000);
+  CHECK(a.farm == std::set<int16_t>({ 1, 7 }));
+  CHECK(b.farm == std::set<int16_t>({ 4 }));
+  CHECK_EQ(a.stores, 1);
+  CHECK_EQ(b.stores, 1);
+  CHECK_EQ(a.removes, 1);
+  CHECK_EQ(b.removes, 1);
+  CHECK(hasEv(a, TE_DONE) && hasEv(b, TE_DONE));
+  CHECK(!a.tr.active() && !b.tr.active());
+}
+
+TEST(trade, mi_si_perdido_se_repite) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  b.tr.confirm(b, now);
+  a.tr.confirm(a, now);
+  int perdidos = 0;
+  run(a, b, now, 5000, [&](uint8_t t) { return t == FM_TRADE_OK && perdidos++ < 2; });  // los 2 primeros si de A
+  CHECK(a.farm == std::set<int16_t>({ 7 }));
+  CHECK(b.farm == std::set<int16_t>({ 4 }));
+}
+
+TEST(trade, sin_su_done_quedan_dos_copias_nunca_ninguna) {
+  FakeBoard a, b;
+  a.farm = { 1, 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  a.tr.confirm(a, now);
+  b.tr.confirm(b, now);
+  // todo DONE de B a A se pierde: A guarda el 7 pero no quita su 4
+  run(a, b, now, FRIEND_TRADE_COMMIT_MS + 3000, nullptr, [](uint8_t t) { return t == FM_TRADE_DONE; });
+  CHECK(a.farm == std::set<int16_t>({ 1, 4, 7 }));
+  CHECK(b.farm == std::set<int16_t>({ 4 }));
+  CHECK_EQ(a.removes, 0);
+  CHECK(hasEv(a, TE_DONE));
+  CHECK(!a.tr.active());
+}
+
+TEST(trade, los_mensajes_repetidos_no_guardan_ni_quitan_dos_veces) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  a.tr.confirm(a, now);
+  b.tr.confirm(b, now);
+  run(a, b, now, 4000, nullptr, nullptr, true);
+  CHECK(a.farm == std::set<int16_t>({ 7 }));
+  CHECK(b.farm == std::set<int16_t>({ 4 }));
+  CHECK_EQ(a.stores + b.stores, 2);
+  CHECK_EQ(a.removes + b.removes, 2);
+  // un si que llega tarde, ya acabado: contesta DONE otra vez y no toca nada
+  uint8_t ok[8];
+  linkPut32(ok, 77);
+  linkPut16(ok + 4, 7);
+  linkPut16(ok + 6, 4);
+  a.out.clear();
+  a.tr.rx(a, FM_TRADE_OK, ok, sizeof(ok), now + 5000);
+  CHECK(!a.out.empty() && a.out.back().first == FM_TRADE_DONE);
+  CHECK_EQ(a.stores, 1);
+}
+
+TEST(trade, decir_que_no_antes_no_cambia_nada) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  auto ra = fakeRec(4);
+  a.tr.offer(a, 77, 4, ra.data(), (uint8_t)ra.size(), 0);
+  deliver(a, b, 0);
+  b.tr.cancel(b, FT_NO);  // "no" en la pregunta
+  deliver(b, a, 10);
+  CHECK(hasEv(a, TE_NO));
+  CHECK_EQ((int)a.tr.why, (int)FT_NO);
+  // y despues de ver la pareja, uno dice que no
+  FakeBoard c, d;
+  c.farm = { 4 };
+  d.farm = { 7 };
+  uint32_t now = pairUp(c, d, 4, 7);
+  c.tr.confirm(c, now);
+  d.tr.cancel(d, FT_NO);
+  run(c, d, now, 3000);
+  CHECK(c.farm == std::set<int16_t>({ 4 }) && d.farm == std::set<int16_t>({ 7 }));
+  CHECK(hasEv(c, TE_NO));
+  CHECK(!c.tr.active() && !d.tr.active());
+}
+
+TEST(trade, si_el_otro_no_dice_si_se_acaba_sin_cambios) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  a.tr.confirm(a, now);
+  run(a, b, now, FRIEND_TRADE_MS + 2000);  // B nunca dice que si
+  CHECK(a.farm == std::set<int16_t>({ 4 }) && b.farm == std::set<int16_t>({ 7 }));
+  CHECK(hasEv(a, TE_FAIL));
+  CHECK(!a.tr.active() && !b.tr.active());
+  CHECK_EQ(a.stores + b.stores + a.removes + b.removes, 0);
+}
+
+TEST(trade, reiniciar_a_medias_no_pierde_ninguno) {
+  // B guarda el de A y se reinicia antes de quitar el suyo
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  uint32_t now = pairUp(a, b, 4, 7);
+  a.tr.confirm(a, now);
+  b.tr.confirm(b, now);
+  deliver(a, b, now);  // el si de A llega: B guarda el 4 y dice DONE
+  CHECK(b.farm.count(4) && b.farm.count(7));
+  b.tr = Trade();  // reinicio: la RAM a cero (la granja sigue)
+  run(a, b, now, FRIEND_TRADE_COMMIT_MS + FRIEND_TRADE_MS + 2000);
+  // los dos 4 y 7 siguen existiendo en alguna granja
+  CHECK((a.farm.count(4) || b.farm.count(4)) && (a.farm.count(7) || b.farm.count(7)));
+  CHECK(!a.tr.active());
+  // A se reinicia con su si dado, antes de guardar: nada cambia en A
+  FakeBoard c, d;
+  c.farm = { 4 };
+  d.farm = { 7 };
+  now = pairUp(c, d, 4, 7);
+  c.tr.confirm(c, now);
+  c.tr = Trade();
+  d.tr.confirm(d, now);
+  run(c, d, now, FRIEND_TRADE_MS + FRIEND_TRADE_COMMIT_MS + 2000);
+  CHECK((c.farm.count(4) || d.farm.count(4)) && (c.farm.count(7) || d.farm.count(7)));
+  CHECK(c.farm.count(4) == 1);
+}
+
+TEST(trade, uno_por_especie_y_nunca_el_mismo) {
+  // B ya tiene el que ofrece A: no
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 4, 7 };
+  auto ra = fakeRec(4);
+  a.tr.offer(a, 77, 4, ra.data(), (uint8_t)ra.size(), 0);
+  deliver(a, b, 0);
+  CHECK(!hasEv(b, TE_OFFER_IN));
+  deliver(b, a, 10);
+  CHECK(hasEv(a, TE_NO));
+  CHECK_EQ((int)a.tr.why, (int)FT_HAVE);
+  // no se puede contestar con la misma especie
+  FakeBoard c, d;
+  c.farm = { 4 };
+  d.farm = { 4 + 0, 9 };
+  d.farm.erase(4);
+  d.farm.insert(5);
+  auto rc = fakeRec(4);
+  c.tr.offer(c, 78, 4, rc.data(), (uint8_t)rc.size(), 0);
+  deliver(c, d, 0);
+  auto r4 = fakeRec(4);
+  CHECK(!d.tr.pick(d, 4, r4.data(), (uint8_t)r4.size(), 10));
+  // A ya tiene el que elige B: B vuelve a elegir (y ese queda marcado)
+  FakeBoard e, f;
+  e.farm = { 4, 7 };
+  f.farm = { 7, 9 };
+  auto re = fakeRec(4), r7 = fakeRec(7), r9 = fakeRec(9);
+  e.tr.offer(e, 79, 4, re.data(), (uint8_t)re.size(), 0);
+  deliver(e, f, 0);
+  CHECK(f.tr.pick(f, 7, r7.data(), (uint8_t)r7.size(), 10));
+  deliver(f, e, 10);
+  CHECK(!hasEv(e, TE_PAIR));
+  deliver(e, f, 20);
+  CHECK(hasEv(f, TE_REPICK));
+  CHECK(f.tr.isBlocked(7) && f.tr.isBlocked(4));
+  CHECK(!f.tr.pick(f, 7, r7.data(), (uint8_t)r7.size(), 30));
+  CHECK(f.tr.pick(f, 9, r9.data(), (uint8_t)r9.size(), 30));
+  deliver(f, e, 30);
+  CHECK(hasEv(e, TE_PAIR));
+  e.tr.confirm(e, 40);
+  f.tr.confirm(f, 40);
+  run(e, f, 40, 3000);
+  CHECK(e.farm == std::set<int16_t>({ 7, 9 }));
+  CHECK(f.farm == std::set<int16_t>({ 4, 7 }));
+}
+
+TEST(trade, si_la_sd_falla_al_guardar_no_se_quita_nada) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  b.sdOk = false;
+  uint32_t now = pairUp(a, b, 4, 7);
+  a.tr.confirm(a, now);
+  b.tr.confirm(b, now);
+  run(a, b, now, FRIEND_TRADE_COMMIT_MS + 2000);
+  CHECK(b.farm == std::set<int16_t>({ 7 }));
+  CHECK((a.farm.count(4) || b.farm.count(4)) && (a.farm.count(7) || b.farm.count(7)));
+  CHECK(a.farm.count(4) == 1);  // A no quito su 4: B nunca dijo DONE
+  CHECK(hasEv(b, TE_FAIL));
+}
+
+TEST(trade, los_dos_ofrecen_a_la_vez) {
+  FakeBoard a, b;
+  a.farm = { 4 };
+  b.farm = { 7 };
+  auto ra = fakeRec(4), rb = fakeRec(7);
+  a.tr.offer(a, 50, 4, ra.data(), (uint8_t)ra.size(), 0);
+  b.tr.offer(b, 60, 7, rb.data(), (uint8_t)rb.size(), 0);
+  deliver(a, b, 10);  // a B le llega la de A (txid mas bajo): pasa a contestar
+  deliver(b, a, 10);  // a A le llega la de B: ocupado
+  CHECK(hasEv(b, TE_OFFER_IN));
+  CHECK_EQ((int)a.tr.st, (int)TR_ASKED);
+  CHECK_EQ((int)b.tr.st, (int)TR_PICK);
+}
+
+TEST(trade, el_mensaje_va_y_vuelve) {
+  uint8_t b[F_TRADE_HDR + F_TRADE_REC_MAX];
+  auto r = fakeRec(1025);
+  size_t n = fPutTrade(b, 0xA1B2C3D4, 1, 1025, r.data(), (uint8_t)r.size());
+  CHECK_EQ(n, (size_t)(F_TRADE_HDR + 64));
+  CHECK(n <= LINK_BODY_MAX);
+  uint32_t tx;
+  uint8_t ans, len;
+  int16_t dex;
+  const uint8_t *rec;
+  CHECK(fGetTrade(b, n, tx, ans, dex, rec, len));
+  CHECK(tx == 0xA1B2C3D4 && ans == 1 && dex == 1025 && len == 64 && memcmp(rec, r.data(), 64) == 0);
+  CHECK(!fGetTrade(b, F_TRADE_HDR, tx, ans, dex, rec, len));                       // sin ficha
+  CHECK(!fGetTrade(b, F_TRADE_HDR + F_TRADE_REC_MAX + 1, tx, ans, dex, rec, len));  // demasiado
+  b[4] = 2;
+  CHECK(!fGetTrade(b, n, tx, ans, dex, rec, len));  // ni empiezo ni contesto
+}

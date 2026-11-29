@@ -1146,12 +1146,14 @@ TEST(shop, los_precios_son_los_acordados) {
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)100);
   CHECK_EQ(ITEM_PRICE[ITEM_POTION_EVO], (uint16_t)100);
   CHECK_EQ(ITEM_PRICE[ITEM_MINT], (uint16_t)50);
+  CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CANDY], (uint16_t)500);
 }
 
-// la tienda vende lo de SHOP_LIST (10 de siempre y la menta), y solo eso tiene precio
+// la tienda vende lo de SHOP_LIST (10 de siempre, la menta y el caramelo shiny), y solo eso tiene precio
 TEST(shop, solo_lo_de_la_lista_tiene_precio) {
-  CHECK_EQ(SHOP_COUNT, 11);
-  CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 1], (int)ITEM_MINT);
+  CHECK_EQ(SHOP_COUNT, 12);
+  CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 2], (int)ITEM_MINT);
+  CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 1], (int)ITEM_SHINY_CANDY);
   for (int i = 0; i < ITEM_COUNT; i++) {
     bool enLista = false;
     for (int k = 0; k < SHOP_COUNT; k++) enLista |= SHOP_LIST[k] == i;
@@ -1184,7 +1186,9 @@ TEST(shop, la_menta_no_esta_en_la_cosecha) {
   CHECK_EQ(FUN_ITEMS, 10);
   CHECK_EQ((int)(FUN_ITEM0 + FUN_ITEMS - 1), (int)ITEM_POTION_END);
   CHECK(ITEM_MINT >= FUN_ITEM0 + FUN_ITEMS);
-  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 1);  // al final: la mochila guardada sigue cuadrando
+  CHECK(ITEM_SHINY_CANDY >= FUN_ITEM0 + FUN_ITEMS);
+  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 2);         // al final: la mochila guardada sigue cuadrando
+  CHECK_EQ((int)ITEM_SHINY_CANDY, (int)ITEM_COUNT - 1);
 }
 
 TEST(shop, puntos_y_mochila_se_guardan) {
@@ -3578,4 +3582,64 @@ TEST(stats, cuentan_los_nacidos_y_los_pasos_de_siempre) {
   q.begin();
   CHECK_EQ(q.raisedCount, (uint16_t)2);
   CHECK_EQ(q.stepsTotal, (uint32_t)1500);
+}
+
+// ---------- caramelo shiny: el compañero sale shiny ya ----------
+
+TEST(shinycandy, cuesta_500) {
+  Pet p;
+  makePet(p, 4);
+  p.points = 499;
+  CHECK_MSG(!p.buy(ITEM_SHINY_CANDY), "con 499 no llega");
+  CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)0);
+  p.points = 500;
+  CHECK(p.buy(ITEM_SHINY_CANDY));
+  CHECK_EQ(p.points, (int32_t)0);
+  CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+}
+
+TEST(shinycandy, lo_vuelve_shiny_y_lo_apunta_en_la_pokedex_shiny) {
+  Pet p;
+  makePet(p, 4);
+  p.shiny = false;
+  CHECK(!p.isShinyRegistered(4));
+  p.bag[ITEM_SHINY_CANDY] = 2;
+  CHECK(p.useShinyCandy());
+  CHECK(p.shiny);
+  CHECK(p.isShinyRegistered(4));
+  CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+  CHECK_MSG(!p.useShinyCandy(), "ya es shiny: no se gasta otro");
+  CHECK_EQ(p.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+  Pet q;  // se guarda
+  q.begin();
+  CHECK(q.shiny);
+  CHECK_EQ(q.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+}
+
+TEST(shinycandy, sin_caramelo_con_huevo_sin_compañero_o_en_la_despedida_no_se_gasta) {
+  Pet p;
+  makePet(p, 4);
+  p.shiny = false;
+  CHECK(!p.useShinyCandy());  // sin caramelo
+  CHECK(!p.shiny);
+  mockNvsReset();
+  Pet e;
+  e.begin();  // el huevo del principio
+  CHECK(e.isEgg());
+  e.bag[ITEM_SHINY_CANDY] = 1;
+  CHECK(!e.useShinyCandy());
+  CHECK_EQ(e.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+  Pet h;
+  dejarHueco(h);
+  h.bag[ITEM_SHINY_CANDY] = 1;
+  CHECK(!h.useShinyCandy());
+  CHECK_EQ(h.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+  Pet c;
+  makePet(c, 4);
+  c.shiny = false;
+  c.startCollect();
+  c.bag[ITEM_SHINY_CANDY] = 1;
+  CHECK(!c.useShinyCandy());
+  CHECK_EQ(c.bag[ITEM_SHINY_CANDY], (uint16_t)1);
+  CHECK(!c.shiny);
 }

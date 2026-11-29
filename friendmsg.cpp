@@ -161,3 +161,232 @@ void GiftSeen::add(uint32_t t) {
   pos = (uint8_t)((pos + 1) % GIFT_SEEN);
   if (n < GIFT_SEEN) n++;
 }
+
+// ---------- intercambio ----------
+
+size_t fPutTrade(uint8_t *b, uint32_t tx, uint8_t answer, int16_t dex, const uint8_t *rec, uint8_t len) {
+  if (len > F_TRADE_REC_MAX) len = F_TRADE_REC_MAX;
+  linkPut32(b, tx);
+  b[4] = answer;
+  linkPut16(b + 5, (uint16_t)dex);
+  memcpy(b + F_TRADE_HDR, rec, len);
+  return F_TRADE_HDR + len;
+}
+
+bool fGetTrade(const uint8_t *b, size_t n, uint32_t &tx, uint8_t &answer, int16_t &dex, const uint8_t *&rec,
+               uint8_t &len) {
+  if (n <= F_TRADE_HDR || n > F_TRADE_HDR + F_TRADE_REC_MAX) return false;
+  tx = linkGet32(b);
+  answer = b[4];
+  dex = (int16_t)linkGet16(b + 5);
+  if (answer > 1 || dex < 1) return false;
+  rec = b + F_TRADE_HDR;
+  len = (uint8_t)(n - F_TRADE_HDR);
+  return true;
+}
+
+void Trade::reset() {
+  GiftSeen d = done;
+  *this = Trade();
+  done = d;
+}
+
+bool Trade::isBlocked(int16_t dex) const {
+  if (dex == theirs) return true;  // el mismo que me ofrece: no
+  for (int16_t b : blocked)
+    if (b && b == dex) return true;
+  return false;
+}
+
+void Trade::sendNo(TradeIO &io, uint32_t t, uint8_t reason) {
+  uint8_t b[5];
+  linkPut32(b, t);
+  b[4] = reason;
+  io.send(FM_TRADE_NO, b, sizeof(b));
+}
+
+void Trade::sendOk(TradeIO &io) {
+  uint8_t b[8];
+  linkPut32(b, tx);
+  linkPut16(b + 4, (uint16_t)mine);
+  linkPut16(b + 6, (uint16_t)theirs);
+  io.send(FM_TRADE_OK, b, sizeof(b));
+}
+
+void Trade::sendDone(TradeIO &io, uint32_t t) {
+  uint8_t b[4];
+  linkPut32(b, t);
+  io.send(FM_TRADE_DONE, b, sizeof(b));
+}
+
+bool Trade::offer(TradeIO &io, uint32_t t, int16_t dex, const uint8_t *rec, uint8_t len, uint32_t now) {
+  if (active() || dex < 1 || len == 0 || len > F_TRADE_REC_MAX) return false;
+  uint8_t b[F_TRADE_HDR + F_TRADE_REC_MAX];
+  size_t n = fPutTrade(b, t, 0, dex, rec, len);
+  if (!io.send(FM_TRADE, b, (uint16_t)n)) return false;
+  reset();
+  st = TR_ASKED;
+  tx = t;
+  host = true;
+  mine = dex;
+  memcpy(mineRec, rec, len);
+  mineLen = len;
+  until = now + FRIEND_TRADE_MS;
+  return true;
+}
+
+bool Trade::pick(TradeIO &io, int16_t dex, const uint8_t *rec, uint8_t len, uint32_t now) {
+  if (st != TR_PICK || dex < 1 || isBlocked(dex) || len == 0 || len > F_TRADE_REC_MAX) return false;
+  uint8_t b[F_TRADE_HDR + F_TRADE_REC_MAX];
+  size_t n = fPutTrade(b, tx, 1, dex, rec, len);
+  if (!io.send(FM_TRADE, b, (uint16_t)n)) return false;
+  mine = dex;
+  memcpy(mineRec, rec, len);
+  mineLen = len;
+  st = TR_PAIR;
+  until = now + FRIEND_TRADE_MS;
+  return true;
+}
+
+bool Trade::confirm(TradeIO &io, uint32_t now) {
+  if (st != TR_PAIR || iOk) return false;
+  iOk = true;
+  sendOk(io);
+  resendAt = now + FRIEND_TRADE_RESEND_MS;
+  until = now + FRIEND_TRADE_MS;  // desde mi si, un rato para el suyo
+  return true;
+}
+
+void Trade::cancel(TradeIO &io, uint8_t reason) {
+  if (!active() || stored) return;  // guardado el suyo ya no se echa atras (a lo sumo, una copia)
+  sendNo(io, tx, reason);
+  why = reason;
+  st = TR_END;
+}
+
+uint8_t Trade::commit(TradeIO &io, uint32_t now) {
+  if (st != TR_PAIR) return TE_NONE;
+  if (iOk && theyOk && !stored) {
+    // uno por especie: si ya hay uno de esa especie (o la SD falla) no se guarda ni se quita nada
+    if (io.farmHas(theirs) || !io.store(theirRec, theirLen)) {
+      why = io.farmHas(theirs) ? FT_HAVE : FT_NONE;
+      sendNo(io, tx, why);
+      st = TR_END;
+      return TE_FAIL;
+    }
+    stored = true;
+    done.add(tx);
+    sendDone(io, tx);
+    until = now + FRIEND_TRADE_COMMIT_MS;
+  }
+  if (stored && gotDone && !removed) {
+    removed = true;
+    io.remove(mine);  // si fallara, el mio se queda: una copia, nada perdido
+    st = TR_END;
+    return TE_DONE;
+  }
+  return TE_NONE;
+}
+
+uint8_t Trade::rx(TradeIO &io, uint8_t type, const uint8_t *b, uint16_t n, uint32_t now) {
+  if (n < 4) return TE_NONE;
+  uint32_t t = linkGet32(b);
+  switch (type) {
+    case FM_TRADE: {
+      uint8_t ans, len;
+      int16_t dex;
+      const uint8_t *rec;
+      if (!fGetTrade(b, n, t, ans, dex, rec, len)) return TE_NONE;
+      if (ans == 0) {  // me ofrece uno: a elegir el mio
+        if (t == tx) return TE_NONE;  // repetido (o uno ya acabado que llega tarde)
+        // los dos ofrecieron a la vez: sigue el txid mas bajo y el otro pasa a contestar
+        if (st == TR_ASKED && host && t < tx) st = TR_IDLE;
+        if (active()) {
+          sendNo(io, t, FT_BUSY);
+          return TE_NONE;
+        }
+        uint8_t can = io.canTrade();
+        if (can == FT_OK && io.farmHas(dex)) can = FT_HAVE;
+        if (can != FT_OK) {
+          sendNo(io, t, can);
+          return TE_NONE;
+        }
+        reset();
+        st = TR_PICK;
+        tx = t;
+        theirs = dex;
+        memcpy(theirRec, rec, len);
+        theirLen = len;
+        until = now + FRIEND_TRADE_PICK_MS;
+        return TE_OFFER_IN;
+      }
+      // contesta a lo mio con el suyo
+      if (t != tx) {
+        sendNo(io, t, FT_GONE);
+        return TE_NONE;
+      }
+      if (st != TR_ASKED) return TE_NONE;  // repetido
+      if (dex == mine || io.farmHas(dex)) {
+        sendNo(io, t, dex == mine ? FT_SAME : FT_HAVE);  // que elija otro; yo sigo esperando
+        return TE_NONE;
+      }
+      theirs = dex;
+      memcpy(theirRec, rec, len);
+      theirLen = len;
+      st = TR_PAIR;
+      until = now + FRIEND_TRADE_MS;
+      return TE_PAIR;
+    }
+    case FM_TRADE_OK: {
+      if (n < 8) return TE_NONE;
+      int16_t suyo = (int16_t)linkGet16(b + 4), mio = (int16_t)linkGet16(b + 6);
+      if (active() && t == tx) {
+        if (st != TR_PAIR || suyo != theirs || mio != mine) return TE_NONE;
+        theyOk = true;
+        if (stored) sendDone(io, t);  // ya lo guarde: mi DONE se pudo perder
+        return commit(io, now);
+      }
+      if (done.seen(t)) sendDone(io, t);  // acabado aqui; el otro aun no lo sabe
+      return TE_NONE;
+    }
+    case FM_TRADE_DONE:
+      if (!active() || t != tx || st != TR_PAIR || !iOk) return TE_NONE;
+      theyOk = gotDone = true;
+      return commit(io, now);
+    case FM_TRADE_NO: {
+      if (n < 5 || !active() || t != tx || stored) return TE_NONE;
+      why = b[4];
+      if (!host && st == TR_PAIR && !iOk && (why == FT_HAVE || why == FT_SAME)) {  // a elegir otro
+        int k = 0;
+        while (k < 3 && blocked[k]) k++;
+        blocked[k] = mine;
+        mine = 0;
+        mineLen = 0;
+        st = TR_PICK;
+        return TE_REPICK;
+      }
+      st = TR_END;
+      return TE_NO;
+    }
+  }
+  return TE_NONE;
+}
+
+uint8_t Trade::loop(TradeIO &io, uint32_t now) {
+  if (!active()) return TE_NONE;
+  uint8_t e = commit(io, now);
+  if (e != TE_NONE) return e;
+  if (st == TR_PAIR && iOk && !gotDone && (int32_t)(now - resendAt) >= 0) {
+    sendOk(io);  // hasta su DONE: lo que se pierda se repite
+    resendAt = now + FRIEND_TRADE_RESEND_MS;
+  }
+  if ((int32_t)(now - until) < 0) return TE_NONE;
+  if (stored) {  // el suyo ya esta en mi granja; sin su DONE el mio se queda (una copia, nada perdido)
+    st = TR_END;
+    return TE_DONE;
+  }
+  sendNo(io, tx, FT_GONE);
+  why = FT_GONE;
+  st = TR_END;
+  return TE_FAIL;
+}

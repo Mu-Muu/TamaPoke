@@ -265,6 +265,7 @@ export const GUIDE: Chapter[] = [
           [t("Evolution potion", "进化药水"), t("100", "100"), t("Skips the wait in days (needs still 40+)", "省掉要等的天数（四项仍要 40 以上）")],
           [t("Mega Stone", "Mega石"), t("150", "150"), t("Mega Evolution for 24 hours, including on the farm and on your gym team", "超级进化 24 小时，在农场和道馆队伍里也有效")],
           [t("Mint", "薄荷"), t("50", "50"), t("Gives your companion a new random nature", "让伙伴随机换一种新性格")],
+          [t("Shiny Candy", "闪光糖"), t("500", "500"), t("Makes your companion shiny right away (not the few species without shiny colours)", "让伙伴马上变成异色（少数没有异色样子的宝可梦不行）")],
           [t("Accessories", "饰品"), t("15-80", "15-80"), t("Bow, flower, cap, witch hat, top hat, crown", "蝴蝶结、小花、棒球帽、巫师帽、礼帽、皇冠")],
         ],
       },
@@ -494,6 +495,7 @@ export const GUIDE: Chapter[] = [
         items: [
           t("**Play**: the two Pokémon run, catch and dance together. Tap your own Pokémon at the same moment and they high-five.", "**一起玩**：两只宝可梦一起跑、接球、跳舞。两人同时点自己的宝可梦，它们会击掌。"),
           t("**Gift**: pick something from the bag. It only goes if your friend accepts; otherwise it comes back.", "**送礼物**：从背包里挑一样。对方收下才送出，不收就退回背包。"),
+          t("**Trade**: each of you picks one Pokémon from your farm, you both see the pair, and when both say yes they swap. Only farm Pokémon (never your companion), two different species, and not one your friend's farm already has. Nothing is ever lost: if something goes wrong, at worst you both keep a copy.", "**交换**：两人各从农场里挑一只，两边都看到这一对、都点“交换！”后就互换。只换农场里的（不会换走伙伴），两只要是不同种类，对方农场已有的种类也不行。不会丢宝可梦：出了问题，最坏是两边各留一只。"),
           t("**Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third.", "**一起比赛、打道馆**：锦标赛里再加一只随机对手；道馆由邀请的一方出两只，好友的伙伴当第三只。"),
           t("**Photo**: one per friend per day, the first time you meet, kept on the SD card. The Pokédex also marks the species a friend has raised.", "**合影**：每个好友每天第一次见面时拍一张，存在 SD 卡里。图鉴里也会标出好友养过的宝可梦。"),
         ],

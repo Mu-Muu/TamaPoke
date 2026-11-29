@@ -441,6 +441,10 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_FR_GIFT_IN_FMT': ('dueño',),          # juegos con un amigo (friend_play.ino)
         'S_FR_GIFT_IN2_FMT': ('objeto',),
         'S_FR_GIFT_GOT_FMT': ('objeto',),
+        'S_FR_TRADE_IN_FMT': ('dueño',),           # intercambio (friend_play.ino)
+        'S_FR_TRADE_GOT_FMT': ('nombre_o_apodo',),
+        'S_FR_TRADE_HAS_FMT': ('dueño',),
+        'S_SHINY_NOW_FMT': ('nombre_o_apodo',),      # caramelo shiny (shop.ino)
         'S_FR_RACE_IN_FMT': ('dueño',),
         'S_FR_GYM_IN_FMT': ('dueño',),
         'S_FR_GO_Q_FMT': ('prueba_o_lider',),    # la prueba de la carrera o el lider del gimnasio
