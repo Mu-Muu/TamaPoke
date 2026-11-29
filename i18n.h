@@ -211,6 +211,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_ML_NO_WIFI,  // amigos lejos: sin Wi-Fi configurado el correo no sale nunca
   S_UNLOCK_EASY_HINT,  // region cerrada con las regiones faciles del portal (issue #13)
   S_ITEM_MINT,  // la menta de la tienda (issue #19)
+  S_FARM_HAS_ONE,  // la granja guarda uno por especie: otro igual no entra (issue #20)
   STR_COUNT
 };
 

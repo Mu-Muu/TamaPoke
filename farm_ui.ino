@@ -71,6 +71,8 @@ int farmFavOrder(int *order) {
 void farewellToFarm() {
   if (pet.isEgg() || pet.ceremony) return;
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
+  // uno por especie (issue #20): farmPut pisaria al de alli. Se queda; se puede soltar
+  if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }
   PetRec r;
   pet.exportRec(r);
   r.farDeclinedAge = r.ageMinutes + 1440;  // si vuelve a salir, no lo pide enseguida
@@ -82,6 +84,7 @@ void farewellToFarm() {
 void collectCurrent() {
   if (pet.isEgg() || pet.ceremony) return;
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
+  if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }  // como en la despedida
   PetRec r;
   pet.exportRec(r);
   if (farmPut(pet, r)) pet.startCollect();
@@ -227,6 +230,10 @@ void farmSwapIn(int idx) {
     return;
   }
   pet.exportRec(cur);
+  if (cur.speciesId != dex && pet.inFarm(cur.speciesId)) {  // ya hay otro de su especie: no se pisa
+    toast(T(S_FARM_HAS_ONE));
+    return;
+  }
   if (!farmPut(pet, cur)) {  // no se pudo guardar al actual: todo sigue como estaba
     toast(T(S_NEED_SD));
     return;

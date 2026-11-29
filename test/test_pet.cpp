@@ -897,6 +897,86 @@ TEST(farm, un_huevo_nunca_sale_de_una_especie_de_la_granja) {
   }
 }
 
+// issue #20: la granja de la SD es de otra partida mas avanzada (se restauro una copia) y tiene
+// todas las de Kanto. Antes salian iniciales clasicos repetidos y hasta Pichu (Johto, cerrada)
+static bool esBase(int16_t d) { return DEX_TBL[d].rarity >= R_COMUN && DEX_TBL[d].rarity <= R_LEGENDARIO; }
+
+TEST(farm, con_toda_kanto_en_la_granja_salen_las_que_faltan) {
+  Pet p;
+  makePet(p, 4);
+  static const int16_t FALTAN[] = { 23, 37, 46, 58, 77, 95, 104, 123, 129, 147 };  // 10 de las 63
+  memset(p.dexReg, 0xFF, sizeof(p.dexReg));  // el resto, con sus lineas enteras, registrado
+  for (int16_t d : FALTAN) p.dexReg[(d - 1) >> 3] &= (uint8_t)~(1 << ((d - 1) & 7));
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) aLaGranja(p, d);
+  CHECK_EQ(p.unlockedRegions(), (uint8_t)1);  // faltan 10: Johto sigue cerrada
+  for (int i = 0; i < 500; i++) {
+    randomSeed(i * 7919 + 11);
+    int16_t d = p.pickEggSpecies(EGG_COMMON);
+    CHECK_MSG(d >= 1 && d <= 151, "salio una de una region cerrada");
+    CHECK_MSG(esBase(d), "de un huevo solo salen bases");
+    bool falta = false;
+    for (int16_t f : FALTAN) falta |= (f == d);
+    CHECK_MSG(falta, "repetida y ya registrada: mejor una de las que faltan");
+  }
+}
+
+TEST(farm, con_las_abiertas_en_la_granja_no_sale_de_una_cerrada) {
+  static const uint8_t KINDS[] = { EGG_COMMON, EGG_RARE, EGG_LEGEND, EGG_WATER };
+  Pet p;
+  makePet(p, 4);
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) aLaGranja(p, d);
+  for (int i = 0; i < 400; i++) {
+    randomSeed(i * 31 + 7);
+    int16_t d = p.pickEggSpecies(KINDS[i % 4]);
+    CHECK_MSG(d >= 1 && d <= 151, "solo Kanto abierta: ni Pichu (172)");
+    CHECK(esBase(d));
+  }
+  for (int d = 1; d <= 151; d++)  // las de huevo de Kanto registradas: se abre Johto
+    if (DEX_TBL[d].rarity == R_COMUN || DEX_TBL[d].rarity == R_RARO)
+      p.dexReg[(d - 1) >> 3] |= (uint8_t)(1 << ((d - 1) & 7));
+  CHECK_EQ(p.unlockedRegions(), (uint8_t)2);
+  for (int d = 152; d <= 251; d++)
+    if (esBase(d)) aLaGranja(p, d);
+  for (int i = 0; i < 400; i++) {
+    randomSeed(i * 31 + 7);
+    int16_t d = p.pickEggSpecies(KINDS[i % 4]);
+    CHECK_MSG(d >= 1 && d <= 251, "salio una de una region cerrada");
+    CHECK(esBase(d));
+  }
+}
+
+TEST(farm, huevo_de_agua_con_todas_las_de_agua_en_la_granja) {
+  Pet p;
+  makePet(p, 4);
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d) && typeOf(d) == TY_WATER) aLaGranja(p, d);
+  for (int i = 0; i < 300; i++) {
+    randomSeed(i * 131 + 3);
+    int16_t d = p.pickEggSpecies(EGG_WATER);
+    CHECK_MSG(!p.inFarm(d), "mejor una nueva de otro tipo que una repetida");
+    CHECK(d >= 1 && d <= 151);
+    CHECK(esBase(d));
+  }
+}
+
+TEST(farm, el_primer_huevo_es_clasico_aunque_la_granja_este_llena) {
+  for (int seed = 1; seed <= 20; seed++) {
+    randomSeed(seed);
+    mockNvsReset();
+    Pet p;
+    p.begin();
+    for (int d = 1; d <= DEX_COUNT; d++)  // la granja de otra partida
+      if (esBase(d)) aLaGranja(p, d);
+    int16_t d = p.pickEggSpecies();
+    bool classic = false;
+    for (int i = 0; i < NUM_CLASSIC_DEX; i++)
+      if (CLASSIC_DEX[i] == d) classic = true;
+    CHECK_MSG(classic, "sin pokedex, solo salen iniciales clasicos");
+  }
+}
+
 TEST(farm, no_evoluciona_a_una_especie_de_la_granja) {
   Pet p;
   makePet(p, 4);  // CHARMANDER -> CHARMELEON (5)
