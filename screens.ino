@@ -64,7 +64,7 @@ void openClock() { clockOpen = true; }
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 155
 #define TEMP_PILL_H 28
-static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH" };
+static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.
@@ -161,7 +161,9 @@ void renderClock() {
     time_t bt = bk;
     struct tm btm;
     gmtime_r(&bt, &btm);
-    snprintf(fecha, sizeof(fecha), "%u/%u", (unsigned)(btm.tm_mon + 1), (unsigned)btm.tm_mday);
+    unsigned f1 = btm.tm_mon + 1, f2 = btm.tm_mday;
+    if (langDayFirst()) { f1 = btm.tm_mday; f2 = btm.tm_mon + 1; }
+    snprintf(fecha, sizeof(fecha), "%u/%u", f1, f2);
   }
   const char *snd = audioEnabled() ? T(S_SND_ON) : T(S_SND_OFF);
   const StrId bl[2] = { S_STATS, S_SYNC_NOW };
@@ -406,7 +408,7 @@ void drawCelebration() {
   const char *l1 = nullptr, *l2 = nullptr;
   // 32 y no 20: "%u にちれんぞく！" ya pasa de 20 con una sola cifra, y snprintf
   // cortaba a mitad de un caracter de 3 bytes.
-  char buf[32];
+  char buf[48];  // 48: en japones cada kana son 3 bytes
   char reg[40];
   char wk[64];
   static uint32_t weekUntil = 0;
@@ -625,7 +627,7 @@ void renderCardProgress() {
   gfx->setTextColor(UI_HINT);
   setCur(centerX(T(S_EVO_LABEL), 2), 230);
   printT(T(S_EVO_LABEL));
-  char evoBuf[32];
+  char evoBuf[48];  // 48: en japones cada kana son 3 bytes
   const char *evo = "";
   uint16_t evoCol = UI_INK;
   uint8_t eb = pet.evoBlock();

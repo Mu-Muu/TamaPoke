@@ -28,8 +28,8 @@ Play chess, earn points, and spend them on candy, eggs and potions for a compani
 A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
 466×466 AMOLED with touch). This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
-into a slower, gentler life sim: all **1025** species, an English and
-**Simplified Chinese** UI, no battles, and a pet that grows up over days.
+into a slower, gentler life sim: all **1025** species, a UI in **nine
+languages**, no battles, and a pet that grows up over days.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
 > selling it or devices that run it). The sprites come
@@ -70,7 +70,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | | Upstream v1.18 | This fork |
 |---|---|---|
 | Species | Gen 1 (151) | Gen 1-9 (1025), one Pokédex page per region |
-| Languages | 8 | English + Simplified Chinese |
+| Languages | 8 | 9: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each |
 | Growing up | +1 level per hour, evolution by level, battle stats, ball minigame | evolution by age with levels that match it, a day of Mega Evolution, natures, sickness, abilities, no battles |
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
 | Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |
@@ -162,7 +162,7 @@ need. To build the firmware yourself, see [Build with Arduino](#build-with-ardui
    the card in the board and restart it. See [SD card](#sd-card).
 6. **Wi-Fi:** swipe down to settings and tap **Wi-Fi** (see [Wi-Fi](#wi-fi)).
 
-The installer build has neutral settings: an English UI (switch to Chinese in
+The installer build has neutral settings: an English UI (change the language in
 settings), time and weather for wherever your internet connection is (found
 once the board is online) or for a city you enter on the Wi-Fi page, and
 chess.com points once you enter a username on that same page.
@@ -660,9 +660,10 @@ python3 test/test_tools.py     # sketch and tool checks
 python3 tools/test_i18n_formats.py
 ```
 
-- Chinese font: `tools/make_zh_font.py` builds `zhfont.h` from the WenQuanYi
-  BDF files in the U8g2 repository (`tools/font/bdf`), with only the characters
-  that are actually drawn. Run it again after adding Chinese text.
+- Chinese, Japanese and Korean font: `tools/make_zh_font.py` builds `zhfont.h`
+  from the WenQuanYi BDF files in the U8g2 repository (`tools/font/bdf`), with
+  only the characters that are actually drawn. Run it again after adding Chinese,
+  Japanese or Korean text.
 - Region pictures: `tools/make_regions.py` builds `regions.h` and the `bgN.bin`
   backgrounds from `tools/assets/regions_source.png`.
 - Pokédex data: generated from PokéAPI (`tools/gen_dex*.py`).
@@ -685,8 +686,10 @@ python3 tools/test_i18n_formats.py
 - Sprites: [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab)
   (CC BY-NC 4.0; per-sprite credits in its `tracker.json`).
 - Species data and names: [PokéAPI](https://pokeapi.co).
-- Chinese font: WenQuanYi Bitmap Song, from the
+- Chinese, Japanese and Korean font: WenQuanYi Bitmap Song, from the
   [U8g2](https://github.com/olikraus/u8g2) repository.
+- Badge names in other languages: WikiDex, Poképédia, PokéWiki, Pokémon Central
+  Wiki, the Korean Pokémon Wiki (Fandom) and Bulbapedia.
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 - Chess data from the [chess.com Published-Data API](https://www.chess.com/news/view/published-data-api).
 - Libraries: Arduino_GFX (moononournation), SensorLib and XPowersLib (Lewis

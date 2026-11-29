@@ -43,6 +43,7 @@ void setSize(uint8_t n) {
   uint8_t escala = 1;
   for (uint8_t k = 1; k <= 4; k++) {
     for (int alto : { 16, 12 }) {  // a igual distancia, la de 16 (se lee mejor)
+      if (alto == 12 && gLang == LANG_KO) continue;  // la de 12 px no trae hangul
       int err = abs(alto * k - objetivo);
       if (err < mejorErr) { mejorErr = err; chica = (alto == 12); escala = k; }
     }

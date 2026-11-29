@@ -19,12 +19,19 @@ source (no build step needed) and checks:
     at runtime the first time that StrId is used in the affected
     language. Too many *is* a compile error, so this mainly guards
     the silent case, but checks the count outright either way.
-  - for every StrId, the sequence of %-format specifiers is identical
-    across all languages.
+  - for every StrId, the sequence of %-format specifiers of every
+    translation is identical to the English one, in the same order.
+    A `nullptr` entry is "not translated yet": T() falls back to the
+    English text, so it is skipped. English itself has no nullptr.
+  - Latin-language entries (EN ES FR DE IT PT) are single-byte CP437:
+    accents as octal escapes, never a UTF-8 multibyte sequence (the
+    5x7 font is one byte per glyph and the UI centers with strlen*6).
+  - CJK entries (ZH JA KO) are valid UTF-8 (U8g2 font). That every
+    character is in the cut font is checked by test/test_tools.py.
 
-LANGS must list every row of the tables: extract_table() only pulls
-the first len(LANGS) blocks, so a language missing from this list is
-silently left unchecked.
+LANGS must list every row of the tables, in the order of enum Lang:
+extract_table() only pulls the first len(LANGS) blocks, so a language
+missing from this list is silently left unchecked.
 
   python3 tools/test_i18n_formats.py
 """
@@ -35,8 +42,11 @@ import sys
 HERE = os.path.dirname(__file__)
 I18N_CPP = os.path.join(HERE, '..', 'i18n.cpp')
 
-LANGS = ['EN', 'ZH']
-STRING_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
+LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO']
+CJK = {'ZH', 'JA', 'KO'}
+# one table entry: a string literal or nullptr (line comments are skipped)
+ENTRY_RE = re.compile(r'//[^\n]*|"(?:[^"\\]|\\.)*"|\bnullptr\b')
+ESCAPES = {'n': 10, 't': 9, 'r': 13, '\\': 92, '"': 34, "'": 39, '?': 63}
 SPEC_RE = re.compile(
     r'%[-+ #0]*[\d.]*(?:l|h|ll|hh)?[diouxXeEfFgGaAcspn%]')
 
@@ -68,7 +78,8 @@ def extract_balanced_blocks(text, count):
 
 def extract_table(source, var_name, count):
     """Find the `var_name[...][...] = { ... };` table and return its
-    `count` per-language string lists."""
+    `count` per-language lists: each entry is the string literal as
+    written in the source (quotes included), or None for nullptr."""
     m = re.search(
         rf'\b{re.escape(var_name)}\s*\[[^;{{]*\]\s*=\s*\{{', source)
     if not m:
@@ -88,7 +99,42 @@ def extract_table(source, var_name, count):
     else:
         raise ValueError(f'unterminated table {var_name}')
     lang_blocks = extract_balanced_blocks(body[1:-1], count)
-    return [STRING_RE.findall(block) for block in lang_blocks]
+    return [[None if t == 'nullptr' else t
+             for t in ENTRY_RE.findall(block) if not t.startswith('//')]
+            for block in lang_blocks]
+
+
+def literal_bytes(literal):
+    """Bytes a C string literal (as written in the source) holds."""
+    body = literal[1:-1]
+    out = bytearray()
+    i = 0
+    while i < len(body):
+        c = body[i]
+        if c != '\\':
+            out += c.encode('utf-8')
+            i += 1
+            continue
+        j = i + 1
+        while j < len(body) and j < i + 4 and body[j] in '01234567':
+            j += 1
+        if j > i + 1:  # \ooo octal
+            out.append(int(body[i + 1:j], 8) & 0xFF)
+            i = j
+        elif body[i + 1] == 'x':
+            m = re.match(r'[0-9a-fA-F]+', body[i + 2:])
+            out.append(int(m.group(0), 16) & 0xFF)
+            i += 2 + len(m.group(0))
+        else:
+            out.append(ESCAPES[body[i + 1]])
+            i += 2
+    return bytes(out)
+
+
+def utf8_multibyte(data):
+    """True if `data` has a UTF-8 lead byte followed by a continuation byte."""
+    return any(0xC2 <= a <= 0xF4 and 0x80 <= b <= 0xBF
+               for a, b in zip(data, data[1:]))
 
 
 def check_table(source, var_name, expected_len, label_for):
@@ -102,16 +148,28 @@ def check_table(source, var_name, expected_len, label_for):
                 f'expected {expected_len}')
     if errors:
         return errors  # zip() below assumes equal-length rows
+    if None in rows[LANGS.index('EN')]:
+        errors.append(f'{var_name}[EN] has a nullptr: English is the fallback')
+        return errors
 
     for idx, texts in enumerate(zip(*rows)):
-        specs = {tuple(SPEC_RE.findall(t)) for t in texts}
-        if len(specs) != 1:
-            per_lang = {
-                lang: SPEC_RE.findall(t) for lang, t in zip(LANGS, texts)
-            }
-            errors.append(
-                f'{var_name}[*][{label_for(idx)}] specifiers differ '
-                f'across languages: {per_lang}')
+        ref = SPEC_RE.findall(texts[LANGS.index('EN')])
+        for lang, t in zip(LANGS, texts):
+            if t is None:
+                continue
+            where = f'{var_name}[{lang}][{label_for(idx)}] {t}'
+            got = SPEC_RE.findall(t)
+            if got != ref:
+                errors.append(f'{where}: specifiers {got}, English has {ref}')
+            data = literal_bytes(t)
+            if lang in CJK:
+                try:
+                    data.decode('utf-8')
+                except UnicodeDecodeError as e:
+                    errors.append(f'{where}: not valid UTF-8 ({e})')
+            elif utf8_multibyte(data):
+                errors.append(f'{where}: looks like UTF-8; Latin accents '
+                              'go as one CP437 byte (octal escape)')
     return errors
 
 

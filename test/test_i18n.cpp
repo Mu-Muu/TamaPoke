@@ -8,7 +8,7 @@
 #include <string.h>
 #include <vector>
 
-static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH" };
+static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
 
 // extrae la firma de los especificadores de printf de una cadena: "%lud" -> "lu"
 static std::vector<std::string> specs(const char *s) {
@@ -133,6 +133,22 @@ static const char *expectedSig(int id) {
   return "(sin formato)";
 }
 
+// LANG_NAME con menos entradas que LANG_COUNT deja nulos (ya paso, CHANGELOG)
+TEST(i18n, cada_idioma_tiene_su_nombre_en_los_tests) {
+  for (int lang = 0; lang < LANG_COUNT; lang++) CHECK_MSG(LANG_NAME[lang] != NULL, std::to_string(lang));
+  CHECK_EQ((int)LANG_COUNT, 9);
+}
+
+// lo guardado en "lang2" (0 ingles, 1 chino) sigue valiendo con los idiomas nuevos
+TEST(i18n, ingles_y_chino_no_cambian_de_numero) {
+  CHECK_EQ((int)LANG_EN, 0);
+  CHECK_EQ((int)LANG_ZH, 1);
+  int cjk = 0;
+  for (int lang = 0; lang < LANG_COUNT; lang++) cjk += LANG_IS_CJK(lang) ? 1 : 0;
+  CHECK_EQ(cjk, 3);
+  CHECK(LANG_IS_CJK(LANG_ZH) && LANG_IS_CJK(LANG_JA) && LANG_IS_CJK(LANG_KO));
+}
+
 TEST(i18n, ningun_idioma_tiene_huecos) {
   for (int lang = 0; lang < LANG_COUNT; lang++) {
     gLang = (Lang)lang;
@@ -250,6 +266,21 @@ TEST(i18n, las_medallas_no_llevan_acentos) {
   gLang = LANG_DEFAULT;
 }
 
+// la caja de antes de cada prueba (sports.ino, 400 px) cabe 32 letras de 12 px
+TEST(i18n, los_textos_de_las_pruebas_caben_en_su_caja) {
+  const StrId ids[] = { S_HOW_SPRINT, S_HOW_HURDLES, S_HOW_SWIM, S_HOW_LONGJUMP, S_HOW_HIGHJUMP,
+                        S_HOW_LIFT, S_HOW_CLIMB, S_HOW_DIVE, S_HOW_SKATE, S_HOW_TORCH, S_HOW_TRAIL,
+                        S_BONUS_SPRINT, S_BONUS_HURDLES, S_BONUS_SWIM, S_BONUS_LONGJUMP, S_BONUS_HIGHJUMP,
+                        S_BONUS_LIFT, S_BONUS_CLIMB, S_BONUS_DIVE, S_BONUS_SKATE, S_BONUS_TORCH, S_BONUS_TRAIL };
+  for (int lang = 0; lang < LANG_COUNT; lang++) {
+    if (LANG_IS_CJK(lang)) continue;  // en CJK el ancho no es por bytes: se mira en la placa
+    gLang = (Lang)lang;
+    for (StrId id : ids)
+      CHECK_MSG(strlen(T(id)) <= 32, std::string("no cabe en la caja [") + LANG_NAME[lang] + "]: " + T(id));
+  }
+  gLang = LANG_DEFAULT;
+}
+
 TEST(i18n, el_idioma_se_guarda_y_se_recupera) {
   mockNvsReset();
   setLang(LANG_EN);
@@ -257,6 +288,10 @@ TEST(i18n, el_idioma_se_guarda_y_se_recupera) {
   gLang = LANG_ZH;
   loadLang();
   CHECK_EQ((int)gLang, (int)LANG_EN);
+  setLang(LANG_KO);  // el ultimo de la tabla
+  gLang = LANG_EN;
+  loadLang();
+  CHECK_EQ((int)gLang, (int)LANG_KO);
   gLang = LANG_DEFAULT;
 }
 

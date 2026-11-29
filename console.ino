@@ -182,6 +182,14 @@ void handleSerial() {
   } else if (line == "TIME") {
     Serial.printf("rtc=%u\n", rtcEpoch());
     Serial.println("DONE");
+  } else if (line.startsWith("LANG ")) {  // idioma n (orden de Lang) solo en RAM, para capturas
+    int n = line.substring(5).toInt();
+    if (n >= 0 && n < LANG_COUNT) {
+      gLang = (Lang)n;
+      applyLangFont();
+    }
+    Serial.printf("lang=%u\n", (unsigned)gLang);
+    Serial.println("DONE");
   } else if (line == "GAL") {
     galleryOpen = !galleryOpen;
     galleryRegion = 0;

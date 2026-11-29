@@ -657,9 +657,9 @@ static void label(const char *t, int y, int size, uint16_t col) {
 }
 
 // cartel claro para que se lea sobre el sitio
-static void sportsBox(int y, int h) {
-  gfx->fillRoundRect(CX - 170, y, 340, h, 16, UI_BG_DAY);
-  gfx->drawRoundRect(CX - 170, y, 340, h, 16, UI_INK);
+static void sportsBox(int y, int h, int w) {
+  gfx->fillRoundRect(CX - w / 2, y, w, h, 16, UI_BG_DAY);
+  gfx->drawRoundRect(CX - w / 2, y, w, h, 16, UI_INK);
 }
 // marcador de arriba: estrecho, que arriba la pantalla redonda corta los lados
 static void hudBox() {
@@ -728,7 +728,7 @@ static void drawHud() {
   label(athName[i], 36, 2, i == 0 ? UI_BAR_BAD : UI_INK);
   if (t >= turnSecs() - 1.1f) {  // ya acabo su turno: su marca
     fmtMark(a, sizeof(a), chEv, marks[i]);
-    sportsBox(186, 50);
+    sportsBox(186, 50, 340);
     label(a, 200, 3, UI_INK);
   }
 }
@@ -782,7 +782,8 @@ static void renderPodium() {
 static void renderRound() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  label(chTitle, 40, 2, UI_INK);
+  int ts = textW(chTitle, 2) <= 276 ? 2 : 1;  // arriba el circulo es estrecho: "Professor Kukui  Round 1/3"
+  label(chTitle, ts == 2 ? 40 : 44, ts, UI_INK);
   label(T(chRoundWon ? S_ROUND_WON : S_ROUND_LOST), 76, 3, chRoundWon ? UI_BAR_OK : UI_BAR_BAD);
   for (int i = 0; i < 2; i++) {
     int x = i == 0 ? CX - 90 : CX + 90;
@@ -847,7 +848,8 @@ void renderSports() {
   else drawTurns();
   if (chStage == CH_READY) {
     char vs[96];
-    sportsBox(136, 182);
+    // ancha: "Bonus: Ténèbres, Spectre, Poison" o "Wellenbrecher Marinus  Runde 1/3" (32 letras)
+    sportsBox(136, 182, 400);
     label(T(EV_NAME[chEv]), 150, 3, UI_INK);
     label(T(EV_HOW[chEv]), 190, 2, UI_INK);
     label(T(EV_BONUS[chEv]), 216, 2, UI_INK);
@@ -869,7 +871,7 @@ void renderSports() {
     char n[16];
     if (e < 1800) snprintf(n, sizeof(n), "%lu", (unsigned long)(3 - e / 600));
     else strcpy(n, T(S_GO));
-    sportsBox(176, 70);
+    sportsBox(176, 70, 340);
     label(n, 192, 4, UI_INK);
   } else {
     drawHud();

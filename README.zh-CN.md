@@ -28,7 +28,7 @@
 一个宝可梦电子宠物，运行在 **Waveshare ESP32-S3-Touch-AMOLED-1.75**（466×466 圆形
 AMOLED 触摸屏）上。本项目分叉自
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18，改成了节奏更慢、
-更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持英文和**简体中文**，没有对战，
+更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**九种语言**，没有对战，
 宠物按天慢慢长大。
 
 > **个人非商业同人项目。** 代码采用 CC BY-NC-SA 4.0 许可（不可出售代码或运行它的设备）；精灵图来自 PMD SpriteCollab
@@ -60,7 +60,7 @@ AMOLED 触摸屏）上。本项目分叉自
 | | 原项目 v1.18 | 本分叉 |
 |---|---|---|
 | 宝可梦 | 第 1 代（151 种） | 第 1-9 代（1025 种），图鉴每个地区一页 |
-| 语言 | 8 种 | 英文 + 简体中文 |
+| 语言 | 8 种 | 9 种：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语，宝可梦、道馆馆主和徽章都用各语言的官方译名 |
 | 成长 | 每小时升 1 级，按等级进化，有对战数值和小游戏 | 按天数进化、等级跟着进化走，可超级进化一天，有性格、生病、能力，没有对战 |
 | 锦标赛 | — | 和随机的两只宝可梦比十一个项目（跑道、泳池、跳跃、举重、攀岩、跳水、滑冰、火炬长跑、越野），看能力和属性自动比，不打架 |
 | 道馆 | — | 每个地区 8 个道馆（共 72 个），和馆主及他们动画里的宝可梦三对三团体赛，徽章、四天王和冠军 |
@@ -128,7 +128,7 @@ MakerWorld 页面。那个页面里的刷机步骤是原项目的，本分叉请
    见 [SD 卡](#sd-卡)。
 6. **Wi-Fi：** 下滑打开设置页，点 **Wi-Fi**（见 [Wi-Fi](#wi-fi)）。
 
-网页安装的版本用的是通用设置：界面英文（可在设置里切成中文）；时间和天气按板子联网后自动定位到的地点，
+网页安装的版本用的是通用设置：界面英文（可在设置里换语言）；时间和天气按板子联网后自动定位到的地点，
 也可以在 Wi-Fi 设置页填城市；要象棋积分，在同一页填上 chess.com 用户名就行。
 
 ### 用 Arduino 编译
@@ -525,8 +525,8 @@ python3 test/test_tools.py     # 程序和工具的检查
 python3 tools/test_i18n_formats.py
 ```
 
-- 中文字库：`tools/make_zh_font.py` 用 U8g2 仓库（`tools/font/bdf`）里的文泉驿 BDF 文件
-  生成 `zhfont.h`，只保留实际会显示的字。新增中文文字后要重新运行。
+- 中日韩字库：`tools/make_zh_font.py` 用 U8g2 仓库（`tools/font/bdf`）里的文泉驿 BDF 文件
+  生成 `zhfont.h`，只保留实际会显示的字。新增中文、日文或韩文文字后要重新运行。
 - 地区图片：`tools/make_regions.py` 根据 `tools/assets/regions_source.png` 生成 `regions.h`
   和背景文件 `bgN.bin`。
 - 图鉴数据：由 PokéAPI 生成（`tools/gen_dex*.py`）。
@@ -545,7 +545,8 @@ python3 tools/test_i18n_formats.py
 - 精灵图：[PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab)（CC BY-NC 4.0，
   每张图的作者见其 `tracker.json`）。
 - 宝可梦数据和名字：[PokéAPI](https://pokeapi.co)。
-- 中文字体：文泉驿点阵宋体，取自 [U8g2](https://github.com/olikraus/u8g2) 仓库。
+- 中日韩字体：文泉驿点阵宋体，取自 [U8g2](https://github.com/olikraus/u8g2) 仓库。
+- 其他语言的徽章名：WikiDex、Poképédia、PokéWiki、Pokémon Central Wiki、韩文宝可梦维基（Fandom）和 Bulbapedia。
 - 天气数据由 [Open-Meteo.com](https://open-meteo.com/) 提供（CC BY 4.0）。
 - 象棋数据来自 [chess.com 公开数据 API](https://www.chess.com/news/view/published-data-api)。
 - 库：Arduino_GFX（moononournation）、SensorLib 和 XPowersLib（Lewis He）、U8g2（olikraus）、

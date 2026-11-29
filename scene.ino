@@ -252,7 +252,9 @@ void renderStandby() {
   struct tm tm;
   gmtime_r(&tt, &tm);
   char fecha[24], linea[48];
-  snprintf(fecha, sizeof(fecha), T(S_DATE_FMT), (unsigned)(tm.tm_mon + 1), (unsigned)tm.tm_mday);
+  unsigned f1 = tm.tm_mon + 1, f2 = tm.tm_mday;
+  if (langDayFirst()) { f1 = tm.tm_mday; f2 = tm.tm_mon + 1; }
+  snprintf(fecha, sizeof(fecha), T(S_DATE_FMT), f1, f2);
   snprintf(linea, sizeof(linea), "%s  %s", fecha, T((StrId)(S_WD_0 + tm.tm_wday)));
   gfx->setTextColor(gris);
   uint8_t ds = textW(linea, 5) <= 250 ? 5 : 4;  // en ingles a 5 no cabe en lo alto del circulo

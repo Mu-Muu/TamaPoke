@@ -376,8 +376,7 @@ void friendLoop(uint32_t now) {
 
 static const char *fpLeaderName(uint8_t r, uint8_t g) {
   if (r >= REGION_COUNT) return "?";
-  const GymPerson &p = g >= 8 ? LEAGUE[r][0] : GYMS[r][g < 8 ? g : 0].leader;
-  return gLang == LANG_ZH ? p.zh : p.en;
+  return g >= 8 ? leagueName(r, 0) : gymLeaderName(r, g);
 }
 
 bool friendOverlay() { return fpIn != FPI_NONE || fpWaitHost >= 0 || fpGift.on || fpGiftAsk >= 0 || timeLeft(fpMsgUntil); }

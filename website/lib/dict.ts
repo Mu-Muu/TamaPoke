@@ -21,7 +21,7 @@ const en = {
   hero_chess: "Play a chess puzzle",
   hero_watch: "Watch the real board · 24 s",
   clip_close: "Close",
-  hero_facts: "1,025 Pokémon · no battles · English and 简体中文",
+  hero_facts: "1,025 Pokémon · no battles · 9 languages",
 
   hatch_tap: "Tap the egg",
   hatch_moved: "It moved!",
@@ -152,7 +152,7 @@ const zh: typeof en = {
   hero_chess: "先来一道棋题",
   hero_watch: "看真机实拍 · 24 秒",
   clip_close: "关闭",
-  hero_facts: "1025 种宝可梦 · 没有对战 · 简体中文和英文",
+  hero_facts: "1025 种宝可梦 · 没有对战 · 9 种语言",
 
   hatch_tap: "点一下蛋",
   hatch_moved: "动了！",

@@ -1,176 +1,545 @@
 #pragma once
 // GENERADO por tools/gen_gyms.py desde tools/gyms_data.json - no editar.
 // Gimnasios de las 9 regiones (8 cada una) y sus ligas (alto mando + campeon), con
-// los nombres oficiales en ingles y chino simplificado y equipos del anime.
+// los nombres oficiales de cada idioma y equipos del anime.
 #include <stdint.h>
+#include "i18n.h"
 #include "sport.h"
 
 struct GymPerson {
-  const char *en, *zh;
+  const char *en;
   uint8_t type;      // TY_* (0xFF: de varios tipos)
   int16_t team[3];   // el mas fuerte, el ultimo
 };
 struct GymInfo {
   GymPerson leader;
-  const char *cityEn, *cityZh, *badgeEn, *badgeZh;
+  const char *cityEn, *badgeEn;
 };
 
 static const GymInfo GYMS[9][8] = {
   {  // kanto
-    { { "Brock", "小刚", TY_ROCK, { 74, 185, 95 } }, "Pewter City", "深灰市", "Boulder Badge", "灰色徽章" },
-    { { "Misty", "小霞", TY_WATER, { 54, 130, 121 } }, "Cerulean City", "华蓝市", "Cascade Badge", "蓝色徽章" },
-    { { "Lt. Surge", "马志士", TY_ELECTRIC, { 100, 25, 26 } }, "Vermilion City", "枯叶市", "Thunder Badge", "橙色徽章" },
-    { { "Erika", "莉佳", TY_GRASS, { 114, 70, 44 } }, "Celadon City", "玉虹市", "Rainbow Badge", "彩虹徽章" },
-    { { "Koga", "阿桔", TY_POISON, { 42, 49, 110 } }, "Fuchsia City", "浅红市", "Soul Badge", "粉红徽章" },
-    { { "Sabrina", "娜姿", TY_PSYCHIC, { 93, 122, 64 } }, "Saffron City", "金黄市", "Marsh Badge", "金色徽章" },
-    { { "Blaine", "夏伯", TY_FIRE, { 38, 112, 126 } }, "Cinnabar Island", "红莲镇", "Volcano Badge", "深红徽章" },
-    { { "Giovanni", "坂木", TY_GROUND, { 53, 76, 112 } }, "Viridian City", "常青市", "Earth Badge", "绿色徽章" },
+    { { "Brock", TY_ROCK, { 74, 185, 95 } }, "Pewter City", "Boulder Badge" },
+    { { "Misty", TY_WATER, { 54, 130, 121 } }, "Cerulean City", "Cascade Badge" },
+    { { "Lt. Surge", TY_ELECTRIC, { 100, 25, 26 } }, "Vermilion City", "Thunder Badge" },
+    { { "Erika", TY_GRASS, { 114, 70, 44 } }, "Celadon City", "Rainbow Badge" },
+    { { "Koga", TY_POISON, { 42, 49, 110 } }, "Fuchsia City", "Soul Badge" },
+    { { "Sabrina", TY_PSYCHIC, { 93, 122, 64 } }, "Saffron City", "Marsh Badge" },
+    { { "Blaine", TY_FIRE, { 38, 112, 126 } }, "Cinnabar Island", "Volcano Badge" },
+    { { "Giovanni", TY_GROUND, { 53, 76, 112 } }, "Viridian City", "Earth Badge" },
   },
   {  // johto
-    { { "Falkner", "阿速", TY_FLYING, { 163, 85, 18 } }, "Violet City", "桔梗市", "Zephyr Badge", "飞翼徽章" },
-    { { "Bugsy", "阿笔", TY_BUG, { 167, 11, 123 } }, "Azalea Town", "桧皮镇", "Hive Badge", "昆虫徽章" },
-    { { "Whitney", "小茜", TY_NORMAL, { 35, 30, 241 } }, "Goldenrod City", "满金市", "Plain Badge", "常规徽章" },
-    { { "Morty", "松叶", TY_GHOST, { 92, 93, 94 } }, "Ecruteak City", "缘朱市", "Fog Badge", "幻影徽章" },
-    { { "Chuck", "阿四", TY_FIGHTING, { 57, 67, 62 } }, "Cianwood City", "湛蓝市", "Storm Badge", "打击徽章" },
-    { { "Jasmine", "阿蜜", TY_STEEL, { 181, 81, 208 } }, "Olivine City", "浅葱市", "Mineral Badge", "钢铁徽章" },
-    { { "Pryce", "柳伯", TY_ICE, { 86, 87, 221 } }, "Mahogany Town", "卡吉镇", "Glacier Badge", "冰雪徽章" },
-    { { "Clair", "小椿", TY_DRAGON, { 130, 148, 230 } }, "Blackthorn City", "烟墨市", "Rising Badge", "升龙徽章" },
+    { { "Falkner", TY_FLYING, { 163, 85, 18 } }, "Violet City", "Zephyr Badge" },
+    { { "Bugsy", TY_BUG, { 167, 11, 123 } }, "Azalea Town", "Hive Badge" },
+    { { "Whitney", TY_NORMAL, { 35, 30, 241 } }, "Goldenrod City", "Plain Badge" },
+    { { "Morty", TY_GHOST, { 92, 93, 94 } }, "Ecruteak City", "Fog Badge" },
+    { { "Chuck", TY_FIGHTING, { 57, 67, 62 } }, "Cianwood City", "Storm Badge" },
+    { { "Jasmine", TY_STEEL, { 181, 81, 208 } }, "Olivine City", "Mineral Badge" },
+    { { "Pryce", TY_ICE, { 86, 87, 221 } }, "Mahogany Town", "Glacier Badge" },
+    { { "Clair", TY_DRAGON, { 130, 148, 230 } }, "Blackthorn City", "Rising Badge" },
   },
   {  // hoenn
-    { { "Roxanne", "杜娟", TY_ROCK, { 74, 141, 299 } }, "Rustboro City", "卡那兹市", "Stone Badge", "岩石徽章" },
-    { { "Brawly", "藤树", TY_FIGHTING, { 307, 67, 297 } }, "Dewford Town", "武斗镇", "Knuckle Badge", "拳击徽章" },
-    { { "Wattson", "铁旋", TY_ELECTRIC, { 100, 82, 310 } }, "Mauville City", "紫堇市", "Dynamo Badge", "电力徽章" },
-    { { "Flannery", "亚莎", TY_FIRE, { 218, 219, 324 } }, "Lavaridge Town", "釜炎镇", "Heat Badge", "烈焰徽章" },
-    { { "Norman", "千里", TY_NORMAL, { 287, 288, 289 } }, "Petalburg City", "橙华市", "Balance Badge", "天秤徽章" },
-    { { "Winona", "娜琪", TY_FLYING, { 277, 227, 334 } }, "Fortree City", "茵郁市", "Feather Badge", "白羽徽章" },
-    { { "Tate & Liza", "小枫与小南", TY_PSYCHIC, { 178, 337, 338 } }, "Mossdeep City", "绿岭市", "Mind Badge", "心灵徽章" },
-    { { "Wallace", "米可利", TY_WATER, { 340, 364, 350 } }, "Sootopolis City", "琉璃市", "Rain Badge", "雨滴徽章" },
+    { { "Roxanne", TY_ROCK, { 74, 141, 299 } }, "Rustboro City", "Stone Badge" },
+    { { "Brawly", TY_FIGHTING, { 307, 67, 297 } }, "Dewford Town", "Knuckle Badge" },
+    { { "Wattson", TY_ELECTRIC, { 100, 82, 310 } }, "Mauville City", "Dynamo Badge" },
+    { { "Flannery", TY_FIRE, { 218, 219, 324 } }, "Lavaridge Town", "Heat Badge" },
+    { { "Norman", TY_NORMAL, { 287, 288, 289 } }, "Petalburg City", "Balance Badge" },
+    { { "Winona", TY_FLYING, { 277, 227, 334 } }, "Fortree City", "Feather Badge" },
+    { { "Tate & Liza", TY_PSYCHIC, { 178, 337, 338 } }, "Mossdeep City", "Mind Badge" },
+    { { "Wallace", TY_WATER, { 340, 364, 350 } }, "Sootopolis City", "Rain Badge" },
   },
   {  // sinnoh
-    { { "Roark", "瓢太", TY_ROCK, { 74, 95, 409 } }, "Oreburgh City", "黑金市", "Coal Badge", "煤炭徽章" },
-    { { "Gardenia", "菜种", TY_GRASS, { 420, 387, 407 } }, "Eterna City", "百代市", "Forest Badge", "森林徽章" },
-    { { "Maylene", "阿李", TY_FIGHTING, { 307, 67, 448 } }, "Veilstone City", "帷幕市", "Cobble Badge", "铺石徽章" },
-    { { "Crasher Wake", "吉宪", TY_WATER, { 130, 195, 419 } }, "Pastoria City", "野原市", "Fen Badge", "湿地徽章" },
-    { { "Fantina", "梅丽莎", TY_GHOST, { 94, 426, 429 } }, "Hearthome City", "家缘市", "Relic Badge", "遗迹徽章" },
-    { { "Byron", "东瓜", TY_STEEL, { 436, 208, 411 } }, "Canalave City", "水脉市", "Mine Badge", "矿山徽章" },
-    { { "Candice", "小菘", TY_ICE, { 215, 459, 460 } }, "Snowpoint City", "雪峰市", "Icicle Badge", "冰河徽章" },
-    { { "Volkner", "电次", TY_ELECTRIC, { 135, 466, 405 } }, "Sunyshore City", "滨海市", "Beacon Badge", "灯塔徽章" },
+    { { "Roark", TY_ROCK, { 74, 95, 409 } }, "Oreburgh City", "Coal Badge" },
+    { { "Gardenia", TY_GRASS, { 420, 387, 407 } }, "Eterna City", "Forest Badge" },
+    { { "Maylene", TY_FIGHTING, { 307, 67, 448 } }, "Veilstone City", "Cobble Badge" },
+    { { "Crasher Wake", TY_WATER, { 130, 195, 419 } }, "Pastoria City", "Fen Badge" },
+    { { "Fantina", TY_GHOST, { 94, 426, 429 } }, "Hearthome City", "Relic Badge" },
+    { { "Byron", TY_STEEL, { 436, 208, 411 } }, "Canalave City", "Mine Badge" },
+    { { "Candice", TY_ICE, { 215, 459, 460 } }, "Snowpoint City", "Icicle Badge" },
+    { { "Volkner", TY_ELECTRIC, { 135, 466, 405 } }, "Sunyshore City", "Beacon Badge" },
   },
   {  // unova
-    { { "Cilan", "天桐", TY_GRASS, { 618, 558, 511 } }, "Striaton City", "三曜市", "Trio Badge", "三元徽章" },
-    { { "Lenora", "芦荟", TY_NORMAL, { 507, 115, 505 } }, "Nacrene City", "七宝市", "Basic Badge", "基础徽章" },
-    { { "Burgh", "亚堤", TY_BUG, { 557, 544, 542 } }, "Castelia City", "飞云市", "Insect Badge", "甲虫徽章" },
-    { { "Elesa", "小菊儿", TY_ELECTRIC, { 602, 587, 523 } }, "Nimbasa City", "雷文市", "Bolt Badge", "伏特徽章" },
-    { { "Clay", "菊老大", TY_GROUND, { 552, 536, 530 } }, "Driftveil City", "帆巴市", "Quake Badge", "震动徽章" },
-    { { "Skyla", "风露", TY_FLYING, { 528, 521, 581 } }, "Mistralton City", "吹寄市", "Jet Badge", "喷射徽章" },
-    { { "Brycen", "哈奇库", TY_ICE, { 583, 615, 614 } }, "Icirrus City", "雪花市", "Freeze Badge", "冰柱徽章" },
-    { { "Iris", "艾莉丝", TY_DRAGON, { 443, 149, 612 } }, "Opelucid City", "双龙市", "Legend Badge", "传说徽章" },
+    { { "Cilan", TY_GRASS, { 618, 558, 511 } }, "Striaton City", "Trio Badge" },
+    { { "Lenora", TY_NORMAL, { 507, 115, 505 } }, "Nacrene City", "Basic Badge" },
+    { { "Burgh", TY_BUG, { 557, 544, 542 } }, "Castelia City", "Insect Badge" },
+    { { "Elesa", TY_ELECTRIC, { 602, 587, 523 } }, "Nimbasa City", "Bolt Badge" },
+    { { "Clay", TY_GROUND, { 552, 536, 530 } }, "Driftveil City", "Quake Badge" },
+    { { "Skyla", TY_FLYING, { 528, 521, 581 } }, "Mistralton City", "Jet Badge" },
+    { { "Brycen", TY_ICE, { 583, 615, 614 } }, "Icirrus City", "Freeze Badge" },
+    { { "Iris", TY_DRAGON, { 443, 149, 612 } }, "Opelucid City", "Legend Badge" },
   },
   {  // kalos
-    { { "Viola", "紫罗兰", TY_BUG, { 283, 284, 666 } }, "Santalune City", "白檀市", "Bug Badge", "虫虫徽章" },
-    { { "Grant", "查克洛", TY_ROCK, { 95, 698, 696 } }, "Cyllage City", "遥香市", "Cliff Badge", "岩壁徽章" },
-    { { "Korrina", "可尔妮", TY_FIGHTING, { 67, 620, 448 } }, "Shalour City", "娑罗市", "Rumble Badge", "战斗徽章" },
-    { { "Ramos", "福爷", TY_GRASS, { 189, 70, 673 } }, "Coumarine City", "比翼市", "Plant Badge", "植物徽章" },
-    { { "Clemont", "希特隆", TY_ELECTRIC, { 82, 695, 405 } }, "Lumiose City", "密阿雷市", "Voltage Badge", "电压徽章" },
-    { { "Valerie", "玛绣", TY_FAIRY, { 303, 122, 700 } }, "Laverre City", "香薰市", "Fairy Badge", "妖精徽章" },
-    { { "Olympia", "葛吉花", TY_PSYCHIC, { 561, 199, 678 } }, "Anistar City", "百刻市", "Psychic Badge", "超能徽章" },
-    { { "Wulfric", "得抚", TY_ICE, { 872, 713, 460 } }, "Snowbelle City", "映雪市", "Iceberg Badge", "冰山徽章" },
+    { { "Viola", TY_BUG, { 283, 284, 666 } }, "Santalune City", "Bug Badge" },
+    { { "Grant", TY_ROCK, { 95, 698, 696 } }, "Cyllage City", "Cliff Badge" },
+    { { "Korrina", TY_FIGHTING, { 67, 620, 448 } }, "Shalour City", "Rumble Badge" },
+    { { "Ramos", TY_GRASS, { 189, 70, 673 } }, "Coumarine City", "Plant Badge" },
+    { { "Clemont", TY_ELECTRIC, { 82, 695, 405 } }, "Lumiose City", "Voltage Badge" },
+    { { "Valerie", TY_FAIRY, { 303, 122, 700 } }, "Laverre City", "Fairy Badge" },
+    { { "Olympia", TY_PSYCHIC, { 561, 199, 678 } }, "Anistar City", "Psychic Badge" },
+    { { "Wulfric", TY_ICE, { 872, 713, 460 } }, "Snowbelle City", "Iceberg Badge" },
   },
   {  // alola
-    { { "Ilima", "伊利马", TY_NORMAL, { 235, 115, 133 } }, "Verdant Cavern", "葱郁洞窟", "Normalium Z", "一般Z" },
-    { { "Hala", "哈拉", TY_FIGHTING, { 57, 740, 297 } }, "Iki Town", "利利小镇", "Fightinium Z", "格斗Z" },
-    { { "Lana", "水莲", TY_WATER, { 746, 752, 730 } }, "Brooklet Hill", "潺潺之丘", "Waterium Z", "水Z" },
-    { { "Kiawe", "卡奇", TY_FIRE, { 105, 6, 776 } }, "Wela Volcano Park", "维拉火山公园", "Firium Z", "火Z" },
-    { { "Mallow", "玛奥", TY_GRASS, { 765, 754, 763 } }, "Lush Jungle", "树荫丛林", "Grassium Z", "草Z" },
-    { { "Sophocles", "马玛内", TY_ELECTRIC, { 737, 738, 777 } }, "Hokulani Observatory", "辉克拉尼天文台", "Electrium Z", "电Z" },
-    { { "Nanu", "默丹", TY_DARK, { 302, 553, 53 } }, "Malie City", "马利埃静市", "Darkinium Z", "恶Z" },
-    { { "Hapu", "哈普乌", TY_GROUND, { 330, 623, 750 } }, "Vast Poni Canyon", "波尼大峡谷", "Groundium Z", "地面Z" },
+    { { "Ilima", TY_NORMAL, { 235, 115, 133 } }, "Verdant Cavern", "Normalium Z" },
+    { { "Hala", TY_FIGHTING, { 57, 740, 297 } }, "Iki Town", "Fightinium Z" },
+    { { "Lana", TY_WATER, { 746, 752, 730 } }, "Brooklet Hill", "Waterium Z" },
+    { { "Kiawe", TY_FIRE, { 105, 6, 776 } }, "Wela Volcano Park", "Firium Z" },
+    { { "Mallow", TY_GRASS, { 765, 754, 763 } }, "Lush Jungle", "Grassium Z" },
+    { { "Sophocles", TY_ELECTRIC, { 737, 738, 777 } }, "Hokulani Observatory", "Electrium Z" },
+    { { "Nanu", TY_DARK, { 302, 553, 53 } }, "Malie City", "Darkinium Z" },
+    { { "Hapu", TY_GROUND, { 330, 623, 750 } }, "Vast Poni Canyon", "Groundium Z" },
   },
   {  // galar
-    { { "Milo", "亚洛", TY_GRASS, { 831, 829, 830 } }, "Turffield", "草路镇", "Grass Badge", "草之徽章" },
-    { { "Nessa", "露璃娜", TY_WATER, { 118, 846, 834 } }, "Hulbury", "水舟镇", "Water Badge", "水之徽章" },
-    { { "Kabu", "卡芜", TY_FIRE, { 38, 59, 851 } }, "Motostoke", "机擎市", "Fire Badge", "火之徽章" },
-    { { "Bea", "彩豆", TY_FIGHTING, { 67, 865, 68 } }, "Stow-on-Side", "溯传镇", "Fighting Badge", "格斗徽章" },
-    { { "Opal", "波普菈", TY_FAIRY, { 303, 468, 869 } }, "Ballonlea", "舞姿镇", "Fairy Badge", "妖精徽章" },
-    { { "Gordie", "玛瓜", TY_ROCK, { 213, 838, 839 } }, "Circhester", "战竞镇", "Rock Badge", "岩石徽章" },
-    { { "Piers", "聂梓", TY_DARK, { 812, 849, 862 } }, "Spikemuth", "尖钉镇", "Dark Badge", "恶之徽章" },
-    { { "Raihan", "奇巴纳", TY_DRAGON, { 330, 706, 884 } }, "Hammerlocke", "拳关市", "Dragon Badge", "龙之徽章" },
+    { { "Milo", TY_GRASS, { 831, 829, 830 } }, "Turffield", "Grass Badge" },
+    { { "Nessa", TY_WATER, { 118, 846, 834 } }, "Hulbury", "Water Badge" },
+    { { "Kabu", TY_FIRE, { 38, 59, 851 } }, "Motostoke", "Fire Badge" },
+    { { "Bea", TY_FIGHTING, { 67, 865, 68 } }, "Stow-on-Side", "Fighting Badge" },
+    { { "Opal", TY_FAIRY, { 303, 468, 869 } }, "Ballonlea", "Fairy Badge" },
+    { { "Gordie", TY_ROCK, { 213, 838, 839 } }, "Circhester", "Rock Badge" },
+    { { "Piers", TY_DARK, { 812, 849, 862 } }, "Spikemuth", "Dark Badge" },
+    { { "Raihan", TY_DRAGON, { 330, 706, 884 } }, "Hammerlocke", "Dragon Badge" },
   },
   {  // paldea
-    { { "Katy", "阿枫", TY_BUG, { 917, 920, 217 } }, "Cortondo", "圆模镇", "Gym Badge (Bug)", "道馆徽章（虫）" },
-    { { "Brassius", "寇沙", TY_GRASS, { 548, 928, 185 } }, "Artazon", "深钵镇", "Gym Badge (Grass)", "道馆徽章（草）" },
-    { { "Iono", "奇树", TY_ELECTRIC, { 940, 404, 939 } }, "Levincia", "酿光市", "Gym Badge (Electric)", "道馆徽章（电）" },
-    { { "Kofu", "海岱", TY_WATER, { 961, 976, 740 } }, "Cascarrafa", "玻瓶市", "Gym Badge (Water)", "道馆徽章（水）" },
-    { { "Larry", "青木", TY_NORMAL, { 820, 982, 398 } }, "Medali", "锦汇镇", "Gym Badge (Normal)", "道馆徽章（一般）" },
-    { { "Ryme", "莱姆", TY_GHOST, { 778, 972, 849 } }, "Montenevera", "冰柜镇", "Gym Badge (Ghost)", "道馆徽章（幽灵）" },
-    { { "Tulip", "莉普", TY_PSYCHIC, { 282, 956, 671 } }, "Alfornada", "焙固镇", "Gym Badge (Psychic)", "道馆徽章（超能力）" },
-    { { "Grusha", "古鲁夏", TY_ICE, { 974, 975, 334 } }, "Glaseado Mountain", "霜抹山", "Gym Badge (Ice)", "道馆徽章（冰）" },
+    { { "Katy", TY_BUG, { 917, 920, 217 } }, "Cortondo", "Gym Badge (Bug)" },
+    { { "Brassius", TY_GRASS, { 548, 928, 185 } }, "Artazon", "Gym Badge (Grass)" },
+    { { "Iono", TY_ELECTRIC, { 940, 404, 939 } }, "Levincia", "Gym Badge (Electric)" },
+    { { "Kofu", TY_WATER, { 961, 976, 740 } }, "Cascarrafa", "Gym Badge (Water)" },
+    { { "Larry", TY_NORMAL, { 820, 982, 398 } }, "Medali", "Gym Badge (Normal)" },
+    { { "Ryme", TY_GHOST, { 778, 972, 849 } }, "Montenevera", "Gym Badge (Ghost)" },
+    { { "Tulip", TY_PSYCHIC, { 282, 956, 671 } }, "Alfornada", "Gym Badge (Psychic)" },
+    { { "Grusha", TY_ICE, { 974, 975, 334 } }, "Glaseado Mountain", "Gym Badge (Ice)" },
   },
 };
 
 // alto mando (4) y campeon de cada region
 static const GymPerson LEAGUE[9][5] = {
   {  // kanto
-    { "Lorelei", "科拿", TY_ICE, { 87, 91, 124 } },
-    { "Bruno", "希巴", TY_FIGHTING, { 95, 107, 68 } },
-    { "Agatha", "菊子", TY_GHOST, { 42, 93, 94 } },
-    { "Lance", "阿渡", TY_DRAGON, { 130, 148, 149 } },
-    { "Blue", "青绿", 0xFF, { 197, 59, 9 } },
+    { "Lorelei", TY_ICE, { 87, 91, 124 } },
+    { "Bruno", TY_FIGHTING, { 95, 107, 68 } },
+    { "Agatha", TY_GHOST, { 42, 93, 94 } },
+    { "Lance", TY_DRAGON, { 130, 148, 149 } },
+    { "Blue", 0xFF, { 197, 59, 9 } },
   },
   {  // johto
-    { "Will", "一树", TY_PSYCHIC, { 124, 80, 178 } },
-    { "Koga", "阿桔", TY_POISON, { 49, 89, 169 } },
-    { "Bruno", "希巴", TY_FIGHTING, { 237, 107, 68 } },
-    { "Karen", "梨花", TY_DARK, { 197, 198, 229 } },
-    { "Lance", "阿渡", TY_DRAGON, { 621, 130, 149 } },
+    { "Will", TY_PSYCHIC, { 124, 80, 178 } },
+    { "Koga", TY_POISON, { 49, 89, 169 } },
+    { "Bruno", TY_FIGHTING, { 237, 107, 68 } },
+    { "Karen", TY_DARK, { 197, 198, 229 } },
+    { "Lance", TY_DRAGON, { 621, 130, 149 } },
   },
   {  // hoenn
-    { "Sidney", "花月", TY_DARK, { 262, 275, 359 } },
-    { "Phoebe", "芙蓉", TY_GHOST, { 302, 354, 356 } },
-    { "Glacia", "波妮", TY_ICE, { 362, 364, 365 } },
-    { "Drake", "源治", TY_DRAGON, { 372, 334, 373 } },
-    { "Steven", "大吾", TY_STEEL, { 346, 306, 376 } },
+    { "Sidney", TY_DARK, { 262, 275, 359 } },
+    { "Phoebe", TY_GHOST, { 302, 354, 356 } },
+    { "Glacia", TY_ICE, { 362, 364, 365 } },
+    { "Drake", TY_DRAGON, { 372, 334, 373 } },
+    { "Steven", TY_STEEL, { 346, 306, 376 } },
   },
   {  // sinnoh
-    { "Aaron", "阿柳", TY_BUG, { 267, 416, 452 } },
-    { "Bertha", "菊野", TY_GROUND, { 472, 76, 450 } },
-    { "Flint", "大叶", TY_FIRE, { 136, 467, 392 } },
-    { "Lucian", "悟松", TY_PSYCHIC, { 65, 203, 437 } },
-    { "Cynthia", "竹兰", 0xFF, { 442, 350, 445 } },
+    { "Aaron", TY_BUG, { 267, 416, 452 } },
+    { "Bertha", TY_GROUND, { 472, 76, 450 } },
+    { "Flint", TY_FIRE, { 136, 467, 392 } },
+    { "Lucian", TY_PSYCHIC, { 65, 203, 437 } },
+    { "Cynthia", 0xFF, { 442, 350, 445 } },
   },
   {  // unova
-    { "Shauntal", "婉龙", TY_GHOST, { 563, 593, 609 } },
-    { "Grimsley", "越橘", TY_DARK, { 510, 553, 625 } },
-    { "Caitlin", "嘉德丽雅", TY_PSYCHIC, { 518, 579, 576 } },
-    { "Marshal", "连武", TY_FIGHTING, { 538, 539, 534 } },
-    { "Alder", "阿戴克", 0xFF, { 626, 589, 637 } },
+    { "Shauntal", TY_GHOST, { 563, 593, 609 } },
+    { "Grimsley", TY_DARK, { 510, 553, 625 } },
+    { "Caitlin", TY_PSYCHIC, { 518, 579, 576 } },
+    { "Marshal", TY_FIGHTING, { 538, 539, 534 } },
+    { "Alder", 0xFF, { 626, 589, 637 } },
   },
   {  // kalos
-    { "Malva", "帕琦拉", TY_FIRE, { 668, 663, 229 } },
-    { "Siebold", "志米", TY_WATER, { 693, 689, 9 } },
-    { "Wikstrom", "雁铠", TY_STEEL, { 212, 589, 681 } },
-    { "Drasna", "朵拉塞娜", TY_DRAGON, { 691, 715, 334 } },
-    { "Diantha", "卡露妮", 0xFF, { 699, 706, 282 } },
+    { "Malva", TY_FIRE, { 668, 663, 229 } },
+    { "Siebold", TY_WATER, { 693, 689, 9 } },
+    { "Wikstrom", TY_STEEL, { 212, 589, 681 } },
+    { "Drasna", TY_DRAGON, { 691, 715, 334 } },
+    { "Diantha", 0xFF, { 699, 706, 282 } },
   },
   {  // alola
-    { "Molayne", "马睿因", TY_STEEL, { 707, 462, 51 } },
-    { "Olivia", "丽姿", TY_ROCK, { 76, 476, 745 } },
-    { "Acerola", "阿塞萝拉", TY_GHOST, { 778, 781, 770 } },
-    { "Kahili", "卡希丽", TY_FLYING, { 227, 741, 733 } },
-    { "Professor Kukui", "库库伊博士", 0xFF, { 628, 395, 727 } },
+    { "Molayne", TY_STEEL, { 707, 462, 51 } },
+    { "Olivia", TY_ROCK, { 76, 476, 745 } },
+    { "Acerola", TY_GHOST, { 778, 781, 770 } },
+    { "Kahili", TY_FLYING, { 227, 741, 733 } },
+    { "Professor Kukui", 0xFF, { 628, 395, 727 } },
   },
   {  // galar
-    { "Marnie", "玛俐", TY_DARK, { 510, 877, 861 } },
-    { "Hop", "赫普", TY_NORMAL, { 845, 143, 832 } },
-    { "Bede", "彼特", TY_FAIRY, { 859, 78, 282 } },
-    { "Allister", "欧尼奥", TY_GHOST, { 778, 864, 94 } },
-    { "Leon", "丹帝", 0xFF, { 887, 815, 6 } },
+    { "Marnie", TY_DARK, { 510, 877, 861 } },
+    { "Hop", TY_NORMAL, { 845, 143, 832 } },
+    { "Bede", TY_FAIRY, { 859, 78, 282 } },
+    { "Allister", TY_GHOST, { 778, 864, 94 } },
+    { "Leon", 0xFF, { 887, 815, 6 } },
   },
   {  // paldea
-    { "Rika", "辛俐", TY_GROUND, { 340, 51, 980 } },
-    { "Poppy", "波琵", TY_STEEL, { 462, 879, 959 } },
-    { "Larry", "青木", TY_FLYING, { 741, 398, 973 } },
-    { "Hassel", "八朔", TY_DRAGON, { 443, 840, 998 } },
-    { "Geeta", "也慈", 0xFF, { 969, 983, 970 } },
+    { "Rika", TY_GROUND, { 340, 51, 980 } },
+    { "Poppy", TY_STEEL, { 462, 879, 959 } },
+    { "Larry", TY_FLYING, { 741, 398, 973 } },
+    { "Hassel", TY_DRAGON, { 443, 840, 998 } },
+    { "Geeta", 0xFF, { 969, 983, 970 } },
   },
 };
+
+// los nombres en los demas idiomas, como en GYMS y LEAGUE (nullptr: el ingles)
+struct GymNames {
+  const char *leader[9][8], *city[9][8], *badge[9][8];
+  const char *league[9][5];
+};
+
+static const GymNames GYM_NAMES_ZH = {
+  {  // lideres
+    { "小刚", "小霞", "马志士", "莉佳", "阿桔", "娜姿", "夏伯", "坂木" },  // kanto
+    { "阿速", "阿笔", "小茜", "松叶", "阿四", "阿蜜", "柳伯", "小椿" },  // johto
+    { "杜娟", "藤树", "铁旋", "亚莎", "千里", "娜琪", "小枫与小南", "米可利" },  // hoenn
+    { "瓢太", "菜种", "阿李", "吉宪", "梅丽莎", "东瓜", "小菘", "电次" },  // sinnoh
+    { "天桐", "芦荟", "亚堤", "小菊儿", "菊老大", "风露", "哈奇库", "艾莉丝" },  // unova
+    { "紫罗兰", "查克洛", "可尔妮", "福爷", "希特隆", "玛绣", "葛吉花", "得抚" },  // kalos
+    { "伊利马", "哈拉", "水莲", "卡奇", "玛奥", "马玛内", "默丹", "哈普乌" },  // alola
+    { "亚洛", "露璃娜", "卡芜", "彩豆", "波普菈", "玛瓜", "聂梓", "奇巴纳" },  // galar
+    { "阿枫", "寇沙", "奇树", "海岱", "青木", "莱姆", "莉普", "古鲁夏" },  // paldea
+  },
+  {  // ciudades
+    { "深灰市", "华蓝市", "枯叶市", "玉虹市", "浅红市", "金黄市", "红莲镇", "常青市" },  // kanto
+    { "桔梗市", "桧皮镇", "满金市", "缘朱市", "湛蓝市", "浅葱市", "卡吉镇", "烟墨市" },  // johto
+    { "卡那兹市", "武斗镇", "紫堇市", "釜炎镇", "橙华市", "茵郁市", "绿岭市", "琉璃市" },  // hoenn
+    { "黑金市", "百代市", "帷幕市", "野原市", "家缘市", "水脉市", "雪峰市", "滨海市" },  // sinnoh
+    { "三曜市", "七宝市", "飞云市", "雷文市", "帆巴市", "吹寄市", "雪花市", "双龙市" },  // unova
+    { "白檀市", "遥香市", "娑罗市", "比翼市", "密阿雷市", "香薰市", "百刻市", "映雪市" },  // kalos
+    { "葱郁洞窟", "利利小镇", "潺潺之丘", "维拉火山公园", "树荫丛林", "辉克拉尼天文台", "马利埃静市", "波尼大峡谷" },  // alola
+    { "草路镇", "水舟镇", "机擎市", "溯传镇", "舞姿镇", "战竞镇", "尖钉镇", "拳关市" },  // galar
+    { "圆模镇", "深钵镇", "酿光市", "玻瓶市", "锦汇镇", "冰柜镇", "焙固镇", "霜抹山" },  // paldea
+  },
+  {  // medallas
+    { "灰色徽章", "蓝色徽章", "橙色徽章", "彩虹徽章", "粉红徽章", "金色徽章", "深红徽章", "绿色徽章" },  // kanto
+    { "飞翼徽章", "昆虫徽章", "常规徽章", "幻影徽章", "打击徽章", "钢铁徽章", "冰雪徽章", "升龙徽章" },  // johto
+    { "岩石徽章", "拳击徽章", "电力徽章", "烈焰徽章", "天秤徽章", "白羽徽章", "心灵徽章", "雨滴徽章" },  // hoenn
+    { "煤炭徽章", "森林徽章", "铺石徽章", "湿地徽章", "遗迹徽章", "矿山徽章", "冰河徽章", "灯塔徽章" },  // sinnoh
+    { "三元徽章", "基础徽章", "甲虫徽章", "伏特徽章", "震动徽章", "喷射徽章", "冰柱徽章", "传说徽章" },  // unova
+    { "虫虫徽章", "岩壁徽章", "战斗徽章", "植物徽章", "电压徽章", "妖精徽章", "超能徽章", "冰山徽章" },  // kalos
+    { "一般Z", "格斗Z", "水Z", "火Z", "草Z", "电Z", "恶Z", "地面Z" },  // alola
+    { "草之徽章", "水之徽章", "火之徽章", "格斗徽章", "妖精徽章", "岩石徽章", "恶之徽章", "龙之徽章" },  // galar
+    { "道馆徽章（虫）", "道馆徽章（草）", "道馆徽章（电）", "道馆徽章（水）", "道馆徽章（一般）", "道馆徽章（幽灵）", "道馆徽章（超能力）", "道馆徽章（冰）" },  // paldea
+  },
+  {  // liga
+    { "科拿", "希巴", "菊子", "阿渡", "青绿" },  // kanto
+    { "一树", "阿桔", "希巴", "梨花", "阿渡" },  // johto
+    { "花月", "芙蓉", "波妮", "源治", "大吾" },  // hoenn
+    { "阿柳", "菊野", "大叶", "悟松", "竹兰" },  // sinnoh
+    { "婉龙", "越橘", "嘉德丽雅", "连武", "阿戴克" },  // unova
+    { "帕琦拉", "志米", "雁铠", "朵拉塞娜", "卡露妮" },  // kalos
+    { "马睿因", "丽姿", "阿塞萝拉", "卡希丽", "库库伊博士" },  // alola
+    { "玛俐", "赫普", "彼特", "欧尼奥", "丹帝" },  // galar
+    { "辛俐", "波琵", "青木", "八朔", "也慈" },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_ES = {
+  {  // lideres
+    { nullptr, nullptr, "Teniente Surge", nullptr, nullptr, nullptr, nullptr, nullptr },  // kanto
+    { "Pegaso", "Ant\242n", "Blanca", "Morti", "An\241bal", "Yasmina", "Fredo", "D\202bora" },  // johto
+    { "Petra", "Marcial", "Erico", "Candela", nullptr, "Alana", "Vito y Leti", "Plubio" },  // hoenn
+    { "Roco", nullptr, "Brega", "Mananti", nullptr, "Acero", "Inverna", "Lectro" },  // sinnoh
+    { "Millo", "Aloe", "Camus", "Camila", "Yak\242n", "Gerania", "Junco", nullptr },  // unova
+    { "Violeta", "Lino", "Corelia", "Amaro", "Lem", "Valeria", "Astrid", "\220del" },  // kalos
+    { "Liam", "Kaudan", "Nereida", nullptr, "Lul\243", nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // galar
+    { nullptr, "Brais", "e-Nigma", nullptr, "Laureano", nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // ciudades
+    { "Ciudad Plateada", "Ciudad Celeste", "Ciudad Carm\241n", "Ciudad Azulona", "Ciudad Fucsia", "Ciudad Azafr\240n", "Isla Canela", "Ciudad Verde" },  // kanto
+    { "Ciudad Malva", "Pueblo Azalea", "Ciudad Trigal", "Ciudad Iris", "Ciudad Orqu\241dea", "Ciudad Olivo", "Pueblo Caoba", "Ciudad Endrino" },  // johto
+    { "Ciudad F\202rrica", "Pueblo Azuliza", "Ciudad Malvalona", "Pueblo Lavacalda", "Ciudad Petalia", "Ciudad Arborada", "Ciudad Algaria", "Ciudad Arrec\241polis" },  // hoenn
+    { "Ciudad Pirita", "Ciudad Vetusta", "Ciudad Rocavelo", "Ciudad Pradera", "Ciudad Coraz\242n", "Ciudad Canal", "Ciudad Puntaneva", "Ciudad Marina" },  // sinnoh
+    { "Ciudad Gres", "Ciudad Esmalte", "Ciudad Porcelana", "Ciudad May\242lica", "Ciudad Fayenza", "Ciudad Loza", "Ciudad Caol\241n", "Ciudad Teja" },  // unova
+    { "Ciudad Novarte", "Ciudad Relieve", "Ciudad Yantra", nullptr, "Ciudad Luminalia", nullptr, nullptr, "Ciudad Fractal" },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, "Ciudad Pist\242n", nullptr, nullptr, "Ciudad Auriga", "Pueblo Puntera", "Ciudad Artejo" },  // galar
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // medallas
+    { "Medalla Roca", "Medalla Cascada", "Medalla Trueno", "Medalla Arco\241ris", "Medalla Alma", "Medalla Pantano", "Medalla Volc\240n", "Medalla Tierra" },  // kanto
+    { "Medalla C\202firo", "Medalla Colmena", "Medalla Planicie", "Medalla Niebla", "Medalla Tormenta", "Medalla Mineral", "Medalla Glaciar", "Medalla Drag\242n" },  // johto
+    { "Medalla Piedra", "Medalla Pu\244o", "Medalla Dinamo", "Medalla Calor", "Medalla Equilibrio", "Medalla Pluma", "Medalla Mente", "Medalla Lluvia" },  // hoenn
+    { "Medalla Lignito", "Medalla Bosque", "Medalla Adoqu\241n", "Medalla Ci\202naga", "Medalla Reliquia", "Medalla Mina", "Medalla Car\240mbano", "Medalla Faro" },  // sinnoh
+    { "Medalla Tr\241o", "Medalla Base", "Medalla \220litro", "Medalla Voltio", "Medalla Temblor", "Medalla Jet", "Medalla Candelizo", "Medalla Leyenda" },  // unova
+    { "Medalla Insecto", "Medalla Muro", "Medalla Lid", "Medalla Hoja", "Medalla Voltaje", "Medalla Hada", "Medalla Psique", "Medalla Iceberg" },  // kalos
+    { "Normastal Z", "Lizastal Z", "Hidrostal Z", "Pirostal Z", "Fitostal Z", "Electrostal Z", "Nictostal Z", "Geostal Z" },  // alola
+    { "Medalla Planta", "Medalla Agua", "Medalla Fuego", "Medalla Lucha", "Medalla Hada", "Medalla Roca", "Medalla Siniestro", "Medalla Drag\242n" },  // galar
+    { "Medalla Bicho", "Medalla Planta", "Medalla El\202ctrico", "Medalla Agua", "Medalla Normal", "Medalla Fantasma", "Medalla Ps\241quico", "Medalla Hielo" },  // paldea
+  },
+  {  // liga
+    { nullptr, nullptr, nullptr, nullptr, "Azul" },  // kanto
+    { "Mento", nullptr, nullptr, nullptr, nullptr },  // johto
+    { "Sixto", "F\240tima", "N\241vea", "Drac\242n", "M\240ximo" },  // hoenn
+    { "Alecr\240n", "Gaia", "Fausto", "Delos", "Cintia" },  // sinnoh
+    { "An\241s", nullptr, "Catleya", nullptr, "Mirto" },  // unova
+    { nullptr, nullptr, nullptr, "Dr\240cena", "Dianta" },  // kalos
+    { nullptr, nullptr, "Zarala", nullptr, "Profesor Kukui" },  // alola
+    { "Roxy", "Paul", "Berto", nullptr, "Lionel" },  // galar
+    { "Cayena", "Pola", "Laureano", "Hesperio", "S\240gita" },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_FR = {
+  {  // lideres
+    { "Pierre", "Ondine", "Major Bob", nullptr, nullptr, "Morgane", "Auguste", nullptr },  // kanto
+    { "Albert", "Hector", "Blanche", "Mortimer", nullptr, nullptr, "Fr\202do", "Sandra" },  // johto
+    { nullptr, "Bastien", "Volt\212re", "Adriane", nullptr, "Aliz\202e", "L\202vy et Tatia", "Marc" },  // hoenn
+    { "Pierrick", "Flo", "M\202lina", "Lovis", "Kim\202ra", "Charles", "Gladys", "Tanguy" },  // sinnoh
+    { "Rachid", "Alo\202", "Artie", "Inezia", "Bardane", "Carolina", "Zhu", nullptr },  // unova
+    { "Violette", "Lino", "Corn\202lia", "Amaro", "Lem", "Val\202riane", "Astera", "Urup" },  // kalos
+    { nullptr, "Pectorius", "N\202phie", nullptr, "Barbara", nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, nullptr, "Fa\213za", nullptr, nullptr, "Peterson", nullptr },  // galar
+    { nullptr, nullptr, "Mashynn", nullptr, "Okuba", nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // ciudades
+    { "Argenta", "Azuria", "Carmin sur Mer", "C\202ladopole", "Parmanie", "Safrania", "Cramois'Ile", "Jadielle" },  // kanto
+    { "Mauville", "\220corcia", "Doublonville", "Rosalia", "Irisia", "Oliville", "Acajou", "\220b\212nelle" },  // johto
+    { "M\202rouville", "Village Myokara", "Lavandia", "Vermilava", "Cl\202menti-Ville", "Cimetronelle", "Algatia", "Atalanopolis" },  // hoenn
+    { "Charbourg", "Vestigion", "Voilaroc", "Verchamps", "Unionpolis", "Joliberges", "Frimapic", "Rivamar" },  // sinnoh
+    { "Ogoesse", "Maillard", "Volucit\202", "M\202anville", "Port Yoneuve", nullptr, nullptr, "Janusia" },  // unova
+    { "Neuvartault", "Relifac-le-Haut", "Yantreizh", nullptr, "Illumis", "Romant-sous-Bois", nullptr, nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, "Motorby", nullptr, nullptr, nullptr, nullptr, "Old Smoke" },  // galar
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // medallas
+    { "Badge Roche", "Badge Cascade", "Badge Foudre", "Badge Prisme", "Badge Ame", "Badge Marais", "Badge Volcan", "Badge Terre" },  // kanto
+    { "Badge Z\202phyr", "Badge Essaim", "Badge Plaine", "Badge Brume", "Badge Choc", "Badge Min\202ral", "Badge Glacier", "Badge Lever" },  // johto
+    { "Badge Roche", "Badge Poing", "Badge Dynamo", "Badge Chaleur", "Badge Balancier", "Badge Plume", "Badge Esprit", "Badge Pluie" },  // hoenn
+    { "Badge Charbon", "Badge For\210t", "Badge Pav\202", "Badge Palustre", "Badge Fant\223me", "Badge Mine", "Badge Gla\207on", "Badge Phare" },  // sinnoh
+    { "Badge Triple", "Badge Basique", "Badge \220lytre", "Badge Volt", "Badge Sismique", "Badge Jet", "Badge Stalactite", "Badge Mythe" },  // unova
+    { "Badge Col\202opt\212re", "Badge Mur", "Badge Lutte", "Badge V\202g\202tal", "Badge Tension", "Badge Nymphe", "Badge Psychisme", "Badge Iceberg" },  // kalos
+    { "Normaz\202lite", "Combaz\202lite", "Aquaz\202lite", "Pyroz\202lite", "Floraz\202lite", "Voltaz\202lite", "T\202n\202broz\202lite", "Terraz\202lite" },  // alola
+    { "Badge Plante", "Badge Eau", "Badge Feu", "Badge Combat", "Badge F\202e", "Badge Roche", "Badge T\202n\212bres", "Badge Dragon" },  // galar
+    { "Badge d'Ar\212ne Insecte", "Badge d'Ar\212ne Plante", "Badge d'Ar\212ne \220lectrik", "Badge d'Ar\212ne Eau", "Badge d'Ar\212ne Normal", "Badge d'Ar\212ne Spectre", "Badge d'Ar\212ne Psy", "Badge d'Ar\212ne Glace" },  // paldea
+  },
+  {  // liga
+    { "Olga", "Aldo", nullptr, "Peter", nullptr },  // kanto
+    { "Cl\202ment", nullptr, "Aldo", "Marion", "Peter" },  // johto
+    { "Damien", "Spectra", nullptr, "Aragon", "Pierre Rochard" },  // hoenn
+    { nullptr, nullptr, "Adrien", "Lucio", nullptr },  // sinnoh
+    { "Anis", nullptr, "Percila", nullptr, "Goyah" },  // unova
+    { nullptr, nullptr, "Narcisse", "Drac\202na", "Dianth\202a" },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, "Professeur Euphorbe" },  // alola
+    { "Rosemary", "Nabil", "Travis", nullptr, "Tarak" },  // galar
+    { nullptr, nullptr, "Okuba", nullptr, "Alisma" },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_DE = {
+  {  // lideres
+    { "Rocko", nullptr, "Major Bob", nullptr, nullptr, nullptr, "Pyro", nullptr },  // kanto
+    { "Falk", "Kai", "Bianka", "Jens", "Hartwig", "Jasmin", "Norbert", "Sandra" },  // johto
+    { "Felizia", "Kamillo", "Walter", "Flavia", nullptr, "Wibke", "Ben & Svenja", "Wassili" },  // hoenn
+    { "Veit", "Silvana", "Hilda", "Wellenbrecher Marinus", "Lamina", "Adam", "Frida", nullptr },  // sinnoh
+    { "Benny", "Aloe", "Artie", "Kamilla", "Turner", "G\202raldine", nullptr, "Lilia" },  // unova
+    { nullptr, "Lino", "Connie", "Amaro", "Citro", nullptr, "Astrid", "Galantho" },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { "Yarro", "Kate", nullptr, "Saida", "Papella", "Mac", "Nezz", nullptr },  // galar
+    { nullptr, nullptr, "Enigmara", nullptr, "Aoki", nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // ciudades
+    { "Marmoria City", "Azuria City", "Orania City", "Prismania City", "Fuchsania City", "Saffronia City", "Zinnoberinsel", "Vertania City" },  // kanto
+    { "Viola City", "Azalea City", "Dukatia City", "Teak City", "Anemonia City", "Oliviana City", "Mahagonia City", "Ebenholz City" },  // johto
+    { "Metarost City", "Faustauhaven", "Malvenfroh City", "Bad Lavastadt", "Bl\201tenburg City", "Baumhausen City", "Moosbach City", "Xeneroville" },  // hoenn
+    { "Erzelingen", "Ewigenau", "Schleiede", "Weideburg", "Herzhofen", "Fleetburg", "Blizzach", "Sonnewik" },  // sinnoh
+    { "Orion City", "Septerna City", "Stratos City", "Rayono City", "Marea City", "Panaero City", "Nevaio City", "Twindrake City" },  // unova
+    { "Nouvaria City", nullptr, nullptr, nullptr, "Illumina City", nullptr, nullptr, nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // galar
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // medallas
+    { "Felsorden", "Quellorden", "Donnerorden", "Farborden", "Seelenorden", "Sumpforden", "Vulkanorden", "Erdorden" },  // kanto
+    { "Fl\201gelorden", "Insektorden", "Basisorden", "Phantomorden", "Faustorden", "Stahlorden", "Eisorden", "Drachenorden" },  // johto
+    { "Steinorden", "Kn\224chelorden", "Dynamo-Orden", "Hitzeorden", "Balanceorden", "Federorden", "Mentalorden", "Schauerorden" },  // hoenn
+    { "Kohleorden", "Waldorden", "Bergorden", "Fennorden", "Reliktorden", "Minenorden", "Firnorden", "Lichtorden" },  // sinnoh
+    { "Triorden", "Grundorden", "K\204ferorden", "Voltorden", "Seismo-Orden", "Jetorden", "Eiszapforden", "Legendenorden" },  // unova
+    { "Krabbelorden", "Wallorden", "Rauforden", "Blattorden", "Ampere-Orden", "Feenorden", "Psi-Orden", "Eisbergorden" },  // kalos
+    { "Normium Z", "Battalium Z", "Aquium Z", "Pyrium Z", "Botanium Z", "Voltium Z", "Noctium Z", "Terrium Z" },  // alola
+    { "Pflanzen-Orden", "Wasser-Orden", "Feuer-Orden", "Kampf-Orden", "Feen-Orden", "Gesteins-Orden", "Unlicht-Orden", "Drachen-Orden" },  // galar
+    { "K\204fer-Arenaorden", "Pflanzen-Arenaorden", "Elektro-Arenaorden", "Wasser-Arenaorden", "Normal-Arenaorden", "Geister-Arenaorden", "Psycho-Arenaorden", "Eis-Arenaorden" },  // paldea
+  },
+  {  // liga
+    { nullptr, nullptr, "Agathe", "Siegfried", "Blau" },  // kanto
+    { "Willi", nullptr, nullptr, "Melanie", "Siegfried" },  // johto
+    { "Ulrich", "Antonia", "Frosina", "Dragan", "Troy" },  // hoenn
+    { "Herbaro", "Teresa", "Ignaz", nullptr, nullptr },  // sinnoh
+    { "Anissa", "Astor", "Kattlea", "Eugen", "Lauro" },  // unova
+    { "Pachira", nullptr, nullptr, "Dracena", nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { "Mary", nullptr, "Betys", "Nio", "Delion" },  // galar
+    { nullptr, nullptr, "Aoki", nullptr, nullptr },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_IT = {
+  {  // lideres
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // kanto
+    { "Valerio", "Raffaello", "Chiara", "Angelo", "Furio", nullptr, "Alfredo", "Sandra" },  // johto
+    { "Petra", "Rudi", "Walter", "Fiammetta", nullptr, nullptr, "Tell e Pat", "Adriano" },  // hoenn
+    { "Pedro", nullptr, "Marzia", "Omar", "Fannie", "Ferruccio", "Bianca", "Corrado" },  // sinnoh
+    { "Spighetto", "Alo\202", "Artemisio", "Camelia", "Rafan", "Anemone", "Silvestro", nullptr },  // unova
+    { "Violetta", "Lino", "Ornella", "Amur", "Lem", "Val\202rie", "Astra", "Edel" },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { nullptr, "Azzurra", nullptr, nullptr, nullptr, nullptr, "Ginepro", nullptr },  // galar
+    { nullptr, nullptr, "Kissara", nullptr, "Ubaldo", nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // ciudades
+    { "Plumbeopoli", "Celestopoli", "Aranciopoli", "Azzurropoli", "Fucsiapoli", "Zafferanopoli", "Isola Cannella", "Smeraldopoli" },  // kanto
+    { "Violapoli", "Azalina", "Fiordoropoli", "Amarantopoli", "Fiorlisopoli", "Olivinopoli", "Mogania", "Ebanopoli" },  // johto
+    { "Ferrugipoli", "Bluruvia", "Ciclamipoli", "Cuordilava", "Petalipoli", "Forestopoli", "Verdeazzupoli", "Ceneride" },  // hoenn
+    { "Mineropoli", "Evopoli", "Rupepoli", "Pratopoli", "Cuoripoli", "Canalipoli", "Nevepoli", "Arenipoli" },  // sinnoh
+    { "Levantopoli", "Zefiropoli", "Austropoli", "Sciroccopoli", "Libecciopoli", nullptr, nullptr, "Boreduopoli" },  // unova
+    { nullptr, nullptr, nullptr, nullptr, "Luminopoli", nullptr, nullptr, nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // galar
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // medallas
+    { "Medaglia Sasso", "Medaglia Cascata", "Medaglia Tuono", "Medaglia Arcobaleno", "Medaglia Anima", "Medaglia Palude", "Medaglia Vulcano", "Medaglia Terra" },  // kanto
+    { "Medaglia Zefiro", "Medaglia Alveare", "Medaglia Piana", "Medaglia Nebbia", "Medaglia Tempesta", "Medaglia Minerale", "Medaglia Gelo", "Medaglia Levante" },  // johto
+    { "Medaglia Pietra", "Medaglia Pugno", "Medaglia Dinamo", "Medaglia Fiamma", "Medaglia Armonia", "Medaglia Piuma", "Medaglia Mente", "Medaglia Pioggia" },  // hoenn
+    { "Medaglia Carbone", "Medaglia Bosco", "Medaglia Ciottolo", "Medaglia Acquitrino", "Medaglia Vestigia", "Medaglia Cava", "Medaglia Ghiacciolo", "Medaglia Faro" },  // sinnoh
+    { "Medaglia Tris", "Medaglia Base", "Medaglia Scarabeo", "Medaglia Volt", "Medaglia Sisma", "Medaglia Jet", "Medaglia Stalattite", "Medaglia Leggenda" },  // unova
+    { "Medaglia Insetto", "Medaglia Rupe", "Medaglia Lotta", "Medaglia Pianta", "Medaglia Voltaggio", "Medaglia Folletto", "Medaglia Psico", "Medaglia Iceberg" },  // kalos
+    { "Normium Z", "Luctium Z", "Idrium Z", "Pirium Z", "Herbium Z", nullptr, "Obscurium Z", "Terrium Z" },  // alola
+    { "Medaglia Erba", "Medaglia Acqua", "Medaglia Fuoco", "Medaglia Lotta", "Medaglia Folletto", "Medaglia Roccia", "Medaglia Buio", "Medaglia Drago" },  // galar
+    { "Medaglia coleottero", "Medaglia erba", "Medaglia elettro", "Medaglia acqua", "Medaglia normale", "Medaglia spettro", "Medaglia psico", "Medaglia ghiaccio" },  // paldea
+  },
+  {  // liga
+    { nullptr, nullptr, nullptr, nullptr, "Blu" },  // kanto
+    { "Pino", nullptr, nullptr, nullptr, nullptr },  // johto
+    { "Fosco", "Ester", "Frida", nullptr, "Rocco" },  // hoenn
+    { nullptr, nullptr, "Vulcano", "Luciano", "Camilla" },  // sinnoh
+    { nullptr, nullptr, "Catlina", nullptr, "Nardo" },  // unova
+    { nullptr, nullptr, nullptr, "Drastida", nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr },  // alola
+    { "Mary", nullptr, "Beet", "Onion", "Dandel" },  // galar
+    { nullptr, nullptr, "Ubaldo", nullptr, nullptr },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_JA = {
+  {  // lideres
+    { "タケシ", "カスミ", "マチス", "エリカ", "キョウ", "ナツメ", "カツラ", "サカキ" },  // kanto
+    { "ハヤト", "ツクシ", "アカネ", "マツバ", "シジマ", "ミカン", "ヤナギ", "イブキ" },  // johto
+    { "ツツジ", "トウキ", "テッセン", "アスナ", "センリ", "ナギ", "フウとラン", "ミクリ" },  // hoenn
+    { "ヒョウタ", "ナタネ", "スモモ", "マキシ", "メリッサ", "トウガン", "スズナ", "デンジ" },  // sinnoh
+    { "デント", "アロエ", "アーティ", "カミツレ", "ヤーコン", "フウロ", "ハチク", "アイリス" },  // unova
+    { "ビオラ", "ザクロ", "コルニ", "フクジ", "シトロン", "マーシュ", "ゴジカ", "ウルップ" },  // kalos
+    { "イリマ", "ハラ", "スイレン", "カキ", "マオ", "マーマネ", "クチナシ", "ハプウ" },  // alola
+    { "ヤロー", "ルリナ", "カブ", "サイトウ", "ポプラ", "マクワ", "ネズ", "キバナ" },  // galar
+    { "カエデ", "コルサ", "ナンジャモ", "ハイダイ", "アオキ", "ライム", "リップ", "グルーシャ" },  // paldea
+  },
+  {  // ciudades
+    { "ニビシティ", "ハナダシティ", "クチバシティ", "タマムシシティ", "セキチクシティ", "ヤマブキシティ", "グレンタウン", "トキワシティ" },  // kanto
+    { "キキョウシティ", "ヒワダタウン", "コガネシティ", "エンジュシティ", "タンバシティ", "アサギシティ", "チョウジタウン", "フスベシティ" },  // johto
+    { "カナズミシティ", "ムロタウン", "キンセツシティ", "フエンタウン", "トウカシティ", "ヒワマキシティ", "トクサネシティ", "ルネシティ" },  // hoenn
+    { "クロガネシティ", "ハクタイシティ", "トバリシティ", "ノモセシティ", "ヨスガシティ", "ミオシティ", "キッサキシティ", "ナギサシティ" },  // sinnoh
+    { "サンヨウシティ", "シッポウシティ", "ヒウンシティ", "ライモンシティ", "ホドモエシティ", "フキヨセシティ", "セッカシティ", "ソウリュウシティ" },  // unova
+    { "ハクダンシティ", "ショウヨウシティ", "シャラシティ", "ヒヨクシティ", "ミアレシティ", "クノエシティ", "ヒャッコクシティ", "エイセツシティ" },  // kalos
+    { "茂みの洞窟", "リリィタウン", "せせらぎの丘", "ヴェラ火山公園", "シェードジャングル", "ホクラニ天文台", "マリエシティ", "ポニの大峡谷" },  // alola
+    { "ターフタウン", "バウタウン", "エンジンシティ", "ラテラルタウン", "アラベスクタウン", "キルクスタウン", "スパイクタウン", "ナックルシティ" },  // galar
+    { "セルクルタウン", "ボウルタウン", "ハッコウシティ", "カラフシティ", "チャンプルタウン", "フリッジタウン", "ベイクタウン", "ナッペ山" },  // paldea
+  },
+  {  // medallas
+    { "グレーバッジ", "ブルーバッジ", "オレンジバッジ", "レインボーバッジ", "ピンクバッジ", "ゴールドバッジ", "クリムゾンバッジ", "グリーンバッジ" },  // kanto
+    { "ウイングバッジ", "インセクトバッジ", "レギュラーバッジ", "ファントムバッジ", "ショックバッジ", "スチールバッジ", "アイスバッジ", "ライジングバッジ" },  // johto
+    { "ストーンバッジ", "ナックルバッジ", "ダイナモバッジ", "ヒートバッジ", "バランスバッジ", "フェザーバッジ", "マインドバッジ", "レインバッジ" },  // hoenn
+    { "コールバッジ", "フォレストバッジ", "コボルバッジ", "フェンバッジ", "レリックバッジ", "マインバッジ", "グレイシャバッジ", "ビーコンバッジ" },  // sinnoh
+    { "トライバッジ", "ベーシックバッジ", "ビートルバッジ", "ボルトバッジ", "クエイクバッジ", "ジェットバッジ", "アイシクルバッジ", "レジェンドバッジ" },  // unova
+    { "バグバッジ", "ウォールバッジ", "ファイトバッジ", "プラントバッジ", "ボルテージバッジ", "フェアリーバッジ", "サイキックバッジ", "アイスバーグバッジ" },  // kalos
+    { "ノーマルZ", "カクトウZ", "ミズZ", "ホノオZ", "クサZ", "デンキZ", "アクZ", "ジメンZ" },  // alola
+    { "くさバッジ", "みずバッジ", "ほのおバッジ", "かくとうバッジ", "フェアリーバッジ", "いわバッジ", "あくバッジ", "ドラゴンバッジ" },  // galar
+    { "むしバッジ", "くさバッジ", "でんきバッジ", "みずバッジ", "ノーマルバッジ", "ゴーストバッジ", "エスパーバッジ", "こおりバッジ" },  // paldea
+  },
+  {  // liga
+    { "カンナ", "シバ", "キクコ", "ワタル", "グリーン" },  // kanto
+    { "イツキ", "キョウ", "シバ", "カリン", "ワタル" },  // johto
+    { "カゲツ", "フヨウ", "プリム", "ゲンジ", "ダイゴ" },  // hoenn
+    { "リョウ", "キクノ", "オーバ", "ゴヨウ", "シロナ" },  // sinnoh
+    { "シキミ", "ギーマ", "カトレア", "レンブ", "アデク" },  // unova
+    { "パキラ", "ズミ", "ガンピ", "ドラセナ", "カルネ" },  // kalos
+    { "マーレイン", "ライチ", "アセロラ", "カヒリ", "ククイ博士" },  // alola
+    { "マリィ", "ホップ", "ビート", "オニオン", "ダンデ" },  // galar
+    { "チリ", "ポピー", "アオキ", "ハッサク", "オモダカ" },  // paldea
+  },
+};
+
+static const GymNames GYM_NAMES_KO = {
+  {  // lideres
+    { "웅", "이슬", "마티스", "민화", "독수", "초련", "강연", "비주기" },  // kanto
+    { "비상", "호일", "꼭두", "유빈", "사도", "규리", "류옹", "이향" },  // johto
+    { "원규", "철구", "암페어", "민지", "종길", "은송", "풍과 란", "윤진" },  // hoenn
+    { "강석", "유채", "자두", "맥시", "멜리사", "동관", "무청", "전진" },  // sinnoh
+    { "덴트", "알로에", "아티", "카밀레", "야콘", "풍란", "담죽", "아이리스" },  // unova
+    { "비올라", "자크로", "코르니", "후쿠지", "시트론", "마슈", "고지카", "우르프" },  // kalos
+    { "일리마", "할라", "수련", "키아웨", "마오", "마마네", "쿠치나시", "하푸" },  // alola
+    { nullptr, nullptr, "순무", nullptr, "포플러", "마쿠와", nullptr, nullptr },  // galar
+    { "단풍", "콜사", "모야모", nullptr, "청목", "라임", nullptr, "그루샤" },  // paldea
+  },
+  {  // ciudades
+    { "회색시티", "블루시티", "갈색시티", "무지개시티", "연분홍시티", "노랑시티", "홍련섬", "상록시티" },  // kanto
+    { "도라지시티", "고동마을", "금빛시티", "인주시티", "진청시티", "담청시티", "황토마을", "검은먹시티" },  // johto
+    { "금탄시티", "무로마을", "보라시티", "용암마을", "등화시티", nullptr, nullptr, "루네시티" },  // hoenn
+    { "무쇠시티", "영원시티", "장막시티", "들판시티", "연고시티", "운하시티", "선단시티", "물가시티" },  // sinnoh
+    { "산요시티", "칠보시티", "구름시티", "뇌문시티", nullptr, nullptr, "설화시티", "쌍룡시티" },  // unova
+    { nullptr, nullptr, nullptr, nullptr, "미르시티", nullptr, nullptr, nullptr },  // kalos
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "말리에시티", nullptr },  // alola
+    { nullptr, nullptr, "엔진시티", nullptr, nullptr, nullptr, nullptr, "너클시티" },  // galar
+    { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },  // paldea
+  },
+  {  // medallas
+    { "회색배지", "블루배지", "오렌지배지", "무지개배지", "핑크배지", "골드배지", "진홍색배지", "그린배지" },  // kanto
+    { "윙배지", "인섹트배지", "레귤러배지", "팬텀배지", "쇼크배지", "스틸배지", "아이스배지", "라이징배지" },  // johto
+    { "스톤배지", "너클배지", "다이나모배지", "히트배지", "밸런스배지", "깃털배지", "마인드배지", "레인배지" },  // hoenn
+    { "콜배지", "포리스트배지", "코블배지", "펜배지", "레릭배지", "마인배지", "글레이셔배지", "비컨배지" },  // sinnoh
+    { "트라이배지", "베이직배지", "비틀배지", "볼트배지", "퀘이크배지", "제트배지", "아이시클배지", "레전드배지" },  // unova
+    { "버그배지", "월배지", "파이트배지", "플랜트배지", "볼티지배지", "페어리배지", "사이킥배지", "아이스버그배지" },  // kalos
+    { "노말Z", "격투Z", "물Z", "불꽃Z", "풀Z", "전기Z", "악Z", "땅Z" },  // alola
+    { "풀배지", "물배지", "불꽃배지", "격투배지", "페어리배지", "바위배지", "악배지", "드래곤배지" },  // galar
+    { "벌레배지", "풀배지", "전기배지", "물배지", "노말배지", "고스트배지", "에스퍼배지", "얼음배지" },  // paldea
+  },
+  {  // liga
+    { "칸나", "시바", "국화", "목호", "그린" },  // kanto
+    { "일목", "독수", "시바", "카렌", "목호" },  // johto
+    { "혁진", "회연", "미혜", "권수", "성호" },  // hoenn
+    { "충호", "들국화", "대엽", "오엽", "난천" },  // sinnoh
+    { "망초", "블래리", "카틀레야", "연무", "노간주" },  // unova
+    { "파키라", "즈미", "간피", "드라세나", "카르네" },  // kalos
+    { "마레인", "라이치", "아세로라", "카힐리", "쿠쿠이 박사" },  // alola
+    { "마리", "호브", "비트", "어니언", "단델" },  // galar
+    { "칠리", "뽀삐", "청목", "팔자", "테사" },  // paldea
+  },
+};
+
+// los del idioma de la placa (nullptr: todos en ingles)
+static inline const GymNames *gymNames() {
+  switch (gLang) {
+    case LANG_ZH: return &GYM_NAMES_ZH;
+    case LANG_ES: return &GYM_NAMES_ES;
+    case LANG_FR: return &GYM_NAMES_FR;
+    case LANG_DE: return &GYM_NAMES_DE;
+    case LANG_IT: return &GYM_NAMES_IT;
+    case LANG_JA: return &GYM_NAMES_JA;
+    case LANG_KO: return &GYM_NAMES_KO;
+    default: return nullptr;
+  }
+}
+
+// nombres en el idioma de la placa; el que no tiene, en ingles
+static inline const char *gymLeaderName(uint8_t r, uint8_t g) {
+  const GymNames *n = gymNames();
+  return n && n->leader[r][g] ? n->leader[r][g] : GYMS[r][g].leader.en;
+}
+static inline const char *gymCityName(uint8_t r, uint8_t g) {
+  const GymNames *n = gymNames();
+  return n && n->city[r][g] ? n->city[r][g] : GYMS[r][g].cityEn;
+}
+static inline const char *gymBadgeName(uint8_t r, uint8_t g) {
+  const GymNames *n = gymNames();
+  return n && n->badge[r][g] ? n->badge[r][g] : GYMS[r][g].badgeEn;
+}
+// m: 0..3 alto mando, 4 campeon
+static inline const char *leagueName(uint8_t r, uint8_t m) {
+  const GymNames *n = gymNames();
+  return n && n->league[r][m] ? n->league[r][m] : LEAGUE[r][m].en;
+}

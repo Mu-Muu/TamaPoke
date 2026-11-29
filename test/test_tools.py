@@ -17,6 +17,30 @@ TOOLS = os.path.join(ROOT, 'tools')
 sys.path.insert(0, TOOLS)
 
 
+def nombres_gyms():
+    """Los nombres de gyms.h por idioma: {'EN': {'leader', 'city', 'badge', 'league'}, 'ZH': ...},
+    cada uno el literal tal cual (con comillas), o None si en ese idioma sale el ingles."""
+    import test_i18n_formats as fmt
+    with open(os.path.join(ROOT, 'gyms.h'), encoding='utf-8') as fh:
+        gh = fh.read()
+    cad = r'"(?:[^"\\]|\\.)*"'
+    personas = re.findall(r'\{ (' + cad + r'), (?:TY_\w+|0xFF),', gh)  # los 72 lideres y los 45 de la liga
+    ciudades = re.findall(r'\}, (' + cad + '), (' + cad + r') \},', gh)
+    assert len(personas) == 72 + 45 and len(ciudades) == 72, 'gyms.h sin 72 gimnasios y 45 de liga'
+    en = {'leader': personas[:72], 'city': [c for c, _ in ciudades], 'badge': [b for _, b in ciudades],
+          'league': personas[72:]}
+    out = {'EN': en}
+    for lang in fmt.LANGS[1:]:
+        m = re.search(r'\bGYM_NAMES_' + lang + r'\b[^{]*\{(.*?)\n\};', gh, re.S)
+        if not m:  # sin tabla: todo en ingles
+            out[lang] = {k: [None] * len(v) for k, v in en.items()}
+            continue
+        todos = [None if t == 'nullptr' else t for t in fmt.ENTRY_RE.findall(m.group(1)) if not t.startswith('//')]
+        assert len(todos) == 3 * 72 + 45, f'GYM_NAMES_{lang} tiene {len(todos)} nombres'
+        out[lang] = {'leader': todos[:72], 'city': todos[72:144], 'badge': todos[144:216], 'league': todos[216:]}
+    return out
+
+
 @unittest.skipUnless(shutil.which('ffmpeg'), 'sin ffmpeg')
 class TestVoice(unittest.TestCase):
     """tools/voice.py deja las grabaciones en el unico formato que la placa toca (voice.h)."""
@@ -201,14 +225,26 @@ class TestDexData(unittest.TestCase):
                 self.assertTrue(0 < v <= 255, f'stat fuera de rango en {self.byNum[num][2]}: {v}')
 
     def test_los_nombres_traducidos_cuadran_con_su_fuente(self):
-        # Solo hay nombres chinos: van en UTF-8 con una fuente U8g2, asi que el
-        # limite util son CARACTERES, no bytes (cada hanzi ocupa 3).
+        # zh, ja y ko van en UTF-8 con una fuente U8g2, asi que el limite util son
+        # CARACTERES, no bytes (cada hanzi, kana o hangul ocupa 3). es, fr, de e it
+        # van con la fuente GFX como los ingleses: ASCII en mayusculas, y solo si
+        # no son como el ingles (los iguales caen al de DEX_TBL).
         for num, langs in self.NAMES.items():
             self.assertIn(num, self.byNum, f'nombre traducido de una especie inexistente: {num}')
             for lang, name in langs.items():
-                self.assertEqual(lang, 'zh', f'idioma inesperado: {lang}')
+                self.assertIn(lang, ('zh', 'es', 'fr', 'de', 'it', 'ja', 'ko'), f'idioma inesperado: {lang}')
                 self.assertTrue(name, f'{num} {lang} vacio')
-                self.assertLessEqual(len(name), 8, f'{num} {lang} no cabe en pantalla: {name}')
+                if lang in ('zh', 'ja', 'ko'):
+                    self.assertLessEqual(len(name), 8, f'{num} {lang} no cabe en pantalla: {name}')
+                    self.assertFalse(name.isascii(), f'{num} {lang} sin caracteres propios: {name}')
+                    continue
+                self.assertTrue(name.isascii(), f'{num} {lang} no es ASCII: {name}')
+                self.assertEqual(name, name.upper(), f'{num} {lang} lleva minusculas: {name}')
+                self.assertLessEqual(len(name), 12, f'{num} {lang} no cabe en pantalla: {name}')
+                self.assertNotEqual(name, self.byNum[num][2], f'{num} {lang} es como el ingles: sobra')
+        # los japoneses y coreanos estan todos; frances y aleman casi
+        for lang, minimo in (('zh', 1025), ('ja', 1025), ('ko', 1025), ('fr', 800), ('de', 800)):
+            self.assertGreaterEqual(sum(lang in v for v in self.NAMES.values()), minimo, lang)
 
 
 class TestGeneratedFiles(unittest.TestCase):
@@ -248,6 +284,40 @@ class TestGeneratedFiles(unittest.TestCase):
             formas = sum(linea.lstrip().startswith('{') for linea in tabla.group(1).splitlines())
             entradas = sum(linea.lstrip().startswith(b'{ dex:') for linea in generado.splitlines())
             self.assertEqual(entradas, formas, f'{archivo} debe incluir una entrada por forma de MEGA_FORMS')
+
+    def test_gen_gyms_reproduce_gyms_h(self):
+        with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+            os.mkdir(os.path.join(tmp, 'tools'))
+            for f in ('gen_gyms.py', 'gyms_data.json'):
+                shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
+            r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'gen_gyms.py')],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, f'gen_gyms.py fallo:\n{r.stderr}')
+            with open(os.path.join(tmp, 'gyms.h'), 'rb') as a, open(os.path.join(ROOT, 'gyms.h'), 'rb') as b:
+                self.assertEqual(a.read(), b.read(), 'gyms.h no coincide con lo que genera tools/gen_gyms.py '
+                                 '(vuelve a generarlo en vez de editarlo a mano)')
+
+    def test_los_nombres_de_gyms_van_como_los_pinta_su_fuente(self):
+        # latino: la 5x7 (CP437, un byte por letra, acentos en octal); chino, japones y
+        # coreano: U8g2 en UTF-8
+        import test_i18n_formats as fmt
+        for lang, partes in nombres_gyms().items():
+            for parte, lits in partes.items():
+                for lit in lits:
+                    if lit is None:
+                        continue
+                    data = fmt.literal_bytes(lit)
+                    with self.subTest(idioma=lang, parte=parte, nombre=lit):
+                        if lang in fmt.CJK:
+                            try:
+                                data.decode('utf-8')
+                            except UnicodeDecodeError as e:
+                                self.fail(f'{lang} {lit}: no es UTF-8 ({e})')
+                        else:
+                            self.assertTrue(lit.isascii(), f'{lang} {lit}: los acentos van en octal (CP437)')
+                            self.assertFalse(fmt.utf8_multibyte(data), f'{lang} {lit}: parece UTF-8')
+                            self.assertTrue(all(b <= 0xA5 for b in data),  # 0x80-0xA5: las letras con acento
+                                            f'{lang} {lit}: lleva bytes que no son letras de CP437')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
         for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts'):
@@ -300,7 +370,7 @@ class TestSketchSanity(unittest.TestCase):
 
 
 class TestChinoEnLaFuente(unittest.TestCase):
-    """Todo el chino que se pinta esta en la fuente recortada (zhfont.h).
+    """Todo el chino, japones y coreano que se pinta esta en la fuente recortada (zhfont.h).
 
     Arduino_GFX no dibuja nada si falta el glifo (ni avanza el cursor), asi que
     un caracter que no este en la fuente desapareceria sin avisar. La fuente
@@ -318,6 +388,8 @@ class TestChinoEnLaFuente(unittest.TestCase):
         faltan = ''.join(sorted(usados - en_fuente))
         self.assertFalse(faltan, f'faltan en la fuente (python3 tools/make_zh_font.py <bdf>): {faltan}')
         self.assertIn('椪', en_fuente)  # el de Ogerpon, que GB2312 no tenia
+        for c in 'ピカチュウ피카츄♀':  # kana, hangul y el de Nidoran
+            self.assertIn(c, en_fuente)
 
     def test_el_codificador_de_fuentes_lee_lo_que_escribe(self):
         import make_zh_font as m
@@ -396,22 +468,25 @@ class TestBuffersDeTexto(unittest.TestCase):
         cuerpo = re.search(r'enum\s+StrId[^{]*\{(.*?)\}', leer('i18n.h'), re.S).group(1)
         ids = re.findall(r'\b(S_[A-Z0-9_]+)\b', cuerpo)
         filas = fmt.extract_table(leer('i18n.cpp'), 'STRINGS', len(cls.LANGS))
-        cls.LIT = {sid: [fila[k] for fila in filas] for k, sid in enumerate(ids)}
+        # nullptr (sin traducir) es el ingles, que es lo que pinta T()
+        en = filas[cls.LANGS.index('EN')]
+        cls.LIT = {sid: [fila[k] if fila[k] is not None else en[k] for fila in filas]
+                   for k, sid in enumerate(ids)}
         cls.ino = {f: leer(f).splitlines() for f in sorted(os.listdir(ROOT)) if f.endswith('.ino')}
         cls.APODO = int(re.search(r'char\s+nick\[(\d+)\]', leer('pet.h')).group(1)) - 1
         cls.DUENO = int(re.search(r'sizeof\(OWNER_NAME\)\s*<=\s*(\d+)', leer('config.h')).group(1)) - 1
-        # gyms.h: nombres de lideres (y de la liga) y de medallas, en ingles y en chino;
-        # en los demas idiomas sale el ingles (gtx)
-        gh = leer('gyms.h')
-        cad = r'"((?:[^"\\]|\\.)*)"'
-        personas = re.findall(r'\{ ' + cad + ', ' + cad + r', (?:TY_\w+|0xFF),', gh)
-        medallas = re.findall(r'\}, ' + cad + ', ' + cad + ', ' + cad + ', ' + cad + r' \},', gh)
-        assert personas and medallas, 'gyms.h sin lideres o sin medallas'
+        # gyms.h: nombres de lideres (y de la liga) y de medallas en cada idioma; el que
+        # falta sale en ingles (gymLeaderName...)
+        gym = nombres_gyms()
+
+        def mas_largo(lang, *partes):
+            return max(len(fmt.literal_bytes(loc or en)) for p in partes
+                       for loc, en in zip(gym[lang][p], gym['EN'][p]))
+
         cls.GYM = {}
         for lang in cls.LANGS:
-            k = 1 if lang == 'ZH' else 0
-            cls.GYM[('lider', lang)] = max(len(p[k].encode('utf-8')) for p in personas)
-            cls.GYM[('medalla_gym', lang)] = max(len(m[2 + k].encode('utf-8')) for m in medallas)
+            cls.GYM[('lider', lang)] = mas_largo(lang, 'leader', 'league')
+            cls.GYM[('medalla_gym', lang)] = mas_largo(lang, 'badge')
         cuerpo_items = re.search(r'StrId\s+ITEM_NAME\[\w+\]\s*=\s*\{(.*?)\}', leer('TamaPoke.ino'), re.S).group(1)
         cls.ITEMS = re.findall(r'\b(S_[A-Z0-9_]+)\b', cuerpo_items)
         base = max(len(row[2].encode()) for row in DEX)

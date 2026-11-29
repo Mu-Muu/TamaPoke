@@ -1,17 +1,24 @@
 #pragma once
 #include <Arduino.h>
 
-// Idiomas soportados: ingles y chino. El ingles usa la fuente 5x7 de Arduino_GFX
-// (tabla CP437, un byte por caracter: la UI centra con strlen(t)*6, asi que nada
-// de UTF-8 ahi). El chino va en UTF-8 con una fuente U8g2.
-enum Lang : uint8_t { LANG_EN = 0, LANG_ZH, LANG_COUNT };
+// Idiomas soportados. Los latinos usan la fuente 5x7 de Arduino_GFX, una tabla
+// CP437 completa (256 glifos), asi que SI hay acentos, dieresis y enes: van como
+// byte suelto en octal (\240 a, \244 n~, \202 e, \204 a"...), nunca en UTF-8,
+// porque la UI centra con strlen(t)*6 y un caracter de dos bytes descuadraria.
+// No estan en CP437: las mayusculas acentuadas salvo E (\220), ni a~/o~ del portugues.
+// Chino, japones y coreano van en UTF-8 con una fuente U8g2 (zhfont.h).
+// EN = 0 y ZH = 1 no se mueven: es lo que ya hay guardado en la NVS ("lang2").
+enum Lang : uint8_t { LANG_EN = 0, LANG_ZH = 1, LANG_ES, LANG_FR, LANG_DE, LANG_IT,
+                      LANG_PT, LANG_JA, LANG_KO, LANG_COUNT };
 // idiomas que necesitan una fuente U8g2 y texto UTF-8 en vez de la tabla CP437
-#define LANG_IS_CJK(l) ((l) == LANG_ZH)
+#define LANG_IS_CJK(l) ((l) == LANG_ZH || (l) == LANG_JA || (l) == LANG_KO)
 // idioma por defecto (placa nueva o NVS borrada): ingles. El instalador web lo
 // usa gente de fuera; una placa que ya eligio idioma lo tiene en la NVS ("lang2").
 #define LANG_DEFAULT LANG_EN
 
 extern Lang gLang;  // idioma activo (definido en i18n.cpp)
+// fechas cortas: los europeos ponen el dia delante (3/12 = 3 de diciembre); EN, ZH, JA y KO el mes
+static inline bool langDayFirst() { return gLang >= LANG_ES && gLang <= LANG_PT; }
 
 // IDs de cadena. El orden debe coincidir con la tabla STRINGS de i18n.cpp.
 enum StrId : uint16_t {  // mas de 256 textos
@@ -215,7 +222,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   STR_COUNT
 };
 
-const char *T(StrId id);       // texto en el idioma activo
+const char *T(StrId id);       // texto en el idioma activo (o el ingles si no esta traducido)
 const char *medalName(int i);  // banner de medalla (MED_COUNT)
 const char *medalLabel(int i); // etiqueta corta de medalla
 const char *medalDesc(int i);  // descripcion larga de medalla

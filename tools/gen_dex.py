@@ -11,6 +11,9 @@ from dex_data import DEX, TYPE_ACCENTS, CLASSIC, RARE, LEGENDARY, BRANCHES, SIN_
 from dex_stats import BASE_STATS
 from dex_names import LOCAL_NAMES
 
+# idiomas con tabla de nombres propia, en el orden de Lang (i18n.h)
+NAME_LANGS = ('zh', 'es', 'fr', 'de', 'it', 'ja', 'ko')
+
 
 def rgb565(hexcol):
     r, g, b = int(hexcol[1:3], 16), int(hexcol[3:5], 16), int(hexcol[5:7], 16)
@@ -73,11 +76,12 @@ def main():
         out.append(f'  {{ "{display}", {evo}, {lvl}, {rar}, 0x{acc:04X}, {hp}, {atk}, {df}, {spe}, {bio} }},  // {num} {typ}\n')
     out.append("};\n\n")
 
-    # El ingles es el de DEX_TBL; el chino va aparte, en UTF-8.
+    # El ingles es el de DEX_TBL (y el del portugues); los demas van aparte.
     out.append(
-        "// Nombres oficiales en chino simplificado, en UTF-8 (se pintan con la\n"
-        "// fuente U8g2). nullptr = sin nombre propio.\n")
-    for lg in ('zh',):
+        "// Nombres oficiales por idioma: zh, ja y ko en UTF-8 (se pintan con la\n"
+        "// fuente U8g2), es, fr, de e it en mayusculas ASCII como DEX_TBL.\n"
+        "// nullptr = sin nombre propio (o igual que el ingles): sale el de DEX_TBL.\n")
+    for lg in NAME_LANGS:
         out.append(f"static const char *const DEX_NAME_{lg.upper()}[DEX_COUNT + 1] = {{\n")
         fila = []
         for num in range(0, len(DEX) + 1):
@@ -94,7 +98,12 @@ def main():
         "// idioma no tiene nombre propio para ella).\n"
         "static inline const char *dexName(int16_t dex) {\n"
         "  if (dex < 1 || dex > DEX_COUNT) return DEX_TBL[0].name;\n"
-        "  const char *n = (gLang == LANG_ZH) ? DEX_NAME_ZH[dex] : nullptr;\n"
+        "  const char *const *t = nullptr;\n"
+        "  switch (gLang) {\n"
+        + "".join(f"    case LANG_{lg.upper()}: t = DEX_NAME_{lg.upper()}; break;\n" for lg in NAME_LANGS) +
+        "    default: break;  // ingles y portugues: el de DEX_TBL\n"
+        "  }\n"
+        "  const char *n = t ? t[dex] : nullptr;\n"
         "  return n ? n : DEX_TBL[dex].name;\n"
         "}\n\n")
 

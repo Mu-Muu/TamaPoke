@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Fuente china recortada para el firmware (formato de fuente U8g2).
+"""Fuente CJK recortada para el firmware (formato de fuente U8g2).
 
 Las u8g2_font_wqy*_t_gb2312 traen GB2312 entero (~7500 glifos por tamaño) y aun
 asi les falta algun caracter de los nombres oficiales (椪, de Ogerpon). Este
 script saca de las WenQuanYi bitmap (las mismas BDF de las que U8g2 genera las
-wqy: wenquanyi_12pt -> 16 px, wenquanyi_9pt -> 12 px) solo los caracteres que
-se pintan: los textos chinos de i18n.cpp y los nombres de dex_names.py, mas el
-ASCII. Escribe zhfont.h (u8g2_font_tp_zh16 y u8g2_font_tp_zh12) y
-tools/zh_font_chars.txt (lo que lleva, para el test).
+wqy: wenquanyi_12pt -> 16 px, wenquanyi_9pt -> 12 px; traen tambien kana y
+hangul) solo los caracteres que se pintan: los textos chinos, japoneses y
+coreanos de i18n.cpp y sus nombres de dex_names.py, mas el ASCII. Escribe
+zhfont.h (u8g2_font_tp_zh16 y u8g2_font_tp_zh12) y tools/zh_font_chars.txt
+(lo que lleva, para el test).
 
     python3 tools/make_zh_font.py <dir con wenquanyi_9pt.bdf y wenquanyi_12pt.bdf>
 
@@ -26,7 +27,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-FONTS = [('u8g2_font_tp_zh16', 'wenquanyi_12pt.bdf'), ('u8g2_font_tp_zh12', 'wenquanyi_9pt.bdf')]
+# fuente, BDF e idiomas que la usan: la BDF de 9pt no trae hangul, asi que el
+# coreano solo se pinta con la de 16 px (setSize() en text.ino)
+FONTS = [('u8g2_font_tp_zh16', 'wenquanyi_12pt.bdf', ('ZH', 'JA', 'KO')),
+         ('u8g2_font_tp_zh12', 'wenquanyi_9pt.bdf', ('ZH', 'JA'))]
 
 
 # ---------------------------------------------------------------- BDF
@@ -315,21 +319,27 @@ def decode_font(font, code):
 
 
 # ---------------------------------------------------------------- caracteres usados
-def used_chars():
+def used_chars(langs=('ZH', 'JA', 'KO')):
+    """Caracteres no ASCII que pintan esos idiomas (por defecto, los tres CJK)."""
     import test_i18n_formats as fmt
     from dex_names import LOCAL_NAMES
 
     with open(os.path.join(ROOT, 'i18n.cpp'), encoding='utf-8') as fh:
         src = fh.read()
-    zh = fmt.LANGS.index('ZH')
     textos = []
     for tabla in ('STRINGS', 'MED_NAME', 'MED_LBL', 'MED_DSC'):
-        textos += [lit[1:-1] for lit in fmt.extract_table(src, tabla, len(fmt.LANGS))[zh]]
-    textos += [n['zh'] for n in LOCAL_NAMES.values() if 'zh' in n]
+        filas = fmt.extract_table(src, tabla, len(fmt.LANGS))
+        for lang in langs:  # nullptr: sale el ingles, que es ASCII
+            textos += [lit[1:-1] for lit in filas[fmt.LANGS.index(lang)] if lit]
+    textos += [n[lg.lower()] for n in LOCAL_NAMES.values() for lg in langs if lg.lower() in n]
     gyms = os.path.join(ROOT, 'gyms.h')  # lideres, ciudades y medallas (tools/gen_gyms.py)
     if os.path.exists(gyms):
         with open(gyms, encoding='utf-8') as fh:
-            textos += re.findall(r'"((?:[^"\\]|\\.)*)"', fh.read())
+            src = fh.read()
+        for lang in langs:  # una tabla por idioma (GYM_NAMES_ZH...); sin ella, todo en ingles
+            m = re.search(r'\bGYM_NAMES_' + lang + r'\b[^{]*\{(.*?)\n\};', src, re.S)
+            if m:
+                textos += re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))
     return sorted({ord(c) for t in textos for c in t if ord(c) > 126})
 
 
@@ -338,11 +348,12 @@ def main():
         sys.exit(__doc__)
     bdf_dir = sys.argv[1]
     usados = used_chars()
-    codes = list(range(32, 127)) + usados
     salida = ['#pragma once', '#include <stdint.h>', '',
               '// GENERADO por tools/make_zh_font.py desde las WenQuanYi bitmap de U8g2 - no editar.',
-              f'// {len(usados)} caracteres no ASCII (lista en tools/zh_font_chars.txt) + ASCII 32-126.', '']
-    for nombre, bdf in FONTS:
+              f'// {len(usados)} caracteres no ASCII (lista en tools/zh_font_chars.txt) + ASCII 32-126.',
+              '// La de 12 px no lleva hangul (su BDF no lo tiene): el coreano solo usa la de 16.', '']
+    for nombre, bdf, langs in FONTS:
+        codes = list(range(32, 127)) + used_chars(langs)
         todos = parse_bdf(os.path.join(bdf_dir, bdf))
         faltan = [chr(c) for c in codes if c not in todos]
         if faltan:
