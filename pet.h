@@ -72,12 +72,21 @@ enum : uint8_t {
   ITEM_MEGA_SHARD,  // SHARDS_PER_STONE hacen una piedra megaevolucion (solas)
   ITEM_EGG_WATER, ITEM_EGG_FOSSIL,
   ITEM_POTION_END,  // pocion de resistencia: no se vende (ocio y hierba); al final por la mochila guardada
+  ITEM_MINT,        // menta (issue #19): otro caracter al azar. Se vende; al final por la mochila guardada
   ITEM_COUNT
 };
-#define SHOP_ITEMS (ITEM_MEGA_STONE + 1)  // los que se venden (los primeros)
+// lo que se vende, en el orden de la tienda y de la pagina de la mochila (la menta, abajo sola)
+static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
+                                     ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
+                                     ITEM_MEGA_STONE, ITEM_MINT };
+#define SHOP_COUNT ((int)(sizeof(SHOP_LIST) / sizeof(SHOP_LIST[0])))
 #define FUN_ITEM0 ITEM_FRUIT_STA          // los del ocio: la pagina "cosecha" de la mochila
-#define FUN_ITEMS (ITEM_COUNT - FUN_ITEM0)
-static const uint16_t ITEM_PRICE[ITEM_COUNT] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150 };  // 0: no se vende
+#define FUN_ITEMS (ITEM_POTION_END + 1 - FUN_ITEM0)  // la menta no: va con lo de la tienda
+// un precio por objeto (0: no se vende); los que no son 0, los de SHOP_LIST
+static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150,  // los de la tienda
+                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0,            // del ocio y la hierba
+                                       50 };                                   // la menta
+static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
 // premios escondidos en la hierba de la principal: uno al dia (poco), uno a la semana (de lunes
 // a domingo, algo mejor) y uno al mes (bueno). Sale el de mas valor que quede; no dan puntos
 enum : uint8_t { GRASS_NONE = 0, GRASS_DAY, GRASS_WEEK, GRASS_MONTH };
@@ -149,7 +158,7 @@ static inline uint8_t ptWeekday(uint32_t day) { return (uint8_t)((day + 3) % 7);
 #define STEP_BONUS_PTS 10
 // el tiempo de fuera que siente el compañero (lo pone el sketch con el real)
 enum : uint8_t { PW_NONE = 0, PW_RAIN, PW_SNOW, PW_SUN };
-// caracter del individuo (se sortea al nacer): una necesidad le baja un poco
+// caracter del individuo (se sortea al nacer; una menta lo cambia): una necesidad le baja un poco
 // mas rapido y su cuidado favorito rinde mas. NAT_EASY no tiene manias.
 enum : uint8_t { NAT_EASY = 0, NAT_GLUTTON, NAT_PLAYFUL, NAT_TIDY, NAT_LAZY, NAT_COUNT };
 // complementos (del jugador: se compran una vez y se los pone el compañero que haya)
@@ -346,6 +355,7 @@ public:
   void giveMedicine();  // cura la enfermedad con una de la mochila (sana: no gasta)
   bool buy(uint8_t item);      // paga y lo mete en la mochila
   bool usePotion(uint8_t item);  // ITEM_POTION_STR / _SPD / _END: +POTION_GAIN
+  bool useMint();                // otro caracter al azar, nunca el mismo (dormido tambien vale)
   bool hatchEgg(uint8_t kind);   // sin compañero: abre un huevo de la mochila
   bool hatchRegionEgg();         // sin compañero: abre un huevo de region (el de la region mas baja)
   // pocion de evolucion: si aun le falta tiempo para evolucionar, ya puede. No

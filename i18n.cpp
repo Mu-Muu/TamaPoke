@@ -164,6 +164,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%uh %umin to Lv.%u",
     "Set up WI-FI first",
     "Register 10 Pokemon of",
+    "MINT",
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -364,6 +365,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u小时%u分钟后 Lv.%u",
     "先设置 Wi-Fi",
     "登记上一地区的 10 只宝可梦",
+    "薄荷",
   },
 };
 

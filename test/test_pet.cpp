@@ -1064,6 +1064,47 @@ TEST(shop, los_precios_son_los_acordados) {
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_COMMON], (uint16_t)10);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_RARE], (uint16_t)30);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)100);
+  CHECK_EQ(ITEM_PRICE[ITEM_POTION_EVO], (uint16_t)100);
+  CHECK_EQ(ITEM_PRICE[ITEM_MINT], (uint16_t)50);
+}
+
+// la tienda vende lo de SHOP_LIST (10 de siempre y la menta), y solo eso tiene precio
+TEST(shop, solo_lo_de_la_lista_tiene_precio) {
+  CHECK_EQ(SHOP_COUNT, 11);
+  CHECK_EQ((int)SHOP_LIST[SHOP_COUNT - 1], (int)ITEM_MINT);
+  for (int i = 0; i < ITEM_COUNT; i++) {
+    bool enLista = false;
+    for (int k = 0; k < SHOP_COUNT; k++) enLista |= SHOP_LIST[k] == i;
+    CHECK_MSG(enLista == (ITEM_PRICE[i] > 0), std::to_string(i));
+  }
+  Pet p;
+  makePet(p, 4);
+  p.points = 1000;
+  CHECK_MSG(!p.buy(ITEM_FISH), "lo del ocio no se vende");
+  CHECK_MSG(!p.buy(ITEM_POTION_END), "la pocion de resistencia tampoco");
+  CHECK(!p.buy(ITEM_COUNT));
+  CHECK_EQ(p.points, (int32_t)1000);
+}
+
+TEST(shop, la_menta_cuesta_50) {
+  Pet p;
+  makePet(p, 4);
+  p.points = 49;
+  CHECK_MSG(!p.buy(ITEM_MINT), "con 49 no llega");
+  CHECK_EQ(p.points, (int32_t)49);
+  CHECK_EQ(p.bag[ITEM_MINT], (uint16_t)0);
+  p.points = 50;
+  CHECK(p.buy(ITEM_MINT));
+  CHECK_EQ(p.points, (int32_t)0);
+  CHECK_EQ(p.bag[ITEM_MINT], (uint16_t)1);
+}
+
+// la pagina de la cosecha sigue con sus 10 (frutas .. pocion de resistencia): la menta no
+TEST(shop, la_menta_no_esta_en_la_cosecha) {
+  CHECK_EQ(FUN_ITEMS, 10);
+  CHECK_EQ((int)(FUN_ITEM0 + FUN_ITEMS - 1), (int)ITEM_POTION_END);
+  CHECK(ITEM_MINT >= FUN_ITEM0 + FUN_ITEMS);
+  CHECK_EQ((int)ITEM_MINT, (int)ITEM_COUNT - 1);  // al final: la mochila guardada sigue cuadrando
 }
 
 TEST(shop, puntos_y_mochila_se_guardan) {
@@ -1136,6 +1177,110 @@ TEST(farm, sin_compañero_se_saca_uno_de_la_granja) {
   CHECK(!p.isEgg());
   CHECK_EQ(p.speciesId, (int16_t)25);
   CHECK(p.fromFarm);
+}
+
+// ---------------------------------------------------------------- menta (issue #19)
+TEST(mint, cambia_el_caracter_y_se_gasta) {
+  Pet p;
+  makePet(p, 4);
+  p.nature = NAT_TIDY;
+  p.bag[ITEM_MINT] = 1;
+  CHECK(p.useMint());
+  CHECK(p.nature != NAT_TIDY);
+  CHECK(p.nature < NAT_COUNT);
+  CHECK_EQ(p.bag[ITEM_MINT], (uint16_t)0);
+  uint8_t ahora = p.nature;
+  CHECK_MSG(!p.useMint(), "sin menta no hace nada");
+  CHECK_EQ(p.nature, ahora);
+}
+
+TEST(mint, nunca_el_mismo_y_salen_todos_los_demas) {
+  Pet p;
+  makePet(p, 4);
+  for (uint8_t de = 0; de < NAT_COUNT; de++) {
+    std::set<uint8_t> vistos;
+    for (int k = 0; k < 200; k++) {
+      p.nature = de;
+      p.bag[ITEM_MINT] = 1;
+      CHECK(p.useMint());
+      CHECK_MSG(p.nature != de && p.nature < NAT_COUNT, std::to_string(de) + " -> " + std::to_string(p.nature));
+      vistos.insert(p.nature);
+    }
+    CHECK_EQ((int)vistos.size(), (int)NAT_COUNT - 1);
+  }
+  p.nature = 7;  // fuera de rango (no deberia pasar): sale uno valido
+  p.bag[ITEM_MINT] = 1;
+  CHECK(p.useMint());
+  CHECK(p.nature < NAT_COUNT);
+}
+
+TEST(mint, dormido_tambien_vale) {  // no es comida
+  Pet p;
+  makePet(p, 4);
+  p.toggleLight();
+  CHECK(p.sleeping);
+  p.bag[ITEM_MINT] = 1;
+  CHECK(p.useMint());
+  CHECK_EQ(p.bag[ITEM_MINT], (uint16_t)0);
+}
+
+TEST(mint, con_huevo_sin_compañero_o_en_la_despedida_no_se_gasta) {
+  mockNvsReset();
+  Pet p;
+  p.begin();  // el huevo del principio
+  CHECK(p.isEgg());
+  p.bag[ITEM_MINT] = 1;
+  CHECK(!p.useMint());
+  CHECK_EQ(p.bag[ITEM_MINT], (uint16_t)1);
+  Pet h;
+  dejarHueco(h);
+  CHECK(h.vacant);
+  h.bag[ITEM_MINT] = 1;
+  uint8_t antes = h.nature;
+  CHECK(!h.useMint());
+  CHECK_EQ(h.bag[ITEM_MINT], (uint16_t)1);
+  CHECK_EQ(h.nature, antes);
+  Pet c;
+  makePet(c, 4);
+  c.startCollect();
+  CHECK(c.ceremony != CER_NONE);
+  c.bag[ITEM_MINT] = 1;
+  CHECK(!c.useMint());
+  CHECK_EQ(c.bag[ITEM_MINT], (uint16_t)1);
+  CHECK_EQ(c.nature, (uint8_t)NAT_EASY);
+}
+
+TEST(mint, la_menta_y_el_caracter_nuevo_se_guardan) {
+  Pet p;
+  makePet(p, 4);
+  p.points = 120;
+  CHECK(p.buy(ITEM_MINT));
+  CHECK(p.buy(ITEM_MINT));
+  CHECK(p.useMint());
+  Pet b;
+  b.begin();  // mismo "NVS": simula un reinicio
+  CHECK_EQ(b.bag[ITEM_MINT], (uint16_t)1);
+  CHECK_EQ(b.points, (int32_t)20);
+  CHECK_EQ(b.nature, p.nature);
+  CHECK(b.nature != NAT_EASY);
+}
+
+// una mochila guardada antes de la menta (20 objetos) se sigue leyendo: lo que falta, a 0
+TEST(mint, una_mochila_vieja_mas_corta_se_lee) {
+  Pet p;
+  makePet(p, 4);
+  uint16_t vieja[ITEM_MINT] = {};
+  vieja[ITEM_CANDY] = 3;
+  vieja[ITEM_POTION_END] = 2;
+  Preferences pr;
+  pr.begin("tamapoke", false);
+  pr.putBytes("bag", vieja, sizeof(vieja));
+  pr.end();
+  Pet b;
+  b.begin();
+  CHECK_EQ(b.bag[ITEM_CANDY], (uint16_t)3);
+  CHECK_EQ(b.bag[ITEM_POTION_END], (uint16_t)2);
+  CHECK_EQ(b.bag[ITEM_MINT], (uint16_t)0);
 }
 
 TEST(farm, con_un_huevo_no_se_saca_de_la_granja) {

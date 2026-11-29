@@ -191,7 +191,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "h", t: t("Natures", "性格") },
-      { k: "p", t: t("Each pet hatches with a nature: easygoing, glutton, playful, tidy or lazy. One need drops a little faster, and its favourite care gives more (a glutton gets +30 from a berry, a playful one +30 from play, a tidy one enjoys its bath).", "每只宝可梦孵出来都有一种性格：乖巧、贪吃、爱玩、爱干净、懒洋洋。某一项需求会掉得稍快，它喜欢的那种照顾效果也更好（贪吃的吃树果 +30，爱玩的玩耍 +30，爱干净的洗澡会开心）。") },
+      { k: "p", t: t("Each pet hatches with a nature: easygoing, glutton, playful, tidy or lazy. One need drops a little faster, and its favourite care gives more (a glutton gets +30 from a berry, a playful one +30 from play, a tidy one enjoys its bath). A mint from the shop gives it a new random nature.", "每只宝可梦孵出来都有一种性格：乖巧、贪吃、爱玩、爱干净、懒洋洋。某一项需求会掉得稍快，它喜欢的那种照顾效果也更好（贪吃的吃树果 +30，爱玩的玩耍 +30，爱干净的洗澡会开心）。商店的薄荷能让它随机换一种新性格。") },
       { k: "tip", t: t("A simple routine: berry, bath and play in the morning and after school, and PWR (or the light) when you leave. Candy is tasty but fattening, and being overweight makes it sick.", "一个简单的习惯：早上和放学后各喂一次、洗一次、玩一次，离开时按电源键（或关灯）。糖果好吃但会长胖，太胖会生病。") },
       {
         k: "shots",
@@ -264,6 +264,7 @@ export const GUIDE: Chapter[] = [
           [t("Shiny charm", "异色符"), t("50", "50"), t("Makes the next egg four times as likely to be shiny", "让下一颗蛋出异色的机会变成四倍")],
           [t("Evolution potion", "进化药水"), t("100", "100"), t("Skips the wait in days (needs still 40+)", "省掉要等的天数（四项仍要 40 以上）")],
           [t("Mega Stone", "Mega石"), t("150", "150"), t("Mega Evolution for 24 hours, including on the farm and on your gym team", "超级进化 24 小时，在农场和道馆队伍里也有效")],
+          [t("Mint", "薄荷"), t("50", "50"), t("Gives your companion a new random nature", "让伙伴随机换一种新性格")],
           [t("Accessories", "饰品"), t("15-80", "15-80"), t("Bow, flower, cap, witch hat, top hat, crown", "蝴蝶结、小花、棒球帽、巫师帽、礼帽、皇冠")],
         ],
       },

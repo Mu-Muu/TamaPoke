@@ -308,8 +308,9 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
   it brings any need below 40 back up to 50, one per minute, and it doesn't
   get sick. It does this silently: no animation, no sound, and the standby
   clock stays on. This doesn't count as your care.
-- **Natures** (rolled at hatch): easygoing, glutton, playful, tidy, lazy. One
-  need drops a little faster and its favourite care gives more.
+- **Natures** (rolled at hatch, a mint from the shop rolls a new one): easygoing,
+  glutton, playful, tidy, lazy. One need drops a little faster and its favourite
+  care gives more.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Feeding"><br>Feeding</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Bath"><br>Bath</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Head pat"><br>Head pat</td></tr></table>
 
@@ -367,6 +368,7 @@ You start with 10 points. Basic care is free.
 | Strength potion / speed potion | 5 each |
 | Evolution potion | 100 |
 | Mega Stone (also from a tournament gold, one a day) | 150 |
+| Mint (gives your companion a new random nature) | 50 |
 | Shiny charm | 50 |
 | Common / rare / legendary egg | 10 / 30 / 100 |
 | Accessories (bow, flower, cap, witch hat, top hat, crown) | 15-80 |

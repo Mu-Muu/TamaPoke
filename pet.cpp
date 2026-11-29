@@ -1167,7 +1167,7 @@ void Pet::funDone() {
 }
 
 bool Pet::buy(uint8_t item) {
-  if (item >= SHOP_ITEMS || points < ITEM_PRICE[item] || bag[item] >= 999) return false;
+  if (item >= ITEM_COUNT || !ITEM_PRICE[item] || points < ITEM_PRICE[item] || bag[item] >= 999) return false;
   points -= ITEM_PRICE[item];
   ptLog(*this, PT_SHOP, ITEM_PRICE[item]);
   bag[item]++;
@@ -1182,6 +1182,16 @@ bool Pet::usePotion(uint8_t item) {
   if (tr >= 100) return false;  // ya al maximo: no se gasta
   bag[item]--;
   tr = (tr + POTION_GAIN > 100) ? 100 : tr + POTION_GAIN;
+  save();
+  return true;
+}
+
+bool Pet::useMint() {
+  if (bag[ITEM_MINT] == 0 || isEgg() || vacant || ceremony != CER_NONE) return false;
+  bag[ITEM_MINT]--;
+  uint8_t n = (uint8_t)random(NAT_COUNT - 1);  // uno de los otros: se salta el de ahora
+  if (n >= nature) n++;  // con uno fuera de rango n se queda por debajo: tambien vale
+  nature = n;
   save();
   return true;
 }
