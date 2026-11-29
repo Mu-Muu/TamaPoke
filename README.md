@@ -31,7 +31,8 @@ A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
 into a slower, gentler life sim: all **1025** species, an English and
 **Simplified Chinese** UI, no battles, and a pet that grows up over days.
 
-> **Personal, non-commercial fan project.** The code is MIT. The sprites come
+> **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
+> selling it or devices that run it). The sprites come
 > from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; this project isn't affiliated with or
 > endorsed by them. See [Credits](#credits) and [License](#license).
@@ -695,8 +696,11 @@ python3 tools/test_i18n_formats.py
 
 ## License
 
-- Code: MIT, see [LICENSE](LICENSE). This fork's changes are under the same
-  license.
+- Code: CC BY-NC-SA 4.0, see [LICENSE](LICENSE), the same license the original
+  project uses since its v1.22: you may share and change it and build your own
+  boards, but not sell it or devices that run it, and changed versions keep
+  this license. Earlier releases of this fork were MIT and stay MIT, and so do
+  the parts that came from the MIT-licensed upstream v1.18.
 - Sprites (`tools/sdcard/mons`): CC BY-NC 4.0, from PMD SpriteCollab. Don't
   use them commercially.
 - Upstream's 3D case on MakerWorld: CC BY-NC-SA. The 3D model on the website

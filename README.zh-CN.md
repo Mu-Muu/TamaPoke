@@ -31,7 +31,7 @@ AMOLED 触摸屏）上。本项目分叉自
 更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持英文和**简体中文**，没有对战，
 宠物按天慢慢长大。
 
-> **个人非商业同人项目。** 代码采用 MIT 许可；精灵图来自 PMD SpriteCollab
+> **个人非商业同人项目。** 代码采用 CC BY-NC-SA 4.0 许可（不可出售代码或运行它的设备）；精灵图来自 PMD SpriteCollab
 > （CC BY-NC 4.0）。宝可梦的版权属于任天堂 / Creatures / GAME FREAK / The Pokémon
 > Company，本项目与这些公司无关，也未获得其认可。详见[致谢](#致谢)和[许可](#许可)。
 
@@ -554,7 +554,9 @@ python3 tools/test_i18n_formats.py
 
 ## 许可
 
-- 代码：MIT，见 [LICENSE](LICENSE)。本分叉的改动采用同样的许可。
+- 代码：CC BY-NC-SA 4.0，见 [LICENSE](LICENSE)，和原项目 v1.22 起用的许可相同：可以分享、修改、
+  自己做板子，但不能出售代码或运行它的设备，修改后的版本也要用这个许可。本分叉以前发布的版本是 MIT，
+  仍然是 MIT；来自原项目 v1.18（MIT）的部分也一样。
 - 精灵图（`tools/sdcard/mons`）：CC BY-NC 4.0，来自 PMD SpriteCollab，不可商用。
 - 原项目在 MakerWorld 上的 3D 外壳：CC BY-NC-SA。网站上的 3D 模型
   （`website/public/models/tamapoke_case.glb`）由它制作，采用同样的许可，见
