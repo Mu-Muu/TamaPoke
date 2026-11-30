@@ -332,6 +332,19 @@ static int16_t eggCand(const Pet &p, int tier, int16_t maxDex, bool water, bool 
   return 0;
 }
 
+// una que no este en la granja para un huevo del tier: de agua si lo era, si no de otro tipo.
+// Si las de su rareza y las de debajo ya estan todas alli, una rara (issue #20: el huevo comun casi
+// nunca sortea rara y de comun solo quedaban repetidas, que no caben en la granja y habia que
+// soltar; las raras son las que abren la region siguiente). 0 = ninguna
+static int16_t eggNew(const Pet &p, int tier, int16_t maxDex, bool water) {
+  int16_t d = 0;
+  for (int t = tier; !d && t <= (tier > R_RARO ? tier : R_RARO); t++) {
+    d = eggCand(p, t, maxDex, water, false);
+    if (!d && water) d = eggCand(p, t, maxDex, false, false);
+  }
+  return d;
+}
+
 // elige la especie del huevo: tirada de rareza (mejorada por una despedida
 // completa, castigada por una escapada) y sesgo hacia lineas incompletas
 int16_t Pet::pickEggSpecies(uint8_t kind) {
@@ -368,14 +381,12 @@ int16_t Pet::pickEggSpecies(uint8_t kind) {
   else if (r < leg + rare) tier = R_RARO;
   // solo de las regiones abiertas (son rangos seguidos de la pokedex)
 
-  // candidatos del tier con linea incompleta; si no hay, baja de tier;
-  // si la pokedex del tier esta completa, vale cualquiera del tier
-  bool water = (kind == EGG_WATER);
-  int16_t d = eggCand(*this, tier, maxDex, water, false);
-  // nada fuera de la granja (issue #20: la granja de otra partida mas avanzada, o todas las de
-  // agua ya alli). Antes salia un inicial clasico: repetido o de una region cerrada (Pichu).
-  // Mejor una nueva de otro tipo; si no, una repetida, de las que completan la pokedex
-  if (!d && water) d = eggCand(*this, tier, maxDex, false, false);
+  // candidatos del tier con linea incompleta; si no hay, baja de tier; si la pokedex del tier
+  // esta completa, vale cualquiera del tier; si todas estan en la granja, sube a rara
+  int16_t d = eggNew(*this, tier, maxDex, kind == EGG_WATER);
+  // nada fuera de la granja (issue #20: la granja de otra partida mas avanzada). Antes salia un
+  // inicial clasico: repetido o de una region cerrada (Pichu). Una repetida, de las que completan
+  // la pokedex
   if (!d) d = eggCand(*this, tier, maxDex, false, true);
   return d ? d : 1;  // inalcanzable: Kanto siempre esta abierta y tiene comunes
 }
@@ -394,13 +405,11 @@ void Pet::farmLoaded(const uint8_t *farmShiny) {
     cambio |= !isRegistered(d) || (sh && !isShinyRegistered(d));
     registerSpecies(d, sh);
   }
-  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra de su rareza (y de agua si lo era)
+  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra nueva como al poner el huevo (eggNew)
     uint8_t tier = DEX_TBL[eggTarget].rarity;
     if (tier < R_COMUN || tier > R_LEGENDARIO) tier = R_COMUN;
     int16_t maxDex = REGIONS[unlockedRegions() - 1].last;
-    bool water = typeOf(eggTarget) == TY_WATER;
-    int16_t d = eggCand(*this, tier, maxDex, water, false);
-    if (!d && water) d = eggCand(*this, tier, maxDex, false, false);
+    int16_t d = eggNew(*this, tier, maxDex, typeOf(eggTarget) == TY_WATER);
     if (d) {
       eggTarget = d;
       cambio = true;

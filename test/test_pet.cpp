@@ -961,6 +961,76 @@ TEST(farm, huevo_de_agua_con_todas_las_de_agua_en_la_granja) {
   }
 }
 
+// issue #20, tercera parte: todas las comunes de Kanto ya en la granja y faltan 6 raras para abrir
+// Johto. El huevo comun casi siempre sortea comun, y de comun solo quedaban repetidas (que no caben
+// en la granja: habia que soltarlas). Mejor una rara nueva, que es lo que abre la region siguiente
+static const int16_t RARAS_QUE_FALTAN[] = { 58, 95, 115, 123, 132, 147 };
+
+static void comunesEnLaGranja(Pet &p) {
+  makePet(p, 4);
+  for (int16_t d = 1; d <= 151; d++) {
+    uint8_t ra = DEX_TBL[d].rarity;
+    if (ra != R_COMUN && ra != R_RARO) continue;
+    bool falta = false;
+    for (int16_t f : RARAS_QUE_FALTAN) falta |= (f == d);
+    if (falta) continue;
+    p.registerSpecies(d, false);
+    aLaGranja(p, d);
+  }
+}
+
+TEST(farm, sin_comunes_nuevas_el_huevo_trae_una_rara_nueva) {
+  static const uint8_t KINDS[] = { EGG_COMMON, EGG_WATER };
+  Pet p;
+  comunesEnLaGranja(p);
+  CHECK_EQ(p.unlockedRegions(), (uint8_t)1);
+  int raras = 0;
+  for (int i = 0; i < 400; i++) {
+    randomSeed(i * 7919 + 17);
+    int16_t d = p.pickEggSpecies(KINDS[i % 2]);
+    CHECK_MSG(!p.inFarm(d), "salio una repetida que no cabe en la granja");
+    CHECK_MSG(d >= 1 && d <= 151, "solo Kanto abierta");
+    CHECK(esBase(d));
+    raras += DEX_TBL[d].rarity == R_RARO;
+  }
+  CHECK_MSG(raras > 300, "casi todas, raras de las que faltan (alguna legendaria por sorteo)");
+}
+
+// lo mismo con el huevo de una copia vieja: al leer la granja no se queda en una repetida
+TEST(farm, el_huevo_de_una_copia_vieja_sin_comunes_nuevas_trae_una_rara) {
+  static uint8_t sh[PET_DEX_BYTES];
+  memset(sh, 0, sizeof(sh));
+  int probados = 0;
+  for (int seed = 1; seed <= 60; seed++) {
+    Pet p;
+    makePet(p, 4);
+    p.registerSpecies(5, false);
+    randomSeed(seed);
+    p.newEgg(EGG_COMMON);
+    if (p.eggRarity() != R_COMUN) continue;
+    Pet a;  // la especie que traia
+    a.begin();
+    a.eggTap(); a.eggTap(); a.eggTap();
+    int16_t antes = a.speciesId;
+    for (int16_t d = 1; d <= 151; d++) {  // despues, todas las comunes y las raras menos 6 a la granja
+      uint8_t ra = DEX_TBL[d].rarity;
+      bool falta = false;
+      for (int16_t f : RARAS_QUE_FALTAN) falta |= (f == d);
+      if ((ra == R_COMUN || ra == R_RARO) && !falta) aLaGranja(p, d);
+    }
+    CHECK(p.inFarm(antes));
+    p.farmLoaded(sh);
+    CHECK(p.isEgg());
+    Pet q;
+    q.begin();
+    q.eggTap(); q.eggTap(); q.eggTap();
+    CHECK_MSG(!p.inFarm(q.speciesId), "se quedo en una repetida");
+    CHECK_EQ(DEX_TBL[q.speciesId].rarity, (uint8_t)R_RARO);
+    probados++;
+  }
+  CHECK(probados >= 20);
+}
+
 // issue #20, segunda parte: la copia restaurada era mas vieja que la granja de la tarjeta (la granja
 // no va en la copia). Su Pokedex no tenia lo que llego a la granja despues: Johto no se abria y los
 // huevos solo podian traer repetidas. Al leer la granja, lo que hay en ella cuenta en la Pokedex
