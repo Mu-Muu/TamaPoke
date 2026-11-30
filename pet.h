@@ -472,6 +472,10 @@ public:
   void importRec(const PetRec &r);   // sacar uno de la granja como compañero
   // registra una especie en la pokedex: uno que no es el compañero (intercambio), con su shiny
   void registerSpecies(int16_t dex, bool sh);
+  // la granja recien leida de la SD (farmReg; farmShiny: las shiny, bit por especie): una copia
+  // restaurada puede ser mas vieja que ella. Sus especies entran en la Pokedex y un huevo que
+  // traia una de ellas cambia de especie. Una partida recien empezada no se toca
+  void farmLoaded(const uint8_t *farmShiny);
   bool inFarm(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (farmReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
   }

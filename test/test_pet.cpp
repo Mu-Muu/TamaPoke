@@ -961,6 +961,88 @@ TEST(farm, huevo_de_agua_con_todas_las_de_agua_en_la_granja) {
   }
 }
 
+// issue #20, segunda parte: la copia restaurada era mas vieja que la granja de la tarjeta (la granja
+// no va en la copia). Su Pokedex no tenia lo que llego a la granja despues: Johto no se abria y los
+// huevos solo podian traer repetidas. Al leer la granja, lo que hay en ella cuenta en la Pokedex
+static void marcar(uint8_t *bits, int16_t dex) { bits[(dex - 1) >> 3] |= (uint8_t)(1 << ((dex - 1) & 7)); }
+
+TEST(farm, al_leer_la_granja_sus_especies_entran_en_la_pokedex) {
+  Pet p;
+  makePet(p, 4);
+  p.registerSpecies(5, false);  // una partida empezada
+  static uint8_t sh[PET_DEX_BYTES];
+  memset(sh, 0, sizeof(sh));
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) aLaGranja(p, d);
+  marcar(sh, 7);  // Squirtle, shiny en la granja
+  CHECK_EQ(p.unlockedRegions(), (uint8_t)1);
+  p.farmLoaded(sh);
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) CHECK(p.isRegistered(d));
+  CHECK(p.isShinyRegistered(7));
+  CHECK(!p.isShinyRegistered(1));
+  CHECK_EQ(p.unlockedRegions(), (uint8_t)2);  // Johto abierta
+  for (int i = 0; i < 300; i++) {
+    randomSeed(i * 7919 + 5);
+    int16_t d = p.pickEggSpecies(EGG_COMMON);
+    CHECK_MSG(!p.inFarm(d), "con Johto abierta hay nuevas: ninguna repetida");
+  }
+  Pet q;  // y se guarda
+  q.begin();
+  CHECK(q.isRegistered(150));
+}
+
+// una placa nueva antes de RESTORE (solo el inicial, o ni eso) no se llena con la granja de la
+// tarjeta: la copia diaria la tomaria por una partida de verdad y pisaria la unica copia buena
+TEST(farm, una_partida_recien_empezada_no_toma_la_granja) {
+  static uint8_t sh[PET_DEX_BYTES];
+  memset(sh, 0, sizeof(sh));
+  Pet p;
+  makePet(p, 4);
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) aLaGranja(p, d);
+  p.farmLoaded(sh);
+  CHECK_EQ(p.registeredCount(), (uint16_t)1);
+  mockNvsReset();
+  Pet q;
+  q.begin();
+  CHECK(q.awaitingStarter());
+  for (int d = 1; d <= 151; d++)
+    if (esBase(d)) aLaGranja(q, d);
+  q.farmLoaded(sh);
+  CHECK_EQ(q.registeredCount(), (uint16_t)0);
+  CHECK(q.awaitingStarter());
+}
+
+// el huevo de la copia ya tenia su especie (se elige al poner el huevo), y ese mismo pokemon pudo
+// nacer despues en la placa vieja e ir a la granja: al leer la granja se elige otra, de su rareza
+TEST(farm, el_huevo_de_una_copia_vieja_no_trae_una_de_la_granja) {
+  static uint8_t sh[PET_DEX_BYTES];
+  memset(sh, 0, sizeof(sh));
+  for (int seed = 1; seed <= 40; seed++) {
+    Pet p;
+    makePet(p, 4);
+    p.registerSpecies(5, false);
+    randomSeed(seed);
+    p.newEgg(seed % 3 ? EGG_COMMON : EGG_RARE);
+    uint8_t rar = p.eggRarity();
+    Pet a;  // la especie que traia (al abrirlo en otra copia de la partida)
+    a.begin();
+    a.eggTap(); a.eggTap(); a.eggTap();
+    int16_t antes = a.speciesId;
+    aLaGranja(p, antes);
+    p.farmLoaded(sh);
+    CHECK(p.isEgg());
+    CHECK_EQ(p.eggRarity(), rar);
+    Pet q;  // lo nuevo se guarda
+    q.begin();
+    q.eggTap(); q.eggTap(); q.eggTap();
+    CHECK_MSG(q.speciesId != antes, "sale la especie que ya esta en la granja");
+    CHECK_MSG(!p.inFarm(q.speciesId), "otra que tampoco este en la granja");
+    CHECK_EQ(DEX_TBL[q.speciesId].rarity, rar);
+  }
+}
+
 TEST(farm, el_primer_huevo_es_clasico_aunque_la_granja_este_llena) {
   for (int seed = 1; seed <= 20; seed++) {
     randomSeed(seed);

@@ -114,6 +114,8 @@ bool farmLoad(Pet &p) {
   farmRecoverTmp();  // antes de leer /farm: una ficha que se quedo a medio cambiar
   File dir = SD_MMC.open("/farm");
   if (!dir) return false;
+  static uint8_t shiny[PET_DEX_BYTES];  // las shiny de la granja, para la Pokedex (farmLoaded)
+  memset(shiny, 0, sizeof(shiny));
   for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
     char path[32];
     snprintf(path, sizeof(path), "/farm/%s", f.name());
@@ -127,9 +129,11 @@ bool farmLoad(Pet &p) {
     }
     indexPut(entryOf(r));
     setBit(p, r.speciesId, true);
+    if (r.shiny) shiny[(r.speciesId - 1) >> 3] |= (uint8_t)(1 << ((r.speciesId - 1) & 7));
   }
   dir.close();
   Serial.printf("granja: %d\n", count);
+  p.farmLoaded(shiny);  // una copia restaurada mas vieja que la granja (issue #20)
   return true;
 }
 

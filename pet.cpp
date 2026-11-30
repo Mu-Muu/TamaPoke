@@ -380,6 +380,35 @@ int16_t Pet::pickEggSpecies(uint8_t kind) {
   return d ? d : 1;  // inalcanzable: Kanto siempre esta abierta y tiene comunes
 }
 
+// issue #20: la granja vive en la SD y la copia no la lleva. Restaurar una copia mas vieja que la
+// granja deja una Pokedex sin lo que llego despues (las regiones no se abren y los huevos solo
+// traen repetidas) y, si era un huevo, la especie que ya tenia elegida, que pudo nacer despues e ir
+// a la granja. Una partida recien empezada (placa nueva antes de RESTORE) no se toca: con la
+// Pokedex llena, la copia diaria pisaria la unica copia buena
+void Pet::farmLoaded(const uint8_t *farmShiny) {
+  if (starterPick || registeredCount() < 2) return;
+  bool cambio = false;
+  for (int16_t d = 1; d <= DEX_COUNT; d++) {
+    if (!inFarm(d)) continue;
+    bool sh = farmShiny[(d - 1) >> 3] & (1 << ((d - 1) & 7));
+    cambio |= !isRegistered(d) || (sh && !isShinyRegistered(d));
+    registerSpecies(d, sh);
+  }
+  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra de su rareza (y de agua si lo era)
+    uint8_t tier = DEX_TBL[eggTarget].rarity;
+    if (tier < R_COMUN || tier > R_LEGENDARIO) tier = R_COMUN;
+    int16_t maxDex = REGIONS[unlockedRegions() - 1].last;
+    bool water = typeOf(eggTarget) == TY_WATER;
+    int16_t d = eggCand(*this, tier, maxDex, water, false);
+    if (!d && water) d = eggCand(*this, tier, maxDex, false, false);
+    if (d) {
+      eggTarget = d;
+      cambio = true;
+    }
+  }
+  if (cambio) save();
+}
+
 bool Pet::regionHatchDone(int r) const {
   if (r < 0 || r >= REGION_COUNT) return false;
   if (easyRegions) {  // regiones faciles: basta con unas cuantas, de cualquier rareza
