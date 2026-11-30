@@ -104,7 +104,7 @@ const en = {
 
   friends_kicker: "Better with a friend",
   friends_title: "Two boards, one friendship.",
-  friends_lead: "Put two boards side by side to become friends over radio. Play together, trade gifts, race as a team. Apart, send postcards that a messenger Pokémon carries to your friend's screen.",
+  friends_lead: "Put two boards side by side to become friends over radio. Play together, swap gifts, trade Pokémon from your farms, race as a team. Apart, send postcards that a messenger Pokémon carries to your friend's screen.",
   friends_play: "Play together",
   friends_card: "A postcard arrives",
 
@@ -235,7 +235,7 @@ const zh: typeof en = {
 
   friends_kicker: "和朋友一起更好玩",
   friends_title: "两块板子，一段友谊。",
-  friends_lead: "两块板子放在一起，用无线电成为好友。一起玩、互送礼物、组队比赛。分开以后还能寄明信片，信使宝可梦会把它送到好友的屏幕上。",
+  friends_lead: "两块板子放在一起，用无线电成为好友。一起玩、互送礼物、交换农场里的宝可梦、组队比赛。分开以后还能寄明信片，信使宝可梦会把它送到好友的屏幕上。",
   friends_play: "一起玩",
   friends_card: "收到一张明信片",
 
