@@ -296,8 +296,15 @@ void handleSerial() {
   } else if (line.startsWith("REGTEST ")) {  // solo el cartel de region completa (no da premio)
     pet.dbgRegionBanner(line.substring(8).toInt());
     Serial.println("DONE");
-  } else if (line == "SHOT") {  // captura de pantalla: "SHOT w h\n" + w*h*2 bytes RGB565 (para revisar en el PC)
-    render();  // un frame fresco en el lienzo
+  } else if (line == "SHOT" || line.startsWith("SHOT START")) {  // captura de pantalla: "SHOT w h\n" + w*h*2 bytes RGB565 (para revisar en el PC)
+    if (line.startsWith("SHOT START")) {  // SHOT START [ASK]: la eleccion de inicial, sin tocar la partida
+      bool antes = starterAskRestore;
+      starterAskRestore = line.endsWith("ASK");
+      renderStarterSelect();
+      starterAskRestore = antes;
+    } else {
+      render();  // un frame fresco en el lienzo
+    }
     uint16_t *fb = gfx->getFramebuffer();
     Serial.setTxTimeoutMs(500);  // aqui si se espera al PC (si no, se pierden trozos)
     Serial.printf("SHOT %d %d\n", LCD_WIDTH, LCD_HEIGHT);

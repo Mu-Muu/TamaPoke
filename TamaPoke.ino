@@ -57,7 +57,7 @@
 // Version del firmware. Subir este numero en cada release (y manifest.json para
 // el instalador web). Se muestra en la pantalla de ajustes y por serie al arrancar.
 // version de esta fork: la fecha en que se publica (la base es la v1.18 de socquique)
-#define FW_VERSION "2026.11.30"
+#define FW_VERSION "2026.12.03"
 // commit de la build del instalador web: lo pasa tools/build_web.sh con -DFW_BUILD; vacio al compilar a mano
 #ifndef FW_BUILD
 #define FW_BUILD ""
@@ -185,6 +185,11 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define STARTER_ROW_Y 110
 #define STARTER_ROW_H 70
 #define STARTER_ROW_GAP 8
+#define STARTER_BK_W 220
+#define STARTER_BK_X (CX - STARTER_BK_W / 2)
+#define STARTER_BK_Y 350
+#define STARTER_BK_H 42
+bool starterAskRestore = false;
 // boton-CTA de evolucion (centrado, mitad de pantalla)
 #define EVO_BTN_W 256
 #define EVO_BTN_H 64

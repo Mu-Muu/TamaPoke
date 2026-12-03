@@ -356,7 +356,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "h", t: t("Album and backup", "相册和备份") },
-      { k: "p", t: t("The album button is at the bottom of the farm: one page for every companion that has left, with its dates, level, medals and how it ended. The whole game is backed up to the SD card once a day (Wi-Fi details are not included). In settings, **BACKUP** saves a fresh copy at any moment or restores it; both ask first.", "相册按钮在农场底部：每位离开的伙伴一页，记着日期、等级、奖章和离开的方式。整个游戏每天备份到 SD 卡一次（不包括 Wi-Fi 信息）。在设置里点**备份**，可以随时存一份新的，也可以恢复，两种操作都会先问一下。") },
+      { k: "p", t: t("The album button is at the bottom of the farm: one page for every companion that has left, with its dates, level, medals and how it ended. The whole game is backed up to the SD card once a day (Wi-Fi details are not included). In settings, open **BACKUP** and tap **SAVE NOW** to save a fresh copy. **RESTORE** takes the game back to that backup, companion included. Both buttons ask first. If your current companion is a different species and the farm has none of its kind, it goes to the farm first so you keep it.", "相册按钮在农场底部：每位离开的伙伴一页，记着日期、等级、奖章和离开的方式。整个游戏每天备份到 SD 卡一次（不包括 Wi-Fi 信息）。在设置里点**备份** → **立即备份**，可以随时存一份新的。点**恢复备份**，游戏和伙伴都会回到备份时的状态。两种操作都会先问一下。如果现在的伙伴和备份里的不是同一种，农场里也没有它这一种，它就会先搬到农场，不会丢。") },
       {
         k: "shots",
         items: [
@@ -623,8 +623,8 @@ export const GUIDE: Chapter[] = [
           {
             q: t("I got a new board. Can I move my game to it?", "换了一块新板子，存档能搬过去吗？"),
             a: t(
-              "Yes. On the old board open settings, tap **BACKUP** and **SAVE NOW**. Put its SD card in the new board (the card also holds the farm, the album and the friend photos). Flash the new board, pick any starter, set up Wi-Fi so the clock is right, then tap BACKUP and **RESTORE**. Wi-Fi details are the only thing that does not move. When the new board looks right, erase the old one with the web installer so two boards don't share one game.",
-              "可以。在旧板子的设置里点**备份** → **立即备份**，再把它的 SD 卡插到新板子上（卡里还有农场、相册和好友合影）。给新板子刷机，随便选一只初始宝可梦，连上 Wi-Fi 让时钟校准，然后点备份 → **恢复备份**。只有 Wi-Fi 信息不会跟过去。确认新板子没问题后，用网页安装器把旧板子清空，免得两块板子共用一份存档。",
+              "Yes. On the old board open settings, tap **BACKUP** and **SAVE NOW**. Flash the new board, then put in the old board's SD card (it also holds the farm, the album and the friend photos). When the card has a backup, the starter screen shows **RESTORE** with its date. Tap it and confirm without picking a starter. Then set up Wi-Fi so the clock is right. Wi-Fi details are the only thing that does not move. When the new board looks right, erase the old one with the web installer so two boards don't share one game.",
+              "可以。在旧板子的设置里点**备份** → **立即备份**。给新板子刷机，再插入旧板子的 SD 卡（卡里还有农场、相册和好友合影）。卡里有备份时，初始宝可梦选择画面会显示**恢复备份**和备份日期。点它并确认就行，不用选初始宝可梦。然后连上 Wi-Fi 让时钟校准。只有 Wi-Fi 信息不会跟过去。确认新板子没问题后，用网页安装器把旧板子清空，免得两块板子共用一份存档。",
             ),
           },
           {

@@ -417,13 +417,16 @@ never give points.
 - The **album** keeps one page per companion that has left, with dates, level,
   medals and how it ended.
 - A **backup** of the game is written to the SD once a day (Wi-Fi details are
-  not included). In settings, **BACKUP** saves a fresh one at any moment
-  (**SAVE NOW**) or brings it back (**RESTORE**); both ask first.
-- **Moving to another board:** SAVE NOW on the old board, then put its SD card
-  in the new one (the card also holds the farm, the album and the friend
-  photos). Flash the new board, pick any starter, set up Wi-Fi so the clock is
-  right, and RESTORE. When the new board looks right, erase the old one with
-  the web installer, so two boards don't share one game.
+  not included). In settings, open **BACKUP** and tap **SAVE NOW** to save a
+  fresh copy. **RESTORE** takes the game back to that backup, companion included.
+  Both buttons ask first. If your current companion is a different species and
+  the farm has none of its kind, it goes to the farm first so you keep it.
+- **Moving to another board:** Tap **SAVE NOW** on the old board. Flash the new
+  board, then put in the old board's SD card (it also holds the farm, the album
+  and the friend photos). When the card has a backup, the starter screen shows
+  **RESTORE** with its date. Tap it and confirm without picking a starter.
+  Then set up Wi-Fi so the clock is right. When the new board looks right,
+  erase the old one with the web installer, so two boards don't share one game.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/dex_cover.png" width="220" alt="Region cover"><br>Region cover</td><td align="center"><img src="docs/screenshots/en/dex_locked.png" width="220" alt="Locked region"><br>Locked region</td><td align="center"><img src="docs/screenshots/en/dex_grid.png" width="220" alt="Region grid"><br>Region grid</td></tr></table>
 

@@ -963,6 +963,19 @@ void renderStarterSelect() {
     setCur(178, ry + 24);
     printT(dexName(d));
   }
+  char fecha[12];
+  if (sdReady && backupDateText(fecha, sizeof(fecha))) {
+    char label[48];
+    snprintf(label, sizeof(label), "%s %s", T(S_RESTORE), fecha);
+    int ts = textW(label, 2) > 210 ? 1 : 2;
+    gfx->fillRoundRect(STARTER_BK_X, STARTER_BK_Y, STARTER_BK_W, STARTER_BK_H, 12, UI_WHITE);
+    gfx->drawRoundRect(STARTER_BK_X, STARTER_BK_Y, STARTER_BK_W, STARTER_BK_H, 12, UI_INK);
+    setSize(ts);
+    setCur(centerX(label, ts), STARTER_BK_Y + (STARTER_BK_H - 7 * ts) / 2);
+    printT(label);
+  }
+  drawToast();
+  if (starterAskRestore) drawBackupDialog(BK_ASK_RESTORE, nullptr);
   gfx->flush();
 }
 

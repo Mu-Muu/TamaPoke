@@ -103,6 +103,18 @@ static void setButton(int x, int y, const char *l, bool on, bool apagado, int ts
   }
 }
 
+bool backupDateText(char *out, size_t n) {
+  uint32_t bk;
+  if (!backupInfo(bk)) return false;
+  time_t bt = bk;
+  struct tm btm;
+  gmtime_r(&bt, &btm);
+  unsigned f1 = btm.tm_mon + 1, f2 = btm.tm_mday;
+  if (langDayFirst()) { f1 = btm.tm_mday; f2 = btm.tm_mon + 1; }
+  snprintf(out, n, "%u/%u", f1, f2);
+  return true;
+}
+
 void renderClock() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
@@ -154,17 +166,8 @@ void renderClock() {
   // sonido, wi-fi (verde si ya hay red), idioma, la copia de seguridad (su fecha debajo)
   char lp[10];
   snprintf(lp, sizeof(lp), "%s >", LANG_CODES[gLang]);
-  uint32_t bk = 0;
-  bool hayCopia = backupInfo(bk);
-  char fecha[12] = "";
-  if (hayCopia) {
-    time_t bt = bk;
-    struct tm btm;
-    gmtime_r(&bt, &btm);
-    unsigned f1 = btm.tm_mon + 1, f2 = btm.tm_mday;
-    if (langDayFirst()) { f1 = btm.tm_mday; f2 = btm.tm_mon + 1; }
-    snprintf(fecha, sizeof(fecha), "%u/%u", f1, f2);
-  }
+  char fecha[12];
+  bool hayCopia = backupDateText(fecha, sizeof(fecha));
   const char *snd = audioEnabled() ? T(S_SND_ON) : T(S_SND_OFF);
   const StrId bl[2] = { S_STATS, S_SYNC_NOW };
   // un solo tamaño para todos los botones: el 3 si caben todos, si no el 2
@@ -209,23 +212,28 @@ void renderClock() {
   printT(ver);
 
   drawToast();  // "copia guardada" (o que fallo)
-  if (backupAsk) {  // la copia: que hacer con ella y, despues, ¿seguro?
+  drawBackupDialog(backupAsk, hayCopia ? fecha : nullptr);
+  gfx->flush();
+}
+
+void drawBackupDialog(uint8_t ask, const char *fecha) {
+  if (ask) {  // la copia: que hacer con ella y, despues, ¿seguro?
     gfx->fillRoundRect(64, 168, 338, 152, 16, UI_WHITE);
     gfx->drawRoundRect(64, 168, 338, 152, 16, UI_INK);
     char tit[48];
-    if (backupAsk != BK_MENU) snprintf(tit, sizeof(tit), "%s", T(backupAsk == BK_ASK_SAVE ? S_BK_SAVE_Q : S_RESTORE_Q));
-    else if (hayCopia) snprintf(tit, sizeof(tit), "%s %s", T(S_BACKUP), fecha);
+    if (ask != BK_MENU) snprintf(tit, sizeof(tit), "%s", T(ask == BK_ASK_SAVE ? S_BK_SAVE_Q : S_RESTORE_Q));
+    else if (fecha) snprintf(tit, sizeof(tit), "%s %s", T(S_BACKUP), fecha);
     else snprintf(tit, sizeof(tit), "%s", T(S_NO_BACKUP));
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(centerX(tit, 2), 200);
     printT(tit);
     int ty = BK_BTN_Y + (BK_BTN_H - 14) / 2;
-    if (backupAsk == BK_MENU) {  // guardar ya / restaurar (gris si aun no hay copia)
+    if (ask == BK_MENU) {  // guardar ya / restaurar (gris si aun no hay copia)
       const char *l[2] = { T(S_BK_SAVE), T(S_RESTORE) };
       const int16_t bx[2] = { BK_MENU_X0, BK_MENU_X1 };
       for (int i = 0; i < 2; i++) {
-        bool gris = i == 1 && !hayCopia;
+        bool gris = i == 1 && !fecha;
         gfx->fillRoundRect(bx[i], BK_BTN_Y, BK_MENU_W, BK_BTN_H, 12, gris ? UI_TRACK : UI_WHITE);
         gfx->drawRoundRect(bx[i], BK_BTN_Y, BK_MENU_W, BK_BTN_H, 12, UI_INK);
         gfx->setTextColor(gris ? UI_HINT : UI_INK);
@@ -242,7 +250,6 @@ void renderClock() {
       printT(T(S_NO));
     }
   }
-  gfx->flush();
 }
 
 // estadisticas de siempre (desde los ajustes)
@@ -304,6 +311,46 @@ void renderStats() {
   gfx->flush();
 }
 
+void restoreBackupNow() {
+  gfx->fillScreen(RGB565_BLACK);
+  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  gfx->setTextColor(UI_INK);
+  setSize(2);
+  setCur(centerX(T(S_RESTORING), 2), CY - 8);
+  printT(T(S_RESTORING));
+  gfx->flush();
+
+  PetRec b;
+  int16_t bs = backupPetRec(b, pet.lastSeenEpoch) ? b.speciesId : -1;
+  bool guardar = pet.keepOnRestore(bs);
+  if (guardar) {
+    PetRec r;
+    pet.exportRec(r);
+    r.farDeclinedAge = r.ageMinutes + 1440;
+    if (!farmPut(pet, r)) { toast(T(S_BK_FAIL)); return; }
+  }
+  // que la tarea de red no escriba en la NVS antes del reinicio
+  bool radio = !linkActive();
+  if (radio) netRadioTake();
+  if (backupRestore()) {
+    uint32_t bk;
+    // una placa nueva sin hora no debe quedar por detras de la copia
+    if (backupInfo(bk) && rtcEpoch() < bk) rtcSetEpoch(bk);
+    delay(500);
+    ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
+    return;
+  }
+  if (radio) netRadioGive();
+  if (guardar) {
+    PetRec tmp;
+    farmTake(pet, pet.speciesId, tmp);
+  }
+  // si la copia o la NVS fallo, la partida de la RAM vuelve a la NVS
+  pet.markDirty();
+  pet.flushSave();
+  toast(T(S_NO_BACKUP));
+}
+
 void clockTap(int16_t x, int16_t y) {
   if (backupAsk) {  // cualquier toque fuera de los botones lo cierra
     uint8_t ask = backupAsk;
@@ -319,26 +366,7 @@ void clockTap(int16_t x, int16_t y) {
       pet.flushSave();
       toast(T(backupSave(pet.lastSeenEpoch) ? S_BK_SAVED : S_BK_FAIL));
     } else {  // SI: se restaura y se reinicia
-      gfx->fillScreen(RGB565_BLACK);
-      gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-      gfx->setTextColor(UI_INK);
-      setSize(2);
-      setCur(centerX(T(S_RESTORING), 2), CY - 8);
-      printT(T(S_RESTORING));
-      gfx->flush();
-      // la tarea de red parada (como con "见面"): que no escriba la NVS del correo mientras se restaura
-      // ni en el medio segundo antes de reiniciar
-      bool radio = !linkActive();
-      if (radio) netRadioTake();
-      if (backupRestore()) {
-        delay(500);
-        ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
-      }
-      if (radio) netRadioGive();
-      // no se pudo (copia rota, o la NVS fallo a medio escribir): la partida de la RAM vuelve a la NVS
-      pet.markDirty();
-      pet.flushSave();
-      toast(T(S_NO_BACKUP));
+      restoreBackupNow();
     }
     return;
   }

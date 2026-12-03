@@ -418,6 +418,11 @@ void Pet::farmLoaded(const uint8_t *farmShiny) {
   if (cambio) save();
 }
 
+bool Pet::keepOnRestore(int16_t backupSpecies) const {
+  return !isEgg() && !vacant && !starterPick && ceremony == CER_NONE &&
+         speciesId >= 1 && speciesId != backupSpecies && !inFarm(speciesId);
+}
+
 bool Pet::regionHatchDone(int r) const {
   if (r < 0 || r >= REGION_COUNT) return false;
   if (easyRegions) {  // regiones faciles: basta con unas cuantas, de cualquier rareza
