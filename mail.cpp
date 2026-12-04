@@ -1,4 +1,5 @@
 #include "mail.h"
+#include "guest.h"
 #include "linkproto.h"  // linkSha256, linkPut/Get
 #include <string.h>
 #include <ArduinoJson.h>
@@ -16,7 +17,7 @@ size_t mailEncode(uint8_t *b, const MailMsg &m) {
   b[21] = m.item;
   b[22] = m.qty;
   linkPut32(b + 23, m.ackOf);
-  b[27] = 0;  // reservado
+  b[27] = m.gx | 0x80;  // esta placa admite estancias
   return MAIL_MSG_LEN;
 }
 
@@ -33,6 +34,7 @@ bool mailDecode(const uint8_t *b, size_t n, MailMsg &m) {
   m.item = b[21];
   m.qty = b[22];
   m.ackOf = linkGet32(b + 23);
+  m.gx = b[27];
   return true;
 }
 
@@ -42,6 +44,16 @@ bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {
   if (m.type == MT_CARD) return m.phrase < MAIL_PHRASES && m.sticker < MAIL_STICKERS;
   if (m.type == MT_GIFT) return m.item < itemCount;
   return m.type == MT_VISIT;
+}
+
+int mailArrivalIndex(const MailMsg *q, int n, uint8_t kind, uint8_t skip) {
+  for (int i = 0; i < n; i++) {
+    uint8_t k = q[i].type == MT_CARD ? guestKind(q[i].gx) : (uint8_t)GX_NORMAL;
+    if (k != kind) continue;
+    if (!skip) return i;
+    skip--;
+  }
+  return -1;
 }
 
 // ---------- cifrado y firma ----------

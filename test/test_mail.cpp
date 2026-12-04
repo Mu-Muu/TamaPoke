@@ -1,6 +1,7 @@
 // Correo con amigos lejos (mail.h): mensajes, cifrado y firma, base64, reintentos y repetidos.
 #include "framework.h"
 #include "../mail.h"
+#include "../guest.h"
 #include "../linkproto.h"
 #include <cstring>
 #include <string>
@@ -275,4 +276,55 @@ TEST(mail, lo_que_esta_placa_no_tiene_no_se_confirma) {
   CHECK(!mailMsgUsable(m, 20, 1025));
   m.type = MT_ACK;  // un acuse no lleva mensajero
   CHECK(mailMsgUsable(m, 20, 1025));
+}
+
+TEST(mail, estancias_compatibles_con_postales_antiguas) {
+  const uint8_t phrases[] = { 0, 2, 0, 3 };
+  const uint8_t stickers[] = { 0, 1, 2, 0 };
+  for (uint8_t k = GX_INVITE; k <= GX_DECLINE; k++) {
+    MailMsg m;
+    m.type = MT_CARD;
+    m.species = 4;
+    m.gx = guestGx(k, GS_NIGHT);
+    m.phrase = phrases[k];
+    m.sticker = stickers[k];
+    m.item = 255;
+    m.qty = 222;
+    m.ackOf = k == GX_INVITE ? 0 : 17;
+    uint8_t b[MAIL_MSG_LEN];
+    mailEncode(b, m);
+    CHECK_EQ(b[27], m.gx | 0x80);
+    MailMsg r;
+    CHECK(mailDecode(b, sizeof(b), r));
+    CHECK_EQ(r.gx, b[27]);
+    CHECK_EQ(r.ackOf, m.ackOf);
+    CHECK_EQ(r.item, m.item);
+    CHECK_EQ(r.qty, m.qty);
+    CHECK(mailMsgUsable(r, 3, 1025));
+    b[27] = 0;
+    CHECK(mailDecode(b, sizeof(b), r));
+    CHECK_EQ(guestKind(r.gx), GX_NORMAL);
+  }
+  MailMsg ack;
+  ack.type = MT_ACK;
+  uint8_t b[MAIL_MSG_LEN];
+  mailEncode(b, ack);
+  CHECK_EQ(b[27], 0x80);
+}
+
+TEST(mail, busca_estancias_en_toda_la_cola) {
+  MailMsg q[6];
+  for (auto &m : q) m.type = MT_CARD;
+  q[1].gx = guestGx(GX_INVITE, GS_WORK) | 0x80;
+  q[2].gx = q[1].gx;
+  q[2].type = MT_GIFT;
+  q[3].gx = 4 | 0x80;
+  q[4].gx = guestGx(GX_INVITE, GS_STAY);
+  q[5].gx = guestGx(GX_GUEST, GS_NIGHT);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_NORMAL, 0), 0);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_INVITE, 0), 1);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_INVITE, 1), 4);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_INVITE, 2), -1);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_GUEST, 0), 5);
+  CHECK_EQ(mailArrivalIndex(q, 6, GX_DECLINE, 0), -1);
 }

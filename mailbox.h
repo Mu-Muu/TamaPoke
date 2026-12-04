@@ -31,9 +31,14 @@ bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out);  // lo que llega
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
 bool mailFriendReady(uint64_t pid);              // ya sabemos su buzon
-bool mailSend(uint64_t to, MailMsg m);           // a la cola (from, id y horas los pone esto)
+int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada de ese amigo
+bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId = nullptr);           // a la cola (from, id y horas los pone esto)
 uint8_t mailOutCount(uint64_t to);               // postales y regalos aun sin acuse
-bool mailPeekArrival(MailMsg &m);                // lo primero que llego y no se ha visto
+bool mailOutHas(uint32_t id);
+bool mailOutCancel(uint32_t id);
+bool mailFindArrival(uint8_t kind, MailMsg &m, uint8_t skip = 0);
+bool mailPopArrivalId(uint32_t id);
+bool mailPeekArrival(MailMsg &m, uint8_t at = 0);  // lo que llego y no se ha visto (0: lo primero)
 void mailPopArrival();                           // ya se vio
 bool mailFakeArrival(const MailMsg &m);          // consola MAIL FAKE: solo para verlo
 bool mailTakeRefund(uint8_t &item);              // un regalo que nunca llego: vuelve a la mochila

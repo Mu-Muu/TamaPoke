@@ -426,6 +426,8 @@ void handleSerial() {
     friendSetTest(line.substring(10).toInt() != 0);
     Serial.printf("friendtest=%d\n", friendTestMode());
     Serial.println("DONE");
+  } else if (line.startsWith("GUEST ")) {
+    consoleGuest(line.substring(6));
   } else if (line.startsWith("MAIL")) {  // correo con amigos lejos (mailbox.h): pruebas
     consoleMail(line.substring(4));
   } else if (line.startsWith("LINK")) {  // "见面" sin la pagina (pruebas con dos placas; ver link.h)
@@ -720,6 +722,69 @@ void consoleMail(String a) {
     }
   } else {
     Serial.println("MAIL INFO | SYNC | FAKE v|c|g | SEND v|c|g amigo [frase|objeto]");
+  }
+  Serial.println("DONE");
+}
+
+static void printGuestHere(const char *label, const GuestHere &h) {
+  Serial.printf("%s on=%u from=%016llx dex=%d shiny=%u level=%u mode=%u invite=%08lx since=%lu end=%u greeted=%u\n",
+                label, h.on, (unsigned long long)h.from, h.dex, h.shiny, h.level, h.mode,
+                (unsigned long)h.inviteId, (unsigned long)h.since, h.end, h.greeted);
+}
+
+void consoleGuest(String a) {
+  a.trim();
+  uint32_t wall = guestNow();
+  int mode, dex, shiny = 0, hours;
+  if (a == "INFO") {
+    Serial.printf("guest ver=%u wall=%lu offset=%ld lastInviteAt=%lu played=%u playDay=%u declined=%016llx\n",
+                  gst.version, (unsigned long)wall, (long)guestTimeOffset, (unsigned long)gst.lastInviteAt,
+                  gst.played, gst.playDay, (unsigned long long)guestDeclinedPid);
+    Serial.printf("pending id=%08lx to=%016llx mode=%u deadline=%u\n", (unsigned long)gst.pending.id,
+                  (unsigned long long)gst.pending.to, gst.pending.mode, gst.pending.deadline);
+    printGuestHere("here", gst.here);
+    printGuestHere("fake", guestFake);
+    const GuestAbroad &v = gst.abroad;
+    Serial.printf("abroad on=%u dex=%d shiny=%u host=%016llx mode=%u msg=%08lx start=%lu end=%u arrived=%u needSwap=%u\n",
+                  v.on, v.dex, v.shiny, (unsigned long long)v.host, v.mode, (unsigned long)v.msgId,
+                  (unsigned long)v.start, v.end, v.arrived, v.needSwap);
+    const GuestReport &r = gst.report;
+    Serial.printf("report on=%u dex=%d shiny=%u mode=%u start=%lu end=%lu\n",
+                  r.on, r.dex, r.shiny, r.mode, (unsigned long)r.start, (unsigned long)r.end);
+    for (uint8_t i = 0; i < linkFriendCount(); i++) {
+      uint64_t pid = linkFriendAt(i).pid;
+      Serial.printf("friend %016llx guestCaps=%d\n", (unsigned long long)pid, mailFriendGuestCaps(pid));
+    }
+  } else if (sscanf(a.c_str(), "FAKE %d %d %d", &mode, &dex, &shiny) >= 2 &&
+             mode >= 0 && mode <= GS_WORK && dex >= 1 && dex <= DEX_COUNT && (shiny == 0 || shiny == 1) && wall) {
+    guestStopScene();
+    guestFake = GuestHere();
+    guestFake.on = 1;
+    guestFake.mode = mode;
+    guestFake.dex = dex;
+    guestFake.shiny = shiny;
+    guestFake.level = 1;
+    guestFake.from = linkFriendCount() ? linkFriendAt(0).pid : 0;
+    guestFake.since = wall;
+    guestFake.end = (uint16_t)(guestHour(wall) + 2);
+    wakeUI();
+    Serial.println("estancia de prueba en casa");
+  } else if (sscanf(a.c_str(), "SCENE %d", &mode) == 1 && mode >= 0 && mode <= GS_WORK) {
+    wakeUI();
+    Serial.println(guestStartScene(mode) ? "escena de estancia" : "hace falta un invitado en la principal");
+  } else if (sscanf(a.c_str(), "TIME %d", &hours) == 1) {
+    int64_t offset = hours ? (int64_t)guestTimeOffset + (int64_t)hours * 3600 : 0;
+    if (offset >= INT32_MIN && offset <= INT32_MAX) guestTimeOffset = (int32_t)offset;
+    Serial.printf("estancia: ajuste=%ld s\n", (long)guestTimeOffset);
+  } else if (a == "END" && wall) {
+    guestEndStays(millis(), wall, pet.lastSeenEpoch, true);
+    Serial.println("estancia terminada");
+  } else if (sscanf(a.c_str(), "BACK %d", &dex) == 1 && dex >= 1 && dex <= DEX_COUNT) {
+    wakeUI();
+    guestDebugBack(dex);
+    Serial.println("regreso de prueba");
+  } else {
+    Serial.println("GUEST INFO | FAKE modo dex [shiny] | SCENE 0-2 | TIME +horas | END | BACK dex");
   }
   Serial.println("DONE");
 }

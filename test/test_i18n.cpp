@@ -128,6 +128,25 @@ static const ExpectedFmt EXPECTED[] = {
   { S_HOURS_LEFT_FMT,  "%u" },
   { S_RIPE_FMT,        "%u" },
   { S_ALSO_GOT_FMT,    "%s" },
+  // estancias en casa de un amigo (mail_ui.ino, guest_ui.ino, guest_scene.ino)
+  { S_G_WAIT_FMT,      "%s,%u" },
+  { S_G_LATE_FMT,      "%s" },
+  { S_G_STAYING_FMT,   "%s" },
+  { S_G_DECLINED_FMT,  "%s" },
+  { S_G_AGAIN_FMT,     "%u" },
+  { S_G_TRAVEL_FMT,    "%s" },
+  { S_G_AT_FMT,        "%s,%u" },
+  { S_G_AWAY_FMT,      "%s,%s" },
+  { S_G_TODAY_FMT,     "%u" },
+  { S_G_TOMORROW_FMT,  "%u" },
+  { S_G_LATER_FMT,     "%u" },
+  { S_G_FROM_FMT,      "%u" },
+  { S_G_ASK_FMT,       "%s" },
+  { S_G_INVITED_FMT,   "%s" },
+  { S_G_GO_FMT,        "%s,%s" },
+  { S_GS_WELCOME,      "%s,%s" },
+  { S_GS_GOALS,        "%u" },
+  { S_GS_BRICKS,       "%u" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

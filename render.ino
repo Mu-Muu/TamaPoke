@@ -74,6 +74,10 @@ bool render() {
     renderCard();
     return true;
   }
+  if (guestSceneOn()) {
+    renderGuestScene(millis());
+    return true;
+  }
   gWxView = weatherNow();
   if (gWxForce >= 0) {
     gWxView.valid = true;
@@ -135,10 +139,12 @@ bool render() {
     drawGrassPrize();  // detras del bicho
     drawVisitor(millis());
     drawMailVisitor(millis());  // el mensajero de un amigo lejos
+    drawGuestVisitor(millis());  // el que esta de visita (guest_scene.ino): detras del compañero y de los botones
     if (pet.questAway()) drawAwaySign();  // de expedicion (fun.ino)
     else drawPet();
     drawBath();
     drawPoops();
+    drawGuestBubble();  // lo que dice el invitado: delante del compañero, detras de los botones
     // panel inferior: base limpia para barras y botones sobre el paisaje
     gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     drawBars();

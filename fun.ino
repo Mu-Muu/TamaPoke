@@ -55,7 +55,7 @@ static float fuRand() { return random(10000) / 10000.0f; }
 
 // ---------- quien puede ir ----------
 
-static bool petFits(uint8_t act) { return !pet.vacant && !pet.isEgg() && funOf(typeOf(pet.speciesId)) == act; }
+static bool petFits(uint8_t act) { return !pet.vacant && !pet.isEgg() && !guestCompanionAbroad() && funOf(typeOf(pet.speciesId)) == act; }
 static bool outOnQuest(int16_t dex) { return pet.questEnd && pet.questDex == dex && fnNow() < pet.questEnd; }
 static void listCands(uint8_t act) {
   static int *ord = nullptr;  // la granja con los favoritos primero (PSRAM): asi caben en los 64

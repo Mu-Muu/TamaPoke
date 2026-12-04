@@ -45,6 +45,7 @@
 #include "link.h"     // "见面": otra placa por ESP-NOW
 #include "friendmsg.h" // y los juegos con un amigo (friend_play.ino)
 #include "photos.h"
+#include "guest.h"
 #include "mailbox.h"  // correo con amigos lejos (mail_ui.ino)
 #include "voice.h"    // la voz de los amigos en el correo
 #include "holiday.h"
@@ -290,6 +291,11 @@ bool funOpen = false;    // ocio: huerto, pesca, mina, expedicion (fun.ino)
 bool linkOpen = false;   // "见面": otra placa cerca (link_ui.ino)
 bool friendsOpen = false; // "好友": amigos (ver "见面" y el correo de lejos, mail_ui.ino)
 PmdMon mailPmd;          // el mensajero que trae el correo a la principal
+PmdMon guestPmd;         // el invitado que se queda en casa
+GuestState gst;
+static GuestHere guestFake;
+static int32_t guestTimeOffset = 0;
+static uint64_t guestDeclinedPid = 0;
 uint32_t grassFxUntil = 0;  // consola GRASSFX: la mata de la hierba se ve un rato (solo se ve)
 // consola SHOTNAME: en las capturas, un nombre neutro en vez del del dueño y los de los amigos
 // (solo se ve, solo RAM; vacio = los de verdad)
@@ -326,6 +332,8 @@ uint32_t choiceUntil = 0;   // se cierra solo a este millis
 int16_t tX0, tY0, tXl, tYl; // gesto en curso (inicio y ultima posicion)
 uint32_t tStart = 0;
 bool holdFired = false;
+bool touchOnGuest = false;  // el gesto empezo sobre el invitado (guest_scene.ino): no es para el compañero
+bool touchInScene = false;  // empezo en un juego con el invitado: si el juego acaba con el dedo puesto, no sigue en la principal
 bool gestureMoved = false;  // el dedo se ha movido en este gesto (ya no es pulsacion larga)
 // caricia: pasar el dedo de un lado a otro sobre el bicho
 bool strokeFired = false;   // este gesto ya fue caricia (al levantar no es toque ni deslizar)
@@ -512,6 +520,7 @@ void setup() {
 
   // el correo antes que la tarea de red: ella usa su cerrojo y su cola (mailNetSync)
   mailBegin();  // correo con amigos lejos (lo que salia o llego se conserva)
+  guestBegin();
   netSetUsb(usbPresent());
   netBegin();  // tiempo cada hora y, con USB, Stack-chan (en el otro nucleo)
   linkSetGameHandler(friendRx);  // "见面": los mensajes de los juegos con un amigo
@@ -655,6 +664,7 @@ void loop() {
     }
     toast(T(S_ML_BACK));
   }
+  guestTick(now);
   mailVisitTick(now);
   if (linkOpen && !linkActive()) linkOpen = false;
 

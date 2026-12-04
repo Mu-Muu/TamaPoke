@@ -240,7 +240,7 @@ struct FpTradeIO : TradeIO {
   }
   bool farmHas(int16_t dex) override { return pet.inFarm(dex); }
   uint8_t canTrade() override {
-    if (!farmReady() || farmCount() == 0) return FT_NONE;
+    if (!farmReady() || farmHomeCount() == 0) return FT_NONE;
     return fi >= 0 && fpFree((uint8_t)fi) ? FT_OK : FT_BUSY;
   }
   bool store(const uint8_t *rec, uint8_t len) override {
@@ -263,6 +263,7 @@ struct FpTradeIO : TradeIO {
     return true;
   }
   bool remove(int16_t dex) override {
+    if (guestAbroad(dex)) return false;
     if (fpTest) {
       Serial.printf("intercambio (prueba): quitaria #%d\n", dex);
       return true;
@@ -982,7 +983,7 @@ static void renderFriendTradePick() {
     setCur(centerX(l, 2), 64);
     printT(l);
   }
-  int n = farmCount();
+  int n = farmHomeCount();
   if (!n) {
     gfx->setTextColor(UI_HINT);
     setCur(centerX(T(S_FARM_EMPTY), 2), CY - 8);
@@ -990,7 +991,7 @@ static void renderFriendTradePick() {
   }
   if (fpTrPage * 9 >= n) fpTrPage = 0;
   for (int k = 0; k < 9 && fpTrPage * 9 + k < n; k++) {
-    const FarmEntry &e = farmAt(fpTrPage * 9 + k);
+    const FarmEntry &e = farmAt(farmHomeAt(fpTrPage * 9 + k));
     int x = FPK_X0 + (k % 3) * FPK_CELL, y = FPK_Y0 + (k / 3) * FPK_CELL;
     bool no = fpTr.st == TR_PICK && fpTr.isBlocked(e.speciesId);
     gfx->fillRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL - 6, 12, no ? UI_TRACK : UI_WHITE);
@@ -1135,8 +1136,8 @@ void friendTap(int16_t x, int16_t y) {
     if (x < FPK_X0 || y < FPK_Y0) return;
     int c = (x - FPK_X0) / FPK_CELL, r = (y - FPK_Y0) / FPK_CELL;
     if (c > 2 || r > 2) return;
-    int idx = fpTrPage * 9 + r * 3 + c;
-    if (idx < farmCount()) fpTrChoose(idx, now);
+    int idx = farmHomeAt(fpTrPage * 9 + r * 3 + c);
+    if (idx >= 0) fpTrChoose(idx, now);
     return;
   }
   if (fpStage == FP_TRADE) {  // si / no
@@ -1166,7 +1167,7 @@ void friendTap(int16_t x, int16_t y) {
   if (!fpPeer(fpFi)) { toast(T(S_FR_GONE)); return; }
   if (!fpHas(fpFi, NEED[row])) { toast(T(S_FR_OLD)); return; }
   if (row == FPM_TRADE) {
-    if (!farmReady() || !farmCount()) { toast(T(S_FARM_EMPTY)); return; }
+    if (!farmReady() || !farmHomeCount()) { toast(T(S_FARM_EMPTY)); return; }
     if (fpTr.active()) { toast(T(S_FR_BUSY)); return; }
     sfxPlay(SFX_TAP);
     fpTrPage = 0;
@@ -1193,7 +1194,7 @@ void friendTap(int16_t x, int16_t y) {
 void friendSwipe(int dir) {
   if (fpStage == FP_TRADE_PICK) {
     if (dir < 0) {  // izquierda: mas de la granja
-      fpTrPage = (uint8_t)((fpTrPage + 1) * 9 < farmCount() ? fpTrPage + 1 : 0);
+      fpTrPage = (uint8_t)((fpTrPage + 1) * 9 < farmHomeCount() ? fpTrPage + 1 : 0);
     } else {        // derecha: lo dejo (si estaba contestando, es un no)
       if (fpTr.st == TR_PICK) {
         fpTrCancel(FT_NO);

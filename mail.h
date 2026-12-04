@@ -26,8 +26,11 @@ struct MailMsg {
   uint16_t level = 0;
   uint8_t phrase = 0, sticker = 0;  // postal
   uint8_t item = 0, qty = 0;        // regalo
+  uint8_t gx = 0;                   // estancia en casa de un amigo
   uint32_t ackOf = 0;               // acuse: el id que se recibio
 };
+static_assert(sizeof(MailMsg) == 32, "tamano del correo en NVS");
+static_assert(offsetof(MailMsg, gx) == 26, "byte libre del correo en NVS");
 #define MAIL_MSG_LEN 28
 size_t mailEncode(uint8_t *b, const MailMsg &m);
 bool mailDecode(const uint8_t *b, size_t n, MailMsg &m);  // false: version o tipo que no se conoce
@@ -35,6 +38,8 @@ bool mailDecode(const uint8_t *b, size_t n, MailMsg &m);  // false: version o ti
 // firmware mas nuevo, o un mensajero que no existe). Si no, ni se guarda ni se confirma: quien lo
 // manda lo repite y, a los 14 dias, un regalo vuelve a su mochila en vez de perderse
 bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax);
+
+int mailArrivalIndex(const MailMsg *q, int n, uint8_t kind, uint8_t skip);
 
 // sellar: nonce (12) | cifrado | etiqueta (16). Cifrado: SHA-256 en modo contador con una clave
 // sacada de la de la pareja; etiqueta: HMAC-SHA256 (otra clave) de nonce y cifrado
@@ -64,6 +69,7 @@ struct MailOut {
   uint8_t tries = 0;
   MailMsg msg;
 };
+static_assert(sizeof(MailOut) == 64, "tamano de la salida en NVS");
 bool mailOutDue(const MailOut &o, uint32_t now);
 // la hora de pared no siempre avanza: 0 si aun no se sabia (RTC sin pila) y hacia atras si el NTP
 // corrige un reloj adelantado o se cambia de ciudad. Un plazo desde 0, o "now - firstAt" en

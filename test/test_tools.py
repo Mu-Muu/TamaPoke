@@ -453,6 +453,17 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_ML_FROM_CARD_FMT': ('dueño',),
         'S_ML_FROM_GIFT_FMT': ('dueño',),
         'S_ML_VISITED_FMT': ('dueño', 'nombre'),
+        'S_G_WAIT_FMT': ('dueño',),
+        'S_G_LATE_FMT': ('dueño',),
+        'S_G_STAYING_FMT': ('nombre',),
+        'S_G_DECLINED_FMT': ('dueño',),
+        'S_G_TRAVEL_FMT': ('nombre',),
+        'S_G_AT_FMT': ('nombre',),
+        'S_G_AWAY_FMT': ('nombre', 'dueño'),
+        'S_G_ASK_FMT': ('dueño',),
+        'S_G_INVITED_FMT': ('dueño',),
+        'S_G_GO_FMT': ('nombre_o_apodo', 'dueño'),
+        'S_GS_WELCOME': ('dueño', 'nombre'),
         'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
     }
     CIFRAS = {'u': 5, 'd': 5, 'lu': 10}

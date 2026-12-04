@@ -177,6 +177,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SHINY CANDY",
     "%s is shiny now!",
     "No shiny colours for it",
+    "Invite over",  // S_G_INVITE
+    "Ready to invite",  // S_G_READY
+    "%s: by %u:00",  // S_G_WAIT_FMT
+    "Waiting for %s",  // S_G_LATE_FMT
+    "%s is staying",  // S_G_STAYING_FMT
+    "%s said next time",  // S_G_DECLINED_FMT
+    "Again in %u h",  // S_G_AGAIN_FMT
+    "%s: on the way",  // S_G_TRAVEL_FMT
+    "%s: %u h left",  // S_G_AT_FMT
+    "%s is at %s's",  // S_G_AWAY_FMT
+    "A whole day",  // S_G_STAY
+    "A sleepover",  // S_G_NIGHT
+    "A work day",  // S_G_WORK
+    "Back today %u:00",  // S_G_TODAY_FMT
+    "Back tomorrow %u:00",  // S_G_TOMORROW_FMT
+    "Back in 2 days %u:00",  // S_G_LATER_FMT
+    "From %u:00",  // S_G_FROM_FMT
+    "Invite %s?",  // S_G_ASK_FMT
+    "%s invites your Pokemon!",  // S_G_INVITED_FMT
+    "Pick one",  // S_G_PICK
+    "Next time",  // S_G_NEXT_TIME
+    "Send %s to %s's?",  // S_G_GO_FMT
+    "Pick a new companion",  // S_G_NEW_COMP
+    "Need a farm companion",  // S_G_NEED_COMP
+    "%s's %s came to stay!",  // S_GS_WELCOME
+    "Bye!",  // S_GS_BYE
+    "Waiting for a friend to play",  // S_GS_WAIT
+    "I'm back!",  // S_GS_BACK
+    "We scored %u goals!",  // S_GS_GOALS
+    "We slept in little beds by a lamp.",  // S_GS_BEDS
+    "We laid %u bricks!",  // S_GS_BRICKS
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -390,6 +421,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "闪光糖",
     "%s 变成异色了！",
     "它没有异色的样子",
+    "邀请做客",  // S_G_INVITE
+    "可以邀请",  // S_G_READY
+    "等%s答复 到%u点",  // S_G_WAIT_FMT
+    "等%s的回信",  // S_G_LATE_FMT
+    "%s在做客",  // S_G_STAYING_FMT
+    "%s说下次吧",  // S_G_DECLINED_FMT
+    "%u小时后可再邀请",  // S_G_AGAIN_FMT
+    "%s在路上",  // S_G_TRAVEL_FMT
+    "%s还剩%u小时",  // S_G_AT_FMT
+    "%s在%s家做客",  // S_G_AWAY_FMT
+    "常驻",  // S_G_STAY
+    "过夜",  // S_G_NIGHT
+    "上班",  // S_G_WORK
+    "今天%u点回家",  // S_G_TODAY_FMT
+    "明天%u点回家",  // S_G_TOMORROW_FMT
+    "后天%u点回家",  // S_G_LATER_FMT
+    "%u点起可邀请",  // S_G_FROM_FMT
+    "邀请%s？",  // S_G_ASK_FMT
+    "%s邀请你的宝可梦！",  // S_G_INVITED_FMT
+    "选一只",  // S_G_PICK
+    "下次吧",  // S_G_NEXT_TIME
+    "让%s去%s家？",  // S_G_GO_FMT
+    "选新伙伴",  // S_G_NEW_COMP
+    "农场里没有能换上的伙伴",  // S_G_NEED_COMP
+    "%s的%s来做客啦！",  // S_GS_WELCOME
+    "再见啦！",  // S_GS_BYE
+    "等伙伴一起玩",  // S_GS_WAIT
+    "我回来啦！",  // S_GS_BACK
+    "我们进了%u个球！",  // S_GS_GOALS
+    "我们睡小床，床边亮着灯。",  // S_GS_BEDS
+    "我们砌了%u块砖！",  // S_GS_BRICKS
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -946,6 +1008,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "CARAMELO SHINY",  // S_ITEM_SHINY_CANDY
     "%s ya es shiny!",  // S_SHINY_NOW_FMT
     "No tiene colores shiny",  // S_NO_SHINY_ART
+    "Invitar a casa",  // S_G_INVITE
+    "Puedes invitar",  // S_G_READY
+    "%s: hasta %u:00",  // S_G_WAIT_FMT
+    "Esperando a %s",  // S_G_LATE_FMT
+    "%s de visita",  // S_G_STAYING_FMT
+    "%s: otro d\241a",  // S_G_DECLINED_FMT
+    "Otra vez en %u h",  // S_G_AGAIN_FMT
+    "%s va en camino",  // S_G_TRAVEL_FMT
+    "%s: quedan %u h",  // S_G_AT_FMT
+    "%s est\240 con %s",  // S_G_AWAY_FMT
+    "Un d\241a entero",  // S_G_STAY
+    "Una pijamada",  // S_G_NIGHT
+    "Un d\241a de trabajo",  // S_G_WORK
+    "Vuelve hoy, %u:00",  // S_G_TODAY_FMT
+    "Vuelve ma\244ana, %u:00",  // S_G_TOMORROW_FMT
+    "Vuelve en dos d\241as a las %u:00",  // S_G_LATER_FMT
+    "Desde las %u:00",  // S_G_FROM_FMT
+    "\250Invitar a %s?",  // S_G_ASK_FMT
+    "\255%s invita a tu Pok\202mon!",  // S_G_INVITED_FMT
+    "Elegir uno",  // S_G_PICK
+    "Otro d\241a",  // S_G_NEXT_TIME
+    "\250%s con %s?",  // S_G_GO_FMT
+    "Elige otro compa\244ero",  // S_G_NEW_COMP
+    "Falta uno en la granja",  // S_G_NEED_COMP
+    "\255De %s viene %s de visita!",  // S_GS_WELCOME
+    "\255Adi\242s!",  // S_GS_BYE
+    "Espero a un amigo para jugar",  // S_GS_WAIT
+    "\255Ya volv\241!",  // S_GS_BACK
+    "\255Marcamos %u goles!",  // S_GS_GOALS
+    "Dormimos en camitas con luz.",  // S_GS_BEDS
+    "\255Pusimos %u ladrillos!",  // S_GS_BRICKS
   },
   // ---------------- FR ----------------
   {
@@ -1499,6 +1592,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BONBON CHROMA",  // S_ITEM_SHINY_CANDY
     "%s est chromatique!",  // S_SHINY_NOW_FMT
     "Pas de couleurs chroma",  // S_NO_SHINY_ART
+    "Inviter",  // S_G_INVITE
+    "Invitation possible",  // S_G_READY
+    "%s: avant %u h",  // S_G_WAIT_FMT
+    "On attend %s",  // S_G_LATE_FMT
+    "%s en visite",  // S_G_STAYING_FMT
+    "%s: plus tard",  // S_G_DECLINED_FMT
+    "Dans %u h",  // S_G_AGAIN_FMT
+    "%s en chemin",  // S_G_TRAVEL_FMT
+    "%s: encore %u h",  // S_G_AT_FMT
+    "%s est chez %s",  // S_G_AWAY_FMT
+    "Toute la journ\202e",  // S_G_STAY
+    "Soir\202e pyjama",  // S_G_NIGHT
+    "Au chantier",  // S_G_WORK
+    "Retour \205 %u h",  // S_G_TODAY_FMT
+    "Retour demain \205 %u h",  // S_G_TOMORROW_FMT
+    "Retour apr\212s-demain \205 %u h",  // S_G_LATER_FMT
+    "D\212s %u h",  // S_G_FROM_FMT
+    "Inviter %s ?",  // S_G_ASK_FMT
+    "%s invite ton Pok\202mon !",  // S_G_INVITED_FMT
+    "Choisir",  // S_G_PICK
+    "Plus tard",  // S_G_NEXT_TIME
+    "%s chez %s ?",  // S_G_GO_FMT
+    "Choisis ton partenaire",  // S_G_NEW_COMP
+    "Il faut un ami \205 la ferme",  // S_G_NEED_COMP
+    "De chez %s, voici %s !",  // S_GS_WELCOME
+    "Au revoir !",  // S_GS_BYE
+    "J'attends un ami pour jouer",  // S_GS_WAIT
+    "Me revoil\205 !",  // S_GS_BACK
+    "On a marqu\202 %u buts !",  // S_GS_GOALS
+    "Petits lits et veilleuse !",  // S_GS_BEDS
+    "On a pos\202 %u briques !",  // S_GS_BRICKS
   },
   // ---------------- DE ----------------
   {
@@ -2052,6 +2176,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SCHILLER-BONBON",  // S_ITEM_SHINY_CANDY
     "%s schillert jetzt!",  // S_SHINY_NOW_FMT
     "Keine Schillerfarben",  // S_NO_SHINY_ART
+    "Einladen",  // S_G_INVITE
+    "Bereit zum Einladen",  // S_G_READY
+    "%s: bis %u Uhr",  // S_G_WAIT_FMT
+    "Warte auf %s",  // S_G_LATE_FMT
+    "%s ist zu Gast",  // S_G_STAYING_FMT
+    "%s kommt sp\204ter",  // S_G_DECLINED_FMT
+    "Wieder in %u Std.",  // S_G_AGAIN_FMT
+    "%s unterwegs",  // S_G_TRAVEL_FMT
+    "%s: noch %u Std.",  // S_G_AT_FMT
+    "%s ist bei %s",  // S_G_AWAY_FMT
+    "Ein ganzer Tag",  // S_G_STAY
+    "\232bernachten",  // S_G_NIGHT
+    "Ein Arbeitstag",  // S_G_WORK
+    "Heute %u Uhr zur\201ck",  // S_G_TODAY_FMT
+    "Morgen %u Uhr zur\201ck",  // S_G_TOMORROW_FMT
+    "\232bermorgen um %u Uhr zur\201ck",  // S_G_LATER_FMT
+    "Ab %u Uhr",  // S_G_FROM_FMT
+    "%s einladen?",  // S_G_ASK_FMT
+    "%s l\204dt dein Pok\202mon ein!",  // S_G_INVITED_FMT
+    "Ausw\204hlen",  // S_G_PICK
+    "N\204chstes Mal",  // S_G_NEXT_TIME
+    "%s zu %s schicken?",  // S_G_GO_FMT
+    "Neuen Partner w\204hlen",  // S_G_NEW_COMP
+    "Partner vom Hof n\224tig",  // S_G_NEED_COMP
+    "Von %s kommt %s zu Besuch!",  // S_GS_WELCOME
+    "Tsch\201ss!",  // S_GS_BYE
+    "Ich warte auf einen Freund",  // S_GS_WAIT
+    "Bin wieder da!",  // S_GS_BACK
+    "Wir haben %u Tore erzielt!",  // S_GS_GOALS
+    "Kleine Betten mit Nachtlicht!",  // S_GS_BEDS
+    "Wir haben %u Steine gelegt!",  // S_GS_BRICKS
   },
   // ---------------- IT ----------------
   {
@@ -2605,6 +2760,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "CARAMELLA SHINY",  // S_ITEM_SHINY_CANDY
     "%s ora \212 cromatico!",  // S_SHINY_NOW_FMT
     "Niente colori cromatici",  // S_NO_SHINY_ART
+    "Invita a casa",  // S_G_INVITE
+    "Puoi invitare",  // S_G_READY
+    "%s: entro %u:00",  // S_G_WAIT_FMT
+    "Aspetto %s",  // S_G_LATE_FMT
+    "%s \212 in visita",  // S_G_STAYING_FMT
+    "%s: pi\227 tardi",  // S_G_DECLINED_FMT
+    "Di nuovo tra %u h",  // S_G_AGAIN_FMT
+    "%s in viaggio",  // S_G_TRAVEL_FMT
+    "%s: ancora %u h",  // S_G_AT_FMT
+    "%s \212 da %s",  // S_G_AWAY_FMT
+    "Un giorno intero",  // S_G_STAY
+    "Un pigiama party",  // S_G_NIGHT
+    "Al lavoro",  // S_G_WORK
+    "A casa alle %u:00",  // S_G_TODAY_FMT
+    "Domani a casa, %u:00",  // S_G_TOMORROW_FMT
+    "Dopodomani alle %u:00",  // S_G_LATER_FMT
+    "Dalle %u:00",  // S_G_FROM_FMT
+    "Invitare %s?",  // S_G_ASK_FMT
+    "%s invita il tuo Pok\202mon!",  // S_G_INVITED_FMT
+    "Scegli",  // S_G_PICK
+    "Pi\227 tardi",  // S_G_NEXT_TIME
+    "Mandare %s da %s?",  // S_G_GO_FMT
+    "Scegli il nuovo compagno",  // S_G_NEW_COMP
+    "Serve un amico in fattoria",  // S_G_NEED_COMP
+    "Da %s arriva %s in visita!",  // S_GS_WELCOME
+    "Ciao!",  // S_GS_BYE
+    "Aspetto un amico per giocare",  // S_GS_WAIT
+    "Sono a casa!",  // S_GS_BACK
+    "Abbiamo fatto %u gol!",  // S_GS_GOALS
+    "Lettini e una lucina accesa!",  // S_GS_BEDS
+    "Abbiamo posato %u mattoni!",  // S_GS_BRICKS
   },
   // ---------------- PT ----------------
   {
@@ -3158,6 +3344,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "DOCE BRILHANTE",  // S_ITEM_SHINY_CANDY
     "%s agora \202 brilhante!",  // S_SHINY_NOW_FMT
     "Sem cores brilhantes",  // S_NO_SHINY_ART
+    "Convidar",  // S_G_INVITE
+    "Pode convidar",  // S_G_READY
+    "%s: at\202 %u:00",  // S_G_WAIT_FMT
+    "Espero %s",  // S_G_LATE_FMT
+    "%s de visita",  // S_G_STAYING_FMT
+    "%s vem outro dia",  // S_G_DECLINED_FMT
+    "De novo em %u h",  // S_G_AGAIN_FMT
+    "%s a caminho",  // S_G_TRAVEL_FMT
+    "%s: faltam %u h",  // S_G_AT_FMT
+    "%s est\240 com %s",  // S_G_AWAY_FMT
+    "Um dia inteiro",  // S_G_STAY
+    "Uma noite fora",  // S_G_NIGHT
+    "Dia de trabalho",  // S_G_WORK
+    "Volta hoje \205s %u:00",  // S_G_TODAY_FMT
+    "Volta amanha %u:00",  // S_G_TOMORROW_FMT
+    "Volta em dois dias \205s %u:00",  // S_G_LATER_FMT
+    "A partir das %u:00",  // S_G_FROM_FMT
+    "Convidar %s?",  // S_G_ASK_FMT
+    "%s convida seu Pok\202mon!",  // S_G_INVITED_FMT
+    "Escolher",  // S_G_PICK
+    "Outro dia",  // S_G_NEXT_TIME
+    "Mandar %s para %s?",  // S_G_GO_FMT
+    "Escolha outro parceiro",  // S_G_NEW_COMP
+    "Precisa de um na fazenda",  // S_G_NEED_COMP
+    "De %s chegou %s para ficar!",  // S_GS_WELCOME
+    "Tchau!",  // S_GS_BYE
+    "Espero um amigo para brincar",  // S_GS_WAIT
+    "Voltei!",  // S_GS_BACK
+    "Fizemos %u gols!",  // S_GS_GOALS
+    "Dormimos em caminhas com luz.",  // S_GS_BEDS
+    "Colocamos %u tijolos!",  // S_GS_BRICKS
   },
   // ---------------- JA ----------------
   {
@@ -3711,6 +3928,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "いろちがいアメ",  // S_ITEM_SHINY_CANDY
     "%sが いろちがいに なった！",  // S_SHINY_NOW_FMT
     "いろちがいの すがたが ない",  // S_NO_SHINY_ART
+    "おうちに さそう",  // S_G_INVITE
+    "さそえるよ",  // S_G_READY
+    "%sの へんじは %uじまで",  // S_G_WAIT_FMT
+    "%sの へんじまち",  // S_G_LATE_FMT
+    "%sが あそびに きてるよ",  // S_G_STAYING_FMT
+    "%sは またこんど",  // S_G_DECLINED_FMT
+    "あと%uじかん",  // S_G_AGAIN_FMT
+    "%sは いどう中",  // S_G_TRAVEL_FMT
+    "%s あと%u時間",  // S_G_AT_FMT
+    "%sは %sの家",  // S_G_AWAY_FMT
+    "いちにち あそぶ",  // S_G_STAY
+    "おとまり",  // S_G_NIGHT
+    "いっしょに おしごと",  // S_G_WORK
+    "きょうの %uじに かえる",  // S_G_TODAY_FMT
+    "あしたの %uじに かえる",  // S_G_TOMORROW_FMT
+    "あさっての %uじに かえる",  // S_G_LATER_FMT
+    "%uじから",  // S_G_FROM_FMT
+    "%sを さそう？",  // S_G_ASK_FMT
+    "%sから ポケモンに おさそい！",  // S_G_INVITED_FMT
+    "えらぶ",  // S_G_PICK
+    "またこんど",  // S_G_NEXT_TIME
+    "%sを %sの家へ？",  // S_G_GO_FMT
+    "あたらしい あいぼう",  // S_G_NEW_COMP
+    "こうたいできる なかまが いないよ",  // S_G_NEED_COMP
+    "%sの %sが あそびに きた！",  // S_GS_WELCOME
+    "またね！",  // S_GS_BYE
+    "ともだちと あそびたいな",  // S_GS_WAIT
+    "ただいま！",  // S_GS_BACK
+    "%uかい ゴールしたよ！",  // S_GS_GOALS
+    "あかりのそばで ねたよ",  // S_GS_BEDS
+    "れんがを %uこ つんだよ！",  // S_GS_BRICKS
   },
   // ---------------- KO ----------------
   {
@@ -4264,6 +4512,37 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "이로치 사탕",  // S_ITEM_SHINY_CANDY
     "%s 이로치가 됐어요!",  // S_SHINY_NOW_FMT
     "이로치 모습이 없어요",  // S_NO_SHINY_ART
+    "집에 초대",  // S_G_INVITE
+    "초대할 수 있어요",  // S_G_READY
+    "%s 답장은 %u시까지",  // S_G_WAIT_FMT
+    "%s 답장 기다리는 중",  // S_G_LATE_FMT
+    "%s 놀러 왔어요",  // S_G_STAYING_FMT
+    "%s 다음에 온대요",  // S_G_DECLINED_FMT
+    "%u시간 후에 다시",  // S_G_AGAIN_FMT
+    "%s 가는 중",  // S_G_TRAVEL_FMT
+    "%s %u시간 남음",  // S_G_AT_FMT
+    "%s, %s네 집에 있어요",  // S_G_AWAY_FMT
+    "하루 종일",  // S_G_STAY
+    "하룻밤 자기",  // S_G_NIGHT
+    "함께 일하기",  // S_G_WORK
+    "오늘 %u시에 귀가",  // S_G_TODAY_FMT
+    "내일 %u시에 귀가",  // S_G_TOMORROW_FMT
+    "모레 %u시에 귀가",  // S_G_LATER_FMT
+    "%u시부터",  // S_G_FROM_FMT
+    "%s 초대할까요?",  // S_G_ASK_FMT
+    "%s의 초대가 왔어요!",  // S_G_INVITED_FMT
+    "고르기",  // S_G_PICK
+    "다음에",  // S_G_NEXT_TIME
+    "%s, %s네 집으로?",  // S_G_GO_FMT
+    "새 파트너 고르기",  // S_G_NEW_COMP
+    "농장 친구가 필요해요",  // S_G_NEED_COMP
+    "%s의 %s 놀러 왔어요!",  // S_GS_WELCOME
+    "또 봐!",  // S_GS_BYE
+    "같이 놀 친구를 기다려요",  // S_GS_WAIT
+    "다녀왔어!",  // S_GS_BACK
+    "%u골 넣었어!",  // S_GS_GOALS
+    "작은 침대 옆에 등이 켜졌어",  // S_GS_BEDS
+    "벽돌 %u개 쌓았어!",  // S_GS_BRICKS
   },
 };
 

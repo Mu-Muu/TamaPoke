@@ -12,16 +12,17 @@ bool inPetZone(int16_t x, int16_t y) {
 // no debe accionar botones, pero sostenerlo 3 s sobre el bicho es a proposito
 // (antes se tragaba y "la pulsacion larga no hacia nada" al volver a la placa).
 bool holdOnPet() {
-  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
+  return !guestSceneOn() && !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
-         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony;
+         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !touchOnGuest && !touchInScene;
 }
 
 // caricia: el dedo empezo sobre el bicho y va y viene en horizontal; cada dos
 // vueltas (cambios de sentido de mas de 15 px) es una caricia (como mucho una
 // cada 1,2 s)
 void strokeTrack(int16_t x, int16_t y) {
-  if (!inPetZone(tX0, tY0) || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture)
+  if (!inPetZone(tX0, tY0) || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture ||
+      touchOnGuest || touchInScene)  // empezo sobre el invitado o en su juego: no es una caricia al compañero
     return;
   int8_t d = x > strokeLastX ? 1 : x < strokeLastX ? -1 : 0;
   if (d && d == strokeDir && ((d > 0 && x > strokeExt) || (d < 0 && x < strokeExt))) strokeExt = x;
@@ -54,7 +55,7 @@ void dragTrack(int16_t x, int16_t y) {
     return;
   }
   if (!dragOn) {
-    if (earlyMove || strokeFired || swallowGesture || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
+    if (earlyMove || strokeFired || swallowGesture || touchOnGuest || touchInScene || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
         pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 || abs(x - tX0) < 25)
       return;
     dragOn = dragFired = true;
@@ -67,7 +68,7 @@ void dragTrack(int16_t x, int16_t y) {
 
 // circulo alrededor del bicho (lejos de el, 60-200 px): una vuelta entera = gira
 void circleTrack(int16_t x, int16_t y) {
-  if (circFired || dragOn || swallowGesture || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony)
+  if (circFired || dragOn || swallowGesture || touchInScene || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony)
     return;
   float cx = beh.x, cy = (gPmdTopY + PET_GROUND) / 2.0f, dx = x - cx, dy = y - cy;
   float r = sqrtf(dx * dx + dy * dy);
@@ -136,6 +137,8 @@ void handleTouch() {
     tY0 = tYl = y;
     tStart = millis();
     holdFired = false;
+    touchOnGuest = guestTouchAt(x, y);  // al empezar: el invitado se mueve y el dedo se queda
+    touchInScene = guestSceneOn();
     gestureMoved = false;
     strokeFired = false;
     dragOn = dragFired = earlyMove = false;
@@ -169,7 +172,8 @@ void handleTouch() {
       dragOn = false;
       walkSpeed = 30.0f;
     }
-    if (!holdFired && !swallowGesture && !strokeFired && !dragFired && !circFired) {
+    bool sceneGone = touchInScene && !guestSceneOn();  // el juego acabo con el dedo puesto: nada en la principal
+    if (!holdFired && !swallowGesture && !strokeFired && !dragFired && !circFired && !sceneGone) {
       if (abs(dx) > 80 && abs(dy) < 70 && dt < 800) onSwipe(dx > 0 ? 1 : -1);
       else if (abs(dy) > 80 && abs(dx) < 70 && dt < 800) onSwipeV(dy > 0 ? 1 : -1);
       // toque: el dedo no se movio en todo el gesto (no solo al final). Un deslizar rapido
@@ -177,6 +181,7 @@ void handleTouch() {
       // (issue #3: al pasar de pagina en la tienda se compraba lo que habia debajo)
       else if (dt < 1500 && !gestureMoved && abs(dx) < 40 && abs(dy) < 40) onTap(tX0, tY0);
     }
+    touchOnGuest = touchInScene = false;  // la consola (TAP) llama a onTap sin dedo
   }
   wasPressed = pressed;
 }
@@ -185,6 +190,7 @@ void handleTouch() {
 void openClock();  // prototipo
 
 void onSwipeV(int dir) {
+  if (guestSceneOn()) { guestStopScene(); return; }
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (galleryOpen) {
     gallerySwipeV(dir);
@@ -206,6 +212,7 @@ void onSwipeV(int dir) {
 
 // deslizar: dir +1 = hacia la derecha
 void onSwipe(int dir) {
+  if (guestSceneOn()) { guestStopScene(); return; }
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (kbOpen || clockOpen) return;
   if (shopOpen) {
@@ -296,6 +303,7 @@ void gallerySwipeV(int dir) {
 }
 
 void onTap(int16_t x, int16_t y) {
+  if (guestSceneOn()) { guestSceneTap(x, y); return; }
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
     if (starterAskRestore) {
@@ -438,6 +446,7 @@ void onTap(int16_t x, int16_t y) {
     reportPending = false;
     return;
   }
+  if (guestVisitorTap(x, y)) return;
   if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
   if (y < 48 && x >= gPtsX0 - 12 && x <= gPtsX1 + 12) {  // contador de puntos: abre la tienda
     openShop(0);

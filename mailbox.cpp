@@ -15,6 +15,7 @@ struct Friend {
   uint8_t key[LINK_KEY];
   MailBox box;
   bool hasBox;
+  int8_t guestCaps;
 };
 
 static SemaphoreHandle_t mx = nullptr;
@@ -27,17 +28,16 @@ static MailSeen seen;
 static uint32_t cursor = 0;  // la hora (del buzon) del ultimo mensaje recogido
 static char myBox[MAIL_BOX_MAX] = "";
 static uint64_t self = 0;
-static volatile bool wantNow = false;
+static bool wantNow = false;
 static uint32_t lastSync = 0;
 static bool synced = false;
 // la hora de pared la pone el bucle principal (mailTick): leer el RTC por I2C desde la tarea de red
 // chocaria con el tactil
-static volatile uint32_t wallNow = 0;
-
-void mailTick(uint32_t wall) { wallNow = wall; }
+static uint32_t wallNow = 0;
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
+void mailTick(uint32_t wall) { lock(); wallNow = wall; unlock(); }
 void mailLock() { lock(); }
 void mailUnlock() { unlock(); }
 
@@ -45,11 +45,12 @@ static void boxKey(uint64_t pid, char *k) {  // clave NVS (15 como mucho): "b" +
   snprintf(k, 15, "b%012llx", (unsigned long long)(pid & 0xFFFFFFFFFFFFull));
 }
 
-static void saveOut() {
+static bool saveOut() {
   Preferences p;
   p.begin("mail", false);
-  p.putBytes("out", outq, sizeof(outq));
+  bool ok = p.putBytes("out", outq, sizeof(outq)) == sizeof(outq);
   p.end();
+  return ok;
 }
 
 static void saveIn() {
@@ -70,8 +71,9 @@ static void saveCursor() {
 
 void mailBegin() {
   if (!mx) mx = xSemaphoreCreateMutex();
+  lock();
   Preferences p;
-  p.begin("mail", true);
+  p.begin("mail", false);
   p.getString("box", myBox, sizeof(myBox));
   cursor = p.getUInt("cur", 0);
   if (p.getBytes("out", outq, sizeof(outq)) != sizeof(outq)) memset(outq, 0, sizeof(outq));
@@ -80,17 +82,26 @@ void mailBegin() {
   if (inN > MAIL_INQ) inN = 0;
   if (p.getBytes("seen", &seen, sizeof(seen)) != sizeof(seen)) seen = MailSeen();
   if (seen.repair()) Serial.println("correo: lista de vistos estropeada, vaciada");
+  if (!p.isKey("gk")) {  // el byte de estancia era relleno en las colas antiguas
+    for (auto &m : inq) m.gx = 0;
+    for (auto &o : outq) o.msg.gx = 0;
+    if (p.putBytes("in", inq, sizeof(inq)) == sizeof(inq) &&
+        p.putBytes("out", outq, sizeof(outq)) == sizeof(outq))
+      p.putUChar("gk", 1);
+  }
   p.end();
   Preferences l;
   l.begin("link", true);
   self = l.getULong64("pid", 0);
   l.end();
+  unlock();
   mailRefreshFriends();
 }
 
 void mailRefreshFriends() {
   linkFriendsLoad();
-  Friend tmp[MAIL_FRIENDS];
+  lock();
+  Friend tmp[MAIL_FRIENDS] = {};
   uint8_t n = 0;
   Preferences p;
   p.begin("mail", true);
@@ -99,6 +110,9 @@ void mailRefreshFriends() {
     const LinkFriend &f = linkFriendAt(i);
     Friend &d = tmp[n++];
     d.pid = f.pid;
+    d.guestCaps = -1;
+    for (int j = 0; j < frN; j++)
+      if (fr[j].pid == d.pid) d.guestCaps = fr[j].guestCaps;
     memcpy(d.key, f.key, LINK_KEY);
     char k[16];
     boxKey(f.pid, k);
@@ -111,15 +125,20 @@ void mailRefreshFriends() {
     self = l.getULong64("pid", 0);
     l.end();
   }
-  lock();
   memcpy(fr, tmp, sizeof(Friend) * n);
   frN = n;
   unlock();
 }
 
-uint64_t mailSelf() { return self; }
+uint64_t mailSelf() {
+  lock();
+  uint64_t pid = self;
+  unlock();
+  return pid;
+}
 
 void mailMyBox(MailBox &b) {
+  lock();
   if (!myBox[0]) {  // la primera vez (con la radio encendida: esp_random es aleatorio de verdad)
     snprintf(myBox, sizeof(myBox), "tp%08lx%08lx%04lx", (unsigned long)esp_random(), (unsigned long)esp_random(),
              (unsigned long)(esp_random() & 0xFFFF));
@@ -132,6 +151,7 @@ void mailMyBox(MailBox &b) {
   strncpy(b.url, MAILBOX_URL, sizeof(b.url) - 1);
   strncpy(b.box, myBox, sizeof(b.box) - 1);
   strncpy(b.auth, MAILBOX_KEY, sizeof(b.auth) - 1);
+  unlock();
 }
 
 // por "见面": url\0box\0auth\0
@@ -163,6 +183,7 @@ bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out) {
 }
 
 void mailSetFriendBox(uint64_t pid, const MailBox &b) {
+  lock();
   char k[16];
   boxKey(pid, k);
   Preferences p;
@@ -171,7 +192,6 @@ void mailSetFriendBox(uint64_t pid, const MailBox &b) {
   bool igual = p.getBytes(k, &old, sizeof(old)) == sizeof(old) && !memcmp(&old, &b, sizeof(b));
   if (!igual) p.putBytes(k, &b, sizeof(b));  // solo si cambio (la NVS congela al escribir)
   p.end();
-  lock();
   for (uint8_t i = 0; i < frN; i++)
     if (fr[i].pid == pid) {
       fr[i].box = b;
@@ -191,12 +211,22 @@ bool mailFriendReady(uint64_t pid) {
   return ok;
 }
 
-bool mailSend(uint64_t to, MailMsg m) {
-  uint32_t now = wallNow;
+int8_t mailFriendGuestCaps(uint64_t pid) {
   lock();
+  int8_t caps = -1;
+  for (uint8_t i = 0; i < frN; i++)
+    if (fr[i].pid == pid) caps = fr[i].guestCaps;
+  unlock();
+  return caps;
+}
+
+bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId) {
+  lock();
+  uint32_t now = wallNow;
   int slot = -1;
   for (int i = 0; i < MAIL_OUTQ; i++)
     if (!outq[i].on) { slot = i; break; }
+  bool ok = false;
   if (slot >= 0) {
     m.from = self;
     do m.id = esp_random(); while (!m.id);
@@ -206,12 +236,14 @@ bool mailSend(uint64_t to, MailMsg m) {
     o.to = to;
     o.firstAt = o.nextAt = now;
     o.msg = m;
-    saveOut();
+    ok = saveOut();
+    if (ok) {
+      if (sentId) *sentId = m.id;
+      wantNow = true;
+    } else o.on = false;
   }
   unlock();
-  if (slot < 0) return false;
-  wantNow = true;  // que salga cuanto antes
-  return true;
+  return ok;
 }
 
 uint8_t mailOutCount(uint64_t to) {
@@ -223,22 +255,69 @@ uint8_t mailOutCount(uint64_t to) {
   return n;
 }
 
-bool mailPeekArrival(MailMsg &m) {
+// Se llama con el cerrojo cogido.
+static MailOut *findOut(uint32_t id) {
+  for (auto &o : outq)
+    if (o.on && o.msg.id == id) return &o;
+  return nullptr;
+}
+
+bool mailOutHas(uint32_t id) {
   lock();
-  bool ok = inN > 0;
-  if (ok) m = inq[0];
+  bool found = findOut(id) != nullptr;
+  unlock();
+  return found;
+}
+
+bool mailOutCancel(uint32_t id) {
+  lock();
+  MailOut *o = findOut(id);
+  bool ok = false;
+  if (o) {
+    o->on = false;
+    ok = saveOut();
+    if (!ok) o->on = true;
+  }
   unlock();
   return ok;
 }
 
+bool mailFindArrival(uint8_t kind, MailMsg &m, uint8_t skip) {
+  lock();
+  int i = mailArrivalIndex(inq, inN, kind, skip);
+  if (i >= 0) m = inq[i];
+  unlock();
+  return i >= 0;
+}
+
+bool mailPeekArrival(MailMsg &m, uint8_t at) {
+  lock();
+  bool ok = at < inN;
+  if (ok) m = inq[at];
+  unlock();
+  return ok;
+}
+
+static void popAt(int i) {
+  memmove(inq + i, inq + i + 1, sizeof(MailMsg) * (inN - i - 1));
+  inN--;
+  saveIn();
+}
+
 void mailPopArrival() {
   lock();
-  if (inN) {
-    memmove(&inq[0], &inq[1], sizeof(MailMsg) * (inN - 1));
-    inN--;
-    saveIn();
-  }
+  if (inN) popAt(0);
   unlock();
+}
+
+bool mailPopArrivalId(uint32_t id) {
+  lock();
+  int i = 0;
+  while (i < inN && inq[i].id != id) i++;
+  bool found = i < inN;
+  if (found) popAt(i);
+  unlock();
+  return found;
 }
 
 bool mailFakeArrival(const MailMsg &m) {
@@ -252,10 +331,10 @@ bool mailFakeArrival(const MailMsg &m) {
 // en el bucle principal: lo que lleva 14 dias sin acuse se deja; un regalo vuelve a la mochila.
 // Antes, los plazos de lo que salio sin hora (0) o con el reloj adelantado se recolocan a ahora
 bool mailTakeRefund(uint8_t &item) {
-  uint32_t now = wallNow;
-  if (!now) return false;
-  bool got = false, recolocado = false;
   lock();
+  uint32_t now = wallNow;
+  if (!now) { unlock(); return false; }
+  bool got = false, recolocado = false;
   for (auto &o : outq) recolocado |= mailOutFixClock(o, now);
   if (recolocado) saveOut();
   for (auto &o : outq) {
@@ -272,13 +351,15 @@ bool mailTakeRefund(uint8_t &item) {
   return got;
 }
 
-void mailSyncSoon() { wantNow = true; }
-void mailSyncCancel() { wantNow = false; }
-bool mailSyncWanted() { return wantNow; }
+void mailSyncSoon() { lock(); wantNow = true; unlock(); }
+void mailSyncCancel() { lock(); wantNow = false; unlock(); }
 bool mailSyncDue(bool usb) {
-  if (wantNow) return true;
-  return usb && (!synced || millis() - lastSync >= MAIL_EVERY_USB_MS);
+  lock();
+  bool due = wantNow || (usb && (!synced || millis() - lastSync >= MAIL_EVERY_USB_MS));
+  unlock();
+  return due;
 }
+bool mailSyncWanted() { return mailSyncDue(false); }
 
 // ---------- la red ----------
 
@@ -417,6 +498,7 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     unlock();
     return;
   }
+  fr[who].guestCaps = (m.gx & 0x80) ? 1 : 0;
   if (!mailMsgUsable(m, ITEM_COUNT, PET_DEX_MAX)) {  // de un firmware mas nuevo: sin acuse, que no se pierda
     unlock();
     Serial.printf("correo: tipo %u de %08lx con algo que esta placa no tiene: no se confirma\n", m.type,
@@ -425,7 +507,8 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
   }
   bool cambio = false;
   if (m.type == MT_ACK) {
-    for (auto &o : outq) cambio |= mailOutAcked(o, m.ackOf);
+    for (auto &o : outq)
+      if (o.to == m.from) cambio |= mailOutAcked(o, m.ackOf);
     if (cambio) saveOut();
     unlock();
     return;
@@ -450,28 +533,29 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
 }
 
 void mailNetSync() {
+  lock();
   wantNow = false;
   lastSync = millis();
   synced = true;
-  lock();
-  uint8_t n = frN;
+  bool ready = self && frN;
+  bool inbox = myBox[0];
+  uint32_t now = wallNow, lastCursor = cursor;
   unlock();
-  if (!self || !n || WiFi.status() != WL_CONNECTED) return;
-  uint32_t now = wallNow;
+  if (!ready || WiFi.status() != WL_CONNECTED) return;
   uint8_t fallos = 0;
   sendDue(now, fallos);
   // lo mio: lo que haya en mi buzon desde la ultima vez (incluida esa hora: los repetidos se reconocen)
-  if (myBox[0]) {
+  if (inbox) {
     MailBox me;
     mailMyBox(me);
     String resp;
     // un poco antes del cursor: la lista del buzon (Cloudflare KV) tarda en enseñar lo recien escrito,
     // y una visita de hora anterior al cursor que aun no salia se saltaba para siempre (las visitas no
     // se reenvian). Lo repetido ya se reconoce (seen) y no se vuelve a entregar
-    uint32_t desde = cursor > MAIL_LOOKBACK_S ? cursor - MAIL_LOOKBACK_S : cursor;
-    String url = boxUrl(me) + "/json?poll=1&since=" + (cursor ? String(desde) : String("all"));
+    uint32_t desde = lastCursor > MAIL_LOOKBACK_S ? lastCursor - MAIL_LOOKBACK_S : lastCursor;
+    String url = boxUrl(me) + "/json?poll=1&since=" + (lastCursor ? String(desde) : String("all"));
     int code = http(false, url, me.auth, String(), &resp);
-    uint32_t maxT = cursor;
+    uint32_t maxT = lastCursor;
     int lines = 0;
     for (int a = 0; a < (int)resp.length();) {
       int b = resp.indexOf('\n', a);
@@ -482,12 +566,14 @@ void mailNetSync() {
       char msg[(MAIL_SEALED_MAX + 2) / 3 * 4 + 1];
       if (!mailParseLine(line.c_str(), t, msg, sizeof(msg))) continue;
       lines++;
-      received(now, msg, cursor && t <= cursor);
+      received(now, msg, lastCursor && t <= lastCursor);
       if (t > maxT) maxT = t;
     }
-    if (maxT != cursor) {
+    if (maxT != lastCursor) {
+      lock();
       cursor = maxT;
       saveCursor();
+      unlock();
     }
     Serial.printf("correo: recoge http %d, %d mensajes\n", code, lines);
   }

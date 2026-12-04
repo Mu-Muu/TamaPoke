@@ -63,7 +63,11 @@ int farmFavOrder(int *order) {
   if (!dex) return 0;
   int n = farmCount();
   for (int i = 0; i < n; i++) dex[i] = farmAt(i).speciesId;
-  return favFirst(pet, dex, n, order);
+  n = favFirst(pet, dex, n, order);
+  int home = 0;
+  for (int k = 0; k < n; k++)
+    if (!guestAbroad(dex[order[k]])) order[home++] = order[k];
+  return home;
 }
 
 // despedida (al final de su ciclo): se va a vivir a la granja, no desaparece. Antes se iba del
@@ -220,32 +224,36 @@ static void swappedIn() {
 
 // sacar al elegido: el compañero actual entra en la granja en su lugar. Sin compañero
 // (hueco) sale sin mas: antes el hueco contaba como huevo y no dejaba sacar a nadie
-void farmSwapIn(int idx) {
-  if (!pet.canTakeFromFarm()) { toast(T(S_HATCH_FIRST)); return; }
-  if (pet.ceremony || idx < 0 || idx >= farmCount()) return;
+bool farmSwapIn(int idx) {
+  if (pet.ceremony || idx < 0 || idx >= farmCount()) return false;
   int16_t dex = farmAt(idx).speciesId;
+  if (guestAbroad(dex)) { toast(guestAbroadText(dex)); return false; }
+  if (!pet.canTakeFromFarm()) { toast(T(S_HATCH_FIRST)); return false; }
   PetRec cur, sale;
   // se lee sin sacarlo y se borra de la granja lo ultimo, ya guardado el cambio (importRec guarda en
   // la NVS): si algo falla o se va la luz en medio, como mucho queda repetido, nunca se pierde
-  if (!farmPeek(dex, sale)) return;
+  if (!farmPeek(dex, sale)) { toast(T(S_NEED_SD)); return false; }
   if (pet.vacant) {
     pet.importRec(sale);
     farmTake(pet, dex, sale);
     swappedIn();
-    return;
+    return true;
   }
   pet.exportRec(cur);
-  if (cur.speciesId != dex && pet.inFarm(cur.speciesId)) {  // ya hay otro de su especie: no se pisa
+  // Si se reinicio tras guardar al viajero, su fichero ya esta en su sitio.
+  bool viajeroGuardado = gst.abroad.needSwap && guestAbroad(cur.speciesId) && pet.inFarm(cur.speciesId);
+  if (!viajeroGuardado && cur.speciesId != dex && pet.inFarm(cur.speciesId)) {
     toast(T(S_FARM_HAS_ONE));
-    return;
+    return false;
   }
-  if (!farmPut(pet, cur)) {  // no se pudo guardar al actual: todo sigue como estaba
+  if (!viajeroGuardado && !farmPut(pet, cur)) {  // no se pudo guardar al actual: todo sigue como estaba
     toast(T(S_NEED_SD));
-    return;
+    return false;
   }
   pet.importRec(sale);
   if (cur.speciesId != dex) farmTake(pet, dex, sale);  // misma especie: su fichero ya es el del que entro
   swappedIn();
+  return true;
 }
 
 void farmSwipe(int dir) {
@@ -296,6 +304,8 @@ static bool hasStatFruit() {
   return false;
 }
 static void feedFarmFruit(int idx, uint8_t item) {
+  if (idx < 0 || idx >= farmCount()) return;
+  if (guestAbroad(farmAt(idx).speciesId)) { toast(guestAbroadText(farmAt(idx).speciesId)); return; }
   if (pet.bag[item] == 0) { toast(T(S_NONE_LEFT)); return; }
   PetRec r;
   if (!farmPeek(farmAt(idx).speciesId, r)) return;
@@ -365,7 +375,7 @@ void farmTap(int16_t x, int16_t y) {
 
 // consola FARMUNDO: deja como estaba al ultimo de la granja al que se le dio una fruta
 bool farmUndoFruit() {
-  if (!farmUndoOk) return false;
+  if (!farmUndoOk || guestAbroad(farmUndo.speciesId)) return false;
   farmUndoOk = false;
   if (!farmPut(pet, farmUndo)) return false;
   farmRec = farmUndo;
@@ -423,7 +433,7 @@ void renderFarm() {
     if (hasStatFruit())  // las frutas de la mochila: tocar una se la da
       for (int k = 0; k < 4; k++) {
         uint8_t it = ITEM_FRUIT_STA + k;
-        drawFruitIcon(it, fruitRowX(k) - 8, FF_Y, 13, pet.bag[it] == 0);
+        drawFruitIcon(it, fruitRowX(k) - 8, FF_Y, 13, pet.bag[it] == 0 || guestAbroad(e.speciesId));
         char n[8];
         snprintf(n, sizeof(n), "x%u", pet.bag[it]);
         gfx->setTextColor(UI_INK);
@@ -431,7 +441,7 @@ void renderFarm() {
         setCur(fruitRowX(k) + 8, FF_Y - 7);
         printT(n);
       }
-    gfx->fillRoundRect(FARM_BTN_X, FARM_BTN_Y, FARM_BTN_W, FARM_BTN_H, 12, UI_BAR_OK);
+    gfx->fillRoundRect(FARM_BTN_X, FARM_BTN_Y, FARM_BTN_W, FARM_BTN_H, 12, guestAbroad(e.speciesId) ? UI_TRACK : UI_BAR_OK);
     gfx->setTextColor(UI_WHITE);
     setSize(2);
     setCur(FARM_BTN_X + (FARM_BTN_W - textW(T(S_SWAP), 2)) / 2, FARM_BTN_Y + 16);
@@ -471,6 +481,14 @@ void renderFarm() {
       setSize(2);
       setCur(x + FARM_CELL - 22, y + 6);
       printT("*");
+    }
+    if (guestAbroad(e.speciesId)) {
+      int bx = x + FARM_CELL - 29, by = y + FARM_CELL - 22;
+      gfx->drawRoundRect(bx + 6, by - 5, 11, 8, 2, UI_INK);
+      gfx->fillRoundRect(bx, by, 23, 16, 3, UI_BAR_WARN);
+      gfx->drawRoundRect(bx, by, 23, 16, 3, UI_INK);
+      gfx->drawFastVLine(bx + 6, by, 16, UI_INK);
+      gfx->drawFastVLine(bx + 16, by, 16, UI_INK);
     }
     if (pet.isFav(e.speciesId)) drawFavHeart(x + 12, y + 12, 6, true);
   }

@@ -306,9 +306,22 @@ void renderStandby() {
 
 
 // la pantalla principal esta libre (sin otras pantallas ni dialogos encima)
-bool mainScreenFree() {
+static bool mainScreenUncovered() {
   return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
          !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !pet.awaitingStarter();
+}
+
+bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
+
+// la principal se esta dibujando, aunque este atenuada o con un menu o un dialogo encima: el
+// invitado sigue en ella (no se va ni vuelve a entrar por abrir la comida)
+bool guestMainDrawn() {
+  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
+         !pet.awaitingStarter() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
+}
+
+bool guestMainVisible() {
+  return mainScreenUncovered() && !screenOff && !dimStage && !pet.ceremony && !standbyClock(powerCtx(millis()));
 }
 
 // que decir: primero lo que necesita; si no, el ajedrez de anoche, la hora o su caracter
@@ -411,9 +424,9 @@ void visitTick(uint32_t now) {
     if ((int32_t)(now - nextVisit) < 0) return;
     nextVisit = now + 600000 + random(900000);
     if (!mainScreenFree() || pet.isEgg() || pet.vacant || pet.sleeping || pet.ceremony || dimStage || !farmReady() ||
-        farmCount() == 0 || mailVisitorOn())  // con el mensajero de un amigo, nadie mas
+        farmHomeCount() == 0 || mailVisitorOn() || guestHost().on || guestFarewellOn() || guestReportOn())  // con el mensajero de un amigo, nadie mas
       return;
-    const FarmEntry &e = farmAt(random(farmCount()));
+    const FarmEntry &e = farmAt(farmHomeAt(random(farmHomeCount())));
     if (!visitorPmd.load(e.speciesId, e.shiny)) return;
     vis.on = true;
     vis.dir = random(2) ? 1 : -1;

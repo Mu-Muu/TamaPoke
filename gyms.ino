@@ -153,7 +153,7 @@ static void gymListTap(int16_t x, int16_t y) {
 // por que no se puede retar ahora (nullptr = si se puede)
 static const char *gymBlocked() {
   uint8_t granja = gyFriend >= 0 ? 1 : 2;  // con un amigo, el tercero lo pone el
-  if (gyPractice) return farmCount() < granja ? T(S_NEED_FARM2) : nullptr;
+  if (gyPractice) return farmHomeCount() < granja ? T(S_NEED_FARM2) : nullptr;
   const char *s = sportsBlocked();
   if (s) return s;
   if (gyRegion >= pet.unlockedRegions()) return T(S_REGION_LOCKED);
@@ -164,7 +164,7 @@ static const char *gymBlocked() {
     if (!pet.gymOpen(gyRegion, gySel)) return T(S_GYM_NEED_BADGE);
     if (pet.gymTriedToday(gyRegion, gySel)) return T(S_GYM_TRIED);
   }
-  if (farmCount() < granja) return T(S_NEED_FARM2);
+  if (farmHomeCount() < granja) return T(S_NEED_FARM2);
   return nullptr;
 }
 
@@ -273,7 +273,7 @@ static void gymDetailTap(int16_t x, int16_t y) {
 #define FT_X0 (CX - 3 * 46)
 #define FT_Y0 150
 #define FT_CELL 92
-static int farmPages9() { return (farmCount() + 5) / 6; }  // 6 por pagina (3 x 2)
+static int farmPages9() { return (gyOrderN + 5) / 6; }  // 6 por pagina (3 x 2)
 // la casilla k (contando las paginas de antes) -> su indice en la granja (-1: ninguno)
 static int teamAt(int k) { return k < gyOrderN && gyOrder[k] < farmCount() ? gyOrder[k] : -1; }
 
