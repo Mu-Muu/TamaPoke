@@ -493,7 +493,7 @@ static void doPlant(int p) {
 #define FS_BTN 360
 static void renderFish() {
   uint32_t ms = millis();
-  if (fsStage == FS_WAIT && ms >= fsBite) {
+  if (fsStage == FS_WAIT && (int32_t)(ms - fsBite) >= 0) {  // a prueba de la vuelta de millis()
     fsStage = FS_BITE;
     fsT0 = ms;
     Serial.println("ocio pica");

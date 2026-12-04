@@ -719,6 +719,7 @@ void friendsTap(int16_t x, int16_t y) {
     if (!mailFriendReady(linkFriendAt(row - 1).pid)) { toast(T(S_ML_NEED_MEET)); return; }
     muFi = (uint8_t)(row - 1);
     muStage = MU_FRIEND;
+    tapGuard(400);  // sus filas salen bajo el dedo: un doble toque abria "寄明信片" o "寄礼物"
     return;
   }
   if (muStage == MU_FRIEND) {

@@ -321,8 +321,8 @@ void restoreBackupNow() {
   gfx->flush();
 
   PetRec b;
-  int16_t bs = backupPetRec(b, pet.lastSeenEpoch) ? b.speciesId : -1;
-  bool guardar = pet.keepOnRestore(bs);
+  bool hay = backupPetRec(b, pet.lastSeenEpoch);
+  bool guardar = pet.keepOnRestore(hay ? b.speciesId : -1, hay ? b.bornEpoch : 0);
   if (guardar) {
     PetRec r;
     pet.exportRec(r);

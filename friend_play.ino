@@ -246,7 +246,10 @@ struct FpTradeIO : TradeIO {
   bool send(uint8_t type, const uint8_t *b, uint16_t n) override {
     return fi >= 0 && linkSendGame((uint8_t)fi, type, b, n, true);
   }
-  bool farmHas(int16_t dex) override { return pet.inFarm(dex); }
+  // uno por especie: cuenta tambien el compañero (llegaba otro igual y el suyo ya no podia ir a la granja,
+  // de visita ni cambiarse), lo que saldra del huevo y el que esta de visita fuera (aun sin guardar: elegir
+  // el sustituto lo pisaba)
+  bool farmHas(int16_t dex) override { return pet.ownsSpecies(dex) || guestAbroad(dex); }
   uint8_t canTrade() override {
     if (!farmReady() || farmHomeCount() == 0) return FT_NONE;
     return fi >= 0 && fpFree((uint8_t)fi) ? FT_OK : FT_BUSY;
@@ -271,7 +274,7 @@ struct FpTradeIO : TradeIO {
     return true;
   }
   bool remove(int16_t dex) override {
-    if (guestAbroad(dex)) return false;
+    if (guestAbroad(dex) || outOnQuest(dex)) return false;
     if (fpTest) {
       Serial.printf("intercambio (prueba): quitaria #%d\n", dex);
       return true;
@@ -348,6 +351,11 @@ static void fpTrEvent(uint8_t e, uint32_t now) {
 static void fpTrChoose(int idx, uint32_t now) {
   int16_t dex = farmAt(idx).speciesId;
   bool contesto = fpTr.st == TR_PICK;
+  // de busqueda del tesoro: la busqueda va por especie, y se iba con el amigo sin dejar de estar en el mapa
+  if (outOnQuest(dex)) {
+    toast(T(S_AWAY));
+    return;
+  }
   if (contesto && fpTr.isBlocked(dex)) {
     if (dex == fpTr.theirs) toast(T(S_FR_TRADE_SAME));
     else fpTrToast(S_FR_TRADE_HAS_FMT, friendName(fpTrFi));
@@ -544,7 +552,8 @@ void friendLoop(uint32_t now) {
     fpIO.fi = fpTrFi;
     fpTrEvent(fpTr.loop(fpIO, now), now);
   }
-  if (fpTrDoneAt && now - fpTrDoneAt > 2600) {  // acabo la fiesta: al menu
+  // con signo: el DONE del amigo llega por friendRx con un millis() posterior a este now
+  if (fpTrDoneAt && (int32_t)(now - fpTrDoneAt) > 2600) {  // acabo la fiesta: al menu
     fpTrDoneAt = 0;
     if (fpStage == FP_TRADE) {
       fpStage = FP_MENU;
@@ -1037,7 +1046,7 @@ static void renderFriendTradePick() {
   for (int k = 0; k < 9 && fpTrPage * 9 + k < n; k++) {
     const FarmEntry &e = farmAt(farmHomeAt(fpTrPage * 9 + k));
     int x = FPK_X0 + (k % 3) * FPK_CELL, y = FPK_Y0 + (k / 3) * FPK_CELL;
-    bool no = fpTr.st == TR_PICK && fpTr.isBlocked(e.speciesId);
+    bool no = (fpTr.st == TR_PICK && fpTr.isBlocked(e.speciesId)) || outOnQuest(e.speciesId);
     gfx->fillRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL - 6, 12, no ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(x + 3, y + 3, FPK_CELL - 6, FPK_CELL - 6, 12, UI_TRACK);
     const uint8_t *th = thumbs.get(e.speciesId);
@@ -1207,6 +1216,7 @@ void friendTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     fpPhotoPage = 0;
     fpStage = FP_PHOTOS;
+    tapGuard(400);  // pantalla nueva bajo el dedo
     return;
   }
   static const uint32_t NEED[5] = { CAP_PLAY, CAP_GIFT, CAP_TRADE, CAP_RACE, CAP_GYM };
@@ -1229,6 +1239,7 @@ void friendTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     fpGiftPage = 0;
     fpStage = FP_GIFT;
+    tapGuard(400);  // la rejilla sale bajo el dedo: un doble toque preguntaba por el regalo de debajo
   } else {
     const char *why = fpSportsBlocked();
     if (why) { toast(why); return; }

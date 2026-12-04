@@ -893,6 +893,42 @@ TEST(backup, conserva_al_compañero_si_su_especie_falta_en_la_copia_y_la_granja)
   CHECK(!p.keepOnRestore(7));
 }
 
+TEST(farm, ya_tiene_uno_si_esta_en_la_granja_es_el_compañero_o_sale_del_huevo) {
+  mockNvsReset();
+  Pet p;
+  p.begin();
+  CHECK(p.awaitingStarter());
+  CHECK(!p.ownsSpecies(1));  // eligiendo inicial: nada
+  p.chooseStarter(4);
+  CHECK(p.isEgg());
+  CHECK(p.ownsSpecies(4));   // lo que saldra del huevo
+  CHECK(!p.ownsSpecies(7));
+  makePet(p, 4);
+  CHECK(p.ownsSpecies(4));   // el compañero
+  CHECK(!p.ownsSpecies(7));
+  aLaGranja(p, 7);
+  CHECK(p.ownsSpecies(7));   // en la granja
+  CHECK(!p.ownsSpecies(0));
+  CHECK(!p.ownsSpecies(-1));
+  p.vacant = true;
+  CHECK(!p.ownsSpecies(4));  // hueco: sin compañero
+  CHECK(p.ownsSpecies(7));
+}
+
+TEST(backup, otro_de_la_misma_especie_tambien_pasa_a_la_granja) {
+  Pet p;
+  makePet(p, 4);
+  p.bornEpoch = 2000000;
+  CHECK(p.keepOnRestore(4, 1000000));   // otro nacimiento: es otro, se guarda (antes se perdia)
+  CHECK(!p.keepOnRestore(4, 2000000));  // el mismo que el de la copia: vuelve con ella
+  CHECK(!p.keepOnRestore(4, 0));        // copia vieja sin fecha: como antes, se toma por el mismo
+  p.bornEpoch = 0;
+  CHECK(!p.keepOnRestore(4, 1000000));
+  p.bornEpoch = 2000000;
+  aLaGranja(p, 4);
+  CHECK(!p.keepOnRestore(4, 1000000));  // ya hay uno en la granja: no cabe otro
+}
+
 TEST(backup, al_elegir_inicial_o_con_un_huevo_no_hay_compañero_que_guardar) {
   mockNvsReset();
   Pet p;

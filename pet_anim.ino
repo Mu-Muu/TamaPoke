@@ -443,7 +443,7 @@ void drawPetPMD() {
       showEmote(pet.sick ? EMO_SWEAT : pet.fullness < 25 ? EMO_FOOD : EMO_DOTS, 2000);
   } else {
     // contento: el planificador decide (idle / paseo / gesto)
-    if (now > beh.until) behNext();
+    if (!timeLeft(beh.until)) behNext();  // a prueba de la vuelta de millis() (49,7 dias enchufada); 0 = ya
     if (beh.mode != 1) walkLast = 0;  // al volver a caminar no se cuenta el tiempo parado
     if (beh.mode == 1) {
       float d = beh.targetX - beh.x;

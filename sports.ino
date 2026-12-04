@@ -757,12 +757,16 @@ static void renderPodium() {
   label(T(MEDAL[chPlace - 1]), 40, 3, MEDAL_INK[chPlace - 1]);
   int orden[3];
   ranking(orden);
+  // los empates comparten puesto: con un amigo cada placa pone primero a su jugador, y con la misma marca
+  // una decia "1. 你 2. B" y la otra "1. 你 2. A" (los dos tienen el oro)
+  int puesto[3];
+  for (int k = 0; k < 3; k++) puesto[k] = k > 0 && marks[orden[k]] == marks[orden[k - 1]] ? puesto[k - 1] : k + 1;
   static const int PX[3] = { CX, CX - 100, CX + 100 }, PH[3] = { 70, 48, 32 };
   for (int k = 0; k < 3; k++) {
     gfx->fillRect(PX[k] - 48, 300 - PH[k], 96, PH[k], MEDAL_COL[k]);
     gfx->drawRect(PX[k] - 48, 300 - PH[k], 96, PH[k], UI_INK);
     char n[4];
-    snprintf(n, sizeof(n), "%d", k + 1);
+    snprintf(n, sizeof(n), "%d", puesto[k]);
     gfx->setTextColor(UI_INK);
     setSize(2);
     setCur(PX[k] - textW(n, 2) / 2, 300 - PH[k] + 8);  // el puesto, en su cajon
@@ -773,7 +777,7 @@ static void renderPodium() {
     int i = orden[k];
     char v[24], line[56];
     fmtMark(v, sizeof(v), chEv, marks[i]);
-    snprintf(line, sizeof(line), "%d. %s  %s", k + 1, athName[i], v);
+    snprintf(line, sizeof(line), "%d. %s  %s", puesto[k], athName[i], v);
     label(line, 318 + k * 22, 2, i == 0 ? UI_BAR_BAD : UI_INK);
   }
   if (chPlace == 1 && !chPractice)  // la piedra del dia (el entrenamiento de la consola no da)

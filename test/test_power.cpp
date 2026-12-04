@@ -16,6 +16,8 @@ TEST(power, idleSince_no_desborda_si_el_toque_es_posterior_al_reloj_leido) {
   CHECK_EQ((int)idleSince(1000, 1000), 0);
   CHECK_EQ((int)idleSince(1000, 1002), 0);               // el toque se atendio 2 ms despues de leer el reloj
   CHECK_EQ((int)dimStageFor(idleSince(1000, 1002)), (int)DIM_AWAKE);
+  CHECK_EQ((int)idleSince(1000, 2500), 0);               // la vuelta se paro 1,5 s (NVS) y luego llego el toque
+  CHECK_EQ((int)dimStageFor(idleSince(1000, 2500)), (int)DIM_AWAKE);
   CHECK_EQ((int)idleSince(5, 0xFFFFFFF0u), 21);
   CHECK(idleSince(0x90000000u, 0) == 0x90000000u);       // 28 dias sin tocar: no se confunde con un toque futuro          // vuelta del reloj de 49 dias
 }

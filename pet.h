@@ -476,9 +476,17 @@ public:
   // restaurada puede ser mas vieja que ella. Sus especies entran en la Pokedex y un huevo que
   // traia una de ellas cambia de especie. Una partida recien empezada no se toca
   void farmLoaded(const uint8_t *farmShiny);
-  bool keepOnRestore(int16_t backupSpecies) const;  // issue #22: pasa a la granja antes de restaurar
+  // issue #22: pasa a la granja antes de restaurar (born: nacimiento del de la copia; 0 = no se sabe)
+  bool keepOnRestore(int16_t backupSpecies, uint32_t backupBorn = 0) const;
   bool inFarm(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (farmReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));
+  }
+  // uno por especie (issue #20): ya tiene uno en la granja, de compañero o dentro del huevo (lo que saldra).
+  // Lo que llega de fuera (un intercambio) mira esto: si no, el compañero o el huevo quedaban repetidos
+  bool ownsSpecies(int16_t dex) const {
+    if (inFarm(dex)) return true;
+    if (vacant || starterPick || dex < 1) return false;
+    return isEgg() ? eggTarget == dex : speciesId == dex;
   }
   bool isFav(int16_t dex) const {
     return dex >= 1 && dex <= PET_DEX_MAX && (favReg[(dex - 1) >> 3] & (1 << ((dex - 1) & 7)));

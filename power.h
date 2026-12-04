@@ -32,10 +32,12 @@ inline uint8_t userBrightPct(uint8_t userDim) { return userDim == 1 ? 60 : userD
 
 // ms desde `last`, sin desbordar si `last` es posterior a `now` (un toque atendido despues de
 // leer el reloj al principio del bucle): se tomaba como 49 dias de inactividad y el panel
-// pasaba un instante a brillo 8 en cada toque
+// pasaba un instante a brillo 8 en cada toque. Hasta 1 min de adelanto: una vuelta del bucle que se
+// para >= 1 s (guardar en NVS, el I2C del tactil que espera 1000 ms) y luego atiende el toque daba
+// "49 dias sin tocar": con bateria se apagaba la pantalla justo al tocarla
 inline uint32_t idleSince(uint32_t now, uint32_t last) {
   int32_t d = (int32_t)(now - last);
-  return d < 0 && d > -1000 ? 0 : now - last;  // solo un adelanto de unos ms cuenta como "ahora"; 25 dias sin tocar siguen siendo 25 dias
+  return d < 0 && d > -60000 ? 0 : now - last;  // un adelanto cuenta como "ahora"; 25 dias sin tocar siguen siendo 25 dias
 }
 
 inline uint8_t dimStageFor(uint32_t idleMs) {

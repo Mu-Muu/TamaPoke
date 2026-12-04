@@ -23,7 +23,9 @@ static uint32_t tapLayers() {
          (uint32_t)kbOpen << 8 | (uint32_t)clockOpen << 9 | (uint32_t)cardOpen << 10 | (uint32_t)shopOpen << 11 |
          (uint32_t)(choiceKind != 0) << 12 | (uint32_t)(actionUntil != 0) << 13 | (uint32_t)(confirmUntil != 0) << 14 |
          (uint32_t)(feedMenuUntil != 0) << 15 | (uint32_t)mailPanelOpen() << 16 | (uint32_t)reportPending << 17 |
-         (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19;  // ajustes: bajo, idioma y Wi-Fi
+         (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19 |  // ajustes: bajo, idioma y Wi-Fi
+         (uint32_t)friendOverlay() << 20 |  // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
+         (uint32_t)friendScreenOpen() << 21;  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
 }
 
 static bool tapGuarded() {

@@ -418,9 +418,12 @@ void Pet::farmLoaded(const uint8_t *farmShiny) {
   if (cambio) save();
 }
 
-bool Pet::keepOnRestore(int16_t backupSpecies) const {
-  return !isEgg() && !vacant && !starterPick && ceremony == CER_NONE &&
-         speciesId >= 1 && speciesId != backupSpecies && !inFarm(speciesId);
+bool Pet::keepOnRestore(int16_t backupSpecies, uint32_t backupBorn) const {
+  // el de la copia es el mismo si es de su especie y nacio a la vez: otro de la especie (uno shiny que nacio
+  // despues de soltar al de la copia) se perdia al restaurar. Sin fecha en un lado, se toma por el mismo
+  bool mismo = speciesId == backupSpecies && (!backupBorn || !bornEpoch || bornEpoch == backupBorn);
+  return !isEgg() && !vacant && !starterPick && ceremony == CER_NONE && speciesId >= 1 && !mismo &&
+         !inFarm(speciesId);
 }
 
 bool Pet::regionHatchDone(int r) const {
