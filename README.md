@@ -75,7 +75,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
 | Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |
 | Fun | — | orchard, fishing, mining and treasure hunts by type; cost chess points, give fruits that raise training, eggs and Mega Stone shards |
-| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards and gifts (all encrypted) |
+| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards, gifts and invites to stay for a whole day, a sleepover or a work day (all encrypted) |
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
@@ -419,8 +419,9 @@ never give points.
 - A **backup** of the game is written to the SD once a day (Wi-Fi details are
   not included). In settings, open **BACKUP** and tap **SAVE NOW** to save a
   fresh copy. **RESTORE** takes the game back to that backup, companion included.
-  Both buttons ask first. If your current companion is a different species and
-  the farm has none of its kind, it goes to the farm first so you keep it.
+  Both buttons ask first. If your current companion is not the one in the backup
+  (another species, or another Pokémon of the same species) and the farm has none
+  of its kind, it goes to the farm first so you keep it.
 - **Moving to another board:** Tap **SAVE NOW** on the old board. Flash the new
   board, then put in the old board's SD card (it also holds the farm, the album
   and the friend photos). When the card has a backup, the starter screen shows
@@ -530,8 +531,8 @@ With a friend nearby:
 
 - **Play**: the two Pokémon run, catch and dance together; when both kids tap their own Pokémon at once, they high-five.
 - **Gift**: pick something from the bag; it only goes if the friend accepts, otherwise it comes back.
-- **Trade**: each kid picks one Pokémon from their farm, both see the pair, and once both say yes they swap. Only farm Pokémon (never the companion), two different species, and not one the other farm already has. A lost message or a friend walking away never loses a Pokémon: at worst both keep a copy.
-- **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third.
+- **Trade**: each kid picks one Pokémon from their farm, both see the pair, and once both say yes they swap. Only farm Pokémon (never the companion), two different species, and never a species the other board already has: on its farm, as its companion, in its egg or away on a stay (it says "<friend> has that one"). Pokémon out on a treasure hunt are greyed out. A lost message or a friend walking away never loses a Pokémon: at worst both keep a copy.
+- **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third. Tied results share a place on the podium, so both boards show the same order.
 - **Photo**: one per friend per day, the first time you meet, kept on the SD card and shown on the friend page. The Pokédex also marks species a friend has raised (they don't count as raised by you).
 
 **Mail (when apart)**: after meeting once, both boards know each other's mailbox. In the **FRIENDS** list a
@@ -545,6 +546,7 @@ before mail existed) needs one more **MEET** first. Tap the friend and pick:
   Let's play! · See you tomorrow! · Good morning! · Sweet dreams! · Thank you! · You can do it! · Happy
   birthday! · Had a great day! · Won at chess today! · My Pokemon evolved!
 - **GIFT**: pick a messenger, then an item from the bag. It leaves your bag when you send it.
+- **Invite over**: invite the friend's Pokémon to stay with you for a whole day, a sleepover or a work day (see below).
 
 The board asks before anything goes, then says "Sent! Arrives at the next sync". Both boards need Wi-Fi. Mail
 goes out and comes in at the next sync: every 15 minutes on USB, with the weather on battery, or sooner with
@@ -556,6 +558,36 @@ someone taps it ("Tap to open"). It shows the postcard or the gift, stays 3 minu
 into the bag. Postcards and gifts are resent every 4 hours until the friend's board confirms them; a visit is
 sent only once. A gift that isn't confirmed within 14 days comes back to your bag ("A gift came back to your
 bag"). You can have up to 4 friends. Meeting and mail **give no points**.
+
+**Invite over (a longer stay)**: tap **Invite over** on the friend's page and pick one of three stays. Each one
+can only be sent at certain hours (outside them it says "From 7:00"), and its button shows when the guest would
+go home. Times round up to the next full hour.
+
+| Stay | Invite between | The friend answers by | Goes home |
+| --- | --- | --- | --- |
+| A whole day | 7:00 and 20:00 | 12 hours later | 24 hours after saying yes |
+| A sleepover | 12:00 and 21:30 | 22:00 | 9:00 the next morning |
+| A work day | 6:00 and 14:00 | 15:00 | 17:00, or 2 hours after saying yes if that is later |
+
+The invite travels like a postcard. On the friend's board a messenger brings it ("<friend> invites your
+Pokemon!"); they tap **Pick one** and choose who goes (their companion or any farm Pokémon), or **Next time**.
+Pokémon out on a treasure hunt can't go. If the companion goes, the board asks for a new one (**Pick a new
+companion**), so the farm needs another Pokémon to take its place. While it is away it stays on its own farm
+(tapping it says "<Pokémon> is at <friend>'s") and can't be traded. When the stay ends it comes home to the
+farm, walks onto the main screen and says "I'm back!" and what it did.
+
+At your place the guest arrives at the next sync ("<friend>'s <Pokémon> came to stay!") and wanders around the
+main screen with your companion. Tap it to play together: a ball game on a whole day (tap the ball to kick it),
+building a wall on a work day (tap the pile of bricks), and at a sleepover, from 19:00, two little beds by a
+lamp (tap the lamp); earlier in the day they play ball, and whenever your companion is asleep they go to bed
+too. Playing with a guest cheers your companion up once a day but gives no points. When the time is up it says
+"Bye!" and goes home, and on its own board it tells how it went: the goals scored, the bricks laid or the
+little beds.
+
+One invite at a time: none while one is waiting for an answer or a guest is staying, and 24 hours between
+invites. If the friend says **Next time** or doesn't answer in time, you can invite again straight away. To
+invite you need a companion (not an egg, not on a treasure hunt). Nothing changes hands: the guest is only
+visiting and always goes home to its own farm. Both boards need this firmware (2026.12.04 or newer).
 
 Mail goes through an internet mailbox, [ntfy.sh](https://ntfy.sh) by default (free, no account). Everything is
 encrypted and signed with the key made when the two boards paired, so the mailbox only sees noise. To use your

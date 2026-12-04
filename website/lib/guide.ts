@@ -356,7 +356,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "h", t: t("Album and backup", "相册和备份") },
-      { k: "p", t: t("The album button is at the bottom of the farm: one page for every companion that has left, with its dates, level, medals and how it ended. The whole game is backed up to the SD card once a day (Wi-Fi details are not included). In settings, open **BACKUP** and tap **SAVE NOW** to save a fresh copy. **RESTORE** takes the game back to that backup, companion included. Both buttons ask first. If your current companion is a different species and the farm has none of its kind, it goes to the farm first so you keep it.", "相册按钮在农场底部：每位离开的伙伴一页，记着日期、等级、奖章和离开的方式。整个游戏每天备份到 SD 卡一次（不包括 Wi-Fi 信息）。在设置里点**备份** → **立即备份**，可以随时存一份新的。点**恢复备份**，游戏和伙伴都会回到备份时的状态。两种操作都会先问一下。如果现在的伙伴和备份里的不是同一种，农场里也没有它这一种，它就会先搬到农场，不会丢。") },
+      { k: "p", t: t("The album button is at the bottom of the farm: one page for every companion that has left, with its dates, level, medals and how it ended. The whole game is backed up to the SD card once a day (Wi-Fi details are not included). In settings, open **BACKUP** and tap **SAVE NOW** to save a fresh copy. **RESTORE** takes the game back to that backup, companion included. Both buttons ask first. If your current companion is not the one in the backup (another species, or another Pokémon of the same species) and the farm has none of its kind, it goes to the farm first so you keep it.", "相册按钮在农场底部：每位离开的伙伴一页，记着日期、等级、奖章和离开的方式。整个游戏每天备份到 SD 卡一次（不包括 Wi-Fi 信息）。在设置里点**备份** → **立即备份**，可以随时存一份新的。点**恢复备份**，游戏和伙伴都会回到备份时的状态。两种操作都会先问一下。如果现在的伙伴不是备份里那一只（种类不同，或者同一种但不是同一只），农场里也没有它这一种，它就会先搬到农场，不会丢。") },
       {
         k: "shots",
         items: [
@@ -477,7 +477,7 @@ export const GUIDE: Chapter[] = [
   {
     id: "friends",
     title: t("Friends: meet and mail", "好友：见面和寄信"),
-    lead: t("When a friend has a board too. Meeting and mail never give points.", "朋友也有一块板子的时候。见面和寄信都不产生积分。"),
+    lead: t("When a friend has a board too. Meeting, mail and stays never give points.", "朋友也有一块板子的时候。见面、寄信和做客都不产生积分。"),
     blocks: [
       { k: "h", t: t("Becoming friends", "成为好友") },
       {
@@ -495,8 +495,8 @@ export const GUIDE: Chapter[] = [
         items: [
           t("**Play**: the two Pokémon run, catch and dance together. Tap your own Pokémon at the same moment and they high-five.", "**一起玩**：两只宝可梦一起跑、接球、跳舞。两人同时点自己的宝可梦，它们会击掌。"),
           t("**Gift**: pick something from the bag. It only goes if your friend accepts; otherwise it comes back.", "**送礼物**：从背包里挑一样。对方收下才送出，不收就退回背包。"),
-          t("**Trade**: each of you picks one Pokémon from your farm, you both see the pair, and when both say yes they swap. Only farm Pokémon (never your companion), two different species, and not one your friend's farm already has. Nothing is ever lost: if something goes wrong, at worst you both keep a copy.", "**交换**：两人各从农场里挑一只，两边都看到这一对、都点“交换！”后就互换。只换农场里的（不会换走伙伴），两只要是不同种类，对方农场已有的种类也不行。不会丢宝可梦：出了问题，最坏是两边各留一只。"),
-          t("**Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third.", "**一起比赛、打道馆**：锦标赛里再加一只随机对手；道馆由邀请的一方出两只，好友的伙伴当第三只。"),
+          t("**Trade**: each of you picks one Pokémon from your farm, you both see the pair, and when both say yes they swap. Only farm Pokémon (never your companion), two different species, and never a species your friend's board already has: on the farm, as the companion, in the egg or away on a stay. Pokémon on a treasure hunt can't be traded. Nothing is ever lost: if something goes wrong, at worst you both keep a copy.", "**交换**：两人各从农场里挑一只，两边都看到这一对、都点“交换！”后就互换。只换农场里的（不会换走伙伴），两只要是不同种类，对方板子上已经有的种类也不行：农场里的、当伙伴的、蛋里的、出门做客的都算。出去寻宝的宝可梦不能换。不会丢宝可梦：出了问题，最坏是两边各留一只。"),
+          t("**Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third. Tied results share a place on the podium.", "**一起比赛、打道馆**：锦标赛里再加一只随机对手；道馆由邀请的一方出两只，好友的伙伴当第三只。成绩一样时名次并列。"),
           t("**Photo**: one per friend per day, the first time you meet, kept on the SD card. The Pokédex also marks the species a friend has raised.", "**合影**：每个好友每天第一次见面时拍一张，存在 SD 卡里。图鉴里也会标出好友养过的宝可梦。"),
         ],
       },
@@ -507,9 +507,31 @@ export const GUIDE: Chapter[] = [
           t("**Visit**: your companion goes to their screen, says hello and stays a few minutes.", "**串门**：伙伴去对方的屏幕上打个招呼，待几分钟。"),
           t("**Postcard**: a messenger (your companion or a farm Pokémon) carries one of 12 phrases and one of 8 pictures.", "**明信片**：挑一只宝可梦当信使（伙伴或农场里的），从 12 句话和 8 张图里各选一个。"),
           t("**Gift**: an item from the bag, taken out when it is sent.", "**礼物**：背包里的一样东西，寄出时从背包里扣掉。"),
+          t("**Invite over**: invite your friend's Pokémon to stay for a whole day, a sleepover or a work day (see below).", "**邀请做客**：请好友的宝可梦来家里常驻一天、过一夜或上一天班（见下面）。"),
         ],
       },
       { k: "p", t: t("Mail arrives at the next sync: every 15 minutes when plugged in, with the weather on battery, or right away with **Sync now** on the friend's page. The messenger walks onto your friend's main screen and waits with an envelope or a gift box until it is tapped. A gift that never arrives comes back after 14 days. Everything is encrypted with the key the two boards made when they paired.", "信件在下次同步时送到：插着电时每 15 分钟一次，用电池时跟天气一起更新，也可以在好友页点**立即收发**。信使会走到好友的主屏幕上，拿着信封或礼物盒等对方点开。礼物 14 天还没送到会退回背包。所有内容都用两块板子配对时生成的密钥加密。") },
+      { k: "h", t: t("Invite a friend's Pokémon to stay", "邀请好友的宝可梦来做客") },
+      { k: "p", t: t("On the friend's page tap **Invite over** and pick a stay. Each one can only be sent at certain hours, and its button shows when the guest would go home. Times round up to the next full hour.", "在好友页点**邀请做客**，选一种。每种只能在一定的时间里邀请，按钮上会写客人几点回家。时间都往后取整到整点。") },
+      {
+        k: "table",
+        head: [t("Stay", "方式"), t("Invite between", "可以邀请"), t("Friend answers by", "好友最晚答复"), t("Goes home", "回家时间")],
+        rows: [
+          [t("**A whole day**", "**常驻**"), t("7:00 and 20:00", "7:00–20:00"), t("12 hours later", "邀请后 12 小时"), t("24 hours after saying yes", "答应后 24 小时")],
+          [t("**A sleepover**", "**过夜**"), t("12:00 and 21:30", "12:00–21:30"), t("22:00", "22:00"), t("9:00 the next morning", "第二天早上 9:00")],
+          [t("**A work day**", "**上班**"), t("6:00 and 14:00", "6:00–14:00"), t("15:00", "15:00"), t("17:00, or 2 hours after saying yes if later", "17:00；答应得晚的话，答应后 2 小时")],
+        ],
+      },
+      {
+        k: "steps",
+        items: [
+          t("The invite travels like a postcard. On your friend's board a messenger brings it: they tap **Pick one** to choose who goes (the companion or a farm Pokémon), or **Next time**.", "邀请像明信片一样寄过去。好友的板子上会有信使送来邀请：对方点**选一只**挑谁去（伙伴或农场里的），或者点**下次吧**。"),
+          t("If the companion goes, they pick a new companion from the farm. Pokémon on a treasure hunt can't go, and one that is away can't be traded.", "如果去的是伙伴，要从农场里选一只新伙伴。出去寻宝的宝可梦不能去，出门做客的也不能拿去交换。"),
+          t("The guest arrives at the next sync and wanders around your main screen. Tap it to play: a ball game on a whole day, building a wall on a work day, two little beds by a lamp at a sleepover.", "客人在下次收发时到达，在你的主屏幕上走来走去。点它就一起玩：常驻时踢球，上班时砌墙，过夜时睡在灯旁的小床上。"),
+          t("When the time is up it says **Bye!** and goes home. Back on its own board it says **I'm back!** and what it did.", "时间到了客人说**再见啦！**就回家。回到自己的板子上，它会说**我回来啦！**，再讲讲玩了什么。"),
+        ],
+      },
+      { k: "tip", t: t("One invite at a time, and 24 hours between invites. If your friend says **Next time** or doesn't answer in time, you can invite again right away. Playing with a guest cheers your companion up once a day but gives no points. Nothing changes hands: the guest always goes home to its own farm.", "一次只能有一个邀请，两次邀请之间隔 24 小时。好友点了**下次吧**或没按时答复，可以马上再邀请。和客人玩每天能让伙伴开心一次，但不产生积分。宝可梦不会换主人：客人最后总会回到自己的农场。") },
       {
         k: "shots",
         items: [
