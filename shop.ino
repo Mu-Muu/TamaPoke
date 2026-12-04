@@ -275,6 +275,7 @@ void shopTap(int16_t x, int16_t y) {
     } else if (pet.points >= ACC_PRICE[item]) {
       shopAsk = item;  // primero, confirmar
       shopAskAcc = true;
+      tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque contestaba "si" sin verla
     } else {
       toast(T(S_NO_POINTS));
     }
@@ -287,6 +288,7 @@ void shopTap(int16_t x, int16_t y) {
     if (pet.points >= ITEM_PRICE[item] && pet.bag[item] < 999) {
       shopAsk = item;  // primero, confirmar
       shopAskAcc = false;
+      tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque contestaba "si" sin verla
     } else {
       toast(T(S_NO_POINTS));
     }

@@ -173,6 +173,7 @@ void handleSerial() {
     uint32_t e = (uint32_t)line.substring(5).toInt();
     rtcSetEpoch(e);
     pet.setClock(e);
+    clockSure();
     Serial.printf("rtc=%u\n", rtcEpoch());
     Serial.println("DONE");
   } else if (line.startsWith("RTCSET ")) {  // solo RTC (simular apagados en pruebas)

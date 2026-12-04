@@ -300,16 +300,20 @@ uint8_t Trade::rx(TradeIO &io, uint8_t type, const uint8_t *b, uint16_t n, uint3
       if (ans == 0) {  // me ofrece uno: a elegir el mio
         if (t == tx) return TE_NONE;  // repetido (o uno ya acabado que llega tarde)
         // los dos ofrecieron a la vez: sigue el txid mas bajo y el otro pasa a contestar
-        if (st == TR_ASKED && host && t < tx) st = TR_IDLE;
+        bool cedi = st == TR_ASKED && host && t < tx;
+        if (cedi) st = TR_IDLE;
         if (active()) {
           sendNo(io, t, FT_BUSY);
           return TE_NONE;
         }
-        uint8_t can = io.canTrade();
-        if (can == FT_OK && io.farmHas(dex)) can = FT_HAVE;
+        // "ya lo tengo" antes: canTrade deja lo que se este haciendo con el amigo, y para un no no hace falta
+        uint8_t can = io.farmHas(dex) ? (uint8_t)FT_HAVE : io.canTrade();
         if (can != FT_OK) {
           sendNo(io, t, can);
-          return TE_NONE;
+          if (!cedi) return TE_NONE;
+          st = TR_END;  // lo mio ya no sigue y lo suyo tampoco: la pantalla vuelve al menu (no se queda sin botones)
+          why = FT_NO;
+          return TE_NO;
         }
         reset();
         st = TR_PICK;

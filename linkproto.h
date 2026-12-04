@@ -38,7 +38,7 @@ enum : uint8_t {
   LT_BYE = 0x7F,       // difusion: me voy (cierro la pagina)
 };
 enum : uint8_t { LF_ACKREQ = 1, LF_RESEND = 2 };
-enum : uint8_t { LNAK_TYPE = 1, LNAK_BUSY = 2, LNAK_VERSION = 3 };
+enum : uint8_t { LNAK_TYPE = 1, LNAK_BUSY = 2, LNAK_VERSION = 3, LNAK_FULL = 4 };  // FULL: su lista de amigos, llena
 
 struct LinkHdr {
   uint8_t major = LINK_VER_MAJOR, minor = LINK_VER_MINOR, type = 0, flags = 0;
@@ -112,6 +112,7 @@ struct LinkPair {
   uint64_t self = 0, peer = 0;
   uint8_t mine[LINK_NONCE] = {}, theirs[LINK_NONCE] = {}, key[LINK_KEY] = {};
   bool haveTheirs = false, myAcked = false, cardIn = false, cardAcked = false, answered = false;
+  bool noFull = false;  // LP_DECLINED porque su lista de amigos esta llena
   uint32_t until = 0, lastAckAt = 0;
 
   bool busy() const { return st == LP_ASKING || st == LP_PROMPT || st == LP_KEYING || st == LP_CARDS; }
@@ -123,7 +124,8 @@ struct LinkPair {
   bool accept(const uint8_t nonce[LINK_NONCE], uint32_t now);                // a la pregunta: mandar OK
   bool decline();                                                            // mandar NO
   bool onOk(uint64_t p, const uint8_t nonce[LINK_NONCE], uint32_t now);      // false: repetido o no venia a cuento
-  bool onNo(uint64_t p);
+  // why: LNAK_BUSY (ocupado con otro: no salio, LP_FAILED) o LNAK_FULL (lista llena: noFull); lo demas, dijo que no
+  bool onNo(uint64_t p, uint8_t why = 0);
   void ackedMine() { if (st == LP_ASKING || st == LP_KEYING) myAcked = true; }
   void ackSent(uint32_t now) { lastAckAt = now; answered = true; }  // conteste a uno suyo sin cifrar
   bool readyToEncrypt(uint32_t now);  // KEYING -> CARDS: poner la clave y mandar CARD

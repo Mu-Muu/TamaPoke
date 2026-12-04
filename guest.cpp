@@ -1,4 +1,5 @@
 #include "guest.h"
+#include <string.h>
 
 uint8_t guestGx(uint8_t kind, uint8_t mode) {
   if (kind > GX_DECLINE || mode > GS_WORK) return GX_NORMAL;
@@ -98,4 +99,35 @@ uint16_t guestReportNumber(uint8_t mode, uint32_t startWall, uint32_t endWall) {
   if (mode == GS_WORK) return (uint16_t)(30 + seed % 240);
   if (mode == GS_STAY) return (uint16_t)(1 + seed % 9);
   return 2;  // dos camitas
+}
+
+bool guestLoadBlob(GuestState &out, const uint8_t *blob, size_t n) {
+  if (!blob || !n) return false;
+  GuestState s;
+  if (n == sizeof(GuestState) && blob[0] == GUEST_VERSION) {
+    memcpy(&s, blob, n);
+  } else if (n == GUEST_V1_SIZE && blob[0] == 1) {
+    memcpy(&s, blob, n);  // lo de la version 2 se queda como en GuestState()
+    s.version = GUEST_VERSION;
+    s.report.met = s.report.on ? 1 : 0;  // era relleno: un informe ya pendiente se cuenta entero, como antes
+  } else {
+    return false;
+  }
+  if (s.answeredAt >= GUEST_ANSWERED) s.answeredAt = 0;
+  out = s;
+  return true;
+}
+
+void guestNoteAnswered(GuestState &state, uint32_t inviteId) {
+  if (!inviteId || guestWasAnswered(state, inviteId)) return;
+  if (state.answeredAt >= GUEST_ANSWERED) state.answeredAt = 0;
+  state.answered[state.answeredAt] = inviteId;
+  state.answeredAt = (uint8_t)((state.answeredAt + 1) % GUEST_ANSWERED);
+}
+
+bool guestWasAnswered(const GuestState &state, uint32_t inviteId) {
+  if (!inviteId) return false;
+  for (uint8_t i = 0; i < GUEST_ANSWERED; i++)
+    if (state.answered[i] == inviteId) return true;
+  return false;
 }

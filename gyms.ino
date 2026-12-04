@@ -137,6 +137,7 @@ static void gymListTap(int16_t x, int16_t y) {
     gySel = k;
     gyLeague = false;
     gyStage = GY_DETAIL;
+    tapGuard(600);  // "挑战" sale bajo el dedo: con un amigo, un doble toque ya le invitaba
     sfxPlay(SFX_TAP);
   } else if (y >= GL_Y0 + 4 * GL_H && y < GL_Y0 + 4 * GL_H + 50 && abs(x - CX) < 110) {
     if (!pet.leagueOpen(gyRegion)) { toast(T(S_LEAGUE_LOCKED)); return; }
@@ -144,6 +145,7 @@ static void gymListTap(int16_t x, int16_t y) {
     gyLeague = true;
     lgMember = 0;
     gyStage = GY_DETAIL;
+    tapGuard(600);
     sfxPlay(SFX_TAP);
   }
 }
@@ -371,6 +373,7 @@ static void gymTeamTap(int16_t x, int16_t y) {
     if (farmPick[0] < 0 || (gyFriend < 0 && farmPick[1] < 0)) { toast(T(gyFriend >= 0 ? S_PICK_ONE : S_PICK_TWO)); return; }
     sfxPlay(SFX_TAP);
     toOrder();
+    tapGuard(600);  // "开始" sale bajo "下一步": un doble toque gastaba el intento del dia sin ver el orden
     return;
   }
   if (x < FT_X0 || y < FT_Y0) return;
@@ -633,6 +636,7 @@ void renderGyms() {
       if (millis() - gyWaitAt > 35000) {
         toast(T(S_FR_GONE));
         gyStage = GY_DETAIL;
+        tapGuard(600);  // "挑战" vuelve bajo el dedo: el toque siguiente invitaba otra vez
       }
       renderGymDetail();
       lkPanel(nullptr, T(S_FR_WAIT_FRIEND), nullptr);
@@ -677,7 +681,10 @@ void gymsSwipe(int dir) {
     return;
   }
   if (gyStage == GY_DETAIL || gyStage == GY_END) gyStage = GY_LIST;
-  else if (gyStage == GY_TEAM) gyStage = GY_DETAIL;
+  else if (gyStage == GY_TEAM) {
+    if (gyFriend >= 0) friendCancel(gyFriend);  // el amigo ya dijo que si y espera: que no se quede 3 min
+    gyStage = GY_DETAIL;
+  }
   else if (gyStage == GY_ORDER && !(gyLeague && lgMember > 0)) gyStage = GY_TEAM;  // la liga, ya empezada, sigue
 }
 
@@ -697,6 +704,7 @@ void gymsFriendAnswer(uint8_t fi, const FInviteAns &a) {
   if (a.answer != FW_OK) {
     toast(T(a.answer == FW_BUSY ? S_FR_BUSY : a.answer == FW_CANT ? S_FR_CANT : S_LINK_SAID_NO));
     gyStage = GY_DETAIL;
+    tapGuard(600);  // "挑战" vuelve bajo el dedo: el toque siguiente invitaba otra vez
     return;
   }
   gyFriendAth = a.ath;
@@ -719,6 +727,7 @@ void gymsFriendGone(uint8_t fi) {
   if (gymsOpen && gyFriend == (int8_t)fi && gyStage == GY_WAIT) {
     toast(T(S_FR_GONE));
     gyStage = GY_DETAIL;
+    tapGuard(600);
   }
 }
 

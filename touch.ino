@@ -3,6 +3,36 @@
 
 // ---------- entrada tactil ----------
 
+// Lo que aparece debajo del dedo (un panel, una pregunta, una rejilla) no recoge el toque que ya venia:
+// un doble toque, o un toque rapido seguido, elegia en lo nuevo sin haberlo visto. Durante `ms` despues
+// de abrirse, los toques no hacen nada (deslizar si)
+static uint32_t tapGuardAt = 0, tapGuardMs = 0, tapGuardSeq = 0;
+
+void tapGuard(uint32_t ms) {
+  tapGuardAt = millis();
+  tapGuardMs = ms;
+  tapGuardSeq++;
+}
+
+// lo que tapa la principal (o un dialogo encima): si un toque lo abre o lo cierra, el siguiente toque
+// seguido no cae en lo que aparece (cerrar la ficha con un doble toque jugaba o apagaba la luz; "换" en la
+// granja, lo mismo con el compañero nuevo). Lo que pone su propia espera (tapGuard) manda
+static uint32_t tapLayers() {
+  return (uint32_t)friendsOpen | (uint32_t)farmOpen << 1 | (uint32_t)hubOpen << 2 | (uint32_t)chOpen << 3 |
+         (uint32_t)gymsOpen << 4 | (uint32_t)funOpen << 5 | (uint32_t)linkOpen << 6 | (uint32_t)galleryOpen << 7 |
+         (uint32_t)kbOpen << 8 | (uint32_t)clockOpen << 9 | (uint32_t)cardOpen << 10 | (uint32_t)shopOpen << 11 |
+         (uint32_t)(choiceKind != 0) << 12 | (uint32_t)(actionUntil != 0) << 13 | (uint32_t)(confirmUntil != 0) << 14 |
+         (uint32_t)(feedMenuUntil != 0) << 15 | (uint32_t)mailPanelOpen() << 16 | (uint32_t)reportPending << 17 |
+         (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19;  // ajustes: bajo, idioma y Wi-Fi
+}
+
+static bool tapGuarded() {
+  if (!tapGuardMs) return false;
+  if (millis() - tapGuardAt < tapGuardMs) return true;
+  tapGuardMs = 0;
+  return false;
+}
+
 bool inPetZone(int16_t x, int16_t y) {
   return x > 110 && x < 356 && y > 95 && y < 310;
 }
@@ -14,7 +44,9 @@ bool inPetZone(int16_t x, int16_t y) {
 bool holdOnPet() {
   return !guestSceneOn() && !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
-         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !touchOnGuest && !touchInScene;
+         !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !touchOnGuest && !touchInScene && !touchOnMail &&
+         !guestCompanionAbroad() &&  // de visita en casa de un amigo: no se suelta ni se recoge
+         mainScreenFree();           // ni debajo de la tienda, el resumen o la comida
 }
 
 // caricia: el dedo empezo sobre el bicho y va y viene en horizontal; cada dos
@@ -22,7 +54,7 @@ bool holdOnPet() {
 // cada 1,2 s)
 void strokeTrack(int16_t x, int16_t y) {
   if (!inPetZone(tX0, tY0) || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony || swallowGesture ||
-      touchOnGuest || touchInScene)  // empezo sobre el invitado o en su juego: no es una caricia al compañero
+      touchOnGuest || touchInScene || touchOnMail)  // empezo sobre el invitado, en su juego o en el mensajero: no es una caricia al compañero
     return;
   int8_t d = x > strokeLastX ? 1 : x < strokeLastX ? -1 : 0;
   if (d && d == strokeDir && ((d > 0 && x > strokeExt) || (d < 0 && x < strokeExt))) strokeExt = x;
@@ -55,7 +87,7 @@ void dragTrack(int16_t x, int16_t y) {
     return;
   }
   if (!dragOn) {
-    if (earlyMove || strokeFired || swallowGesture || touchOnGuest || touchInScene || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
+    if (earlyMove || strokeFired || swallowGesture || touchOnGuest || touchInScene || touchOnMail || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
         pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 || abs(x - tX0) < 25)
       return;
     dragOn = dragFired = true;
@@ -68,7 +100,9 @@ void dragTrack(int16_t x, int16_t y) {
 
 // circulo alrededor del bicho (lejos de el, 60-200 px): una vuelta entera = gira
 void circleTrack(int16_t x, int16_t y) {
-  if (circFired || dragOn || swallowGesture || touchInScene || !mainScreenFree() || pet.isEgg() || pet.sleeping || pet.ceremony)
+  // un circulo alrededor del compañero no es para un mensajero que este cerca: solo el panel abierto lo para
+  if (circFired || dragOn || swallowGesture || touchInScene || mailPanelOpen() || !mainScreenFree() || pet.isEgg() ||
+      pet.sleeping || pet.ceremony)
     return;
   float cx = beh.x, cy = (gPmdTopY + PET_GROUND) / 2.0f, dx = x - cx, dy = y - cy;
   float r = sqrtf(dx * dx + dy * dy);
@@ -139,6 +173,7 @@ void handleTouch() {
     holdFired = false;
     touchOnGuest = guestTouchAt(x, y);  // al empezar: el invitado se mueve y el dedo se queda
     touchInScene = guestSceneOn();
+    touchOnMail = mailHoldsTouch(x, y);
     gestureMoved = false;
     strokeFired = false;
     dragOn = dragFired = earlyMove = false;
@@ -168,6 +203,11 @@ void handleTouch() {
     int dx = tXl - tX0, dy = tYl - tY0;
     uint32_t dt = millis() - tStart;
     if (gTouchLog) Serial.printf("up dt=%lu dx=%d dy=%d hold=%d\n", (unsigned long)dt, dx, dy, holdFired);
+    // RECOGER/SOLTAR salio bajo el dedo: un toque rapido justo despues mandaba el bicho a la granja
+    if (holdFired && actionUntil) tapGuard(600);
+    // el toque que solo despierta (reloj de espera, pantalla apagada): el segundo de un doble toque
+    // caia en lo que habia debajo sin verlo (p. ej. un huevo del selector)
+    if (swallowGesture) tapGuard(600);
     if (dragOn) {  // al soltarlo vuelve a su paso normal
       dragOn = false;
       walkSpeed = 30.0f;
@@ -181,7 +221,7 @@ void handleTouch() {
       // (issue #3: al pasar de pagina en la tienda se compraba lo que habia debajo)
       else if (dt < 1500 && !gestureMoved && abs(dx) < 40 && abs(dy) < 40) onTap(tX0, tY0);
     }
-    touchOnGuest = touchInScene = false;  // la consola (TAP) llama a onTap sin dedo
+    touchOnGuest = touchInScene = touchOnMail = false;  // la consola (TAP) llama a onTap sin dedo
   }
   wasPressed = pressed;
 }
@@ -303,13 +343,27 @@ void gallerySwipeV(int dir) {
 }
 
 void onTap(int16_t x, int16_t y) {
+  if (tapGuarded()) {  // acaba de abrirse (o cerrarse) algo debajo del dedo
+    // con una pregunta que no tiene vuelta (evolucionar, despedirse) o los huevos: si sigue tocando seguido
+    // (cosquillas), espera a que pare y mire; si no, el tercer toque caia en "si"
+    if (choiceKind || (pet.vacant && mainScreenFree())) tapGuard(600);
+    return;
+  }
+  uint32_t antes = tapLayers(), seq = tapGuardSeq;
+  onTapRoute(x, y);
+  if (tapLayers() != antes && tapGuardSeq == seq) tapGuard(500);
+}
+
+static void onTapRoute(int16_t x, int16_t y) {
   if (guestSceneOn()) { guestSceneTap(x, y); return; }
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
     if (starterAskRestore) {
       starterAskRestore = false;
       if (x >= BK_YES_X && x <= BK_YES_X + BK_YN_W && y >= BK_BTN_Y && y <= BK_BTN_Y + BK_BTN_H)
-        restoreBackupNow();
+        restoreBackupNow();  // si sale bien se reinicia; si falla, vuelve la lista
+      // las filas de las iniciales estan debajo: un doble toque (en "no" o en un "si" que fallo) elegia una
+      tapGuard(600);
       return;
     }
     for (int i = 0; i < 3; i++) {
@@ -324,12 +378,14 @@ void onTap(int16_t x, int16_t y) {
     if (x >= STARTER_BK_X && x <= STARTER_BK_X + STARTER_BK_W &&
         y >= STARTER_BK_Y && y <= STARTER_BK_Y + STARTER_BK_H && sdReady && backupInfo(bk)) {
       starterAskRestore = true;
+      tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque restauraba la copia sin verla
       sfxPlay(SFX_TAP);
     }
     return;
   }
   if (wifiPortalActive()) {  // tocar = cancelar la configuracion
     wifiPortalStop();
+    tapGuard(600);  // la principal sale bajo el dedo
     return;
   }
   if (shopOpen) {
@@ -383,8 +439,20 @@ void onTap(int16_t x, int16_t y) {
              y >= CEVO_BTN_Y && y <= CEVO_BTN_Y + CEVO_BTN_H) {
       // boton de evolucionar de "成长": si puede, la misma pregunta que el boton rojo de la
       // principal (un toque para volver no evoluciona sin querer); apagado no hace nada
-      if (pet.canEvolveNow()) { cardOpen = false; choiceKind = 1; choiceUntil = millis() + 12000; }
+      if (pet.canEvolveNow() && guestCompanionAbroad()) toast(guestAbroadText(pet.speciesId));
+      else if (pet.canEvolveNow()) {
+        cardOpen = false;
+        choiceKind = 1;
+        choiceUntil = millis() + 12000;
+        tapGuard(600);
+      }
     } else cardOpen = false;
+    return;
+  }
+  // el resumen del ajedrez se cierra con un toque. Antes que los dialogos: se dibuja encima de ellos
+  // (render.ino) y el toque que lo cerraba contestaba al dialogo de debajo sin verlo
+  if (reportPending) {
+    reportPending = false;
     return;
   }
   if (choiceKind) {          // dialogo de decision: boton accion (arriba) / mantener (abajo)
@@ -442,10 +510,6 @@ void onTap(int16_t x, int16_t y) {
     feedMenuUntil = 0;
     return;
   }
-  if (reportPending) {        // el resumen del ajedrez se cierra con un toque
-    reportPending = false;
-    return;
-  }
   if (guestVisitorTap(x, y)) return;
   if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
   if (y < 48 && x >= gPtsX0 - 12 && x <= gPtsX1 + 12) {  // contador de puntos: abre la tienda
@@ -465,17 +529,19 @@ void onTap(int16_t x, int16_t y) {
     toast(T(S_AWAY));
     return;
   }
+  bool abroad = guestCompanionAbroad();  // de visita en casa de un amigo: sin evolucionar ni despedirse (render.ino)
   // boton de evolucion: abre el dialogo evolucionar/mantener
-  if (pet.wantEvolveButton() && x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W &&
+  if (!abroad && pet.wantEvolveButton() && x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W &&
       y >= EVO_BTN_Y && y <= EVO_BTN_Y + EVO_BTN_H) {
     choiceKind = 1; choiceUntil = millis() + 12000;
+    tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque evolucionaba
     return;
   }
   // botones de final (mismo recuadro): escapada directa; despedida abre dialogo
-  if (x >= FAR_BTN_X && x <= FAR_BTN_X + FAR_BTN_W &&
+  if (!abroad && x >= FAR_BTN_X && x <= FAR_BTN_X + FAR_BTN_W &&
       y >= FAR_BTN_Y && y <= FAR_BTN_Y + FAR_BTN_H) {
     if (pet.canRunawayNow()) { pet.startRunaway(); return; }
-    if (pet.wantFarewellButton()) { choiceKind = 2; choiceUntil = millis() + 12000; return; }
+    if (pet.wantFarewellButton()) { choiceKind = 2; choiceUntil = millis() + 12000; tapGuard(600); return; }
   }
   for (int i = 0; i < 4; i++) {
     int dx = x - buttons[i].cx, dy = y - buttons[i].cy;

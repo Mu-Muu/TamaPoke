@@ -360,6 +360,7 @@ void clockTap(int16_t x, int16_t y) {
       uint32_t bk;
       if (x >= BK_MENU_X0 && x <= BK_MENU_X0 + BK_MENU_W) backupAsk = BK_ASK_SAVE;
       else if (x >= BK_MENU_X1 && x <= BK_MENU_X1 + BK_MENU_W && backupInfo(bk)) backupAsk = BK_ASK_RESTORE;
+      if (backupAsk) tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque restauraba sin verla
     } else if (x < BK_YES_X || x > BK_YES_X + BK_YN_W) {
       return;  // NO
     } else if (ask == BK_ASK_SAVE) {  // SI: la copia nueva sustituye a la que hubiera
@@ -427,7 +428,10 @@ void clockTap(int16_t x, int16_t y) {
     applyLangFont();  // la fuente cambia con el idioma
     sfxPlay(SFX_TAP);
   } else if (row1 && col1) {  // la copia de seguridad: guardar una ya o restaurarla
-    if (sdReady) backupAsk = BK_MENU;
+    if (sdReady) {
+      backupAsk = BK_MENU;
+      tapGuard(600);
+    }
   }
 }
 
@@ -688,7 +692,7 @@ void renderCardProgress() {
   printT(ms);
 
   // boton de evolucionar: rojo si puede (abre la pregunta de la principal), gris si no
-  bool puede = eb == EVO_OK;
+  bool puede = eb == EVO_OK && !guestCompanionAbroad();  // de visita en casa de un amigo: espera a volver
   gfx->fillRoundRect(CEVO_BTN_X, CEVO_BTN_Y, CEVO_BTN_W, CEVO_BTN_H, 14, puede ? UI_BAR_BAD : UI_TRACK);
   gfx->setTextColor(puede ? UI_WHITE : UI_HINT);
   setCur(centerX(T(S_EVO_TAP), 2), CEVO_BTN_Y + 14);

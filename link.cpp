@@ -391,23 +391,24 @@ static uint8_t pairAsk(uint64_t pid) {
   return r;
 }
 
-static void pairAnswer(bool yes) {
-  if (pair.st != LP_PROMPT) return;
+static bool pairAnswer(bool yes) {
+  if (pair.st != LP_PROMPT) return true;
   lastTouch = millis();
   if (!yes) {
     pair.decline();
     sendMsg(pairMac, LT_PAIR_NO, nullptr, 0);
-    return;
+    return true;
   }
-  if (friendOf(pair.peer) < 0 && frN >= LINK_FRIENDS) {
+  if (friendOf(pair.peer) < 0 && frN >= LINK_FRIENDS) {  // el otro vera "lista llena", no "dijo que no"
     pair.decline();
-    uint8_t b = LNAK_BUSY;
+    uint8_t b = LNAK_FULL;
     sendMsg(pairMac, LT_PAIR_NO, &b, 1);
-    return;
+    return false;
   }
   uint8_t n[LINK_NONCE];
   newNonce(n);
   if (pair.accept(n, millis())) sendReliable(pairMac, pair.peer, LT_PAIR_OK, pair.mine, LINK_NONCE);
+  return true;  // false es solo "mi lista esta llena"
 }
 
 // desde la pagina: el amigo se guarda (LINK PAIRTEST usa pairAsk/pairAnswer con pairRam)
@@ -416,9 +417,9 @@ uint8_t linkPairAsk(uint64_t pid) {
   return pairAsk(pid);
 }
 
-void linkPairAnswer(bool yes) {
+bool linkPairAnswer(bool yes) {
   pairRam = false;
-  pairAnswer(yes);
+  return pairAnswer(yes);
 }
 
 const LinkPair &linkPairing() { return pair; }
@@ -484,7 +485,14 @@ static void handle(const RxItem &it, uint32_t now) {
     return;
   }
   if (h.type == LT_BYE) {
-    if (!(pair.busy() && pair.peer == p.pid)) dropNear(i);
+    if (pair.busy() && pair.peer == p.pid) {  // se fue a medias: aqui tampoco sigue (una pregunta de 30 s
+      if (pair.st == LP_PROMPT) pair.decline();  // de alguien que ya no esta; si volvia, codigos distintos)
+      else {
+        pair.fail();
+        pairFailed();  // antes de dropNear: busca al otro en near
+      }
+    }
+    dropNear(i);
     return;
   }
   if (h.major != myMajor) {  // no nos entendemos: solo se le dice
@@ -543,7 +551,7 @@ static void handle(const RxItem &it, uint32_t now) {
       if (!rep && h.len >= LINK_NONCE && pair.onOk(p.pid, b, now)) Serial.println("link: el otro dijo que si");
       break;
     case LT_PAIR_NO:
-      if (!rep && pair.onNo(p.pid)) Serial.println("link: el otro dijo que no");
+      if (!rep && pair.onNo(p.pid, h.len >= 1 ? b[0] : 0)) Serial.println("link: el otro dijo que no");
       break;
     case LT_CARD:
       if (rep || pair.peer != p.pid || pair.st != LP_CARDS) break;
@@ -587,6 +595,9 @@ static void handle(const RxItem &it, uint32_t now) {
         if (!rep) gameFn((uint8_t)p.fr, h.type, b, h.len);
         break;
       }
+      // aun cambiando nombres con el (su ACK de mi CARD se perdio): ni ACK ni NAK, que lo repita y llegue
+      // ya de amigo. Con el NAK el otro tiraba su buzon y no lo volvia a mandar: "先见面" recien vistos
+      if (pair.peer == p.pid && pair.st == LP_CARDS) break;
       // tipos de una version menor nueva, o un juego de quien no es amigo: no se hacen
       if ((h.flags & LF_ACKREQ) || (h.type >= LT_GAME0 && h.type <= LT_GAME1)) sendNak(p.mac, h.seq, LNAK_TYPE);
       break;

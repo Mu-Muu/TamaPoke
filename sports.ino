@@ -145,6 +145,7 @@ void sportsFriendAnswer(uint8_t fi, const FInviteAns &a) {
   if (a.answer != FW_OK) {
     toast(T(a.answer == FW_BUSY ? S_FR_BUSY : a.answer == FW_CANT ? S_FR_CANT : S_LINK_SAID_NO));
     chStage = CH_MENU;
+    tapGuard(600);  // el menu vuelve bajo el dedo: el toque siguiente invitaba otra vez
     return;
   }
   rivalPmd[0].unload();
@@ -197,6 +198,7 @@ void sportsFriendGone(uint8_t fi) {  // el amigo se fue mientras se le esperaba
   if (chOpen && chFriend == (int8_t)fi && chStage == CH_WAIT) {
     toast(T(S_FR_GONE));
     chStage = CH_MENU;
+    tapGuard(600);
   }
 }
 
@@ -813,6 +815,7 @@ void renderSports() {
     if (now - chT0 > 35000) {
       toast(T(S_FR_GONE));
       chStage = CH_MENU;
+      tapGuard(600);
     }
     renderSportsMenu();
     lkPanel(nullptr, T(S_FR_WAIT_FRIEND), nullptr);
@@ -919,6 +922,7 @@ void sportsTap(int16_t x, int16_t y) {
       }
       for (int i = 0; i < 2; i++) rivalPmd[i].unload();
       chStage = CH_MENU;
+      tapGuard(600);  // el menu sale bajo el dedo: un doble toque empezaba otra prueba (o invitaba al amigo)
       break;
     default:  // se juega solo: mirando no hace falta tocar
       break;

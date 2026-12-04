@@ -984,7 +984,10 @@ static void netTask(void *) {
         if (!ws) mcpStart();
         if (ws) ws->loop();
         phoneStepsLoop();
-        if (mailSyncDue(true)) mailNetSync();  // correo: cada 15 min con USB (o si lo piden)
+        if (mailSyncDue(true)) {  // correo: cada 15 min con USB (o si lo piden)
+          if (!ntpCount) pedirHora();  // la hora antes que el correo: las estancias la esperan (clockUnsure)
+          mailNetSync();
+        }
       }
     } else if (ws || phoneStepsOn() || WiFi.getMode() != WIFI_OFF) {  // sin USB: se apaga la radio (tambien si se quedo encendida sin llegar a conectar)
       mcpStop();
@@ -1000,8 +1003,10 @@ static void netTask(void *) {
     }
     if (!wxNow && madrugada && (int32_t)(now - nextWx) >= 0) nextWx = now + 30UL * 60 * 1000;
     if (!keep && mailSyncWanted()) {  // con bateria y piden el correo ya ("立即收发" o algo que sale)
-      if (conectar()) mailNetSync();
-      else mailSyncCancel();  // sin red: no se reintenta en cada vuelta; lo que sale espera al tiempo (3 h)
+      if (conectar()) {
+        if (!ntpCount) pedirHora();
+        mailNetSync();
+      } else mailSyncCancel();  // sin red: no se reintenta en cada vuelta; lo que sale espera al tiempo (3 h)
       desconectarSiSobra();
     }
     if (wxNow || (int32_t)(now - nextWx) >= 0) {

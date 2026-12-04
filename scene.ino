@@ -1022,6 +1022,13 @@ void drawGrassPrize() {
   }
 }
 
+// ¿el toque cae en la mata con premio? (el invitado no se lo queda: guestTouchAt)
+bool grassHitAt(int16_t x, int16_t y) {
+  // de expedicion el toque no llega a la mata (touch.ino: "no esta"): entonces no la reclama
+  return !pet.questAway() && pet.grassReady() && grassShown() && abs(x - grassX()) <= 34 && y >= GRASS_GROUND - 58 &&
+         y <= GRASS_GROUND + 10;
+}
+
 static char grassMsg[80];
 
 // tocar la mata: el premio a la mochila y un aviso con lo que habia

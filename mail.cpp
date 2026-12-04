@@ -174,11 +174,27 @@ bool mailBoxValid(const char *box) {
 
 // ---------- salida ----------
 
+bool mailInboxRoom(uint8_t used, uint8_t cap, const MailMsg &m) {
+  // el "voy" se atiende al momento (se recibe o se devuelve) y tiene plazo: hasta el ultimo hueco. Una
+  // invitacion o un "下次吧" pueden quedarse esperando un toque: dejan uno para el "voy"
+  uint8_t k = m.type == MT_CARD ? guestKind(m.gx) : (uint8_t)GX_NORMAL;
+  uint8_t keep = k == GX_GUEST ? 0 : (k != GX_NORMAL || m.type == MT_VISIT) ? 1 : 2;
+  return cap > keep && used < cap - keep;
+}
+
 bool mailOutDue(const MailOut &o, uint32_t now) { return o.on && (int32_t)(now - o.nextAt) >= 0; }
 
 bool mailOutExpired(const MailOut &o, uint32_t now) {
   return o.on && now && o.firstAt && (int32_t)(now - o.firstAt) >= (int32_t)MAIL_GIVEUP_S;
 }
+
+bool mailOutRefundReady(const MailOut &o, uint32_t now, uint32_t lastPoll) {
+  if (!mailOutExpired(o, now)) return false;
+  if (o.msg.type != MT_GIFT || !o.tries) return true;  // lo demas, o un regalo que nunca salio: ya
+  return lastPoll && (int32_t)(lastPoll - (o.firstAt + MAIL_GIVEUP_S)) >= 0;
+}
+
+bool mailPollComplete(int code, bool whole, int lines) { return code == 200 && whole && lines < MAIL_GET_MAX; }
 
 bool mailOutFixClock(MailOut &o, uint32_t now) {
   if (!o.on || !now) return false;

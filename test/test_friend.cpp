@@ -351,6 +351,42 @@ TEST(trade, reiniciar_a_medias_no_pierde_ninguno) {
   CHECK(c.farm.count(4) == 1);
 }
 
+// B ya tiene el que ofrece A: el "no" sale sin preguntar si B esta libre (eso deja lo que B hacia con A)
+struct CountingBoard : FakeBoard {
+  int asked = 0;
+  uint8_t canTrade() override {
+    asked++;
+    return FakeBoard::canTrade();
+  }
+};
+
+TEST(trade, ya_lo_tengo_no_deja_lo_que_se_hacia) {
+  FakeBoard a;
+  CountingBoard b;
+  a.farm = { 4 };
+  b.farm = { 4, 7 };
+  b.can = FT_BUSY;
+  auto ra = fakeRec(4);
+  a.tr.offer(a, 77, 4, ra.data(), (uint8_t)ra.size(), 0);
+  deliver(a, b, 0);
+  CHECK_EQ(b.asked, 0);
+  deliver(b, a, 10);
+  CHECK(hasEv(a, TE_NO));
+  CHECK_EQ((int)a.tr.why, (int)FT_HAVE);
+  // sin tenerlo, si se pregunta
+  FakeBoard c;
+  CountingBoard d;
+  c.farm = { 4 };
+  d.farm = { 7 };
+  d.can = FT_BUSY;
+  auto rc = fakeRec(4);
+  c.tr.offer(c, 78, 4, rc.data(), (uint8_t)rc.size(), 0);
+  deliver(c, d, 0);
+  CHECK_EQ(d.asked, 1);
+  deliver(d, c, 10);
+  CHECK_EQ((int)c.tr.why, (int)FT_BUSY);
+}
+
 TEST(trade, uno_por_especie_y_nunca_el_mismo) {
   // B ya tiene el que ofrece A: no
   FakeBoard a, b;
@@ -425,6 +461,20 @@ TEST(trade, los_dos_ofrecen_a_la_vez) {
   CHECK(hasEv(b, TE_OFFER_IN));
   CHECK_EQ((int)a.tr.st, (int)TR_ASKED);
   CHECK_EQ((int)b.tr.st, (int)TR_PICK);
+  // el que cede ya tiene el del otro: dice que no, y su pantalla se entera (no queda colgada)
+  FakeBoard c, d;
+  c.farm = { 4 };
+  d.farm = { 7, 4 };
+  auto rc = fakeRec(4), rd = fakeRec(7);
+  c.tr.offer(c, 50, 4, rc.data(), (uint8_t)rc.size(), 0);
+  d.tr.offer(d, 60, 7, rd.data(), (uint8_t)rd.size(), 0);
+  deliver(c, d, 10);
+  deliver(d, c, 10);
+  CHECK(hasEv(d, TE_NO));
+  CHECK(!d.tr.active());
+  CHECK(hasEv(c, TE_NO));
+  CHECK_EQ((int)c.tr.why, (int)FT_HAVE);
+  CHECK(!c.tr.active());
 }
 
 TEST(trade, el_mensaje_va_y_vuelve) {

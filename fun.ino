@@ -460,6 +460,7 @@ static void gardenTap(int16_t x, int16_t y) {
   if (st == PLOT_EMPTY) {
     if (!canPay(FUN_COST[FUN_GARDEN])) return;
     fnAsk = ASK_PLANT;  // primero, confirmar
+    tapGuard(600);  // la pregunta sale bajo el dedo
     fnAskPlot = p;
     return;
   } else if (st == PLOT_GROWING) {
@@ -545,6 +546,7 @@ static void fishTap(int16_t x, int16_t y) {
   if (fsStage == FS_IDLE) {
     if (!inButton(x, y, FS_BTN) || !canPay(FUN_COST[FUN_FISH])) return;
     fnAsk = ASK_CAST;  // primero, confirmar
+    tapGuard(600);  // la pregunta sale bajo el dedo
     return;
   }
   bool good = fsStage == FS_BITE;  // antes de que pique: se asusta (pez pequeño)
@@ -602,6 +604,7 @@ static void mineTap(int16_t x, int16_t y) {
   if (!mnRock) {
     if (!inButton(x, y, 360) || !canPay(FUN_COST[FUN_MINE])) return;
     fnAsk = ASK_DIG;  // primero, confirmar
+    tapGuard(600);  // la pregunta sale bajo el dedo
     return;
   }
   int dx = x - MN_X, dy = y - MN_Y;
@@ -695,6 +698,7 @@ static void questTap(int16_t x, int16_t y) {
   if (!end) {
     if (!canPay(FUN_COST[FUN_QUEST])) return;
     fnAsk = ASK_QUEST;  // primero, confirmar
+    tapGuard(600);  // la pregunta sale bajo el dedo
     return;
   }
   if (now < end) return;
@@ -780,7 +784,10 @@ void funTap(int16_t x, int16_t y) {
     fnAsk = ASK_NONE;
     if (!askTap(x, y) || fnStage != FN_PLAY) return;
     if (a == ASK_PLANT) doPlant(fnAskPlot);
-    else if (a == ASK_CAST) doCast();
+    else if (a == ASK_CAST) {
+      doCast();
+      tapGuard(600);  // el segundo toque de un doble "si" recogia el sedal antes de que picara (y ya estaba pagado)
+    }
     else if (a == ASK_DIG) doDig();
     else doQuest();
     return;

@@ -129,6 +129,30 @@ TEST(mail, se_repite_hasta_el_acuse_y_luego_se_deja) {
   CHECK(!mailOutExpired(v, 5 + MAIL_GIVEUP_S));
 }
 
+TEST(mail, un_regalo_caducado_espera_a_recoger_el_buzon) {
+  MailOut o;
+  o.on = true;
+  o.msg.type = MT_GIFT;
+  o.firstAt = o.nextAt = 1000;
+  uint32_t fin = 1000 + MAIL_GIVEUP_S;
+  CHECK(!mailOutRefundReady(o, fin - 1, fin));       // aun no caduca
+  CHECK(mailOutRefundReady(o, fin, 0));              // nunca llego a su buzon: vuelve ya
+  mailOutSent(o, 1000);
+  CHECK(!mailOutRefundReady(o, fin + 5, 0));         // salio: sin recoger desde que se encendio, no
+  CHECK(!mailOutRefundReady(o, fin + 5, fin - 1));   // una recogida de antes del plazo no cuenta
+  CHECK(mailOutRefundReady(o, fin + 5, fin));        // recogido con el plazo pasado y sin acuse: vuelve
+  CHECK(mailPollComplete(200, true, MAIL_GET_MAX - 1));
+  CHECK(!mailPollComplete(200, true, MAIL_GET_MAX));   // vino llena: puede quedar su acuse
+  CHECK(!mailPollComplete(200, false, 3));             // cortada
+  CHECK(!mailPollComplete(500, true, 0));
+  MailOut c;  // una postal caducada se quita sin esperar
+  c.on = true;
+  c.msg.type = MT_CARD;
+  c.firstAt = 1000;
+  mailOutSent(c, 1000);
+  CHECK(mailOutRefundReady(c, fin, 0));
+}
+
 TEST(mail, un_repetido_se_reconoce) {
   MailSeen s;
   CHECK(!s.seen(5));
@@ -327,4 +351,40 @@ TEST(mail, busca_estancias_en_toda_la_cola) {
   CHECK_EQ(mailArrivalIndex(q, 6, GX_INVITE, 2), -1);
   CHECK_EQ(mailArrivalIndex(q, 6, GX_GUEST, 0), 5);
   CHECK_EQ(mailArrivalIndex(q, 6, GX_DECLINE, 0), -1);
+}
+
+// la bandeja guarda sitio: postales y regalos dejan dos huecos; una visita, una invitacion o un "no"
+// (que pueden quedarse esperando un toque) uno; el "voy" (plazo de horas, se atiende al momento) entra
+// hasta en el ultimo
+TEST(mail, la_bandeja_guarda_sitio_a_las_estancias) {
+  MailMsg card, gift, visit, invite, guest, decline;
+  card.type = MT_CARD;
+  gift.type = MT_GIFT;
+  visit.type = MT_VISIT;
+  invite.type = guest.type = decline.type = MT_CARD;
+  invite.gx = guestGx(GX_INVITE, GS_STAY);
+  guest.gx = guestGx(GX_GUEST, GS_NIGHT);
+  decline.gx = guestGx(GX_DECLINE, GS_WORK);
+  CHECK(mailInboxRoom(5, 8, card));
+  CHECK(!mailInboxRoom(6, 8, card));
+  CHECK(mailInboxRoom(5, 8, gift));
+  CHECK(!mailInboxRoom(6, 8, gift));
+  CHECK(mailInboxRoom(6, 8, visit));
+  CHECK(!mailInboxRoom(7, 8, visit));
+  CHECK(mailInboxRoom(6, 8, invite));
+  CHECK(!mailInboxRoom(7, 8, invite));
+  CHECK(mailInboxRoom(6, 8, decline));
+  CHECK(!mailInboxRoom(7, 8, decline));
+  CHECK(mailInboxRoom(7, 8, guest));
+  CHECK(!mailInboxRoom(8, 8, guest));
+  CHECK(!mailInboxRoom(9, 8, guest));
+  CHECK(!mailInboxRoom(0, 2, card));  // sin sitio que guardar no cabe nada normal
+  CHECK(!mailInboxRoom(0, 1, invite));
+  CHECK(mailInboxRoom(0, 1, guest));
+  CHECK(!mailInboxRoom(0, 0, guest));
+  // un correo normal con el byte de estancia de una version futura (tipo desconocido) cuenta como normal
+  MailMsg odd;
+  odd.type = MT_CARD;
+  odd.gx = 0x80 | 5;
+  CHECK(!mailInboxRoom(6, 8, odd));
 }

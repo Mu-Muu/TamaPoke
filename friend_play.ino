@@ -168,12 +168,20 @@ static bool fpFree(uint8_t fi) {
   if (!linkOpen || fpIn != FPI_NONE || fpWaitHost >= 0 || fpGift.on || fpGiftAsk >= 0 || fpTr.active() ||
       linkPairing().busy())
     return false;
-  if (chOpen && !sportsLeaveForFriend(fi)) return false;
-  if (gymsOpen && !gymsLeaveForFriend(fi)) return false;
+  // lo que se deja se va bajo el dedo: el toque siguiente caia en lo de debajo
+  if (chOpen) {
+    if (!sportsLeaveForFriend(fi)) return false;
+    tapGuard(600);
+  }
+  if (gymsOpen) {
+    if (!gymsLeaveForFriend(fi)) return false;
+    tapGuard(600);
+  }
   if (fpFi >= 0 && fpStage != FP_MENU && fpStage != FP_PHOTOS) {
     if (fpFi != (int8_t)fi) return false;  // jugando o eligiendo regalo con otro amigo
     fpStage = FP_MENU;                      // con el mismo: se deja
     visitorPmd.unload();
+    tapGuard(600);
   }
   return true;
 }
@@ -289,16 +297,23 @@ static void fpTrEvent(uint8_t e, uint32_t now) {
   switch (e) {
     case TE_OFFER_IN:  // me ofrece uno: la pregunta encima de lo que haya
       fpIn = FPI_TRADE;
+      tapGuard(600);  // sale sola, bajo el dedo: un toque que ya venia contestaba "si"
       fpInFi = (uint8_t)fpTrFi;
       fpInUntil = fpTr.until;
       sfxPlay(SFX_TAP);
       break;
     case TE_PAIR:  // eligio el suyo: los dos, a decir que si
-      if (fpFi == fpTrFi) fpStage = FP_TRADE;
+      if (fpFi == fpTrFi) {
+        fpStage = FP_TRADE;
+        tapGuard(600);  // "交换" sale bajo el dedo: confirmaba sin ver lo que da el amigo
+      }
       sfxPlay(SFX_TAP);
       break;
     case TE_REPICK:  // ya tiene el que elegi: otro
-      if (fpFi == fpTrFi) fpStage = FP_TRADE_PICK;
+      if (fpFi == fpTrFi) {
+        fpStage = FP_TRADE_PICK;
+        tapGuard(600);
+      }
       if (fpTr.why == FT_SAME) toast(T(S_FR_TRADE_SAME));
       else fpTrToast(S_FR_TRADE_HAS_FMT, friendName(fpTrFi));
       break;
@@ -309,7 +324,10 @@ static void fpTrEvent(uint8_t e, uint32_t now) {
       fpTrToast(S_FR_TRADE_GOT_FMT, nm);
       sfxPlay(SFX_MEDAL);
       fpTrDoneAt = now;
-      if (fpFi == fpTrFi) fpStage = FP_TRADE;
+      if (fpFi == fpTrFi) {
+        fpStage = FP_TRADE;
+        tapGuard(600);
+      }
       Serial.printf("intercambio con %s: hecho%s\n", friendName(fpTrFi), fpTest ? " (prueba)" : "");
       break;
     }
@@ -317,6 +335,8 @@ static void fpTrEvent(uint8_t e, uint32_t now) {
       if (fpTr.why == FT_HAVE) fpTrToast(S_FR_TRADE_HAS_FMT, friendName(fpTrFi));
       else if (fpTr.why == FT_BUSY) toast(T(S_FR_BUSY));
       else toast(T(S_FR_TRADE_NO));
+      if (fpIn == FPI_TRADE || fpStage == FP_TRADE || fpStage == FP_TRADE_PICK)
+        tapGuard(600);  // vuelve el menu bajo el dedo: el toque que iba a la rejilla abria otra cosa
       if (fpIn == FPI_TRADE) fpIn = FPI_NONE;
       if (fpStage == FP_TRADE || fpStage == FP_TRADE_PICK) fpStage = FP_MENU;
       Serial.printf("intercambio: no (%u)\n", fpTr.why);
@@ -354,6 +374,7 @@ static void fpTrChoose(int idx, uint32_t now) {
   sfxPlay(SFX_TAP);
   fpTrDoneAt = 0;
   fpStage = FP_TRADE;
+  tapGuard(600);  // "交换" sale justo bajo la rejilla: un doble toque en un cuadro ya decia que si
 }
 
 // no quiero (o me voy): antes de guardar el suyo, sin cambios
@@ -386,6 +407,7 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
       if (fpIn == FPI_GIFT && fpInTx == tx) break;                      // repetido mientras se pregunta
       if (!fpFree(fi)) { fpAnswerGift(fi, tx, false); break; }
       fpIn = FPI_GIFT;
+      tapGuard(600);  // la pregunta sale sola, bajo el dedo
       fpInFi = fi;
       fpInTx = tx;
       fpInItem = it;
@@ -401,7 +423,10 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
         toast(T(S_FR_GIFT_SENT));
         sfxPlay(SFX_MEDAL);
       } else {
-        if (!fpTest) pet.give(fpGift.item, 1);  // vuelve a la mochila
+        if (!fpTest) {
+          pet.give(fpGift.item, 1);  // vuelve a la mochila
+          pet.flushSave();           // la otra placa ya decidio: que no se pierda con un apagado
+        }
         toast(T(S_FR_GIFT_BACK));
       }
       Serial.printf("amigo: regalo %s\n", ok ? "cogido" : "devuelto");
@@ -410,9 +435,11 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     case FM_INVITE: {
       FInvite v;
       if (!fGetInvite(b, n, v)) break;
-      if (!fpFree(fi)) { fpAnswerInvite(fi, v.kind, FW_BUSY); break; }
+      // antes lo de "no puede": si no, fpFree cerraba la pantalla para nada
       if (fpSportsBlocked()) { fpAnswerInvite(fi, v.kind, FW_CANT); break; }  // dormido, cansado...
+      if (!fpFree(fi)) { fpAnswerInvite(fi, v.kind, FW_BUSY); break; }
       fpIn = v.kind == FK_RACE ? FPI_RACE : FPI_GYM;
+      tapGuard(600);  // la pregunta sale sola, bajo el dedo
       fpInFi = fi;
       fpInInv = v;
       fpInUntil = now + FRIEND_ASK_MS;
@@ -484,7 +511,10 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
         gymsHelperEnd();
         toast(T(S_FR_GONE));
       }
-      if ((fpIn == FPI_RACE || fpIn == FPI_GYM) && fpInFi == fi) fpIn = FPI_NONE;
+      if ((fpIn == FPI_RACE || fpIn == FPI_GYM) && fpInFi == fi) {
+        fpIn = FPI_NONE;
+        tapGuard(600);  // la pregunta se va bajo el dedo: el "si" caia en el menu
+      }
       sportsFriendGone(fi);
       gymsFriendGone(fi);
       break;
@@ -503,7 +533,10 @@ void friendLoop(uint32_t now) {
   }
   if (fpGift.on && (!act || fpGift.expired(now))) {  // sin respuesta: el regalo vuelve
     fpGift.on = false;
-    if (!fpTest) pet.give(fpGift.item, 1);
+    if (!fpTest) {
+      pet.give(fpGift.item, 1);
+      pet.flushSave();
+    }
     toast(T(S_FR_GIFT_BACK));
   }
   if (!act) return;
@@ -513,12 +546,16 @@ void friendLoop(uint32_t now) {
   }
   if (fpTrDoneAt && now - fpTrDoneAt > 2600) {  // acabo la fiesta: al menu
     fpTrDoneAt = 0;
-    if (fpStage == FP_TRADE) fpStage = FP_MENU;
+    if (fpStage == FP_TRADE) {
+      fpStage = FP_MENU;
+      tapGuard(600);  // el menu sale bajo los dedos que tocaban la fiesta
+    }
   }
   if (fpIn != FPI_NONE && fpIn != FPI_TRADE && (int32_t)(now - fpInUntil) >= 0) {  // nadie contesto: es un no
     if (fpIn == FPI_GIFT) fpAnswerGift(fpInFi, fpInTx, false);
     else fpAnswerInvite(fpInFi, fpInInv.kind, FW_NO);
     fpIn = FPI_NONE;
+    tapGuard(600);  // un "si" tardio caia en el menu
   }
   if (fpWaitHost >= 0 && (int32_t)(now - fpWaitUntil) >= 0) {
     fpWaitHost = -1;
@@ -528,6 +565,7 @@ void friendLoop(uint32_t now) {
   if (fpFi >= 0 && fpStage == FP_PLAY && (int32_t)(now - fpPlayUntil) >= 0) {
     fpStage = FP_MENU;
     visitorPmd.unload();
+    tapGuard(600);  // se jugaba tocando sin parar: el toque siguiente abria una fila del menu
   }
   if (fpFi >= 0 && fpFi >= (int8_t)linkFriendCount()) closeFriendMenu();  // lo olvidaron (consola)
   if (fpMsg && timeLeft(fpMsgUntil) && chOpen) fpMsgUntil = now + 4000;  // el aviso, cuando se cierre la prueba
@@ -615,6 +653,7 @@ bool friendOverlayTap(int16_t x, int16_t y) {
       sfxPlay(SFX_MEDAL);
     }
     fpAnswerGift(fpInFi, fpInTx, si);
+    if (si && !fpTest) pet.flushSave();  // despues de contestar (guardar para la placa ~1 s): como el correo
     Serial.printf("amigo: regalo de %s %s%s\n", friendName(fpInFi), si ? "cogido" : "rechazado", fpTest ? " (prueba)" : "");
     fpIn = FPI_NONE;
     return true;
@@ -628,6 +667,7 @@ bool friendOverlayTap(int16_t x, int16_t y) {
     if (fpFi != fpTrFi) openFriendMenu((uint8_t)fpTrFi);
     fpTrPage = 0;
     fpStage = FP_TRADE_PICK;
+    tapGuard(600);  // la rejilla sale bajo el "si": el toque siguiente elegia a uno sin verlo
     sfxPlay(SFX_TAP);
     return true;
   }
@@ -663,7 +703,7 @@ bool friendOverlayTap(int16_t x, int16_t y) {
     }
     if (!fpTest) {
       pet.bag[it]--;  // fuera de la mochila mientras el otro decide (si no lo coge, vuelve)
-      pet.markDirty();
+      pet.markDirty();  // sin guardar ya: si se apaga esperando, vuelve con el (una copia, nunca una perdida)
     }
     fpGift.start(tx, it, now);
     sfxPlay(SFX_TAP);
@@ -702,6 +742,10 @@ bool friendOverlaySwipe() {
     friendCancel(fpWaitHost);
     fpWaitHost = -1;
     gymsHelperEnd();
+    return true;
+  }
+  if (timeLeft(fpMsgUntil)) {  // como el toque: quita el aviso (debajo puede haber una pregunta)
+    fpMsgUntil = 0;
     return true;
   }
   return fpGift.on;  // el regalo espera su respuesta (o el plazo)
@@ -1129,6 +1173,7 @@ void friendTap(int16_t x, int16_t y) {
     if (k >= n) return;
     sfxPlay(SFX_TAP);
     fpGiftAsk = its[k];
+    tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque contestaba "si" sin verla
     return;
   }
   if (fpStage == FP_PHOTOS) return;
@@ -1150,6 +1195,7 @@ void friendTap(int16_t x, int16_t y) {
       fpTrCancel(FT_NO);
       toast(T(S_FR_TRADE_NO));
       fpStage = FP_MENU;
+      tapGuard(600);  // un doble toque en "不" caia en la fila de 道馆
     }
     return;
   }
@@ -1172,6 +1218,7 @@ void friendTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     fpTrPage = 0;
     fpStage = FP_TRADE_PICK;
+    tapGuard(600);
     return;
   }
   if (row == FPM_PLAY) {

@@ -134,6 +134,25 @@ uint8_t nameLen = 0;
 uint8_t cardPage = 0;         // 0 perfil, 1 combate, 2-3 medallas, 4 progreso
 #define CARD_PAGES 5
 bool clockOpen = false;       // pantalla de ajuste de hora (deslizar abajo)
+// el RTC perdio la hora al arrancar y aun no hablo con el NTP: la hora sembrada puede ir horas atras. Las
+// estancias (plazos entre dos placas) esperan a saberla (guestClock)
+bool clockUnsure = false;
+// La duda se guarda (NVS "clk", fuera de la copia de seguridad): tras un reinicio, o un apagado con el boton
+// (el PMU apaga el ESP32 pero el RTC sigue con la hora sembrada), al arrancar se daba por buena. Se escribe
+// solo al cambiar: al sembrar y al llegar la hora de verdad
+static void clockUnsureSave(bool v) {
+  Preferences p;
+  if (p.begin("clk", false)) {
+    p.putBool("unsure", v);
+    p.end();
+  }
+}
+
+void clockSure() {
+  if (!clockUnsure) return;
+  clockUnsure = false;
+  clockUnsureSave(false);
+}
 
 // escena de bano: espuma sobre el bicho y limpieza al reventar
 uint32_t bathUntil = 0;
@@ -334,6 +353,7 @@ uint32_t tStart = 0;
 bool holdFired = false;
 bool touchOnGuest = false;  // el gesto empezo sobre el invitado (guest_scene.ino): no es para el compañero
 bool touchInScene = false;  // empezo en un juego con el invitado: si el juego acaba con el dedo puesto, no sigue en la principal
+bool touchOnMail = false;   // empezo sobre el mensajero o con su carta abierta (mail_ui.ino): no es para el compañero
 bool gestureMoved = false;  // el dedo se ha movido en este gesto (ya no es pulsacion larga)
 // caricia: pasar el dedo de un lado a otro sobre el bicho
 bool strokeFired = false;   // este gesto ya fue caricia (al levantar no es toque ni deslizar)
@@ -499,8 +519,18 @@ void setup() {
     if (seen > seed) seed = seen;
     rtcSetEpoch(seed);
     e = rtcEpoch();
+    clockUnsure = true;
+    clockUnsureSave(true);
     Serial.printf("RTC sin hora: sembrado en %u%s\n", seed,
                   seen > 1767225600UL ? " (desde la ultima hora guardada)" : "");
+  }
+  if (!clockUnsure) {  // sembrada en un arranque anterior y aun sin NTP: sigue sin saberse
+    Preferences p;
+    if (p.begin("clk", false)) {
+      clockUnsure = p.getBool("unsure", false);
+      p.end();
+    }
+    if (clockUnsure) Serial.println("RTC: hora aun sin confirmar (sembrada antes, sin NTP desde entonces)");
   }
   pet.syncClock(e);
   powerBootLog(e);  // por que arranco (diagnostico de apagones: consola POWER)
@@ -565,6 +595,12 @@ void printMemHealth() {
 void loop() {
   uint32_t now = millis();
   pet.update(now);
+  {  // acaba la despedida (o soltarlo): los huevos salen bajo el dedo y un toque ya elegia uno
+    static bool habiaCer = false;
+    bool cer = pet.ceremony != CER_NONE;
+    if (habiaCer && !cer) tapGuard(800);
+    habiaCer = cer;
+  }
 
   // el amplificador sigue al estado de sueno (la llamada sale sola si no cambia).
   // Aqui cubre todas las vias: el boton de luz, el sueno nocturno y el que llega
@@ -574,12 +610,12 @@ void loop() {
   // avisa con un sonido cuando el bicho pasa a estar listo para evolucionar
   // (incluye el caso de cumplir al despertar). canEvolveNow es false durmiendo.
   static bool wasEvoReady = false;
-  bool evoReady = pet.wantEvolveButton();
+  bool evoReady = pet.wantEvolveButton() && !guestCompanionAbroad();  // de visita no hay boton (suena al volver)
   if (evoReady && !wasEvoReady) sfxPlay(SFX_MEDAL);
   wasEvoReady = evoReady;
   // aviso sombrio cuando el bicho esta a punto de escaparse por abandono
   static bool wasRunReady = false;
-  bool runReady = pet.canRunawayNow();
+  bool runReady = pet.canRunawayNow() && !guestCompanionAbroad();
   if (runReady && !wasRunReady) sfxPlay(SFX_DENY);
   wasRunReady = runReady;
 
@@ -648,6 +684,16 @@ void loop() {
     if (linkOpen && (n != vistos || st != vistoSt)) wakeScreen(now);
     vistos = n;
     vistoSt = st;
+    // la pregunta de amistad sale sola (o al volver de la pagina de un amigo) bajo el dedo: el toque
+    // que iba a una fila la contestaba, casi siempre que no
+    static bool promptVisto = false;
+    // tapada aun no se ve: lo que render() dibuja antes que la pagina (una carrera a la que se fue desde la
+    // lista, la tienda...), la pagina de un amigo o una pregunta suya encima
+    bool tapada = shopOpen || farmOpen || chOpen || gymsOpen || funOpen || wifiPortalActive() || friendScreenOpen() ||
+                  friendOverlay();
+    bool prompt = linkOpen && !tapada && st == LP_PROMPT;
+    if (prompt && !promptVisto) tapGuard(600);
+    promptVisto = prompt;
   }
   friendLoop(now);  // juegos con un amigo: plazos, la pokedex y la foto del dia
   // correo con amigos lejos: la hora para la tarea de red; al cerrar "见面" los amigos pueden haber
@@ -661,6 +707,7 @@ void loop() {
     if (!friendTestMode() && devuelto < ITEM_COUNT) {
       pet.give(devuelto, 1);
       pet.flushSave();  // ya salio de la cola en la NVS: que no se pierda con un reinicio
+      if (pet.vacant) tapGuard(600);  // un huevo que vuelve mete una fila en el selector, bajo el dedo
     }
     toast(T(S_ML_BACK));
   }
@@ -673,6 +720,7 @@ void loop() {
   // parado, ese rato no cuenta para el bicho.
   uint32_t utcNtp;
   if (netTimeTake(utcNtp) && utcNtp > 1700000000) {
+    clockSure();  // ya se sabe la hora (corregida abajo si hacia falta)
     uint32_t wall = wallFromUtc(utcNtp), rtc = rtcEpoch();
     int32_t diff = (int32_t)(wall - rtc);
     if (diff >= 10 || diff <= -10) {

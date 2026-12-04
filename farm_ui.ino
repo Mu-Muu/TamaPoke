@@ -366,6 +366,7 @@ void farmTap(int16_t x, int16_t y) {
   int idx = farmPage * FARM_PER_PAGE + r * FARM_COLS + c;
   if (idx >= farmCount()) return;
   farmDetail = idx;
+  tapGuard(700);  // la ficha sale bajo el dedo: un doble toque en la rejilla pulsaba "换" (cambiaba el compañero)
   const FarmEntry &e = farmAt(idx);
   farmRecOk = farmPeek(e.speciesId, farmRec);  // antes que el sprite: dice si sigue Mega
   bool mega = farmRecMega();

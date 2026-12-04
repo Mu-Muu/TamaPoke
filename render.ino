@@ -136,10 +136,10 @@ bool render() {
     char name[48], nb[40];
     snprintf(name, sizeof(name), T(S_NAME_FMT), pet.shiny ? "*" : "", petName(nb, sizeof(nb)), pet.level());
     drawHeader(name, gNight ? UI_INK_NIGHT : d.accent, statusMsg());
-    drawGrassPrize();  // detras del bicho
     drawVisitor(millis());
     drawMailVisitor(millis());  // el mensajero de un amigo lejos
     drawGuestVisitor(millis());  // el que esta de visita (guest_scene.ino): detras del compañero y de los botones
+    drawGrassPrize();  // detras del bicho, delante de los visitantes (su toque gana: mvCovered, guestVisitorTap)
     if (pet.questAway()) drawAwaySign();  // de expedicion (fun.ino)
     else drawPet();
     drawBath();
@@ -150,7 +150,7 @@ bool render() {
     drawBars();
     drawButtons();
     drawCelebration();
-    if (pet.questAway()) {}                                // de expedicion: nada que decidirle
+    if (pet.questAway() || guestCompanionAbroad()) {}      // de expedicion o de visita: nada que decidirle
     else if (pet.wantEvolveButton()) drawEvolveButton();   // CTA rojo: evolucionar
     else if (pet.canRunawayNow()) drawRunawayButton();     // CTA sombrio: escapada (abandono)
     else if (pet.wantFarewellButton()) drawFarewellButton();  // CTA dorado: despedida

@@ -240,11 +240,28 @@ TEST(link, un_no_y_ocupado) {
   CHECK(t.a.onNo(0xB));
   CHECK_EQ(t.a.st, (uint8_t)LP_DECLINED);
   CHECK(!t.a.onNo(0xC));                  // de otro: no cuenta
+  // con razon: su lista llena se dice como tal; ocupado con otro no es "dijo que no"
+  t.a.reset();
+  t.a.ask(0xB, t.na, 40);
+  CHECK(t.a.onNo(0xB, LNAK_FULL));
+  CHECK_EQ(t.a.st, (uint8_t)LP_DECLINED);
+  CHECK(t.a.noFull);
+  t.a.reset();
+  CHECK(!t.a.noFull);
+  t.a.ask(0xB, t.na, 50);
+  CHECK(t.a.onNo(0xB, LNAK_BUSY));
+  CHECK_EQ(t.a.st, (uint8_t)LP_FAILED);
+  CHECK(!t.a.noFull);
   LinkPair c;
   c.self = 0xC;
   t.b.onReq(0xA, t.na, 20);               // B: pregunta de A pendiente
   CHECK_EQ(t.b.onReq(0xC, t.na, 30), (uint8_t)LPQ_BUSY);  // C a la vez: ocupado
-  CHECK_EQ(t.b.onReq(0xA, t.na, 40), (uint8_t)LPQ_AGAIN); // A repite
+  // A lo vuelve a pedir (un REQ nuevo: los repetidos se quitan antes): su numero nuevo, sigue preguntando
+  uint8_t na2[LINK_NONCE];
+  memset(na2, 0x77, sizeof(na2));
+  CHECK_EQ(t.b.onReq(0xA, na2, 40), (uint8_t)LPQ_PROMPT);
+  CHECK(memcmp(t.b.theirs, na2, LINK_NONCE) == 0);
+  CHECK_EQ(t.b.st, (uint8_t)LP_PROMPT);
   CHECK_EQ(t.b.ask(0xC, t.nb, 50), (uint8_t)LPA_BUSY);
 }
 

@@ -29,9 +29,17 @@ bool guestFarewellOn() { return gv.leaving; }
 bool guestReportOn() { return gvPlayingReport.on; }
 
 // se dibuja y pasea: tambien con la principal atenuada o con un menu encima. Con un huevo o sin
-// compañero, no (la principal es otra: el huevo y sus filas)
+// compañero, no (la principal es otra: el huevo y sus filas). Con el mensajero de una invitacion
+// tambien: antes se escondia y parecia que el invitado se habia ido (cada uno se aparta del otro)
 static bool gvCanShow() {
-  return !mailVisitorOn() && !vis.on && !pet.isEgg() && !pet.vacant && guestMainDrawn();
+  return !vis.on && !pet.isEgg() && !pet.vacant && guestMainDrawn();
+}
+
+// donde va el invitado, para que el mensajero no se le ponga encima (mvKeepClear)
+bool guestSpot(float &x) {
+  if (!gv.dex || gv.leaving || gs.on || guestReportOn() || !guestHost().on || !gvCanShow()) return false;
+  x = gv.goal;
+  return true;
 }
 
 // saludar, despedirse, contar la vuelta, jugar: solo con la principal a la vista
@@ -39,14 +47,17 @@ static bool gvCanStart() { return gvCanShow() && guestMainVisible(); }
 
 // un toque encima del invitado no es para el compañero (pulsacion larga, caricia)
 bool guestTouchAt(int16_t x, int16_t y) {
-  if (!gv.drawn || !gvCanShow() || abs(x - gv.drawnX) >= 60 || y <= 120 || y >= PET_GROUND + 10) return false;
+  if (!gv.drawn || !gvCanShow() || mailPanelOpen() || abs(x - gv.drawnX) >= 60 || y <= 120 || y >= PET_GROUND + 10)
+    return false;
+  int mx;  // el mensajero va delante: si esta mas cerca, el toque es para el (abrir la carta)
+  if (mailVisitorHit(x, y, mx) && abs(x - mx) <= abs(x - gv.drawnX)) return false;
   // el compañero va delante: si pasa por detras, lo que queda mas cerca del compañero es suyo
   return gvAlone() || abs(x - (int)beh.x) > abs(x - gv.drawnX);
 }
 
 // los botones grandes del compañero (evolucionar, despedida, escapada) van encima del invitado
 static bool gvOnCta(int16_t x, int16_t y) {
-  if (pet.questAway()) return false;
+  if (pet.questAway() || guestCompanionAbroad()) return false;  // fuera de casa no hay botones (render.ino)
   if (pet.wantEvolveButton())
     return x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W && y >= EVO_BTN_Y && y <= EVO_BTN_Y + EVO_BTN_H;
   if (pet.canRunawayNow() || pet.wantFarewellButton())
@@ -156,12 +167,28 @@ static void gvWander(uint32_t now) {
       gv.goal = 56 + random(355);
     }
   }
-  if (!alone && (pet.sleeping || fabsf(gv.goal - beh.x) < 110)) {
-    // como el mensajero (mvKeepClear): a un lado del compañero, el suyo si cabe; andando, sin saltar
-    bool right = gv.x >= beh.x;
-    if (right && beh.x + 120 > 409) right = false;
-    else if (!right && beh.x - 120 < 57) right = true;
-    gv.goal = constrain(beh.x + (right ? 120 : -120), 57.0f, 409.0f);
+  float mx;
+  bool mail = mailVisitorSpot(mx);
+  if ((!alone && (pet.sleeping || fabsf(gv.goal - beh.x) < 110)) || (mail && fabsf(gv.goal - mx) < 100)) {
+    // como el mensajero (mvKeepClear): a un lado del compañero o del mensajero, lo mas cerca que quede
+    // libre de los dos; andando, sin saltar
+    float cand[4] = {beh.x - 120, beh.x + 120, mail ? mx - 120 : -1000, mail ? mx + 120 : -1000};
+    float best = gv.goal, bestD = 1e9f;
+    bool found = false;
+    for (float c : cand) {
+      if (c < 57 || c > 409) continue;
+      if (!alone && fabsf(c - beh.x) < 110) continue;
+      if (mail && fabsf(c - mx) < 100) continue;
+      float d = fabsf(c - gv.x);
+      if (d < bestD) { bestD = d; best = c; found = true; }
+    }
+    if (!found) {  // no cabe lejos de los dos: lejos del compañero, que es el que se toca
+      bool right = gv.x >= beh.x;
+      if (right && beh.x + 120 > 409) right = false;
+      else if (!right && beh.x - 120 < 57) right = true;
+      best = alone ? gv.goal : constrain(beh.x + (right ? 120 : -120), 57.0f, 409.0f);
+    }
+    gv.goal = best;
   }
   float delta = gv.goal - gv.x;
   float step = fminf(fabsf(delta), dt * 48);
@@ -170,10 +197,15 @@ static void gvWander(uint32_t now) {
   if (!alone && pet.sleeping && gv.act == PMD_IDLE) gv.act = PMD_SLEEP;
 }
 
-void guestStopScene() { gs.on = false; }
+// el juego se acaba (tiempo, un toque): lo que vuelve debajo del dedo no recoge el toque siguiente
+void guestStopScene() {
+  if (gs.on) tapGuard(1200);
+  gs.on = false;
+}
 
 bool guestStartScene(uint8_t scene) {
-  if (scene > GS_WORK || !guestHost().on || gvAlone() || !gvCanStart() || guestReportOn() || gv.leaving) return false;
+  if (scene > GS_WORK || !guestHost().on || gvAlone() || !gvCanStart() || guestReportOn() || gv.leaving ||
+      pet.evolving()) return false;
   gvLoad(millis());
   gs = {};
   gs.on = true;
@@ -204,13 +236,16 @@ void guestDebugBack(int16_t dex) {
   gvDemoReport.on = true;
   gvDemoReport.dex = dex;
   gvDemoReport.mode = GS_STAY;
+  gvDemoReport.met = 1;  // la vuelta entera (con lo que hizo alli)
   gvDemoReport.end = guestNow();
   gvDemoReport.start = gvDemoReport.end >= 7200 ? gvDemoReport.end - 7200 : 0;
 }
 
 static void gvReportTick(uint32_t now, bool visible, bool shown) {
   if (!guestReportOn()) {
-    if (!visible || gs.on || gv.leaving || (!gst.report.on && !gvDemoReport.on)) return;
+    // el mensajero usa el mismo sprite (mailPmd): con el en pantalla, la vuelta espera
+    if (!visible || gs.on || gv.leaving || mailVisitorOn() || pet.evolving() || (!gst.report.on && !gvDemoReport.on))
+      return;
     gvDemoPlaying = !gst.report.on;
     gvPlayingReport = gvDemoPlaying ? gvDemoReport : gst.report;
     gvReportAt = now;
@@ -286,6 +321,7 @@ static void gvDrawReport(uint32_t now) {
   }
   gvSprite(mailPmd, r.dex, act, x, PET_GROUND - 4, t, 3);
   if (t >= 1000 && t < 4500) gvSayLater(T(S_GS_BACK), x, gPmdTopY);
+  else if (t >= 4500 && t <= 9400 && !r.met) gvReportRead = true;  // no llego a entrar: solo "我回来了"
   else if (t >= 4500 && t <= 9400) {
     char line[96];
     unsigned n = guestReportNumber(r.mode, r.start, r.end);
@@ -335,8 +371,10 @@ void drawGuestVisitor(uint32_t now) {
 bool guestVisitorTap(int16_t x, int16_t y) {
   // empezo sobre el invitado (touchOnGuest): cuenta aunque al soltar ya haya andado un poco
   if (!gv.drawn || !gvCanStart() || gs.on || guestReportOn() || !guestHost().on || gvOnCta(x, y) ||
-      !(touchOnGuest || guestTouchAt(x, y))) return false;
+      pet.evolving() || mailPanelOpen() || grassHitAt(x, y) || !(touchOnGuest || (!touchOnMail && guestTouchAt(x, y))))
+    return false;  // empezo en el mensajero: aunque el invitado se acerque, el toque es del mensajero
   if (gvAlone()) gv.waitUntil = millis() + 3500;
+  else if (mailVisitorBusy()) gv.helloUntil = millis() + 3000;  // con correo ya abierto, solo saluda (un juego lo cortaria)
   else {
     uint8_t mode = guestHost().mode;
     if (pet.sleeping) mode = GS_NIGHT;

@@ -70,6 +70,9 @@ struct MailOut {
   MailMsg msg;
 };
 static_assert(sizeof(MailOut) == 64, "tamano de la salida en NVS");
+// cabe en la bandeja de llegada (used de cap): las invitaciones y respuestas de estancias tienen plazo de horas y
+// siempre caben; una visita (no se reenvia) deja un hueco; postales y regalos (se reenvian) dejan dos
+bool mailInboxRoom(uint8_t used, uint8_t cap, const MailMsg &m);
 bool mailOutDue(const MailOut &o, uint32_t now);
 // la hora de pared no siempre avanza: 0 si aun no se sabia (RTC sin pila) y hacia atras si el NTP
 // corrige un reloj adelantado o se cambia de ciudad. Un plazo desde 0, o "now - firstAt" en
@@ -77,6 +80,16 @@ bool mailOutDue(const MailOut &o, uint32_t now);
 // mientras aun salia: regalo repetido. Esto lo recoloca a "now"; true si cambio algo
 bool mailOutFixClock(MailOut &o, uint32_t now);
 bool mailOutExpired(const MailOut &o, uint32_t now);
+// caducado y ya se puede quitar de la cola. Un regalo que si llego al buzon del amigo vuelve a la mochila solo
+// despues de recoger el mio empezando con el plazo ya pasado: si el amigo lo abrio, su acuse esta ahi y lo quita
+// antes (si la placa estuvo apagada 14 dias, el regalo acababa en las dos). lastPoll: la hora de pared a la que
+// empezo la ultima recogida buena (0: ninguna desde que se encendio)
+bool mailOutRefundReady(const MailOut &o, uint32_t now, uint32_t lastPoll);
+// el Worker da como mucho MAIL_GET_MAX mensajes por recogida (GET_MAX en tools/mailbox-worker/src/worker.js:
+// van juntos). Una recogida llego al final del buzon si contesto 200, se leyo entera y no vino llena: solo
+// entonces cuenta para devolver un regalo (si no, su acuse podia quedar para la siguiente)
+#define MAIL_GET_MAX 80
+bool mailPollComplete(int code, bool whole, int lines);
 void mailOutSent(MailOut &o, uint32_t now);  // ya salio: la visita acaba; lo demas espera el acuse
 bool mailOutAcked(MailOut &o, uint32_t ackOf);
 // pone en la cola q[n] el acuse de `ackOf` para `to`, si no hay ya uno esperando (cada repeticion

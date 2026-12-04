@@ -18,7 +18,7 @@ const DEL_MAX = 300;      // deletions per poll (KV allows 1000 operations per r
 // Messages per reply, oldest first (keys sort by time). A board reads ~16 KB of a reply (~85 lines) and
 // asks for the rest from its new cursor; with no cap a big backlog went over the KV limit (an error,
 // and a box stuck for good). Lists + gets + deletes stay well under 1000.
-const GET_MAX = 80;
+const GET_MAX = 80;  // MAIL_GET_MAX in mail.h must match (a full reply = more to fetch)
 
 export default {
   async fetch(req, env, ctx) {

@@ -202,6 +202,18 @@ bool backupPetRec(PetRec &r, uint32_t now) {
   return ok && r.speciesId >= 1;
 }
 
+// Volver a una copia de ESTA placa (el mismo buzon): lo que va y viene por la red se queda como esta
+// ahora. Con el cursor, lo ya visto y las colas de antes, volvian cartas ya leidas y se reenviaban las ya
+// entregadas (regalos repetidos); con las estancias de antes, el amigo y esta placa dejaban de cuadrar
+// (un invitado que ya se fue, o el nuestro "de visita" sin que el amigo lo sepa)
+static const char *const MAIL_KEEP[] = { "cur", "seen", "in", "inN", "out", "gk", "gst" };
+
+static bool mailKeepKey(const char *k) {
+  for (const char *m : MAIL_KEEP)
+    if (!strcmp(k, m)) return true;
+  return false;
+}
+
 bool backupRestore() {
   File f;
   uint32_t epoch;
@@ -229,24 +241,72 @@ bool backupRestore() {
     used += e.len;
   }
   f.close();
+  // lo de ahora que se queda (MAIL_KEEP), si la copia es de este mismo buzon
+  const uint8_t KEEP_CAP = 8;
+  const uint32_t KEEP_DATA = 2048;
+  Ent *keep = (Ent *)ps_malloc(KEEP_CAP * sizeof(Ent));
+  uint8_t *keepData = (uint8_t *)ps_malloc(KEEP_DATA);
+  uint8_t keepN = 0;
+  ok = ok && keep && keepData;
   for (uint8_t ns = 0; ok && ns < NS_COUNT; ns++) {
+    bool correo = !strcmp(NS[ns], "mail");
+    if (correo) mailLock();  // la tarea de red escribe aqui: que no lo haga a medias
     nvs_handle_t h;
     if (nvs_open(NS[ns], NVS_READWRITE, &h) != ESP_OK) {
+      if (correo) mailUnlock();
       ok = false;
       break;
+    }
+    bool mismo = false;
+    if (correo) {
+      char ahora[MAIL_BOX_MAX] = "";
+      size_t n = sizeof(ahora);
+      if (nvs_get_str(h, "box", ahora, &n) != ESP_OK) ahora[0] = 0;
+      for (uint16_t i = 0; i < count; i++)
+        if (ents[i].ns == ns && ents[i].type == NVS_TYPE_STR && !strcmp(ents[i].key, "box"))
+          mismo = ahora[0] && !strcmp(ahora, (const char *)(data + ents[i].off));
+      if (mismo) {
+        uint32_t usado = 0;
+        for (const char *k : MAIL_KEEP) {
+          nvs_type_t t = NVS_TYPE_ANY;
+          static const nvs_type_t TIPOS[] = { NVS_TYPE_U32, NVS_TYPE_BLOB, NVS_TYPE_U8 };
+          size_t n = 0;
+          for (nvs_type_t tt : TIPOS) {  // cada clave tiene su tipo fijo: el que la lea
+            n = readValue(h, k, tt, buf, sizeof(buf));
+            if (n) { t = tt; break; }
+          }
+          if (!n || keepN >= KEEP_CAP || usado + n > KEEP_DATA) continue;  // no estaba: tampoco la de la copia
+          Ent &e = keep[keepN++];
+          e.ns = ns;
+          e.type = (uint8_t)t;
+          strncpy(e.key, k, sizeof(e.key) - 1);
+          e.key[sizeof(e.key) - 1] = 0;
+          e.len = (uint16_t)n;
+          e.off = usado;
+          memcpy(keepData + usado, buf, n);
+          usado += n;
+        }
+      }
     }
     // cada paso se comprueba: si la NVS no deja escribir, no se da por restaurada (la pantalla no
     // reinicia y la partida de la RAM se vuelve a guardar). Se para ahi: lo que falta queda como estaba
     esp_err_t r = nvs_erase_all(h);
     for (uint16_t i = 0; r == ESP_OK && i < count; i++)
-      if (ents[i].ns == ns) r = writeValue(h, ents[i].key, (nvs_type_t)ents[i].type, data + ents[i].off, ents[i].len);
+      if (ents[i].ns == ns && !(mismo && mailKeepKey(ents[i].key)))
+        r = writeValue(h, ents[i].key, (nvs_type_t)ents[i].type, data + ents[i].off, ents[i].len);
+    for (uint8_t i = 0; mismo && r == ESP_OK && i < keepN; i++)
+      r = writeValue(h, keep[i].key, (nvs_type_t)keep[i].type, keepData + keep[i].off, keep[i].len);
     if (r == ESP_OK) r = nvs_commit(h);
     nvs_close(h);
+    if (correo) mailUnlock();
+    if (mismo) Serial.printf("copia: mismo buzon, el correo de ahora se queda (%u claves)\n", keepN);
     if (r != ESP_OK) {
       Serial.printf("copia: no se pudo restaurar \"%s\": %s\n", NS[ns], esp_err_to_name(r));
       ok = false;
     }
   }
+  free(keep);
+  free(keepData);
   free(ents);
   free(data);
   if (ok) Serial.printf("copia restaurada: %u entradas\n", count);

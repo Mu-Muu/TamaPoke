@@ -128,3 +128,112 @@ TEST(guest, progreso_y_recuerdos_del_viaje) {
     }
   }
 }
+
+// una ficha guardada con la version 1 (104 bytes) se lee entera: lo nuevo empieza en cero
+TEST(guest, ficha_v1_se_migra) {
+  GuestState v1;
+  v1.version = 1;
+  v1.played = 1;
+  v1.lastInviteAt = 123456;
+  v1.pending.id = 77;
+  v1.pending.to = 0x1122334455ull;
+  v1.here.on = 1;
+  v1.here.dex = 133;
+  v1.abroad.on = 1;
+  v1.abroad.msgId = 99;
+  v1.report.on = 1;
+  v1.report.dex = 25;
+  v1.report.met = 0xAB;  // en la version 1 era relleno: puede traer cualquier cosa
+  uint8_t blob[sizeof(GuestState)];
+  memset(blob, 0xCD, sizeof(blob));  // lo de detras no se lee
+  memcpy(blob, &v1, GUEST_V1_SIZE);
+  GuestState s;
+  CHECK(guestLoadBlob(s, blob, GUEST_V1_SIZE));
+  CHECK_EQ(s.version, GUEST_VERSION);
+  CHECK_EQ(s.played, 1);
+  CHECK_EQ(s.lastInviteAt, 123456u);
+  CHECK_EQ(s.pending.id, 77u);
+  CHECK(s.pending.to == 0x1122334455ull);
+  CHECK_EQ(s.here.dex, 133);
+  CHECK_EQ(s.abroad.msgId, 99u);
+  CHECK_EQ(s.report.dex, 25);
+  CHECK_EQ(s.report.met, 1);  // un informe pendiente de antes se cuenta entero
+  CHECK_EQ(s.dropped.id, 0u);
+  CHECK_EQ(s.lastGuestMsg, 0u);
+  CHECK_EQ(s.answeredAt, 0);
+  for (int i = 0; i < GUEST_ANSWERED; i++) CHECK_EQ(s.answered[i], 0u);
+
+  v1.report.on = 0;
+  memcpy(blob, &v1, GUEST_V1_SIZE);
+  CHECK(guestLoadBlob(s, blob, GUEST_V1_SIZE));
+  CHECK_EQ(s.report.met, 0);
+}
+
+TEST(guest, ficha_rota_o_de_otra_version_no_se_lee) {
+  GuestState s, out;
+  s.lastInviteAt = 5;
+  uint8_t blob[sizeof(GuestState)];
+  memcpy(blob, &s, sizeof(s));
+  out.lastInviteAt = 42;
+  CHECK(!guestLoadBlob(out, nullptr, sizeof(s)));
+  CHECK(!guestLoadBlob(out, blob, 0));
+  CHECK(!guestLoadBlob(out, blob, 50));
+  CHECK(!guestLoadBlob(out, blob, sizeof(s) - 1));
+  blob[0] = 1;  // del tamaño nuevo pero dice version 1
+  CHECK(!guestLoadBlob(out, blob, sizeof(s)));
+  blob[0] = 2;
+  CHECK(!guestLoadBlob(out, blob, GUEST_V1_SIZE));  // del tamaño viejo pero dice version 2
+  blob[0] = 9;
+  CHECK(!guestLoadBlob(out, blob, sizeof(s)));
+  CHECK_EQ(out.lastInviteAt, 42u);  // sin tocar
+  s.answeredAt = 200;  // estropeado: escribiria fuera
+  memcpy(blob, &s, sizeof(s));
+  CHECK(guestLoadBlob(out, blob, sizeof(s)));
+  CHECK_EQ(out.lastInviteAt, 5u);
+  CHECK_EQ(out.answeredAt, 0);
+}
+
+// una invitacion ya contestada que vuelve a llegar (reenvio sin acuse) no pregunta otra vez
+TEST(guest, invitaciones_contestadas) {
+  GuestState s;
+  CHECK(!guestWasAnswered(s, 0));
+  guestNoteAnswered(s, 0);  // el id 0 no es una invitacion
+  CHECK_EQ(s.answeredAt, 0);
+  for (uint32_t id = 1; id <= GUEST_ANSWERED; id++) guestNoteAnswered(s, id * 10);
+  for (uint32_t id = 1; id <= GUEST_ANSWERED; id++) CHECK(guestWasAnswered(s, id * 10));
+  uint8_t at = s.answeredAt;
+  guestNoteAnswered(s, 20);  // repetida: no ocupa otro sitio
+  CHECK_EQ(s.answeredAt, at);
+  guestNoteAnswered(s, 999);  // la mas vieja sale
+  CHECK(guestWasAnswered(s, 999));
+  CHECK(!guestWasAnswered(s, 10));
+  CHECK(guestWasAnswered(s, 20));
+  CHECK(!guestWasAnswered(s, 12345));
+  s.answeredAt = 77;  // estropeado
+  guestNoteAnswered(s, 555);
+  CHECK(guestWasAnswered(s, 555));
+  CHECK(s.answeredAt < GUEST_ANSWERED);
+}
+
+// la ficha de la version 2 se guarda y se lee tal cual (lo nuevo incluido)
+TEST(guest, ficha_v2_ida_y_vuelta) {
+  GuestState s;
+  s.dropped.id = 31;
+  s.dropped.to = 0xABCDEFull;
+  s.lastGuestMsg = 41;
+  s.hereMsg = 59;
+  guestNoteAnswered(s, 26);
+  s.report.on = 1;
+  s.report.met = 0;
+  uint8_t blob[sizeof(GuestState)];
+  memcpy(blob, &s, sizeof(s));
+  GuestState out;
+  CHECK(guestLoadBlob(out, blob, sizeof(s)));
+  CHECK_EQ(out.dropped.id, 31u);
+  CHECK(out.dropped.to == 0xABCDEFull);
+  CHECK_EQ(out.lastGuestMsg, 41u);
+  CHECK_EQ(out.hereMsg, 59u);
+  CHECK(guestWasAnswered(out, 26));
+  CHECK_EQ(out.report.on, 1);
+  CHECK_EQ(out.report.met, 0);
+}

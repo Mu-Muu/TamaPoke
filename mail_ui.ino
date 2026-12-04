@@ -38,6 +38,7 @@ static struct {
   MailMsg m;
 } mv;
 static uint32_t mvNextTry = 0;
+static bool muDeclineAsk = false;  // "下次吧" pide un si: dos toques seguidos sobre el mensajero contestaban sin verlo
 
 static uint8_t muMode = GS_STAY;
 static int muSelected = -2;  // -1 es el compañero, el resto son indices de granja
@@ -49,43 +50,49 @@ static bool muKnownFriend(uint64_t pid) {
   return false;
 }
 
-static bool muValidInvite(const MailMsg &m, uint32_t wall) {
-  uint16_t deadline = m.item | ((uint16_t)m.qty << 8);
-  int16_t left = guestHourDiff(deadline, guestHour(wall));
+static uint16_t muInviteDeadline(const MailMsg &m) { return m.item | ((uint16_t)m.qty << 8); }
+
+// una invitacion que aun no ha caducado (aunque ahora no se pueda contestar)
+static bool muInviteAlive(const MailMsg &m, uint32_t wall) {
+  int16_t left = guestHourDiff(muInviteDeadline(m), guestHour(wall));
   // el plazo mas largo (estar) es la hora siguiente + 12, con margen por si un reloj va una o dos
   // horas por delante (cambio de hora aun sin bajar): mas lejos no es una invitacion de verdad
-  return wall && !gst.abroad.on && m.type == MT_CARD && guestKind(m.gx) == GX_INVITE && m.phrase == 2 &&
-         left > 0 && left <= 16 && muKnownFriend(m.from);
+  return wall && m.type == MT_CARD && guestKind(m.gx) == GX_INVITE && m.phrase == 2 && left > 0 && left <= 16 &&
+         muKnownFriend(m.from);
 }
 
-// sin contestar (se toco fuera del panel): las invitaciones esperan un rato y deja pasar el resto del
-// correo. Todas: con dos de amigos distintos se turnaban y no pasaba nada mas
-// Despues de la que se aparto (muSnoozeId) va la siguiente: si no, la mas antigua tapaba a las demas.
-// muSnoozeUntil se borra al cumplirse (mailVisitTick): guardado, a los 24,8 dias millis() lo volvia a dar por futuro
-#define MU_SNOOZE_MS (15UL * 60 * 1000)
-static uint32_t muSnoozeUntil = 0, muSnoozeId = 0;
-static bool muSnoozed() { return muSnoozeUntil != 0; }
+// y se puede contestar ya: con uno de viaje no (espera a que vuelva, o se contesta sola: muDeclineWhileAway)
+// sin su buzon no se le puede contestar (ni "选一个" ni "下次吧"): se guarda sin enseñarla, y sale si os
+// veis antes de que caduque. Enseñada, el mensajero no se iba y tapaba el resto del correo horas
+static bool muValidInvite(const MailMsg &m, uint32_t wall) {
+  return !gst.abroad.on && mailFriendReady(m.from) && muInviteAlive(m, wall);
+}
+
+// su mensajero espera hasta que le contesten o caduque (un toque fuera del panel no la aparta: antes
+// se iba 15 min y el niño no encontraba donde contestar). Por turnos: la siguiente a la ultima que se
+// cerro sin contestar (muTurnId); si no, la mas antigua tapaba a las de otros amigos hasta caducar
+static uint32_t muTurnId = 0;
 
 static bool muFindInvite(MailMsg &m, uint32_t wall) {
   // con un huevo o sin compañero la principal no tiene sitio para el mensajero: espera a que nazca
-  if (!wall || gst.abroad.on || pet.isEgg() || pet.vacant || muSnoozed()) return false;
-  // por turnos: la siguiente a la que se aparto (con tres o mas, todas pasan); si no hay, la primera
+  if (!wall || gst.abroad.on || pet.isEgg() || pet.vacant) return false;
   bool have = false, after = false;
   MailMsg c;
   for (uint8_t skip = 0; mailFindArrival(GX_INVITE, c, skip); skip++) {
     bool ok = muValidInvite(c, wall);
     if (ok && after) { m = c; return true; }
     if (ok && !have) { m = c; have = true; }
-    if (c.id == muSnoozeId) after = true;
+    if (c.id == muTurnId) after = true;
   }
   return have;
 }
 
-// lo que el mensajero corriente no enseña como postal: una invitacion que aun vale y, sin hora,
-// cualquier correo de estancias (aun no se sabe si vale; al abrirlo como postal se perdia)
+// lo que el mensajero corriente no enseña como postal: una invitacion que aun no caduco (tambien con el
+// nuestro de viaje: al volver se puede contestar), cualquier "voy" (lo decide guestReplies: se recibe o
+// se devuelve) y, sin hora, cualquier correo de estancias (aun no se sabe si vale; como postal se perdia)
 static bool muHeldBack(const MailMsg &m, uint32_t wall) {
   if (m.type != MT_CARD || guestKind(m.gx) == GX_NORMAL) return false;
-  return !wall || (guestKind(m.gx) == GX_INVITE && muValidInvite(m, wall));
+  return !wall || guestKind(m.gx) == GX_GUEST || (guestKind(m.gx) == GX_INVITE && muInviteAlive(m, wall));
 }
 
 void openFriends() {
@@ -177,8 +184,13 @@ static const char *muHostStatus(uint32_t wall) {
   } else if (gst.pending.id && gst.pending.late) {  // ya no puede contestar; aun puede llegar lo que mando a tiempo
     snprintf(status, sizeof(status), T(S_G_LATE_FMT), guestFriendName(gst.pending.to));
   } else if (gst.pending.id) {
-    unsigned hour = guestHourToWall(gst.pending.deadline, wall) / 3600 % 24;
-    snprintf(status, sizeof(status), T(S_G_WAIT_FMT), guestFriendName(gst.pending.to), hour);
+    uint32_t base = wall ? wall : gst.lastInviteAt;  // reloj sin confirmar: el plazo, desde cuando se invito
+    if (!base) {
+      snprintf(status, sizeof(status), T(S_G_LATE_FMT), guestFriendName(gst.pending.to));
+    } else {
+      unsigned hour = guestHourToWall(gst.pending.deadline, base) / 3600 % 24;
+      snprintf(status, sizeof(status), T(S_G_WAIT_FMT), guestFriendName(gst.pending.to), hour);
+    }
   } else if (wall && !guestCooldownOver(gst.lastInviteAt, wall)) {
     uint32_t elapsed = wall > gst.lastInviteAt ? wall - gst.lastInviteAt : 0;
     unsigned left = (86400 - elapsed + 3599) / 3600;
@@ -266,8 +278,10 @@ static void renderFriendsList() {
     bool listo = mailFriendReady(f.pid);
     char sub[128];
     if (gst.abroad.on && gst.abroad.host == f.pid) {
-      if (gst.abroad.arrived) {
-        int left = guestHourDiff(gst.abroad.end, guestHour(guestNow()));
+      uint32_t w = guestNow();
+      if (!w) w = pet.lastSeenEpoch;  // reloj sin confirmar: el mismo con el que acaba la visita (guestTick)
+      if (gst.abroad.arrived && w) {
+        int left = guestHourDiff(gst.abroad.end, guestHour(w));
         snprintf(sub, sizeof(sub), T(S_G_AT_FMT), dexName(gst.abroad.dex), (unsigned)(left > 0 ? left : 0));  // el amigo ya es el titulo
       } else {
         snprintf(sub, sizeof(sub), T(S_G_TRAVEL_FMT), dexName(gst.abroad.dex));
@@ -492,7 +506,7 @@ static void muSendInvite() {
   m.qty = deadline >> 8;
   muCandidate(-1, m.species, m.shiny, m.level);
   uint32_t id;
-  if (!mailSend(muInviteTo, m, &id)) { toast(T(S_ML_FULL)); return; }
+  if (!mailSend(muInviteTo, m, &id, true)) { toast(T(S_ML_FULL)); return; }
   gst.lastInviteAt = wall;
   gst.pending.id = id;
   gst.pending.to = muInviteTo;
@@ -507,17 +521,29 @@ static void muSendInvite() {
 static void muFinishSwap() {
   gst.abroad.needSwap = 0;
   guestSave();
-  if (friendsOpen && muStage == MU_GUESTSWAP) closeFriends();
+  if (friendsOpen && muStage == MU_GUESTSWAP) {
+    closeFriends();
+    tapGuard(600);  // la rejilla se va bajo el dedo: un doble toque daba a luz/jugar/baño del nuevo compañero
+  }
 }
 
 // Tambien al arrancar: el cambio puede haber quedado pendiente despues de mandar el correo.
 void guestSwapTick() {
   bool picker = friendsOpen && muStage == MU_GUESTSWAP;
-  if (!gst.abroad.on || !gst.abroad.needSwap) {
-    if (picker) closeFriends();
+  // las casillas se mueven solas (uno vuelve de una expedicion): el toque siguiente cogia a otro
+  static int swapN = -1;
+  int n = picker ? muCandidates() : -1;
+  if (n >= 0 && swapN >= 0 && n != swapN) tapGuard(600);
+  swapN = n;
+  if (!gst.abroad.on || !gst.abroad.needSwap) {  // ya volvio (o se lo devolvieron) con el selector abierto
+    if (picker) {
+      closeFriends();
+      tapGuard(600);  // se va solo, bajo el dedo
+    }
     return;
   }
   if (pet.speciesId != gst.abroad.dex) { muFinishSwap(); return; }
+  if (!farmReady()) return;  // la SD aun no (o falla al arrancar): el cambio espera, no se da por hecho
   if (!muHasReplacement()) {
     Serial.println("visita: sin relevo en la granja, se queda el companero");
     muFinishSwap();
@@ -528,7 +554,30 @@ void guestSwapTick() {
     muAsk = false;
     muPage = 0;
     friendsOpen = true;
+    tapGuard(800);  // sale justo despues del "si": el toque siguiente cambiaba de compañero sin verlo
   }
+}
+
+// el "下次吧" a una invitacion: nunca se bloquea; sin nadie que mandar (huevo, granja vacia) vuelve su propio
+// mensajero. Sale, se apunta como contestada y se quita de la bandeja. false: la cola de salida, llena
+static bool muSendDecline(const MailMsg &inv) {
+  MailMsg m;
+  m.type = MT_CARD;
+  m.gx = guestGx(GX_DECLINE, guestMode(inv.gx));
+  m.ackOf = inv.id;
+  m.phrase = 3;
+  if (!pet.isEgg() && !pet.vacant && !guestCompanionAbroad()) muCandidate(-1, m.species, m.shiny, m.level);
+  else if (farmReady() && farmHomeCount() > 0) muCandidate(farmHomeAt(0), m.species, m.shiny, m.level);
+  else {
+    m.species = inv.species;
+    m.shiny = inv.shiny;
+    m.level = inv.level;
+  }
+  if (!mailSend(inv.from, m, nullptr, true)) return false;
+  guestNoteAnswered(gst, inv.id);
+  guestSave();
+  mailPopArrivalId(inv.id);
+  return true;
 }
 
 static void muReply(bool decline) {
@@ -537,36 +586,30 @@ static void muReply(bool decline) {
   uint32_t wall = guestNow();
   if (!wall) { toast(T(S_TIME_UNSET)); return; }
   if (!mv.on || !mv.invite || !muValidInvite(mv.m, wall)) return;
+  // sin su buzon la respuesta no saldria nunca (y aqui ya se daba por ido): se contesta despues de "见面"
+  if (!mailFriendReady(mv.m.from)) { toast(T(S_ML_NEED_MEET)); return; }
   uint8_t mode = guestMode(mv.m.gx);
-  uint16_t end = decline ? 0 : guestEndHour(mode, wall);
-  MailMsg m;
-  m.type = MT_CARD;
-  m.gx = guestGx(decline ? GX_DECLINE : GX_GUEST, mode);
-  m.ackOf = mv.m.id;
-  m.item = (uint8_t)end;
-  m.qty = end >> 8;
-  m.phrase = decline ? 3 : 0;
-  m.sticker = decline ? 0 : 2;
+  uint16_t end = 0;
+  uint32_t id = 0;
   int idx = muSelected;
+  MailMsg m;
   if (decline) {
-    // "下次吧" nunca se bloquea: sin nadie que mandar (huevo, granja vacia) vuelve su propio mensajero
-    if (!pet.isEgg() && !pet.vacant) muCandidate(-1, m.species, m.shiny, m.level);
-    else if (farmReady() && farmHomeCount() > 0) muCandidate(farmHomeAt(0), m.species, m.shiny, m.level);
-    else {
-      m.species = mv.m.species;
-      m.shiny = mv.m.shiny;
-      m.level = mv.m.level;
-    }
+    if (!muSendDecline(mv.m)) { toast(T(S_ML_FULL)); return; }
   } else {
+    end = guestEndHour(mode, wall);
+    m.type = MT_CARD;
+    m.gx = guestGx(GX_GUEST, mode);
+    m.ackOf = mv.m.id;
+    m.item = (uint8_t)end;
+    m.qty = end >> 8;
+    m.phrase = 0;
+    m.sticker = 2;
     const char *why = muSendReason(idx);
     if (why) { toast(why); return; }
     if ((idx < 0 ? pet.speciesId : farmAt(idx).speciesId) != muDex) return;
     muCandidate(idx, m.species, m.shiny, m.level);
-  }
-  uint32_t id;
-  if (!mailSend(mv.m.from, m, &id)) { toast(T(S_ML_FULL)); return; }
-  mailPopArrivalId(mv.m.id);
-  if (!decline) {
+    if (!mailSend(mv.m.from, m, &id, true)) { toast(T(S_ML_FULL)); return; }
+    mailPopArrivalId(mv.m.id);
     gst.abroad = {};
     gst.abroad.on = 1;
     gst.abroad.dex = m.species;
@@ -578,16 +621,44 @@ static void muReply(bool decline) {
     gst.abroad.end = end;
     gst.abroad.needSwap = idx < 0;
     gst.abroad.fromFarm = idx >= 0;
+    guestNoteAnswered(gst, mv.m.id);
     guestSave();
   }
   mv.invite = false;
+  muDeclineAsk = false;
   mv.phase = MV_STAY;
   mv.t0 = millis();
   mv.until = mv.t0 + MU_STAY_MS;
   mv.wanderAt = mv.t0 + 6000;
   closeFriends();
+  tapGuard(600);   // el panel o la pregunta se cierran bajo el dedo (si sale el selector, el suyo)
   guestSwapTick();
   toast(T(S_ML_SENT));
+}
+
+// Con el nuestro de viaje hasta despues del plazo no se puede contestar a tiempo: "下次吧" solo (sin esto
+// salia como postal y el amigo esperaba, sin poder invitar a nadie, hasta el dia siguiente). Si vuelve
+// antes, la invitacion espera (muHeldBack) y se contesta al volver
+static void muDeclineWhileAway(uint32_t wall) {
+  if (!wall || !gst.abroad.on) return;
+  uint32_t back = guestHourToWall(gst.abroad.end, gst.abroad.start);
+  MailMsg c;
+  for (uint8_t skip = 0; mailFindArrival(GX_INVITE, c, skip); skip++) {
+    if (!muInviteAlive(c, wall) || !mailFriendReady(c.from)) continue;
+    if (back < guestHourToWall(muInviteDeadline(c), wall)) continue;
+    if (muSendDecline(c)) Serial.println("estancia: invitacion con el nuestro de viaje: otra vez sera");
+    return;  // una por vuelta (la bandeja ha cambiado)
+  }
+}
+
+// Una invitacion que ya se contesto y vuelve a llegar (el amigo la reenvio antes de ver la respuesta, o
+// salio de la lista de vistos): fuera, sin enseñarla otra vez
+static void muDropAnswered() {
+  MailMsg c;
+  for (uint8_t skip = 0; mailFindArrival(GX_INVITE, c, skip);) {
+    if (guestWasAnswered(gst, c.id)) mailPopArrivalId(c.id);
+    else skip++;
+  }
 }
 
 static void muSend() {
@@ -623,6 +694,7 @@ void friendsTap(int16_t x, int16_t y) {
   if (muAsk) {
     muAsk = false;
     if (askTap(x, y) == 1) {
+      tapGuard(500);  // la pregunta se va bajo el dedo (lo que abra despues pone el suyo)
       if (muStage == MU_GUESTMODE) muSendInvite();
       else if (muStage == MU_GUESTSEND) muReply(false);
       else muSend();
@@ -661,6 +733,7 @@ void friendsTap(int16_t x, int16_t y) {
       if (why) { toast(why); return; }
       muInviteTo = muPid();
       muStage = MU_GUESTMODE;
+      tapGuard(700);
     } else if (row == MUR_VISIT) {
       if (pet.isEgg()) { toast(T(S_NO_PARTNER)); return; }
       if (muVisitDay != pet.dayNow()) {
@@ -673,10 +746,12 @@ void friendsTap(int16_t x, int16_t y) {
       muShiny = pet.shiny;
       muLevel = pet.level();
       muAsk = true;
+      tapGuard(600);
     } else {
       if (!muCandidates()) { toast(T(S_NO_PARTNER)); return; }
       muKind = row == MUR_CARD ? MT_CARD : MT_GIFT;
       muStage = MU_MESSENGER;
+      tapGuard(400);  // cada pantalla nueva sale bajo el dedo: un doble toque elegia en la siguiente
     }
     return;
   }
@@ -687,6 +762,7 @@ void friendsTap(int16_t x, int16_t y) {
     if (!guestCanInviteAt(m, guestNow())) { muModeClosed(m); return; }
     muMode = m;
     muAsk = true;
+    tapGuard(600);  // el "si" queda bajo las filas: un segundo toque seguido invitaba sin querer
     return;
   }
   if (muStage == MU_MESSENGER || muStage == MU_GUESTSEND || muStage == MU_GUESTSWAP) {
@@ -710,11 +786,13 @@ void friendsTap(int16_t x, int16_t y) {
       muSelected = idx;
       muCandidate(idx, muDex, muShiny, muLevel);
       muAsk = true;
+      tapGuard(600);
       return;
     }
     muCandidate(idx, muDex, muShiny, muLevel);
     muPage = 0;
     muStage = muKind == MT_CARD ? MU_PHRASE : MU_ITEM;
+    tapGuard(400);
     return;
   }
   if (muStage == MU_PHRASE) {
@@ -724,6 +802,7 @@ void friendsTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     muPhrase = (uint8_t)i;
     muStage = MU_STICKER;
+    tapGuard(400);
     return;
   }
   if (muStage == MU_STICKER) {
@@ -733,6 +812,7 @@ void friendsTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     muSticker = (uint8_t)k;
     muAsk = true;
+    tapGuard(600);  // el "si" queda justo bajo las pegatinas 4 y 5: un doble toque mandaba la postal
     return;
   }
   if (muStage == MU_ITEM) {
@@ -745,6 +825,7 @@ void friendsTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     muItem = its[k];
     muAsk = true;
+    tapGuard(600);  // el "si" queda bajo la segunda fila: un doble toque mandaba el regalo
   }
 }
 
@@ -775,6 +856,53 @@ void friendsSwipe(int dir) {
 
 bool mailVisitorOn() { return mv.on; }
 
+// el panel de lo que trae esta abierto: todos los toques son suyos
+bool mailPanelOpen() { return mv.on && mv.phase == MV_OPEN; }
+
+// donde se queda el mensajero (su meta), para que el invitado no se le ponga encima
+bool mailVisitorSpot(float &x) {
+  if (!mv.on || mv.phase == MV_OUT) return false;
+  x = mv.goal;
+  return true;
+}
+
+// el cartel "点一下打开" tal como se dibujo (drawMailVisitor): con un mensajero alto queda por encima de
+// y=120 y tocarlo no abria la carta (acariciaba al compañero)
+static int16_t mvLblX0 = 0, mvLblX1 = 0, mvLblY0 = 120;
+
+static bool mvOnLabel(int16_t x, int16_t y) {
+  return mv.phase == MV_WAIT && mvLblX1 > mvLblX0 && x >= mvLblX0 && x < mvLblX1 && y >= mvLblY0 && y < mvLblY0 + 28;
+}
+
+// un toque sobre el mensajero o su cartel (el mismo recuadro para mailVisitorTap, el invitado y el gesto)
+static bool mvNear(int16_t x, int16_t y) {
+  if (y >= PET_GROUND + 10) return false;
+  bool lbl = mv.phase == MV_WAIT && mvLblX1 > mvLblX0;
+  if (mvOnLabel(x, y)) return true;
+  // el compañero va delante: lo que queda mas cerca de el es suyo (como con el invitado, guestTouchAt)
+  if (!gvAlone() && abs(x - (int)beh.x) < abs(x - (int)mv.x)) return false;
+  return abs(x - (int)mv.x) < 70 && y > (lbl && mvLblY0 + 28 < 120 ? mvLblY0 + 28 : 120);
+}
+
+// lo que se dibuja encima del mensajero (el boton grande del compañero, la mata con premio) es de ellos
+static bool mvCovered(int16_t x, int16_t y) { return gvOnCta(x, y) || grassHitAt(x, y); }
+
+bool mailVisitorHit(int16_t x, int16_t y, int &mx) {
+  if (!mv.on || mv.phase == MV_OUT || !mvNear(x, y) || mvCovered(x, y)) return false;
+  mx = mvOnLabel(x, y) ? x : (int)mv.x;  // su cartel es suyo aunque el invitado quede mas cerca
+  return true;
+}
+
+// el dedo empezo en el panel o sobre el mensajero: no es una pulsacion larga, caricia ni arrastre del
+// compañero (sostener "选一个" 3 s abria el dialogo de soltar al compañero, con "收进农场" debajo del dedo)
+bool mailHoldsTouch(int16_t x, int16_t y) {
+  return mv.on && (mv.phase == MV_OPEN || (mvNear(x, y) && !gvOnCta(x, y)));  // la mata solo cuenta al tocar
+}
+
+// lo que trae ya se abrio (una visita, una postal o un regalo a la vista): un juego con el invitado lo
+// cortaria y no vuelve (ya salio de la bandeja)
+bool mailVisitorBusy() { return mv.on && (mv.phase == MV_OPEN || mv.phase == MV_STAY || mv.m.type == MT_VISIT); }
+
 void mailVisitorInfo() {  // consola MAIL INFO
   if (mv.on) Serial.printf("correo: mensajero #%d tipo %u fase %u x=%d meta=%d (companero x=%d)\n", mv.m.species, mv.m.type,
                            mv.phase, (int)mv.x, (int)mv.goal, (int)beh.x);
@@ -782,20 +910,30 @@ void mailVisitorInfo() {  // consola MAIL INFO
 
 static void mvLeave() {
   mv.on = false;
+  muDeclineAsk = false;
   mailPmd.unload();
 }
 
-// que no se quede detras del compañero: el que espera puede estar horas y el bicho va y viene.
-// Si estan pegados (y no va ya hacia otro sitio), se aparta por su lado (sin cruzar por delante);
-// si por ese lado no cabe, por el otro
+// que no se quede detras del compañero ni del invitado: el que espera puede estar horas y el bicho va y
+// viene. Si su meta choca (y donde esta tambien), a un lado libre, el mas cercano (andando, sin saltar)
 static void mvKeepClear() {
-  if (fabsf(mv.x - beh.x) >= 90 || fabsf(mv.goal - beh.x) >= 90) return;
-  bool dcha = mv.x >= beh.x;
+  float gx = 0;
+  bool guest = guestSpot(gx);
+  auto clear = [&](float p) { return fabsf(p - beh.x) >= 90 && (!guest || fabsf(p - gx) >= 90); };
+  if (clear(mv.x) || clear(mv.goal)) return;
+  float best = -1, cand[4] = { beh.x + 120, beh.x - 120, gx + 120, gx - 120 };
+  for (int i = 0; i < (guest ? 4 : 2); i++) {
+    float c = constrain(cand[i], 70.0f, 396.0f);
+    if (clear(c) && (best < 0 || fabsf(c - mv.x) < fabsf(best - mv.x))) best = c;
+  }
+  if (best >= 0) {
+    mv.goal = best;
+    return;
+  }
+  bool dcha = mv.x >= beh.x;  // no hay sitio libre de los dos: al menos, a un lado del compañero
   if (dcha && beh.x + 120 > 396) dcha = false;
   else if (!dcha && beh.x - 120 < 70) dcha = true;
-  mv.goal = dcha ? beh.x + 120 : beh.x - 120;
-  if (mv.goal < 70) mv.goal = 70;
-  if (mv.goal > 396) mv.goal = 396;
+  mv.goal = constrain(dcha ? beh.x + 120 : beh.x - 120, 70.0f, 396.0f);
 }
 
 static void mvStart(const MailMsg &m, bool invite, uint32_t now) {
@@ -811,18 +949,25 @@ static void mvStart(const MailMsg &m, bool invite, uint32_t now) {
   if (mv.goal < 80) mv.goal = 80;
   if (mv.goal > 386) mv.goal = 386;
   mv.t0 = mv.last = now;
+  muDeclineAsk = false;
+  mvLblX0 = mvLblX1 = 0;  // aun sin cartel
   Serial.printf("correo: llega el mensajero #%d (tipo %u)\n", m.species, m.type);
 }
 
 void mailVisitTick(uint32_t now) {
-  if (muSnoozeUntil && (int32_t)(now - muSnoozeUntil) >= 0) muSnoozeUntil = 0;
-  uint32_t wall = pet.lastSeenEpoch;  // el reloj de verdad: con GUEST TIME una invitacion se abria como postal
+  uint32_t wall = guestClock();  // el reloj de verdad: con GUEST TIME una invitacion se abria como postal
+  muDropAnswered();
+  muDeclineWhileAway(wall);
   if (mv.on && mv.invite && !muValidInvite(mv.m, wall)) {
+    bool encima = (friendsOpen && muStage == MU_GUESTSEND) || mv.phase == MV_OPEN;  // tapaba la principal
     if (friendsOpen && muStage == MU_GUESTSEND) { muAsk = false; closeFriends(); }
     mvLeave();  // caducada: vuelve a su sitio como postal corriente
+    if (encima) tapGuard(600);  // se cierra sola: el toque que ya venia no cae en la principal
   }
   if (friendsOpen && (muStage == MU_GUESTSEND || muStage == MU_GUESTSWAP)) return;
-  if (!mainScreenFree() || pet.ceremony || guestSceneOn() || guestReportOn() || guestFarewellOn()) {
+  // la despedida del invitado comparte la pantalla (cada uno su sprite): antes echaba al mensajero y una
+  // visita o una postal ya abierta no volvia
+  if (!mainScreenFree() || pet.ceremony || guestSceneOn() || guestReportOn()) {
     if (mv.on) mvLeave();
     return;
   }
@@ -878,14 +1023,15 @@ void mailVisitTick(uint32_t now) {
     if (fabsf(d) > step) mv.x += d > 0 ? step * 0.6f : -step * 0.6f;
   } else if (mv.phase == MV_OPEN) {
     if (!mv.invite && (int32_t)(now - mv.until) >= 0) {
+      if (mv.until != now) tapGuard(600);  // se cerro sola: el toque que ya venia no cae en lo de debajo
       mv.phase = MV_STAY;
       mv.until = now + MU_STAY_MS;
       mv.wanderAt = now;
     }
   } else if (mv.phase == MV_STAY) {
     if ((int32_t)(now - mv.wanderAt) >= 0) {  // da un paseito (no a pararse pegado al compañero)
-      float g = 80 + random(306);
-      if (fabsf(g - beh.x) >= 100) mv.goal = g;
+      float g = 80 + random(306), gx = 0;
+      if (fabsf(g - beh.x) >= 100 && (!guestSpot(gx) || fabsf(g - gx) >= 100)) mv.goal = g;
       mv.wanderAt = now + 5000 + random(6000);
     }
     mvKeepClear();
@@ -952,6 +1098,9 @@ void drawMailVisitor(uint32_t now) {
     if (x < 50) x = 50;
     if (x + w > 416) x = 416 - w;
     gfx->fillRoundRect(x, top - 76, w, 28, 10, UI_WHITE);
+    mvLblX0 = x;
+    mvLblX1 = x + w;
+    mvLblY0 = top - 76;
     gfx->setTextColor(UI_INK);
     setCur(x + 10, top - 70);
     printT(t);
@@ -1010,6 +1159,11 @@ void drawMailPanel() {
     gfx->setTextColor(UI_WHITE);
     muFit(T(S_G_PICK), 145, 270, 152, 2);
     muFit(T(S_G_NEXT_TIME), 321, 270, 152, 2);
+    if (muDeclineAsk) {  // ¿下次吧? (el SI no queda debajo de "下次吧": dos toques seguidos no contestan)
+      char q[64];
+      snprintf(q, sizeof(q), "%s?", T(S_G_NEXT_TIME));
+      drawAskBox(l1, q);
+    }
     return;
   }
   snprintf(l1, sizeof(l1), T(mv.m.type == MT_GIFT ? S_ML_FROM_GIFT_FMT : S_ML_FROM_CARD_FMT), guestFriendName(mv.m.from));
@@ -1051,24 +1205,40 @@ bool mailVisitorTap(int16_t x, int16_t y) {
   uint32_t now = millis();
   if (mv.phase == MV_OPEN) {  // cerrar el panel: se queda un rato
     if (mv.invite) {
-      if (y >= 254 && y < 303 && x >= 240 && x < 402) muReply(true);
-      else if (y >= 254 && y < 303 && x >= 64 && x < 226) {
+      if (muDeclineAsk) {  // ¿下次吧?: solo el SI contesta; cualquier otro toque vuelve al panel
+        muDeclineAsk = false;
+        if (askTap(x, y) == 1) muReply(true);
+      } else if (y >= 254 && y < 303 && x >= 240 && x < 402) {
+        muDeclineAsk = true;
+        tapGuard(600);
+      } else if (y >= 254 && y < 303 && x >= 64 && x < 226) {
+        // sin su buzon no se podria contestar: se dice ya, no despues de elegir a quien mandar
+        if (!mailFriendReady(mv.m.from)) { toast(T(S_ML_NEED_MEET)); return true; }
         muStage = MU_GUESTSEND;
         muMode = guestMode(mv.m.gx);
         muPage = 0;
         muAsk = false;
         friendsOpen = true;
-      } else {  // fuera del panel: lo decide luego; mientras, pasa el resto del correo
-        muSnoozeUntil = (now + MU_SNOOZE_MS) | 1;  // 0 es "sin aplazar"
-        muSnoozeId = mv.m.id;
-        mvLeave();
-        mvNextTry = now + 10000;
+        tapGuard(700);  // la rejilla sale bajo el dedo: un toque seguido elegia a uno sin verlo
+      } else if (x < 46 || x >= 420 || y < 111 || y >= 323) {
+        // fuera del panel: se cierra y el mensajero se queda esperando ("点一下打开"); si hay otra
+        // invitacion, entra la suya. En el panel pero no en un boton (el texto, el modo): nada
+        MailMsg next;
+        muTurnId = mv.m.id;
+        if (muFindInvite(next, guestClock()) && next.id != mv.m.id) mvStart(next, true, now);
+        else {
+          mv.phase = MV_WAIT;
+          mv.t0 = now;
+        }
+        tapGuard(600);  // lo de debajo (un boton grande del compañero) no recoge el toque siguiente
       }
-    } else mv.until = now;
+    } else {
+      mv.until = now;  // se cierra la postal: lo de debajo vuelve a verse
+      tapGuard(600);
+    }
     return true;
   }
-  bool cerca = abs(x - (int)mv.x) < 70 && y > 120 && y < PET_GROUND + 10;
-  if (!cerca) return false;
+  if (!mvNear(x, y) || mvCovered(x, y)) return false;
   if (mv.phase == MV_WAIT) {  // abrirlo: lo que trae, ahora (un regalo, a la mochila)
     bool regalo = mv.m.type == MT_GIFT && mv.m.item < ITEM_COUNT && !friendTestMode();
     if (regalo) pet.give(mv.m.item, mv.m.qty ? (mv.m.qty > 5 ? 5 : mv.m.qty) : 1);
@@ -1078,6 +1248,8 @@ bool mailVisitorTap(int16_t x, int16_t y) {
     if (!mv.invite) mailPopArrivalId(mv.m.id);
     mv.phase = MV_OPEN;
     mv.until = now + 8000;
+    muDeclineAsk = false;
+    tapGuard(700);  // el panel sale bajo el dedo: el segundo toque de un doble toque pulsaba "下次吧" o "选一个"
     sfxPlay(SFX_MEDAL);
     mailVoice(mv.m);  // y, si grabo una para esto, la voz del amigo (voice.h)
     wakeScreen(now);

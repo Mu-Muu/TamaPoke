@@ -195,6 +195,11 @@ uint8_t LinkPair::onReq(uint64_t p, const uint8_t nonce[LINK_NONCE], uint32_t no
     until = now + LINK_CARDS_MS;
     return LPQ_BOTH;
   }
+  if (st == LP_PROMPT && peer == p) {  // lo pide otra vez (cerro y abrio la pagina): su numero nuevo, o los
+    memcpy(theirs, nonce, LINK_NONCE);  // codigos no coincidian y fallaba (los repetidos no llegan aqui)
+    until = now + LINK_ASK_MS;
+    return LPQ_PROMPT;
+  }
   if (busy()) return LPQ_AGAIN;  // repetido (ya lo tengo)
   reset();
   st = LP_PROMPT;
@@ -231,9 +236,10 @@ bool LinkPair::onOk(uint64_t p, const uint8_t nonce[LINK_NONCE], uint32_t now) {
   return true;
 }
 
-bool LinkPair::onNo(uint64_t p) {
+bool LinkPair::onNo(uint64_t p, uint8_t why) {
   if ((st != LP_ASKING && st != LP_PROMPT) || peer != p) return false;
-  st = LP_DECLINED;
+  noFull = why == LNAK_FULL;
+  st = why == LNAK_BUSY ? LP_FAILED : LP_DECLINED;  // ocupado no es "dijo que no"
   return true;
 }
 

@@ -153,8 +153,13 @@ void renderLink() {
   int pi = linkPairNearby();
   char l1[48];
   if (pr.st == LP_PROMPT) {  // otra placa quiere ser amiga
-    snprintf(l1, sizeof(l1), T(S_LINK_ASK_FMT), pi >= 0 ? lkName(linkNearby(pi)) : "TamaPoke");
-    drawAskBox(l1, T(S_LINK_ASKED2));
+    lkResultUntil = 0;  // el resultado de antes (un no, un fallo) no se come el de esta vez
+    if (pi >= 0 && linkNearby(pi).fr >= 0) {  // ya era amiga (perdio la clave): su nombre, "¿volver a conectar?"
+      drawAskBox(lkName(linkNearby(pi)), T(S_LINK_REPAIR_Q));
+    } else {
+      snprintf(l1, sizeof(l1), T(S_LINK_ASK_FMT), pi >= 0 ? lkName(linkNearby(pi)) : "TamaPoke");
+      drawAskBox(l1, T(S_LINK_ASKED2));
+    }
   } else if (lkAskPid) {
     int i = -1;
     for (uint8_t k = 0; k < linkNearbyCount(); k++)
@@ -184,7 +189,7 @@ void renderLink() {
       snprintf(code, sizeof(code), "%04u", pr.code());
       lkPanel(l1, T(S_LINK_CODE_HINT), code);
     } else {
-      lkPanel(nullptr, T(pr.st == LP_DECLINED ? S_LINK_SAID_NO : S_LINK_FAIL), nullptr);
+      lkPanel(nullptr, T(pr.st == LP_DECLINED ? (pr.noFull ? S_LINK_FULL : S_LINK_SAID_NO) : S_LINK_FAIL), nullptr);
     }
     if (!timeLeft(lkResultUntil)) {
       lkResultUntil = 0;
@@ -206,8 +211,9 @@ void linkTap(int16_t x, int16_t y) {
   const LinkPair &pr = linkPairing();
   if (pr.st == LP_PROMPT) {
     bool si = askTap(x, y) == 1;
-    linkPairAnswer(si);
-    if (si) sfxPlay(SFX_TAP);
+    lkAskPid = 0;  // mi pregunta a esa placa (si la habia) ya no: volvia encima del codigo
+    if (!linkPairAnswer(si)) toast(T(S_LINK_FULL));  // si sin sitio: que se sepa por que
+    else if (si) sfxPlay(SFX_TAP);
     return;
   }
   if (lkAskPid) {
@@ -236,6 +242,7 @@ void linkTap(int16_t x, int16_t y) {
     if (p.fstate == LFS_LOST) {  // ya no tiene nuestra clave (o la perdimos): emparejar otra vez
       lkAskPid = p.pid;
       lkAskRepair = true;
+      tapGuard(600);
     } else if (p.fstate == LFS_OK) {  // a su pagina: jugar, regalos, carrera, gimnasio, fotos
       sfxPlay(SFX_TAP);
       openFriendMenu((uint8_t)p.fr);
@@ -246,6 +253,7 @@ void linkTap(int16_t x, int16_t y) {
   sfxPlay(SFX_TAP);
   lkAskPid = p.pid;
   lkAskRepair = false;
+  tapGuard(600);  // "要成好友吗？" sale bajo el dedo
 }
 
 void linkSwipe(int dir) {
@@ -255,7 +263,11 @@ void linkSwipe(int dir) {
     friendSwipe(dir);
     return;
   }
+  if (linkPairing().st == LP_PROMPT) {  // la de la otra placa se ve encima: es la que se contesta
+    lkAskPid = 0;
+    linkPairAnswer(false);
+    return;
+  }
   if (lkAskPid) { lkAskPid = 0; return; }  // deslizar cancela la pregunta
-  if (linkPairing().st == LP_PROMPT) { linkPairAnswer(false); return; }
   if (dir > 0) closeLink();  // a la derecha: vuelta a actividades
 }

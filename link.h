@@ -75,7 +75,7 @@ bool linkForget(uint8_t i);
 
 // emparejar
 uint8_t linkPairAsk(uint64_t pid);  // el niño dijo que si: LPA_* o LINK_ASK_*
-void linkPairAnswer(bool yes);      // a la pregunta de otra placa
+bool linkPairAnswer(bool yes);      // a la pregunta de otra placa; false: mi lista de amigos esta llena
 const LinkPair &linkPairing();
 int linkPairNearby();               // indice del otro en linkNearby, -1
 const char *linkPairName();         // el nombre del otro (cuando acaba bien)

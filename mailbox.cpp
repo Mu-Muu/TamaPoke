@@ -34,6 +34,7 @@ static bool synced = false;
 // la hora de pared la pone el bucle principal (mailTick): leer el RTC por I2C desde la tarea de red
 // chocaria con el tactil
 static uint32_t wallNow = 0;
+static uint32_t lastPollWall = 0;  // la hora de pared al empezar la ultima recogida buena (los regalos caducados)
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
@@ -119,6 +120,21 @@ void mailRefreshFriends() {
     d.hasBox = p.getBytes(k, &d.box, sizeof(d.box)) == sizeof(d.box) && mailBoxValid(d.box.box);
   }
   p.end();
+  // otra clave con un amigo (se volvieron a emparejar): lo que aun no confirmo iba cerrado con la vieja y alli
+  // ya no se abre. Sale otra vez ya, con la nueva (si no, esperaba al reintento de 4 h y el plazo pasaba)
+  bool resend = false;
+  for (uint8_t n2 = 0; n2 < n; n2++)
+    for (uint8_t j = 0; j < frN; j++)
+      if (fr[j].pid == tmp[n2].pid && memcmp(fr[j].key, tmp[n2].key, LINK_KEY))
+        for (auto &o : outq)
+          if (o.on && o.to == tmp[n2].pid && o.msg.type != MT_ACK) {
+            o.nextAt = 0;
+            resend = true;
+          }
+  if (resend) {
+    saveOut();
+    wantNow = true;
+  }
   if (!self) {
     Preferences l;
     l.begin("link", true);
@@ -220,12 +236,23 @@ int8_t mailFriendGuestCaps(uint64_t pid) {
   return caps;
 }
 
-bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId) {
+// si guardar la cola falla (NVS llena), no se vuelve a intentar enseguida: las respuestas de estancias se
+// reintentan solas en cada vuelta del bucle y reescribian la NVS sin parar
+static uint32_t outFailAt = 0;  // cuando fallo (0: no fallo); se compara sin signo, sin problema al dar la vuelta
+
+bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
   lock();
   uint32_t now = wallNow;
-  int slot = -1;
+  int slot = -1, free = 0;
   for (int i = 0; i < MAIL_OUTQ; i++)
-    if (!outq[i].on) { slot = i; break; }
+    if (!outq[i].on) {
+      if (slot < 0) slot = i;
+      free++;
+    }
+  // postales a un amigo apagado llenaban la cola y luego no se podia contestar a una invitacion
+  if (!control && free <= MAIL_OUT_RESERVE) slot = -1;
+  if (outFailAt && millis() - outFailAt >= 10000) outFailAt = 0;
+  if (slot >= 0 && outFailAt) slot = -1;
   bool ok = false;
   if (slot >= 0) {
     m.from = self;
@@ -240,7 +267,12 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId) {
     if (ok) {
       if (sentId) *sentId = m.id;
       wantNow = true;
-    } else o.on = false;
+      outFailAt = 0;
+    } else {
+      o.on = false;
+      outFailAt = millis();
+      if (!outFailAt) outFailAt = 1;
+    }
   }
   unlock();
   return ok;
@@ -338,7 +370,7 @@ bool mailTakeRefund(uint8_t &item) {
   for (auto &o : outq) recolocado |= mailOutFixClock(o, now);
   if (recolocado) saveOut();
   for (auto &o : outq) {
-    if (!mailOutExpired(o, now)) continue;
+    if (!mailOutRefundReady(o, now, lastPollWall)) continue;
     o.on = false;
     if (o.msg.type == MT_GIFT && !got) {
       item = o.msg.item;
@@ -370,11 +402,11 @@ bool mailSyncWanted() { return mailSyncDue(false); }
 #define MAIL_BODY_MS 8000
 #define MAIL_BODY_MAX 16384
 #define MAIL_LOOKBACK_S 120  // segundos que se vuelven a pedir antes del cursor (ver mailNetSync)
-static void leerCuerpo(HTTPClient &h, String &out) {
+static bool leerCuerpo(HTTPClient &h, String &out) {  // true: llego entero
   out = "";
   int len = h.getSize();  // -1: sin Content-Length, hasta que cierren (HTTP/1.0: nunca troceado)
   WiFiClient *st = h.getStreamPtr();
-  if (!st) return;
+  if (!st) return len <= 0;  // ya cerrada y sin nada pendiente: vacia (un buzon sin nada nuevo), entera
   // mas de MAIL_BODY_MAX (el Worker guarda 30 dias y la primera vez lo da todo): antes no se leia
   // nada, el cursor no avanzaba y el buzon se quedaba atascado para siempre. Ahora se leen los
   // primeros MAIL_BODY_MAX (las lineas enteras) y lo demas, la proxima vez desde el nuevo cursor
@@ -404,9 +436,10 @@ static void leerCuerpo(HTTPClient &h, String &out) {
     int k = out.lastIndexOf('\n');
     out = k >= 0 ? out.substring(0, k + 1) : String();
   }
+  return entero;
 }
 
-static int http(bool post, const String &url, const char *auth, const String &body, String *resp) {
+static int http(bool post, const String &url, const char *auth, const String &body, String *resp, bool *whole = nullptr) {
   bool tls = url.startsWith("https://");
   WiFiClientSecure sc;
   WiFiClient pc;
@@ -424,7 +457,10 @@ static int http(bool post, const String &url, const char *auth, const String &bo
   } else {
     code = h.GET();
   }
-  if (resp && code == 200) leerCuerpo(h, *resp);
+  if (resp && code == 200) {
+    bool e = leerCuerpo(h, *resp);
+    if (whole) *whole = e;
+  }
   h.end();
   return code;
 }
@@ -444,7 +480,7 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     if (fallos & (1u << i)) continue;
     lock();
     MailOut o = outq[i];
-    bool due = mailOutDue(o, now);
+    bool due = mailOutDue(o, now) && !mailOutExpired(o, now);  // un regalo caducado ya no sale: espera a la recogida
     Friend f;
     bool found = false;
     for (uint8_t k = 0; k < frN && due; k++)
@@ -518,13 +554,15 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     unlock();
     return;
   }
-  if (nuevo && inN < MAIL_INQ) {
+  if (nuevo && mailInboxRoom(inN, MAIL_INQ, m)) {  // las postales dejan sitio a las de estancias (plazo de horas)
     seen.add(m.id);
     inq[inN++] = m;
     saveIn();
     Serial.printf("correo: llega tipo %u de %08lx\n", m.type, (unsigned long)(m.from >> 32));
   }
-  if (m.type != MT_VISIT && (!nuevo || seen.seen(m.id))) {  // acuse (tambien a un repetido: se perdio el anterior)
+  // acuse (tambien a un repetido: se perdio el anterior). Sin su buzon no saldria nunca y llenaba la cola de
+  // salida (14 dias): se guarda igual y se confirma cuando lo repita, ya con el buzon (al veros)
+  if (m.type != MT_VISIT && fr[who].hasBox && (!nuevo || seen.seen(m.id))) {
     uint32_t id;
     do id = esp_random(); while (!id);
     if (mailQueueAck(outq, MAIL_OUTQ, m.from, self, m.id, id, now) > 0) saveOut();
@@ -554,7 +592,8 @@ void mailNetSync() {
     // se reenvian). Lo repetido ya se reconoce (seen) y no se vuelve a entregar
     uint32_t desde = lastCursor > MAIL_LOOKBACK_S ? lastCursor - MAIL_LOOKBACK_S : lastCursor;
     String url = boxUrl(me) + "/json?poll=1&since=" + (lastCursor ? String(desde) : String("all"));
-    int code = http(false, url, me.auth, String(), &resp);
+    bool whole = false;
+    int code = http(false, url, me.auth, String(), &resp, &whole);
     uint32_t maxT = lastCursor;
     int lines = 0;
     for (int a = 0; a < (int)resp.length();) {
@@ -573,6 +612,13 @@ void mailNetSync() {
       lock();
       cursor = maxT;
       saveCursor();
+      unlock();
+    }
+    if (code == 200) {
+      lock();
+      if (mailPollComplete(code, whole, lines)) lastPollWall = now;  // los acuses que habia ya se vieron
+      else if (maxT != lastCursor) wantNow = true;  // queda mas: otra recogida ya, desde el cursor nuevo
+      // (sin avanzar nada, la de siempre: si no, se repetia sin parar)
       unlock();
     }
     Serial.printf("correo: recoge http %d, %d mensajes\n", code, lines);

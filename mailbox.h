@@ -32,7 +32,10 @@ size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
 bool mailFriendReady(uint64_t pid);              // ya sabemos su buzon
 int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada de ese amigo
-bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId = nullptr);           // a la cola (from, id y horas los pone esto)
+// a la cola (from, id y horas los pone esto). control: invitaciones y respuestas de estancias, que tienen
+// plazo de horas: pueden usar los MAIL_OUT_RESERVE huecos que las postales y regalos no llenan
+bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId = nullptr, bool control = false);
+#define MAIL_OUT_RESERVE 2
 uint8_t mailOutCount(uint64_t to);               // postales y regalos aun sin acuse
 bool mailOutHas(uint32_t id);
 bool mailOutCancel(uint32_t id);
