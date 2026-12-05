@@ -477,7 +477,8 @@ events that suit its type best, and it's a 3-on-3 team contest.
 - Gyms open with their region and go in order: you need the badge of the one
   before. One try per gym per day.
 - Each gym is harder than the last: the leaders' Pokémon get better genes and
-  more training.
+  more training. A few teams that were far too strong in their own events (Leon's,
+  for example) are toned down, so a well-raised farm can win every league.
 - Badges 2, 4 and 6 of a region also give a rare egg, badge 8 a legendary egg.
 - With all 8 badges the region's **League** opens: the Elite Four and then the
   Champion, one after the other (one try a day). The first win gives a

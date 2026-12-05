@@ -422,7 +422,7 @@ export const GUIDE: Chapter[] = [
         k: "list",
         items: [
           t("Gyms open with their region and go in order: you need the badge of the one before. **One try per gym per day.**", "道馆跟着地区一起开放，要按顺序挑战：拿到上一枚徽章才能挑战下一个。**每个道馆每天只能挑战一次。**"),
-          t("Each gym is harder than the last: the leaders' Pokémon get better genes and more training.", "越往后越难：馆主宝可梦的基因和训练越来越好。"),
+          t("Each gym is harder than the last: the leaders' Pokémon get better genes and more training. A few teams that were far too strong in their own events (Leon's, for example) are toned down, so a well-raised farm can win every league.", "越往后越难：馆主宝可梦的基因和训练越来越好。少数在自己项目上强得离谱的队伍（比如丹帝的）调弱了一些，养得好的农场每个联盟都能打赢。"),
           t("Badges 2, 4 and 6 of a region also give a rare egg; badge 8 gives a legendary egg.", "每个地区的第 2、4、6 枚徽章还送稀有蛋，第 8 枚送传说蛋。"),
           t("With all 8 badges the region's **League** opens: the Elite Four and then the Champion, one after the other (one try a day). The first win gives a legendary egg and a shiny charm.", "集齐 8 枚徽章后开放这个地区的**联盟大赛**：先四天王、再冠军，一个接一个比（每天一次）。第一次夺冠送传说蛋和异色符。"),
         ],

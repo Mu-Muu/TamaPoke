@@ -30,11 +30,35 @@ static inline uint8_t leagueDifficulty(uint8_t region, uint8_t member) {
   return region * GYMS_PER_REGION + GYMS_PER_REGION + member;
 }
 
-// un pokemon del lider: mejores genes y mas entrenamiento cuanto mas avanzado el gimnasio
-static inline Athlete leaderAthlete(int16_t dex, uint8_t difficulty) {
+// cuanto se afloja a cada rival: genes de menos para sus tres pokemon. Hay equipos que van tan
+// bien en sus pruebas que casi nadie les ganaba (Leon, Olivia...). Calibrado con
+// tools/difficulty_sim.cpp: una granja normal gana cada gimnasio al menos el 80% de los intentos
+// y a cada uno de la liga el 85%, en Kanto (1.5 puntos menos por region). A los que ya lo
+// cumplian, 0. Por region: los 8 gimnasios y luego los 5 de la liga
+static const uint8_t LEADER_EASE[9][GYMS_PER_REGION + LEAGUE_SIZE] = {
+  {  0,  0,  0,  0,  0,  0,  0, 10,  0,  6,  0,  8,  0 },  // Kanto
+  {  0,  0,  0,  0,  2,  0,  0,  0,  0,  0, 14,  0,  2 },  // Johto
+  {  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },  // Hoenn
+  {  0,  0,  0, 12,  4,  0,  0, 12,  0, 16, 12,  0,  0 },  // Sinnoh
+  {  0,  0,  0,  0,  0,  4,  0,  8,  0, 12,  0, 12,  0 },  // Unova
+  {  0,  0, 14,  2,  0,  0,  0,  0, 20,  0,  0,  0,  0 },  // Kalos
+  {  0, 12,  0,  0,  0,  0,  0, 12,  0, 22,  0,  0, 12 },  // Alola
+  {  0,  0,  4, 12,  0,  0, 14,  0,  4,  4,  2,  2, 40 },  // Galar
+  {  0,  0,  0,  6,  0,  2,  0,  0,  0, 12, 20,  0,  0 },  // Paldea
+};
+static inline uint8_t gymEase(uint8_t region, uint8_t gym) {
+  return region < 9 && gym < GYMS_PER_REGION ? LEADER_EASE[region][gym] : 0;
+}
+static inline uint8_t leagueEase(uint8_t region, uint8_t member) {
+  return region < 9 && member < LEAGUE_SIZE ? LEADER_EASE[region][GYMS_PER_REGION + member] : 0;
+}
+
+// un pokemon del lider: mejores genes y mas entrenamiento cuanto mas avanzado el gimnasio, y
+// ease genes de menos (LEADER_EASE)
+static inline Athlete leaderAthlete(int16_t dex, uint8_t difficulty, uint8_t ease = 0) {
   Athlete a = athleteOf(dex);
-  uint8_t g = (uint8_t)(100 + (difficulty / 7 > 10 ? 10 : difficulty / 7));
-  a.geneAtk = a.geneDef = a.geneSpe = g;
+  int g = 100 + (difficulty / 7 > 10 ? 10 : difficulty / 7) - ease;
+  a.geneAtk = a.geneDef = a.geneSpe = (uint8_t)(g < 1 ? 1 : g);
   uint16_t tr = 8 + difficulty * 13 / 10;
   a.trAtk = a.trDef = a.trSpe = (uint8_t)(tr > 100 ? 100 : tr);
   return a;

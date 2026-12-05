@@ -1,6 +1,8 @@
 // Gimnasios (gym.h): pruebas de cada tipo, rivales cada vez mas fuertes y alineacion.
 #include "framework.h"
 #include "../gym.h"
+#define DIFFICULTY_SIM_NO_MAIN
+#include "../tools/difficulty_sim.cpp"
 
 static bool tiene(const uint8_t ev[3], uint8_t e) { return ev[0] == e || ev[1] == e || ev[2] == e; }
 
@@ -29,6 +31,21 @@ TEST(gym, los_lideres_son_cada_vez_mas_fuertes) {
   CHECK(athleteRating(c, EV_LIFT) > athleteRating(b, EV_LIFT));
   Athlete z = leaderAthlete(95, 200);
   CHECK(z.trAtk <= 100 && z.geneAtk <= 110);  // con topes
+  Athlete e = leaderAthlete(95, gymDifficulty(0, 7), 10);  // aflojado: 10 genes menos
+  CHECK_EQ((int)e.geneAtk, (int)b.geneAtk - 10);
+  CHECK(athleteRating(e, EV_LIFT) < athleteRating(b, EV_LIFT));
+  CHECK_EQ((int)leaderAthlete(95, 0, 250).geneAtk, 1);  // sin dar la vuelta
+}
+
+// con otras granjas que las de la calibracion (otra semilla): cada rival se gana casi lo
+// previsto y ninguna liga baja de 1 de cada 4 intentos (antes: Leon, 0; Olivia, 15%)
+TEST(gym, ninguna_liga_es_imposible) {
+  for (int r = 0; r < REGION_COUNT; r++) {
+    std::vector<dsim::Farm> fs = dsim::farms(r, 60, 4242);
+    dsim::Curve c = dsim::curve(r, LEADER_EASE[r], fs);
+    for (int k = 0; k < dsim::FOES; k++) CHECK(c.win[k] >= dsim::minWin(r, k) - 0.12f);
+    CHECK(c.league >= 0.25f);
+  }
 }
 
 TEST(gym, la_alineacion_pone_a_cada_uno_donde_mejor_va) {

@@ -34,7 +34,8 @@ static const char *foeName() { return gyLeague ? leagueName(gyRegion, lgMember) 
 static uint8_t foeDifficulty() {
   return gyLeague ? leagueDifficulty(gyRegion, lgMember) : gymDifficulty(gyRegion, gySel);
 }
-static Athlete foeAthlete(int i) { return leaderAthlete(foe().team[i], foeDifficulty()); }
+static uint8_t foeEase() { return gyLeague ? leagueEase(gyRegion, lgMember) : gymEase(gyRegion, gySel); }
+static Athlete foeAthlete(int i) { return leaderAthlete(foe().team[i], foeDifficulty(), foeEase()); }
 
 void openGyms() {
   if (pet.ceremony) return;
