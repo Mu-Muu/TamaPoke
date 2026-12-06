@@ -285,6 +285,29 @@ class TestGeneratedFiles(unittest.TestCase):
             entradas = sum(linea.lstrip().startswith(b'{ dex:') for linea in generado.splitlines())
             self.assertEqual(entradas, formas, f'{archivo} debe incluir una entrada por forma de MEGA_FORMS')
 
+    @unittest.skipUnless(shutil.which('c++'), 'sin compilador de C++')
+    def test_gen_event_ranks_reproduce_eventRanks_ts(self):
+        archivo = 'website/lib/eventRanks.ts'
+        with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+            exe = os.path.join(tmp, 'gen_event_ranks')
+            r = subprocess.run(['c++', '-std=c++17', '-ffp-contract=off', '-I', os.path.join(ROOT, 'test', 'shim'),
+                                '-o', exe, os.path.join(TOOLS, 'gen_event_ranks.cpp')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, f'gen_event_ranks.cpp no compila:\n{r.stderr}')
+            r = subprocess.run([exe], capture_output=True)
+            self.assertEqual(r.returncode, 0, 'gen_event_ranks fallo')
+        with open(os.path.join(ROOT, archivo), 'rb') as fh:
+            self.assertEqual(r.stdout, fh.read(), f'{archivo} no coincide con tools/gen_event_ranks.cpp '
+                             '(vuelve a generarlo en vez de editarlo a mano)')
+        # 9 regiones x (sin, con legendarios) x 11 pruebas, 5 cada una, todas con nombre
+        texto = r.stdout.decode('utf-8')
+        nombres = set(re.findall(r'^  (\d+): \{ en: "[^"]+", zh: "[^"]+" \},$', texto, re.M))
+        listas = re.findall(r'^      \[([\d, ]*)\],$', texto, re.M)
+        self.assertEqual(len(listas), 9 * 2 * 11)
+        for lista in listas:
+            numeros = lista.split(', ')
+            self.assertEqual(len(numeros), 5)
+            self.assertTrue(set(numeros) <= nombres, f'sin nombre en RANK_MONS: {lista}')
+
     def test_gen_gyms_reproduce_gyms_h(self):
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
             os.mkdir(os.path.join(tmp, 'tools'))
@@ -320,7 +343,7 @@ class TestGeneratedFiles(unittest.TestCase):
                                             f'{lang} {lit}: lleva bytes que no son letras de CP437')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
-        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts'):
+        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts', 'website/lib/eventRanks.ts'):
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 head = fh.read(400)
             self.assertIn('GENERADO', head, f'{name} deberia decir que esta generado')

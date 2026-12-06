@@ -4,9 +4,10 @@
 // (a side column on wide screens, a row of chips under the header on narrow ones).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { asset } from "@/lib/asset";
-import { GUIDE, GUIDE_QUICK, GUIDE_UI, type Block, type L } from "@/lib/guide";
+import { GUIDE, GUIDE_QUICK, GUIDE_UI, RANK_EVENTS, type Block, type L } from "@/lib/guide";
+import { EVENT_RANKS, RANK_MONS } from "@/lib/eventRanks";
 import { useSite } from "@/lib/state";
-import type { Lang } from "@/lib/dict";
+import { REGIONS, type Lang } from "@/lib/dict";
 
 const LABEL = {
   tip: { en: "Tip", zh: "小提示" },
@@ -57,6 +58,51 @@ function Swipes({ lang }: { lang: Lang }) {
       <span />
       {side("settings", GUIDE_UI.swipeDown, "↓")}
       <span />
+    </div>
+  );
+}
+
+// the five best species for each event, for the regions reached so far, with or without legendaries
+function Ranks({ lang }: { lang: Lang }) {
+  const [region, setRegion] = useState(0);
+  const [legend, setLegend] = useState(false);
+  const lists = EVENT_RANKS[region][legend ? 1 : 0];
+  return (
+    <div className="mt-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-semibold">
+        <label className="flex items-center gap-2">
+          {GUIDE_UI.ranksUpTo[lang]}
+          <select value={region} onChange={(e) => setRegion(Number(e.target.value))} className="rounded-full border-2 border-ink bg-paper px-3 py-1">
+            {REGIONS.map((r, i) => (
+              <option key={r.id} value={i}>
+                {r[lang]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={legend} onChange={(e) => setLegend(e.target.checked)} className="h-4 w-4 accent-ink" />
+          {GUIDE_UI.ranksLegend[lang]}
+        </label>
+      </div>
+      <div className="block-card mt-4 overflow-x-auto">
+        <table className="w-full border-collapse text-left text-[0.95rem]">
+          <thead>
+            <tr className="bg-ink text-cream">
+              <th className="px-4 py-2.5 font-bold">{GUIDE_UI.ranksEvent[lang]}</th>
+              <th className="px-4 py-2.5 font-bold">{GUIDE_UI.ranksBest[lang]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RANK_EVENTS.map((ev, e) => (
+              <tr key={e} className="border-t border-ink/15 align-top">
+                <td className="whitespace-nowrap px-4 py-2.5 font-semibold leading-snug">{ev[lang]}</td>
+                <td className="px-4 py-2.5 leading-snug text-ink2">{lists[e].map((d) => RANK_MONS[d][lang]).join(lang === "en" ? ", " : "、")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -137,6 +183,8 @@ function BlockView({ b, lang }: { b: Block; lang: Lang }) {
       );
     case "swipes":
       return <Swipes lang={lang} />;
+    case "ranks":
+      return <Ranks lang={lang} />;
     case "links":
       return (
         <div className="mt-5 flex flex-wrap gap-3">

@@ -22,7 +22,23 @@ export type Block =
   | { k: "shots"; items: { name: string; cap: L }[] }
   | { k: "swipes" }
   | { k: "links"; items: { t: L; href: string; local?: boolean }[] }
-  | { k: "qa"; items: { q: L; a: L }[] };
+  | { k: "qa"; items: { q: L; a: L }[] }
+  | { k: "ranks" }; // the best species for each event, by region (lib/eventRanks.ts)
+
+// the tournament events in the order of sport.h (and of EVENT_RANKS)
+export const RANK_EVENTS: L[] = [
+  t("100m dash", "100米短跑"),
+  t("Hurdles", "跨栏"),
+  t("50m swim", "50米游泳"),
+  t("Long jump", "跳远"),
+  t("High jump", "跳高"),
+  t("Weights", "举重"),
+  t("Climbing", "攀岩"),
+  t("Diving", "跳水"),
+  t("Skating", "速度滑冰"),
+  t("Torch run", "火炬长跑"),
+  t("Trail run", "越野障碍"),
+];
 
 export type Chapter = { id: string; title: L; lead: L; blocks: Block[] };
 
@@ -43,6 +59,11 @@ export const GUIDE_UI = {
   swipeLeft: t("Swipe left: activities", "向左滑：活动"),
   swipeRight: t("Swipe right: Pokédex", "向右滑：图鉴"),
   swipeMain: t("Main screen", "主屏幕"),
+  // the table of the best species for each event ("tournament" chapter)
+  ranksUpTo: t("Up to region", "到哪个地区为止"),
+  ranksLegend: t("Include legendaries", "包括传说宝可梦"),
+  ranksEvent: t("Event", "项目"),
+  ranksBest: t("Best five, strongest first", "前五名（从强到弱）"),
 };
 
 export const GUIDE_QUICK: { to: string; t: L; d: L }[] = [
@@ -402,6 +423,9 @@ export const GUIDE: Chapter[] = [
           { name: "tournament_podium", cap: t("The podium", "领奖台") },
         ],
       },
+      { k: "h", t: t("Who does best in each event", "每个项目谁最强") },
+      { k: "p", t: t("The five best species for each event, by the species alone: its stats, its evolution stage and its type, with average genes and no training. The type bonus counts only a Pokémon's **first type** (Dragonite counts as Dragon). Pick the last region you've reached. Training, genes and Mega Evolution can still change the order, and the gyms use the same events.", "每个项目最强的五种宝可梦，只按种类本身来算：种族值、进化阶段和属性，基因按普通，不算训练。属性加成只看宝可梦的**第一个属性**（快龙算龙属性）。选你已经到达的最后一个地区。训练、基因和超级进化还会改变排名；道馆比的也是这些项目。") },
+      { k: "ranks" },
     ],
   },
   {
