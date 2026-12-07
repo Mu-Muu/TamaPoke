@@ -1,6 +1,6 @@
 {
   "name": "TamaPoke (Mu-Muu fork)",
-  "version": "2026.12.06-fork cc373d7",
+  "version": "2026.12.07-fork 0025422",
   "new_install_prompt_erase": true,
   "builds": [
     {
