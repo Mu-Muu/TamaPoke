@@ -261,7 +261,7 @@ void Pet::tick() {
   if (mistakeCooldown > 0) mistakeCooldown--;
   if (lowestStat() <= 10 && mistakeCooldown == 0) {
     if (careMistakes < 255) careMistakes++;
-    mistakeCooldown = 60;
+    mistakeCooldown = MISTAKE_COOLDOWN_MIN;
     if (bond > 1) bond--;  // el descuido enfria el vinculo, pero sin arrasarlo:
                            // a -3 cada 30 min se perdia mucho mas de lo que se
                            // podia ganar en todo un dia y el vinculo se atascaba
@@ -982,7 +982,7 @@ void Pet::importRec(const PetRec &r) {
   sleeping = false;
   ceremony = CER_NONE;
   neglectTicks = 0;
-  mistakeCooldown = 0;
+  mistakeCooldown = MISTAKE_COOLDOWN_MIN;  // el registro no lo lleva: como al arrancar (ver load)
   goodTicks = 0;
   lvFloor = 0;  // el suelo era del compañero de antes
   newMedal = 0;
@@ -1799,6 +1799,10 @@ void Pet::load() {
   if (raisedCount == 0 && speciesId >= 1) raisedCount = 1;
   eggTaps = prefs.getUChar("crack", 0);
   careMistakes = prefs.getUChar("mist", 0);
+  // el enfriamiento no se guarda: tras un arranque (reflasheo, corte de luz) se da por recien
+  // contado. Si no, con una estadistica por los suelos el primer minuto volvia a contar el
+  // descuido de hace un rato (y bajaba el vinculo); como mucho retrasa 1 h el siguiente
+  mistakeCooldown = MISTAKE_COOLDOWN_MIN;
   sleeping = prefs.getBool("sleep", false);
   lastEnd = prefs.getUChar("lend", CER_NONE);
   prefs.getBytes("dexreg", dexReg, sizeof(dexReg));

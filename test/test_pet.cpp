@@ -241,6 +241,36 @@ TEST(tick, descuido_cuenta_una_vez_por_hora) {
   CHECK_EQ(p.careMistakes, (uint8_t)2);
 }
 
+// regresion 2026-12-07: el enfriamiento no se guardaba y cada arranque lo dejaba en 0. Con
+// la higiene a 0, dos reflasheos con 12 min de diferencia contaron el mismo descuido otras
+// dos veces (2 -> 4) y bajaron el vinculo (59 -> 57)
+TEST(tick, un_reinicio_no_vuelve_a_contar_el_descuido) {
+  Pet p;
+  makePet(p, 4);
+  p.bond = 59;
+  setStats(p, 100, 100, 100, 0);
+  advance(p, 1);
+  CHECK_EQ(p.careMistakes, (uint8_t)1);
+  CHECK_EQ(p.bond, (uint8_t)58);
+  for (int m = 0; m < 5; m++) {  // el loop vuelca el autoguardado (cada 5 min)
+    advance(p, 1);
+    p.flushSave();
+  }
+  Pet q;
+  q.begin();  // mismo "NVS": primer reflasheo
+  for (int m = 0; m < 12; m++) {
+    advance(q, 1);
+    q.flushSave();
+  }
+  Pet r;
+  r.begin();  // segundo reflasheo, 12 min despues
+  advance(r, 1);
+  CHECK_MSG(r.careMistakes == 1, "un reinicio no puede contar otra vez el descuido de hace minutos");
+  CHECK_EQ(r.bond, (uint8_t)58);
+  advance(r, 59);  // pero si sigue descuidada, al cumplirse la hora vuelve a contar
+  CHECK_EQ(r.careMistakes, (uint8_t)2);
+}
+
 // regresion v1.4: el descuido restaba 3 de vinculo cada 30 min y era imposible
 // recuperarlo; ahora resta 1 y nunca lo deja en 0
 TEST(tick, descuido_enfria_el_vinculo_sin_arrasarlo) {
@@ -1306,6 +1336,26 @@ TEST(farm, sacado_de_la_granja_no_aplica_tiempo_al_volver) {
   q.importRec(r);
   q.update(millis());  // sin ticks pendientes
   CHECK_EQ(q.ageMinutes, (uint32_t)500);
+}
+
+// el mismo fallo por la granja: el registro no lleva el enfriamiento y, si vuelve en menos
+// de 1 h (tal como estaba, con la higiene a 0), el descuido de hace minutos contaba otra vez
+TEST(farm, ir_y_volver_de_la_granja_no_vuelve_a_contar_el_descuido) {
+  Pet p;
+  makePet(p, 4);
+  p.lastSeenEpoch = 1700000000;
+  setStats(p, 100, 100, 100, 0);
+  advance(p, 1);
+  CHECK_EQ(p.careMistakes, (uint8_t)1);
+  PetRec r;
+  p.exportRec(r);              // a la granja...
+  p.lastSeenEpoch += 10 * 60;  // ...y 10 min despues la vuelve a sacar
+  p.importRec(r);
+  CHECK_EQ(p.hygiene, (uint8_t)0);
+  advance(p, 1);
+  CHECK_MSG(p.careMistakes == 1, "sacarla de la granja no puede contar otra vez el descuido de hace minutos");
+  advance(p, 59);
+  CHECK_EQ(p.careMistakes, (uint8_t)2);
 }
 
 TEST(farm, recoger_es_un_final_neutro_y_trae_huevo) {

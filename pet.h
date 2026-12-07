@@ -26,6 +26,7 @@
 #define EVO_MISTAKE_MIN 120
 #define RUNAWAY_TICKS 60                   // se escapa tras 1 h con TODO a cero
 #define SICK_MISTAKE_MIN 120               // enfermo sin medicina: un descuido cada 2 h
+#define MISTAKE_COOLDOWN_MIN 60            // el mismo descuido cuenta como mucho una vez por hora
 #define SELF_MED_MIN 10                    // enfermo y despierto 10 min: se toma una de la mochila solo
 // con corriente y sin que nadie lo atienda, se cuida solo, pero solo hasta la
 // mitad: cuando algo baja de AUTO_CARE_FROM lo sube a AUTO_CARE_LEVEL. Una cosa
