@@ -126,7 +126,7 @@ bool render() {
       setCur(centerX(rar, 2), 316);
       printT(rar);
     }
-    char reg[24];
+    char reg[32];  // el ruso ocupa 2 bytes por letra
     snprintf(reg, sizeof(reg), T(S_POKEDEX_FMT), pet.registeredCount());
     gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
     gfx->setTextColor(inkColor());

@@ -4544,6 +4544,593 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "작은 침대 옆에 등이 켜졌어",  // S_GS_BEDS
     "벽돌 %u개 쌓았어!",  // S_GS_BRICKS
   },
+  // ---------------- RU ----------------
+  // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
+  // sin comillas angulares, rayas largas ni el signo de numero, que la fuente no trae.
+  // Los numeros van con "dos puntos" (Побед: %u) para no tener que declinar.
+  {
+    "Эволюционирует!",  // S_EVOLVING
+    "Ням-ням!",  // S_EATING
+    "Ему нравится!",  // S_LIKES
+    "Хочет есть!",  // S_HUNGRY
+    "Пора купаться!",  // S_NEEDS_BATH
+    "Совсем устал...",  // S_EXHAUSTED
+    "Грустит...",  // S_SAD
+    "Пухленький...",  // S_CHUBBY
+    "Это ШАЙНИ!!",  // S_IS_SHINY
+    "Он счастлив",  // S_HAPPY
+    "СПАСИБО! Увидимся на ферме",  // S_FAREWELL
+    "Он сбежал...",  // S_RUNAWAY
+    "Пока! Машет на прощание...",  // S_GOODBYE
+    "ЯЙЦО",  // S_EGG_HDR
+    "Легендарное яйцо!?",  // S_EGG_LEGEND
+    "Редкое яйцо!",  // S_EGG_RARE
+    "Коснись яйца...",  // S_EGG_TOUCH
+    "Шевелится!",  // S_EGG_MOVES
+    "Почти готово!",  // S_EGG_ALMOST
+    "ПОКЕДЕКС %u/1025",  // S_POKEDEX_FMT
+    "%s%s Ур.%u",  // S_NAME_FMT
+    "Отпустить %s?",  // S_RELEASE_FMT
+    "ДА",  // S_YES
+    "НЕТ",  // S_NO
+    "НАСТРОЙКИ",  // S_SET_TIME
+    "свайп вверх: назад",  // S_CLOCK_CANCEL
+    "Язык",  // S_LANG_LABEL
+    "МЕДАЛЬ!",  // S_MEDAL_BANNER
+    "ОТЛИЧНО!",  // S_GREAT
+    "ДНЕЙ ПОДРЯД: %u!",  // S_STREAK_DAYS_FMT
+    "ПОДРЯД %u  рекорд %u",  // S_STREAK_FMT
+    "ДРУЖБА",  // S_VIN
+    "ВОЗРАСТ %lu дн.",  // S_INFO_FMT
+    "нажми на имя: переименовать",  // S_RENAME_HINT
+    "СПОСОБНОСТИ",  // S_BATTLE
+    "СИЛ",  // S_STAT_ATK
+    "ВЫН",  // S_STAT_DEF
+    "СКР",  // S_STAT_SPE
+    "ВЕС",  // S_STAT_WGT
+    "МЕДАЛИ %d/%d",  // S_MEDALS_FMT
+    "нажми: назад",  // S_BACK
+    "ИМЯ:",  // S_NAME
+    "нажми: назад",  // S_DETAIL_BACK
+    "ЕДА",  // S_BAR_FOOD
+    "РАД",  // S_BAR_JOY
+    "ЭНЕ",  // S_BAR_ENE
+    "ЧИС",  // S_BAR_HYG
+    "ПРОГРЕСС",  // S_PROGRESS
+    "Ур.%u",  // S_LVL_FMT
+    "%u мин до Ур.%u",  // S_NEXT_LVL_FMT
+    "ЭВОЛЮЦИЯ",  // S_EVO_LABEL
+    "Конечная форма",  // S_FINAL_FORM
+    "Готов к эволюции!",  // S_EVO_READY
+    "Для эволюции все >=40",  // S_EVO_BLOCKED
+    "Эволюция через %uд %uч",  // S_EVO_IN_FMT
+    "Промахи: %u",  // S_MISTAKES_FMT
+    "ЗВУК ДА",  // S_SND_ON
+    "ЗВУК НЕТ",  // S_SND_OFF
+    "ЭВОЛЮЦИЯ!",  // S_EVO_TAP
+    "%s хочет на покой",  // S_FAREWELL_BTN
+    "%s скучает без тебя...",  // S_RUNAWAY_BTN
+    "Эволюция?",  // S_EVO_Q
+    "Оставить так",  // S_EVO_KEEP
+    "Отправить на ферму?",  // S_FAR_Q
+    "На ферму",  // S_FAR_GO
+    "Остаться вместе",  // S_FAR_STAY
+    "Выбери первого покемона",  // S_CHOOSE_STARTER
+    "Нет спрайтов",  // S_NO_SPRITES
+    "Запиши их на SD-карту",  // S_LOAD_SPRITES
+    "Заболел...",  // S_SICK
+    "Забрать",  // S_COLLECT
+    "Отпустить",  // S_RELEASE
+    "ФЕРМА %u",  // S_FARM_FMT
+    "Ферма пуста",  // S_FARM_EMPTY
+    "Сменить",  // S_SWAP
+    "Сначала выведи яйцо",  // S_HATCH_FIRST
+    "На ферму!",  // S_TO_FARM
+    "Нужна SD-карта",  // S_NEED_SD
+    "КАНТО",  // S_REGION_1
+    "ДЖОТО",  // S_REGION_2
+    "ХОЭНН",  // S_REGION_3
+    "СИННО",  // S_REGION_4
+    "ЮНОВА",  // S_REGION_5
+    "КАЛОС",  // S_REGION_6
+    "АЛОЛА",  // S_REGION_7
+    "ГАЛАР",  // S_REGION_8
+    "ПАЛЬДЕЯ",  // S_REGION_9
+    "МАГАЗИН  %ld",  // S_SHOP_FMT
+    "СУМКА",  // S_BAG
+    "КОНФЕТА",  // S_ITEM_CANDY
+    "ЛЕКАРСТВО",  // S_ITEM_MEDICINE
+    "ЗЕЛЬЕ СИЛЫ",  // S_ITEM_POTION_STR
+    "ЗЕЛЬЕ СКОР.",  // S_ITEM_POTION_SPD
+    "АМУЛЕТ",  // S_ITEM_SHINY_CHARM
+    "ЯЙЦО",  // S_ITEM_EGG_COMMON
+    "РЕДКОЕ ЯЙЦО",  // S_ITEM_EGG_RARE
+    "ЛЕГЕНД. ЯЙЦО",  // S_ITEM_EGG_LEGEND
+    "Куплено!",  // S_BOUGHT
+    "Не хватает очков",  // S_NO_POINTS
+    "Нет, купи в магазине",  // S_NONE_LEFT
+    "Готово!",  // S_USED
+    "Уже максимум",  // S_MAXED
+    "Не болеет",  // S_NOT_SICK
+    "Для следующего яйца",  // S_CHARM_AUTO
+    "Только без напарника",  // S_EGG_NEED_EMPTY
+    "Нет напарника",  // S_NO_PARTNER
+    "Выбери яйцо",  // S_PICK_EGG
+    "МАГАЗИН",  // S_GO_SHOP
+    "Партий: %u, побед: %u",  // S_REPORT_FMT
+    "очки: +%ld",  // S_REPORT_PTS_FMT
+    "Новый рекорд!",  // S_REPORT_BEST
+    "WI-FI",  // S_WIFI_SETUP
+    "Телефон: сеть TamaPoke",  // S_WIFI_HINT1
+    "открой 192.168.4.1",  // S_WIFI_HINT2
+    "Wi-Fi сохранён",  // S_WIFI_SAVED
+    "Загружаю шахматы...",  // S_SYNCING
+    "Ошибка синхр.",  // S_SYNC_FAIL
+    "С Новым годом!",  // S_HOL_NEWYEAR
+    "С Лунным Новым годом!",  // S_HOL_CNY
+    "Праздник фонарей!",  // S_HOL_LANTERN
+    "С Днём святого Валентина!",  // S_HOL_VALENTINE
+    "С Пасхой!",  // S_HOL_EASTER
+    "С Днём матери!",  // S_HOL_MOTHER
+    "Праздник драконьих лодок!",  // S_HOL_DRAGONBOAT
+    "С Днём отца!",  // S_HOL_FATHER
+    "С Днём Канады!",  // S_HOL_CANADA
+    "Праздник середины осени!",  // S_HOL_MIDAUTUMN
+    "С Днём благодарения!",  // S_HOL_THANKSGIVING
+    "С Хэллоуином!",  // S_HOL_HALLOWEEN
+    "С Рождеством!",  // S_HOL_CHRISTMAS
+    "С днём рождения, %s!",  // S_HOL_BIRTHDAY
+    "%s: ДЕКС ГОТОВ!",  // S_REGION_DONE_FMT
+    "очки +%d  Шайни-яйцо!",  // S_REGION_REWARD_FMT
+    "ШАЙНИ ЛЕГЕНДА",  // S_ITEM_EGG_REGION
+    "Обожает дождь!",  // S_WX_LIKE_RAIN
+    "Не любит дождь...",  // S_WX_HATE_RAIN
+    "Снег! Ура!",  // S_WX_LIKE_SNOW
+    "Брр... холодно",  // S_WX_COLD
+    "Какое солнышко!",  // S_WX_LIKE_SUN
+    "ШАГИ СЕГОДНЯ %lu",  // S_STEPS_FMT
+    "АЛЬБОМ",  // S_ALBUM
+    "АЛЬБОМ %d",  // S_ALBUM_FMT
+    "Пока нет воспоминаний",  // S_ALBUM_EMPTY
+    "Ушёл на покой на ферму",  // S_END_FAREWELL
+    "Сбежал",  // S_END_RUNAWAY
+    "Отпущен",  // S_END_RELEASE
+    "На ферму",  // S_END_FARM
+    "Спокойный",  // S_NAT_EASY
+    "Обжора",  // S_NAT_GLUTTON
+    "Игривый",  // S_NAT_PLAYFUL
+    "Чистюля",  // S_NAT_TIDY
+    "Лентяй",  // S_NAT_LAZY
+    "Доброе утро!",  // S_SAY_MORNING
+    "Хочется спать...",  // S_SAY_NIGHT
+    "Хочу ягодку...",  // S_SAY_HUNGRY
+    "Пора купаться?",  // S_SAY_DIRTY
+    "Поиграй со мной!",  // S_SAY_BORED
+    "Так устал...",  // S_SAY_TIRED
+    "Побед в шахматах: %u!",  // S_SAY_CHESS_WIN_FMT
+    "Вчера хорошо сыграли!",  // S_SAY_CHESS_PLAYED
+    "Люблю тебя, %s!",  // S_SAY_LOVE
+    "Привет!",  // S_SAY_HI
+    "Животик урчит...",  // S_SAY_GLUTTON
+    "Давай играть!",  // S_SAY_PLAYFUL
+    "Люблю быть чистым",  // S_SAY_TIDY
+    "Ещё пять минуточек",  // S_SAY_LAZY
+    "Какой хороший день",  // S_SAY_EASY
+    "Бантик",  // S_ACC_BOW
+    "Цветок",  // S_ACC_FLOWER
+    "Кепка",  // S_ACC_CAP
+    "Шляпа ведьмы",  // S_ACC_WITCH
+    "Цилиндр",  // S_ACC_TOPHAT
+    "Корона",  // S_ACC_CROWN
+    "АКСЕССУАРЫ",  // S_ACCESSORIES
+    "ЕСТЬ",  // S_OWNED
+    "НАДЕТО",  // S_WEARING
+    "Надето!",  // S_PUT_ON
+    "Снято",  // S_TAKE_OFF
+    "%s пришёл в гости!",  // S_VISIT_FMT
+    "Копии пока нет",  // S_NO_BACKUP
+    "Восстановить эту копию?",  // S_RESTORE_Q
+    "Восстанавливаю...",  // S_RESTORING
+    "Как приятно~",  // S_SAY_STROKE
+    "УРОЖАЙ ФЕРМЫ!",  // S_HARVEST
+    "очки +%u",  // S_HARVEST_PTS_FMT
+    "Хи-хи~",  // S_SAY_HEAD
+    "Хи-хи-хи!",  // S_SAY_BELLY
+    "Ха-ха, щекотно!",  // S_SAY_TICKLE
+    "Эй, хватит!",  // S_SAY_ANNOYED
+    "Уиии!",  // S_SAY_SPIN
+    "Вкусно!",  // S_SAY_YUM
+    "Весело!",  // S_SAY_FUN
+    "*потягушки*",  // S_SAY_STRETCH
+    "Выпил лекарство сам!",  // S_SAY_SELFMED
+    "ЗЕЛЬЕ ЭВОЛ.",  // S_ITEM_POTION_EVO
+    "Сейчас не нужно",  // S_CANT_USE
+    "ЗАКРЫТО",  // S_REGION_LOCKED
+    "Собери всех покемонов из яиц",  // S_UNLOCK_HINT
+    "НОВЫЙ РЕГИОН!",  // S_REGION_UNLOCK
+    "устаёт на %u%% меньше",  // S_FX_STA_FMT
+    "грустит на %u%% меньше",  // S_FX_VIT_FMT
+    "болеет на %u%% реже",  // S_FX_RES_FMT
+    "%u.%u",  // S_DATE_FMT
+    "ВС",  // S_WD_0
+    "ПН",  // S_WD_1
+    "ВТ",  // S_WD_2
+    "СР",  // S_WD_3
+    "ЧТ",  // S_WD_4
+    "ПТ",  // S_WD_5
+    "СБ",  // S_WD_6
+    "ИТОГИ",  // S_STATS
+    "Вырастил",  // S_ST_RAISED
+    "Покедекс",  // S_ST_DEX
+    "Шайни",  // S_ST_SHINY
+    "Открыто регионов",  // S_ST_UNLOCKED
+    "Собрано регионов",  // S_ST_DONE
+    "Лучшая серия",  // S_ST_STREAK
+    "Медали",  // S_ST_MEDALS
+    "Шаги",  // S_ST_STEPS
+    "Очки за шахматы",  // S_ST_CHESS
+    "Ферма",  // S_ST_FARM
+    "нажми: открыть",  // S_TAP_OPEN
+    "ОБНОВИТЬ",  // S_SYNC_NOW
+    "Новых партий нет",  // S_SYNC_NONE
+    "и имя на chess.com",  // S_WIFI_HINT3
+    "Укажи имя chess.com в WI-FI",  // S_NEED_CHESS
+    "10 000 шагов! +10 очков",  // S_SAY_STEP_BONUS
+    "ЗАНЯТИЯ",  // S_HUB_TITLE
+    "ТУРНИР",  // S_HUB_SPORTS
+    "Выиграй Мега-камень",  // S_HUB_SPORTS_HINT
+    "Спит...",  // S_ASLEEP
+    "свайп вправо: назад",  // S_SWIPE_R_BACK
+    "МЕГА-КАМЕНЬ",  // S_ITEM_MEGA_STONE
+    "МЕГА %s%s",  // S_MEGA_NAME_FMT
+    "Нет Мега-формы",  // S_MEGA_NO_FORM
+    "Уже Мега",  // S_MEGA_ALREADY
+    "МЕГА-ЭВОЛЮЦИЯ!",  // S_SAY_MEGA
+    "Снова обычный",  // S_SAY_MEGA_END
+    "БЕГ 100 М",  // S_EV_SPRINT
+    "БАРЬЕРЫ",  // S_EV_HURDLES
+    "ПЛАВАНИЕ",  // S_EV_SWIM
+    "В ДЛИНУ",  // S_EV_LONGJUMP
+    "В ВЫСОТУ",  // S_EV_HIGHJUMP
+    "Важна скорость",  // S_HOW_SPRINT
+    "Скорость и прыгучесть",  // S_HOW_HURDLES
+    "Скорость и выносливость",  // S_HOW_SWIM
+    "Сила и скорость",  // S_HOW_LONGJUMP
+    "Важна сила",  // S_HOW_HIGHJUMP
+    "нажми: старт",  // S_TAP_START
+    "СТАРТ!",  // S_GO
+    "ЗОЛОТО",  // S_GOLD
+    "СЕРЕБРО",  // S_SILVER
+    "БРОНЗА",  // S_BRONZE
+    "Получен Мега-камень!",  // S_GOT_STONE
+    "Камень дня уже получен",  // S_STONE_TODAY
+    "%u.%u с",  // S_SECS_FMT
+    "%u.%02u м",  // S_METERS_FMT
+    "против %s и %s",  // S_VS_FMT
+    "Слишком устал",  // S_TOO_TIRED
+    "ТЫ",  // S_YOU
+    "Бонус: Электро, Борьба",  // S_BONUS_SPRINT
+    "Бонус: Борьба, Жук",  // S_BONUS_HURDLES
+    "Бонус: Вода, Лёд",  // S_BONUS_SWIM
+    "Бонус: Борьба, Полёт",  // S_BONUS_LONGJUMP
+    "Бонус: Полёт, Психо",  // S_BONUS_HIGHJUMP
+    "Ты +%u%%",  // S_BONUS_UP_FMT
+    "Ты -%u%%",  // S_BONUS_DOWN_FMT
+    "В траве: ",  // S_GRASS_FOUND
+    "Код шагов телефона",  // S_ST_PHONE
+    "ШТАНГА",  // S_EV_LIFT
+    "ЛАЗАНИЕ",  // S_EV_CLIMB
+    "НЫРЯНИЕ",  // S_EV_DIVE
+    "КОНЬКИ",  // S_EV_SKATE
+    "ФАКЕЛ",  // S_EV_TORCH
+    "КРОСС",  // S_EV_TRAIL
+    "Важна сила",  // S_HOW_LIFT
+    "Сила и скорость",  // S_HOW_CLIMB
+    "Важна техника",  // S_HOW_DIVE
+    "Важна скорость",  // S_HOW_SKATE
+    "Важна выносливость",  // S_HOW_TORCH
+    "Всего понемногу",  // S_HOW_TRAIL
+    "Бонус: Борьба, Сталь, Камень",  // S_BONUS_LIFT
+    "Бонус: Камень, Земля, Жук",  // S_BONUS_CLIMB
+    "Бонус: Вода, Психо, Полёт",  // S_BONUS_DIVE
+    "Бонус: Лёд, Фея",  // S_BONUS_SKATE
+    "Бонус: Огонь, Дракон",  // S_BONUS_TORCH
+    "Бонус: Тьма, Призрак, Яд",  // S_BONUS_TRAIL
+    "%u кг",  // S_KG_FMT
+    "%u.%u очк.",  // S_PTS_FMT
+    "%u:%02u",  // S_MINSEC_FMT
+    "АРЕНЫ",  // S_GYMS
+    "АРЕНЫ %s",  // S_GYMS_TITLE_FMT
+    "Значки %u/8",  // S_BADGES_FMT
+    "ЛИГА",  // S_LEAGUE
+    "ЧЕМПИОН",  // S_CHAMPION
+    "свайп: регионы",  // S_GYMS_HINT
+    "Сначала собери 8 значков",  // S_LEAGUE_LOCKED
+    "Сегодня уже пробовали",  // S_GYM_TRIED
+    "Сначала прошлый значок",  // S_GYM_NEED_BADGE
+    "Нужно 2 на ферме",  // S_NEED_FARM2
+    "Элита четырёх",  // S_ELITE
+    "Чемпион",  // S_CHAMP_ROLE
+    "ВЫЗОВ",  // S_CHALLENGE
+    "РЕВАНШ",  // S_REMATCH
+    "ВЫБЕРИ 2",  // S_PICK_TWO
+    "ДАЛЕЕ",  // S_NEXT
+    "СОСТАВ",  // S_LINEUP
+    "Нажми своего для замены",  // S_LINEUP_HINT
+    "СТАРТ",  // S_START
+    "%s  Раунд %u/3",  // S_ROUND_FMT
+    "Победа!",  // S_ROUND_WON
+    "Поражение",  // S_ROUND_LOST
+    "нажми: дальше",  // S_TAP_NEXT
+    "Получен %s!",  // S_GOT_BADGE_FMT
+    "Ещё: %s",  // S_ALSO_GOT_FMT
+    "Проигрыш. Попробуй завтра",  // S_GYM_LOST
+    "ЧЕМПИОН!",  // S_LEAGUE_WON
+    "Лига окончена. Завтра снова",  // S_LEAGUE_LOST
+    "Обычный",  // S_TY_NORMAL
+    "Огонь",  // S_TY_FIRE
+    "Вода",  // S_TY_WATER
+    "Трава",  // S_TY_GRASS
+    "Электро",  // S_TY_ELECTRIC
+    "Лёд",  // S_TY_ICE
+    "Борьба",  // S_TY_FIGHTING
+    "Яд",  // S_TY_POISON
+    "Земля",  // S_TY_GROUND
+    "Полёт",  // S_TY_FLYING
+    "Психо",  // S_TY_PSYCHIC
+    "Жук",  // S_TY_BUG
+    "Камень",  // S_TY_ROCK
+    "Призрак",  // S_TY_GHOST
+    "Дракон",  // S_TY_DRAGON
+    "Тьма",  // S_TY_DARK
+    "Сталь",  // S_TY_STEEL
+    "Фея",  // S_TY_FAIRY
+    "Значков: %u",  // S_BADGES_TOTAL_FMT
+    "ИГРЫ",  // S_HUB_FUN
+    "Рыбалка, сад, раскопки...",  // S_HUB_FUN_HINT
+    "ИГРЫ  %ld",  // S_FUN_TITLE_FMT
+    "САД",  // S_FUN_GARDEN
+    "РЫБАЛКА",  // S_FUN_FISH
+    "ШАХТА",  // S_FUN_MINE
+    "СОКРОВИЩА",  // S_FUN_QUEST
+    "Трава Жук Земля Яд Фея",  // S_NEED_GARDEN
+    "Нужны: Вода Лёд Дракон",  // S_NEED_FISH
+    "Нужны: Камень Сталь Борьба Огонь",  // S_NEED_MINE
+    "Обычный Полёт Электро Психо Призрак Тьма",  // S_NEED_QUEST
+    "Могут идти: %u",  // S_FUN_WHO_FMT
+    "%u очк.",  // S_PTS_COST_FMT
+    "Победа в шахматах: удача x2!",  // S_LUCK_WON
+    "Шахматы: +1 находка",  // S_LUCK_PLAYED
+    "Сыграй в шахматы на удачу",  // S_LUCK_NONE
+    "КТО ИДЁТ?",  // S_WHO_GOES
+    "Ищет сокровища",  // S_AWAY
+    "Ещё %u мин",  // S_MIN_LEFT_FMT
+    "Ещё %u ч",  // S_HOURS_LEFT_FMT
+    "Готово: %u",  // S_RIPE_FMT
+    "Вернулся! Забери",  // S_QUEST_BACK
+    "ПОСАДИТЬ",  // S_PLANT
+    "ПОЛИТЬ",  // S_WATER
+    "СОБРАТЬ",  // S_REAP
+    "Полито",  // S_WATERED
+    "Созрело!",  // S_RIPE
+    "Время ещё не задано",  // S_TIME_UNSET
+    "ЗАБРОС",  // S_CAST
+    "Ждём поклёвку...",  // S_WAIT_BITE
+    "Клюёт! Жми!",  // S_BITE
+    "Отличный улов!",  // S_GREAT_CATCH
+    "Только маленькая",  // S_SMALL_CATCH
+    "КОПАТЬ",  // S_DIG
+    "Стучи по камню!",  // S_TAP_ROCK
+    "В ПУТЬ",  // S_GO_OUT
+    "Вернётся через час",  // S_BACK_IN_HOUR
+    "ЗАБРАТЬ",  // S_CLAIM
+    "Кто-то уже в пути",  // S_QUEST_BUSY
+    "Найдено",  // S_LOOT
+    "ПЛОД СИЛЫ",  // S_ITEM_FRUIT_STA
+    "ПЛОД ВЫНОСЛ.",  // S_ITEM_FRUIT_RES
+    "ПЛОД СКОР.",  // S_ITEM_FRUIT_VIT
+    "ЗОЛОТОЙ ПЛОД",  // S_ITEM_FRUIT_GOLD
+    "РЫБА",  // S_ITEM_FISH
+    "ЖЕМЧУГ",  // S_ITEM_PEARL
+    "МЕГА-ОСКОЛОК",  // S_ITEM_SHARD
+    "ВОДНОЕ ЯЙЦО",  // S_ITEM_EGG_WATER
+    "ДРЕВНЕЕ ЯЙЦО",  // S_ITEM_EGG_FOSSIL
+    "Сегодня уже сыт: просто перекус",  // S_FRUIT_FULL
+    "10 осколков = 1 Мега-камень",  // S_SHARD_AUTO
+    "СИЛ +3",  // S_FRUIT_STA_UP
+    "ВЫН +3",  // S_FRUIT_RES_UP
+    "СКР +3",  // S_FRUIT_VIT_UP
+    "Всё +3, ура!",  // S_FRUIT_GOLD_UP
+    "Как здорово!",  // S_PEARL_HAPPY
+    "Вкусно, наелся!",  // S_FISH_YUM
+    "ФЕРМА",  // S_HUB_FARM
+    "Всего: %u",  // S_FARM_SUB_FMT
+    "ВОССТАНОВИТЬ",  // S_RESTORE
+    "x%u",  // S_OWN_FMT
+    "Хорош в: %s, %s",  // S_GOOD_AT_FMT
+    "ОЗ %u  АТК %u  ЗАЩ %u  СКР %u",  // S_BASE_FMT
+    "СИЛ %u  ВЫН %u  СКР %u",  // S_TRAIN_FMT
+    "Попробуй других напарников,",  // S_GYM_TIP1
+    "или тренируйся с плодами",  // S_GYM_TIP2
+    "Значки",  // S_ST_BADGES
+    "Титулы лиги",  // S_ST_CHAMP
+    "Находки",  // S_ST_FUN
+    "%u ч",  // S_HOURS_FMT
+    "%u мин",  // S_MINS_FMT
+    "Купить за %u очк.?",  // S_BUY_FOR_FMT
+    "Потратить %u очк.?",  // S_SPEND_Q_FMT
+    "ОЧКИ  %ld",  // S_BOOK_FMT
+    "Эта неделя",  // S_THIS_WEEK
+    "Шахматы +%u (побед %u)",  // S_BOOK_CHESS_FMT
+    "Шаги +%u  Другое +%u",  // S_BOOK_IN_FMT
+    "Магазин -%u  Игры -%u",  // S_BOOK_OUT_FMT
+    "Прошлая неделя: +%u  -%u",  // S_BOOK_LAST_FMT
+    "Больше всего очков за шахматы!",  // S_BOOK_CHESS_TOP
+    "Играй в шахматы - будет больше",  // S_BOOK_MORE_CHESS
+    "ПРОШЛАЯ НЕДЕЛЯ",  // S_WEEK_BANNER
+    "Шахматы +%u, потрачено %u",  // S_WEEK_SUM_FMT
+    "ХОККЕЙ",  // S_HOCKEY_BANNER
+    "Сегодня %u мин, очки +%u",  // S_HOCKEY_FMT
+    "Сегодня %u мин (это максимум)",  // S_HOCKEY_MAX_FMT
+    "ДРУЗЬЯ",  // S_HUB_LINK
+    "Положи платы рядом",  // S_HUB_LINK_HINT
+    "Ищу друзей...",  // S_LINK_WAITING
+    "Пока никого нет",  // S_LINK_NOBODY
+    "Нажми: дружить",  // S_LINK_TAP
+    "Друг, на связи",  // S_LINK_FRIEND_OK
+    "Друг",  // S_LINK_FRIEND
+    "Связать снова",  // S_LINK_REPAIR
+    "Далеко",  // S_LINK_FAR
+    "Нужно обновить",  // S_LINK_UPDATE
+    "Тренер %s",  // S_LINK_ASK_FMT
+    "Дружим?",  // S_LINK_ASK2
+    "хочет дружить",  // S_LINK_ASKED2
+    "Ждём ответа ДА...",  // S_LINK_WAIT_YES
+    "Одинаково на обеих?",  // S_LINK_CODE_HINT
+    "Теперь дружим с %s!",  // S_LINK_DONE_FMT
+    "Не вышло, попробуй ещё",  // S_LINK_FAIL
+    "Друг отказался",  // S_LINK_SAID_NO
+    "Связать снова?",  // S_LINK_REPAIR_Q
+    "Список друзей полон",  // S_LINK_FULL
+    "ИГРАТЬ",  // S_FR_PLAY
+    "Попрыгать вместе",  // S_FR_PLAY_SUB
+    "ПОДАРОК",  // S_FR_GIFT
+    "Из твоей сумки",  // S_FR_GIFT_SUB
+    "ЗАБЕГ",  // S_FR_RACE
+    "Виды турнира",  // S_FR_RACE_SUB
+    "АРЕНА",  // S_FR_GYM
+    "Твои 2 + друга 1",  // S_FR_GYM_SUB
+    "ФОТО",  // S_FR_PHOTO
+    "Уже %u",  // S_FR_PHOTO_SUB_FMT
+    "Другу нужно обновление",  // S_FR_OLD
+    "Оба нажмите на покемонов!",  // S_FR_HIFIVE_HINT
+    "Дай пять!",  // S_FR_HIFIVE
+    "Выбери подарок",  // S_FR_GIFT_PICK
+    "Твоя сумка пуста",  // S_FR_GIFT_EMPTY
+    "Подарить?",  // S_FR_GIFT_Q
+    "Ждём друга...",  // S_FR_GIFT_WAIT
+    "%s дарит тебе",  // S_FR_GIFT_IN_FMT
+    "%s. Взять?",  // S_FR_GIFT_IN2_FMT
+    "Подарок доставлен!",  // S_FR_GIFT_SENT
+    "Не взяли: вернулся в сумку",  // S_FR_GIFT_BACK
+    "Получено: %s",  // S_FR_GIFT_GOT_FMT
+    "%s зовёт на забег",  // S_FR_RACE_IN_FMT
+    "%s зовёт на арену",  // S_FR_GYM_IN_FMT
+    "%s - идём?",  // S_FR_GO_Q_FMT
+    "Ждём друга...",  // S_FR_WAIT_FRIEND
+    "Друг сейчас занят",  // S_FR_BUSY
+    "Покемон друга сейчас не может",  // S_FR_CANT
+    "Друг ушёл",  // S_FR_GONE
+    "Выбери 1 с фермы",  // S_PICK_ONE
+    "Победили вместе!",  // S_FR_WON
+    "В этот раз проиграли",  // S_FR_LOST
+    "Пока нет фото",  // S_FR_NO_PHOTOS
+    "Бежим!",  // S_FR_RUN
+    "Лови!",  // S_FR_CATCH
+    "Танцуем!",  // S_FR_DANCE
+    "ВСТРЕЧА",  // S_LINK_TITLE
+    "Встречи и почта",  // S_HUB_FRIENDS_SUB
+    "Визит, открытка, подарок",  // S_ML_READY
+    "Сначала встретьтесь",  // S_ML_NEED_MEET
+    "Пока нет друзей",  // S_ML_NO_FRIENDS
+    "ОБНОВИТЬ",  // S_ML_SYNC
+    "Скоро обновится",  // S_ML_SYNCING
+    "В ГОСТИ",  // S_ML_VISIT
+    "Отправь напарника",  // S_ML_VISIT_SUB
+    "ОТКРЫТКА",  // S_ML_CARD
+    "Её отнесёт посыльный",  // S_ML_CARD_SUB
+    "ПОДАРОК",  // S_ML_GIFT
+    "В пути: %u",  // S_ML_ONWAY_FMT
+    "Выбери посыльного",  // S_ML_PICK_MSGR
+    "Что написать?",  // S_ML_PICK_PHRASE
+    "Выбери картинку",  // S_ML_PICK_STICKER
+    "%s отнесёт",  // S_ML_CARRIES_FMT
+    "Отправить?",  // S_ML_SEND_Q
+    "К %s в гости?",  // S_ML_VISIT_Q_FMT
+    "Отправлено! Придёт при обновлении",  // S_ML_SENT
+    "Слишком много писем, подожди",  // S_ML_FULL
+    "Хватит визитов на сегодня",  // S_ML_LIMIT
+    "От %s:",  // S_ML_FROM_CARD_FMT
+    "%s дарит:",  // S_ML_FROM_GIFT_FMT
+    "К тебе от %s пришёл %s!",  // S_ML_VISITED_FMT
+    "Подарок вернулся в сумку",  // S_ML_BACK
+    "Нажми: открыть",  // S_ML_TAP
+    "Привет!",  // S_PH_HELLO
+    "Скучаю!",  // S_PH_MISS
+    "Давай играть!",  // S_PH_PLAY
+    "До завтра!",  // S_PH_TOMORROW
+    "Доброе утро!",  // S_PH_MORNING
+    "Сладких снов!",  // S_PH_DREAMS
+    "Спасибо!",  // S_PH_THANKS
+    "У тебя получится!",  // S_PH_CHEER
+    "С днём рождения!",  // S_PH_BIRTHDAY
+    "Отличный был день!",  // S_PH_HAPPY
+    "Победа в шахматах сегодня!",  // S_PH_CHESS
+    "Мой покемон развился!",  // S_PH_EVOLVED
+    "КОПИЯ",  // S_BACKUP
+    "СОХРАНИТЬ",  // S_BK_SAVE
+    "Сохранить новую копию?",  // S_BK_SAVE_Q
+    "Копия сохранена",  // S_BK_SAVED
+    "Ошибка копии",  // S_BK_FAIL
+    "НАГРАДА",  // S_REWARD_BANNER
+    "+%u очк. (%u сегодня)",  // S_REWARD_FMT
+    "Хоккей +%u  Награда +%u",  // S_BOOK_EXTRA_FMT
+    "Нельзя эволюционировать во сне",  // S_EVO_ASLEEP
+    "Следующая форма уже на ферме",  // S_EVO_FARM
+    "Город обновлён",  // S_PLACE_OK
+    "Город не найден",  // S_PLACE_BAD
+    "ЗЕЛЬЕ ВЫНОСЛ.",  // S_ITEM_POTION_END
+    "ГРОМКО",  // S_VOL_HIGH
+    "СРЕДНЕ",  // S_VOL_MED
+    "ТИХО",  // S_VOL_LOW
+    "%uч %uмин до Ур.%u",  // S_NEXT_LVL_H_FMT
+    "Сначала настрой WI-FI",  // S_ML_NO_WIFI
+    "Собери 10 покемонов из",  // S_UNLOCK_EASY_HINT
+    "МЯТА",  // S_ITEM_MINT
+    "Такой уже есть на ферме",  // S_FARM_HAS_ONE
+    "ОБМЕН",  // S_FR_TRADE
+    "Обменяй покемона с фермы",  // S_FR_TRADE_SUB
+    "%s хочет обменять:",  // S_FR_TRADE_IN_FMT
+    "Обменять!",  // S_FR_TRADE_GO
+    "Теперь у тебя %s!",  // S_FR_TRADE_GOT_FMT
+    "В этот раз без обмена",  // S_FR_TRADE_NO
+    "У %s такой есть",  // S_FR_TRADE_HAS_FMT
+    "Выбери другого",  // S_FR_TRADE_SAME
+    "ШАЙНИ-КОНФЕТА",  // S_ITEM_SHINY_CANDY
+    "%s теперь шайни!",  // S_SHINY_NOW_FMT
+    "У него нет шайни-окраса",  // S_NO_SHINY_ART
+    "Позвать в гости",  // S_G_INVITE
+    "Можно позвать",  // S_G_READY
+    "%s: до %u:00",  // S_G_WAIT_FMT
+    "Ждём %s",  // S_G_LATE_FMT
+    "%s в гостях",  // S_G_STAYING_FMT
+    "%s: в другой раз",  // S_G_DECLINED_FMT
+    "Снова через %u ч",  // S_G_AGAIN_FMT
+    "%s: в пути",  // S_G_TRAVEL_FMT
+    "%s: ещё %u ч",  // S_G_AT_FMT
+    "%s у %s",  // S_G_AWAY_FMT
+    "Целый день",  // S_G_STAY
+    "С ночёвкой",  // S_G_NIGHT
+    "Рабочий день",  // S_G_WORK
+    "Дома сегодня в %u:00",  // S_G_TODAY_FMT
+    "Дома завтра в %u:00",  // S_G_TOMORROW_FMT
+    "Дома послезавтра в %u:00",  // S_G_LATER_FMT
+    "С %u:00",  // S_G_FROM_FMT
+    "Позвать %s?",  // S_G_ASK_FMT
+    "%s зовёт твоего покемона!",  // S_G_INVITED_FMT
+    "Выбери",  // S_G_PICK
+    "В другой раз",  // S_G_NEXT_TIME
+    "Отправить %s к %s?",  // S_G_GO_FMT
+    "Выбери нового друга",  // S_G_NEW_COMP
+    "Нужен друг с фермы",  // S_G_NEED_COMP
+    "К нам от %s приехал %s!",  // S_GS_WELCOME
+    "Пока!",  // S_GS_BYE
+    "Ждёт друга, чтобы поиграть",  // S_GS_WAIT
+    "Я вернулся!",  // S_GS_BACK
+    "Мы забили голов: %u!",  // S_GS_GOALS
+    "Спали в кроватках у лампы.",  // S_GS_BEDS
+    "Уложили кирпичей: %u!",  // S_GS_BRICKS
+  },
 };
 
 // Nombres de medalla en sus tres longitudes [idioma][medalla]. nullptr = ingles.
@@ -4560,6 +5147,7 @@ static const char *const MED_NAME[LANG_COUNT][MED_COUNT] = {
   { "Niv.10", "Niv.20", "Niv.30", "SEQ 7", "LACO", "FORMA MAX", "EM FORMA", "CURADO", "SHINY", "LENDA", "FORTE", "VELOZ", "SEQ 30", "XEQUE-MATE", "NOVO RECORDE" },
   { "Lv.10", "Lv.20", "Lv.30", "7にち", "なかよし", "さいしゅう", "げんき", "なおった", "キラキラ", "でんせつ", "パワー", "スピード", "30にち", "チェスでかち", "チェスきろく" },
   { "Lv.10", "Lv.20", "Lv.30", "연속 7일", "유대", "최고 컨디션", "건강함", "완치", "이로치", "전설", "힘장사", "날쌘돌이", "연속 30일", "체스 승리", "체스 신기록" },
+  { "Ур.10", "Ур.20", "Ур.30", "7 ДНЕЙ", "ДРУЖБА", "ФИНАЛ. ФОРМА", "В ФОРМЕ", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛАЧ", "БЫСТРЫЙ", "30 ДНЕЙ", "ШАХ И МАТ", "НОВЫЙ РЕКОРД" },
 };
 static const char *const MED_LBL[LANG_COUNT][MED_COUNT] = {
   { "Lv10", "Lv20", "Lv30", "7DAYS", "BOND", "TOP", "FIT",
@@ -4573,6 +5161,7 @@ static const char *const MED_LBL[LANG_COUNT][MED_COUNT] = {
   { "Niv10", "Niv20", "Niv30", "7DIAS", "LACO", "MAX", "FIT", "CURA", "SHINY", "LENDA", "FOR", "VEL", "30DIAS", "MATE", "MARCA" },
   { "Lv10", "Lv20", "Lv30", "7にち", "なかよし", "しんか", "げんき", "なおった", "キラキラ", "でんせつ", "ちから", "はやさ", "30にち", "かち", "きろく" },
   { "Lv10", "Lv20", "Lv30", "7일", "유대", "최고", "건강", "완치", "이로치", "전설", "힘", "속도", "30일", "승리", "신기록" },
+  { "Ур10", "Ур20", "Ур30", "7ДНЕЙ", "ДРУЖБА", "ФИНАЛ", "ФОРМА", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛ", "СКР", "30ДНЕЙ", "МАТ", "РЕКОРД" },
 };
 static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 DAY STREAK", "MAX BOND", "FINAL FORM", "IN SHAPE",
@@ -4588,6 +5177,7 @@ static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "NIVEL 10", "NIVEL 20", "NIVEL 30", "SEQ 7 DIAS", "LACO MAX", "FORMA FINAL", "EM FORMA", "FOI CURADO", "FORMA SHINY", "LENDARIO", "FORCA 50", "VELOC. 50", "SEQ 30 DIAS", "VIT. XADREZ", "RECORDE XADREZ" },
   { "レベル 10", "レベル 20", "レベル 30", "7にち れんぞく", "なかよし MAX", "さいしゅうしんか", "げんきいっぱい", "かいふくした", "いろちがい", "でんせつだ！", "ちから 50", "すばやさ 50", "30にち れんぞく", "チェスにかつ", "さいこうきろく" },
   { "레벨 10", "레벨 20", "레벨 30", "연속 7일", "유대감 최대", "최종 진화", "건강함", "약으로 완치", "이로치 포켓몬", "전설 포켓몬", "힘 50", "속도 50", "연속 30일", "체스 승리", "체스 신기록" },
+  { "УРОВЕНЬ 10", "УРОВЕНЬ 20", "УРОВЕНЬ 30", "7 ДНЕЙ ПОДРЯД", "ДРУЖБА МАКС", "КОНЕЧНАЯ ФОРМА", "ПОЛОН СИЛ", "ВЫЛЕЧИЛСЯ", "ШАЙНИ-ФОРМА", "ЛЕГЕНДАРНЫЙ", "СИЛА 50", "СКОРОСТЬ 50", "30 ДНЕЙ ПОДРЯД", "ВЫИГРАЛ ПАРТИЮ", "ЛУЧШАЯ ПАРТИЯ" },
 };
 
 // nullptr = sin traducir: sale el ingles

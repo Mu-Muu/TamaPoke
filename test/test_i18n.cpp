@@ -4,11 +4,12 @@
 #include "shim/Preferences.h"
 #include "../i18n.h"
 #include "../pet.h"  // MED_COUNT
+#include <algorithm>
 #include <ctype.h>
 #include <string.h>
 #include <vector>
 
-static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
+static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU" };
 
 // extrae la firma de los especificadores de printf de una cadena: "%lud" -> "lu"
 static std::vector<std::string> specs(const char *s) {
@@ -34,6 +35,14 @@ static std::string joinSpecs(const std::vector<std::string> &v) {
   std::string s;
   for (size_t i = 0; i < v.size(); i++) { if (i) s += ","; s += "%" + v[i]; }
   return s.empty() ? "(sin formato)" : s;
+}
+
+// letras (puntos de codigo) de una cadena UTF-8: los bytes de continuacion no cuentan
+static size_t letrasUtf8(const char *s) {
+  size_t n = 0;
+  for (const char *c = s; *c; c++)
+    if (((unsigned char)*c & 0xC0) != 0x80) n++;
+  return n;
 }
 
 // firma esperada de cada cadena con formato, sacada de las llamadas del sketch
@@ -159,7 +168,7 @@ static const char *expectedSig(int id) {
 // LANG_NAME con menos entradas que LANG_COUNT deja nulos (ya paso, CHANGELOG)
 TEST(i18n, cada_idioma_tiene_su_nombre_en_los_tests) {
   for (int lang = 0; lang < LANG_COUNT; lang++) CHECK_MSG(LANG_NAME[lang] != NULL, std::to_string(lang));
-  CHECK_EQ((int)LANG_COUNT, 9);
+  CHECK_EQ((int)LANG_COUNT, 10);
 }
 
 // lo guardado en "lang2" (0 ingles, 1 chino) sigue valiendo con los idiomas nuevos
@@ -170,6 +179,11 @@ TEST(i18n, ingles_y_chino_no_cambian_de_numero) {
   for (int lang = 0; lang < LANG_COUNT; lang++) cjk += LANG_IS_CJK(lang) ? 1 : 0;
   CHECK_EQ(cjk, 3);
   CHECK(LANG_IS_CJK(LANG_ZH) && LANG_IS_CJK(LANG_JA) && LANG_IS_CJK(LANG_KO));
+  // los que habia antes del ruso conservan su numero (la NVS guarda el indice)
+  CHECK_EQ((int)LANG_KO, 8);
+  CHECK_EQ((int)LANG_RU, 9);
+  CHECK(LANG_IS_CYR(LANG_RU) && !LANG_IS_CJK(LANG_RU) && LANG_IS_UTF8(LANG_RU));
+  CHECK(!LANG_IS_UTF8(LANG_EN) && !LANG_IS_UTF8(LANG_DE));
 }
 
 TEST(i18n, ningun_idioma_tiene_huecos) {
@@ -196,7 +210,7 @@ TEST(i18n, los_acentos_van_en_un_solo_byte_no_en_utf8) {
     return (c >= 0xC2 && c <= 0xDF) || (c >= 0xE0 && c <= 0xEF) || (c >= 0xF0 && c <= 0xF4);
   };
   for (int lang = 0; lang < LANG_COUNT; lang++) {
-    if (LANG_IS_CJK(lang)) continue;  // los CJK van en UTF-8 a proposito, con fuente U8g2
+    if (LANG_IS_UTF8(lang)) continue;  // CJK y ruso van en UTF-8 a proposito, con fuente U8g2
     gLang = (Lang)lang;
     for (int id = 0; id < STR_COUNT; id++) {
       const char *s = T((StrId)id);
@@ -259,6 +273,11 @@ TEST(i18n, las_medallas_estan_en_todos_los_idiomas) {
     // fuente CP437. En CJK cada kana ocupa 3 bytes y el limite real es de anchura
     // en pantalla, que aqui no se puede medir: eso se comprueba en la placa.
     const bool cjk = LANG_IS_CJK(lang);
+    // el ruso si se puede medir: letras de 5 px contra los topes latinos de 6 px
+    const bool ru = LANG_IS_CYR(lang);
+    auto cabe = [&](const char *t, int tope) {
+      return ru ? (int)letrasUtf8(t) * 5 <= tope * 6 : (int)strlen(t) <= tope;
+    };
     for (int m = 0; m < MED_COUNT; m++) {
       const char *n = medalName(m), *l = medalLabel(m), *d = medalDesc(m);
       char where[64];
@@ -267,9 +286,9 @@ TEST(i18n, las_medallas_estan_en_todos_los_idiomas) {
       CHECK_MSG(l && l[0], std::string("medalLabel vacio ") + where);
       CHECK_MSG(d && d[0], std::string("medalDesc vacio ") + where);
       // la etiqueta corta va en una casilla de la cuadricula de medallas
-      if (!cjk && l) CHECK_MSG(strlen(l) <= 6, std::string("etiqueta demasiado larga ") + where + ": " + l);
-      if (!cjk && n) CHECK_MSG(strlen(n) <= 12, std::string("nombre demasiado largo ") + where + ": " + n);
-      if (!cjk && d) CHECK_MSG(strlen(d) <= 16, std::string("descripcion demasiado larga ") + where + ": " + d);
+      if (!cjk && l) CHECK_MSG(cabe(l, 6), std::string("etiqueta demasiado larga ") + where + ": " + l);
+      if (!cjk && n) CHECK_MSG(cabe(n, 12), std::string("nombre demasiado largo ") + where + ": " + n);
+      if (!cjk && d) CHECK_MSG(cabe(d, 16), std::string("descripcion demasiado larga ") + where + ": " + d);
     }
   }
   gLang = LANG_DEFAULT;
@@ -277,7 +296,7 @@ TEST(i18n, las_medallas_estan_en_todos_los_idiomas) {
 
 TEST(i18n, las_medallas_no_llevan_acentos) {
   for (int lang = 0; lang < LANG_COUNT; lang++) {
-    if (LANG_IS_CJK(lang)) continue;  // los CJK van en UTF-8 con fuente U8g2
+    if (LANG_IS_UTF8(lang)) continue;  // CJK y ruso van en UTF-8 con fuente U8g2
     gLang = (Lang)lang;
     for (int m = 0; m < MED_COUNT; m++) {
       const char *tab[3] = { medalName(m), medalLabel(m), medalDesc(m) };
@@ -298,8 +317,11 @@ TEST(i18n, los_textos_de_las_pruebas_caben_en_su_caja) {
   for (int lang = 0; lang < LANG_COUNT; lang++) {
     if (LANG_IS_CJK(lang)) continue;  // en CJK el ancho no es por bytes: se mira en la placa
     gLang = (Lang)lang;
-    for (StrId id : ids)
-      CHECK_MSG(strlen(T(id)) <= 32, std::string("no cabe en la caja [") + LANG_NAME[lang] + "]: " + T(id));
+    for (StrId id : ids) {
+      // en ruso, letras de 5 px: 32 * 12 px = 384 px dan para 38 de 10 px
+      size_t n = LANG_IS_CYR(lang) ? letrasUtf8(T(id)) * 5 / 6 : strlen(T(id));
+      CHECK_MSG(n <= 32, std::string("no cabe en la caja [") + LANG_NAME[lang] + "]: " + T(id));
+    }
   }
   gLang = LANG_DEFAULT;
 }
@@ -311,10 +333,10 @@ TEST(i18n, el_idioma_se_guarda_y_se_recupera) {
   gLang = LANG_ZH;
   loadLang();
   CHECK_EQ((int)gLang, (int)LANG_EN);
-  setLang(LANG_KO);  // el ultimo de la tabla
+  setLang(LANG_RU);  // el ultimo de la tabla
   gLang = LANG_EN;
   loadLang();
-  CHECK_EQ((int)gLang, (int)LANG_KO);
+  CHECK_EQ((int)gLang, (int)LANG_RU);
   gLang = LANG_DEFAULT;
 }
 
@@ -363,5 +385,121 @@ TEST(i18n, setLang_rechaza_valores_fuera_de_rango) {
   CHECK_EQ((int)gLang, (int)LANG_EN);
   setLang((Lang)250);
   CHECK_EQ((int)gLang, (int)LANG_EN);
+  gLang = LANG_DEFAULT;
+}
+
+// ---------------------------------------------------------------- ruso
+// La fuente cirilica (cyrfont.h) solo trae ASCII imprimible y el
+// cirilico basico: sin comillas angulares, rayas largas ni el signo de numero.
+// Un caracter fuera de eso no se pinta. Se decodifica el UTF-8 a mano y se exige
+// que sea valido.
+static bool rusoPintable(const char *s, std::string &malo) {
+  const unsigned char *p = (const unsigned char *)s;
+  while (*p) {
+    uint32_t cp;
+    int extra;
+    if (*p < 0x80) { cp = *p; extra = 0; }
+    else if ((*p & 0xE0) == 0xC0) { cp = *p & 0x1F; extra = 1; }
+    else if ((*p & 0xF0) == 0xE0) { cp = *p & 0x0F; extra = 2; }
+    else { malo = "byte de arranque invalido"; return false; }
+    const unsigned char *ini = p++;
+    for (int k = 0; k < extra; k++, p++) {
+      if ((*p & 0xC0) != 0x80) { malo = "UTF-8 cortado"; return false; }
+      cp = (cp << 6) | (*p & 0x3F);
+    }
+    bool ok = (cp >= 0x20 && cp <= 0x7E) || cp == 0x401 || cp == 0x451 || (cp >= 0x410 && cp <= 0x44F);
+    if (!ok) { malo = std::string((const char *)ini, p - ini); return false; }
+  }
+  return true;
+}
+
+TEST(i18n, el_ruso_solo_usa_letras_de_su_fuente) {
+  gLang = LANG_RU;
+  for (int id = 0; id < STR_COUNT; id++) {
+    std::string malo;
+    const char *s = T((StrId)id);
+    CHECK_MSG(rusoPintable(s, malo), std::string("[RU][id ") + std::to_string(id) + "] \"" + s + "\": " + malo);
+  }
+  for (int m = 0; m < MED_COUNT; m++) {
+    const char *tab[3] = { medalName(m), medalLabel(m), medalDesc(m) };
+    for (const char *t : tab) {
+      std::string malo;
+      CHECK_MSG(rusoPintable(t, malo), std::string("[RU][medalla ") + std::to_string(m) + "] " + t + ": " + malo);
+    }
+  }
+  gLang = LANG_DEFAULT;
+}
+
+// No hay sitio para medir cada caja de la pantalla, pero los seis idiomas latinos
+// ya caben en ellas: el ruso no puede ser mas ancho que el mas ancho de ellos.
+// Latino: bytes x 6 px (CP437, un byte por letra); ruso: letras x 5 px.
+// Dos excepciones, donde la pantalla mide en vez de suponer:
+//  - S_VIN: statBarX() (screens.ino) mide las etiquetas y aparta la barra.
+//  - S_VOL_*: los tres niveles van en el mismo hueco, el del mas ancho (MEDIUM).
+TEST(i18n, el_ruso_no_es_mas_ancho_que_el_latino_mas_ancho) {
+  const Lang latinos[] = { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT };
+  auto latinoMasAncho = [&](int id) {
+    size_t t = 0;
+    for (Lang l : latinos) {
+      gLang = l;
+      t = std::max(t, strlen(T((StrId)id)) * 6);
+    }
+    return t;
+  };
+  for (int id = 0; id < STR_COUNT; id++) {
+    if (id == S_VIN) continue;
+    size_t tope = latinoMasAncho(id);
+    if (id == S_VOL_HIGH || id == S_VOL_MED || id == S_VOL_LOW)
+      tope = std::max({ latinoMasAncho(S_VOL_HIGH), latinoMasAncho(S_VOL_MED), latinoMasAncho(S_VOL_LOW) });
+    gLang = LANG_RU;
+    const char *ru = T((StrId)id);
+    size_t ancho = letrasUtf8(ru) * 5;
+    char msg[400];
+    snprintf(msg, sizeof(msg), "[RU][id %d] \"%s\": %u px, el latino mas ancho %u px", id, ru,
+             (unsigned)ancho, (unsigned)tope);
+    CHECK_MSG(ancho <= tope, msg);
+  }
+  gLang = LANG_DEFAULT;
+}
+
+// Dos cajas de la ficha medidas en la placa, a tamano 2 (10 px por letra rusa),
+// donde "no mas ancho que el latino" no basta porque los latinos tampoco caben:
+//  - medallas (renderCardMedals): boton de 196 px, texto desde x+44 -> 14 letras
+//    dejan aire hasta el borde
+//  - efecto de cada capacidad (drawAbility): empieza en statBarX() y a esa altura
+//    el circulo acaba en x=440
+TEST(i18n, el_ruso_cabe_en_las_cajas_de_la_ficha) {
+  gLang = LANG_RU;
+  for (int m = 0; m < MED_COUNT; m++)
+    CHECK_MSG(letrasUtf8(medalDesc(m)) <= 14, std::string("[RU] descripcion de medalla: ") + medalDesc(m));
+  size_t etiqueta = 0;
+  for (StrId id : { S_STAT_ATK, S_STAT_DEF, S_STAT_SPE, S_STAT_WGT, S_VIN })
+    etiqueta = std::max(etiqueta, letrasUtf8(T(id)) * 10);
+  const size_t barX = std::max<size_t>(150, 96 + etiqueta + 12);
+  for (StrId id : { S_FX_STA_FMT, S_FX_VIT_FMT, S_FX_RES_FMT }) {
+    size_t fin = barX + letrasUtf8(T(id)) * 10;  // "%u%%" y "100%" son 4 letras
+    CHECK_MSG(fin <= 440, std::string("[RU] efecto de capacidad: ") + T(id));
+  }
+  gLang = LANG_DEFAULT;
+}
+
+// el ruso esta traducido entero: si un texto coincide con el ingles es que se
+// quedo sin traducir (salvo los que son iguales en todos: numeros, "Lv.", OK...)
+TEST(i18n, el_ruso_no_se_queda_en_ingles) {
+  for (int id = 0; id < STR_COUNT; id++) {
+    gLang = LANG_EN;
+    std::string en = T((StrId)id);
+    gLang = LANG_RU;
+    std::string ru = T((StrId)id);
+    if (ru != en) continue;
+    bool letras = false;  // solo cuenta si el ingles tiene alguna palabra
+    for (char c : en) letras |= (isalpha((unsigned char)c) != 0);
+    // los que el aleman o el espanol tambien dejan igual son siglas o nombres
+    gLang = LANG_DE;
+    bool igualDe = en == T((StrId)id);
+    gLang = LANG_ES;
+    bool igualEs = en == T((StrId)id);
+    CHECK_MSG(!letras || igualDe || igualEs, std::string("[RU][id ") + std::to_string(id) + "] sin traducir: " + en);
+  }
   gLang = LANG_DEFAULT;
 }

@@ -343,7 +343,8 @@ class TestGeneratedFiles(unittest.TestCase):
                                             f'{lang} {lit}: lleva bytes que no son letras de CP437')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
-        for name in ('dex.h', 'species.h', 'zhfont.h', 'website/lib/megas.ts', 'website/lib/eventRanks.ts'):
+        for name in ('dex.h', 'species.h', 'zhfont.h', 'cyrfont.h', 'website/lib/megas.ts',
+                     'website/lib/eventRanks.ts'):
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 head = fh.read(400)
             self.assertIn('GENERADO', head, f'{name} deberia decir que esta generado')
@@ -426,6 +427,71 @@ class TestChinoEnLaFuente(unittest.TestCase):
         for c, g in glifos.items():
             self.assertEqual(m.decode_font(fuente, c), g, chr(c))
         self.assertIsNone(m.decode_font(fuente, 0x4E00))
+
+
+def fuente_cirilica():
+    """Los bytes de u8g2_font_tp_cyr tal como estan en cyrfont.h."""
+    with open(os.path.join(ROOT, 'cyrfont.h'), encoding='utf-8') as fh:
+        cuerpo = fh.read().split('= {', 1)[1]
+    return bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})', cuerpo))
+
+
+# donde suele estar la libreria U8g2 de Arduino (macOS y Linux), para regenerar la fuente
+U8G2_FONTS_C = next((p for p in (os.path.expanduser('~/Documents/Arduino/libraries/U8g2/src/clib/u8g2_fonts.c'),
+                                 os.path.expanduser('~/Arduino/libraries/U8g2/src/clib/u8g2_fonts.c'))
+                     if os.path.exists(p)), None)
+
+
+class TestFuenteCirilica(unittest.TestCase):
+    """El ruso se pinta con cyrfont.h (tools/make_cyr_font.py): la 5x8 cirilica de U8g2.
+
+    Como con la china, una letra que no este en la fuente no se pinta ni avanza
+    el cursor. Y textW() no mide el ruso: cuenta letras x CYR_ADV, asi que todas
+    tienen que avanzar eso mismo.
+    """
+
+    def test_todo_el_ruso_esta_en_la_fuente(self):
+        import make_zh_font
+        import test_i18n_formats as fmt
+
+        fuente = fuente_cirilica()
+        with open(os.path.join(ROOT, 'i18n.cpp'), encoding='utf-8') as fh:
+            src = fh.read()
+        letras = set()
+        for tabla in ('STRINGS', 'MED_NAME', 'MED_LBL', 'MED_DSC'):
+            fila = fmt.extract_table(src, tabla, len(fmt.LANGS))[fmt.LANGS.index('RU')]
+            for lit in fila:
+                self.assertIsNotNone(lit, f'{tabla}: el ruso esta entero, sin nullptr')
+                letras |= set(fmt.literal_bytes(lit).decode('utf-8'))
+        self.assertIn('Й', letras)
+        faltan = ''.join(sorted(c for c in letras if make_zh_font.decode_font(fuente, ord(c)) is None))
+        self.assertFalse(faltan, f'faltan en cyrfont.h: {faltan}')
+
+    def test_todas_las_letras_avanzan_lo_que_cuenta_textW(self):
+        import make_cyr_font
+        import make_zh_font
+
+        with open(os.path.join(ROOT, 'TamaPoke.ino'), encoding='utf-8') as fh:
+            avance = int(re.search(r'#define\s+CYR_ADV\s+(\d+)', fh.read()).group(1))
+        fuente = fuente_cirilica()
+        for c in make_cyr_font.CODES:
+            g = make_zh_font.decode_font(fuente, c)
+            self.assertIsNotNone(g, chr(c))
+            self.assertEqual(g[4], avance, f'{chr(c)} avanza {g[4]} px')
+
+    def test_el_punto_es_un_punto_y_no_un_mas(self):
+        import make_zh_font
+
+        w, h, _, y, _, _ = make_zh_font.decode_font(fuente_cirilica(), ord('.'))
+        self.assertEqual((w, h, y), (2, 2, 0), 'el punto de la 5x8 es una cruz de 3x3: va el de la 5x7')
+
+    @unittest.skipUnless(U8G2_FONTS_C, 'sin la libreria U8g2 de Arduino')
+    def test_make_cyr_font_reproduce_cyrfont_h(self):
+        import make_cyr_font
+
+        with open(os.path.join(ROOT, 'cyrfont.h'), encoding='utf-8') as fh:
+            self.assertEqual(make_cyr_font.generate(U8G2_FONTS_C), fh.read(),
+                             'cyrfont.h no coincide con tools/make_cyr_font.py (regeneralo)')
 
 
 class TestBuffersDeTexto(unittest.TestCase):
@@ -609,6 +675,18 @@ class TestBuffersDeTexto(unittest.TestCase):
                             peor, tam,
                             f'{fichero}:{n}: {var}[{tam}] con {sid} en {lang} necesita {peor} bytes')
         self.assertGreater(revisadas, 10, 'el patron de snprintf ya no encuentra las llamadas')
+
+    def test_el_efecto_de_cada_capacidad_cabe_en_su_buffer(self):
+        # drawAbility (screens.ino) recibe el id como parametro: snprintf(l, sizeof(l), T(fx), pct)
+        # no lo ve el patron de arriba. Cortado a mitad de una letra, ademas, el byte suelto
+        # se come la primera letra de la etiqueta siguiente ("СКР" salia "АКР").
+        lineas = self.ino['screens.ino']
+        ini = next(i for i, l in enumerate(lineas) if 'void drawAbility(' in l)
+        tam = next(int(m.group(1)) for l in lineas[ini:ini + 6] for m in [re.search(r'char\s+l\[(\d+)\]', l)] if m)
+        for sid in ('S_FX_STA_FMT', 'S_FX_VIT_FMT', 'S_FX_RES_FMT'):
+            for li, lang in enumerate(self.LANGS):
+                with self.subTest(id=sid, idioma=lang):
+                    self.assertLessEqual(self.peor_caso(sid, li), tam, f'l[{tam}] con {sid} en {lang}')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

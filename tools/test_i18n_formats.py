@@ -28,6 +28,8 @@ source (no build step needed) and checks:
     5x7 font is one byte per glyph and the UI centers with strlen*6).
   - CJK entries (ZH JA KO) are valid UTF-8 (U8g2 font). That every
     character is in the cut font is checked by test/test_tools.py.
+  - Russian (RU) is valid UTF-8 too (Cyrillic U8g2 font); that it only
+    uses letters of that font is checked by test/test_i18n.cpp.
 
 LANGS must list every row of the tables, in the order of enum Lang:
 extract_table() only pulls the first len(LANGS) blocks, so a language
@@ -42,8 +44,10 @@ import sys
 HERE = os.path.dirname(__file__)
 I18N_CPP = os.path.join(HERE, '..', 'i18n.cpp')
 
-LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO']
+LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO', 'RU']
 CJK = {'ZH', 'JA', 'KO'}
+# UTF-8 with a U8g2 font: CJK plus Russian (Cyrillic 5x8, see i18n.h)
+UTF8 = CJK | {'RU'}
 # one table entry: a string literal or nullptr (line comments are skipped)
 ENTRY_RE = re.compile(r'//[^\n]*|"(?:[^"\\]|\\.)*"|\bnullptr\b')
 ESCAPES = {'n': 10, 't': 9, 'r': 13, '\\': 92, '"': 34, "'": 39, '?': 63}
@@ -162,7 +166,7 @@ def check_table(source, var_name, expected_len, label_for):
             if got != ref:
                 errors.append(f'{where}: specifiers {got}, English has {ref}')
             data = literal_bytes(t)
-            if lang in CJK:
+            if lang in UTF8:
                 try:
                     data.decode('utf-8')
                 except UnicodeDecodeError as e:

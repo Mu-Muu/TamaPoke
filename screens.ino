@@ -64,7 +64,7 @@ void openClock() { clockOpen = true; }
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 155
 #define TEMP_PILL_H 28
-static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO" };
+static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.
@@ -596,7 +596,7 @@ void renderCardMedals(int first) {
   int got = 0;
   for (int i = 0; i < MED_COUNT; i++)
     if (pet.hasMedal(medalBit(i))) got++;
-  char head[24];
+  char head[32];  // el ruso ocupa 2 bytes por letra
   snprintf(head, sizeof(head), T(S_MEDALS_FMT), got, MED_COUNT);
   gfx->setTextColor(UI_INK);
   setSize(3);
@@ -631,7 +631,7 @@ void renderCardProgress() {
   printT(T(S_PROGRESS));
 
   // nivel grande
-  char lv[10];
+  char lv[12];  // en ruso "Ур." son 5 bytes (UTF-8)
   snprintf(lv, sizeof(lv), T(S_LVL_FMT), pet.level());
   setSize(5);
   setCur(centerX(lv, 5), 86);

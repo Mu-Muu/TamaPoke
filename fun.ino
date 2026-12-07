@@ -770,7 +770,7 @@ void renderFun() {
   }
   if (fnAsk && fnStage == FN_PLAY) {  // ¿gastar los puntos?
     static const StrId QUE[5] = { S_PLANT, S_PLANT, S_CAST, S_DIG, S_GO_OUT };
-    char l2[32];
+    char l2[40];  // el ruso ocupa 2 bytes por letra
     snprintf(l2, sizeof(l2), T(S_SPEND_Q_FMT), (unsigned)FUN_COST[fnAct]);
     drawAskBox(T(QUE[fnAsk]), l2);
   }

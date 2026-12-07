@@ -69,6 +69,23 @@ void setCur(int x, int y) {
 // como "arriba" sea cual sea la fuente, sin constantes magicas por fuente.
 void applyLangFont() {
   gCjkFont = LANG_IS_CJK(gLang);
+  gCyrFont = LANG_IS_CYR(gLang);
+  if (gCyrFont) {
+    // ruso: la 5x8 cirilica escala por enteros como la latina (setSize() la
+    // trata igual). El ascenso se mide con la Й, la letra mas alta: su breve
+    // deja la linea base 7 px bajo el borde de arriba, como en la 5x7 latina,
+    // asi que la Y de setCur() significa lo mismo y la breve no se sale por arriba.
+    gfx->setFont(CYR_FONT);
+    gfx->setUTF8Print(true);
+    int16_t x1, y1;
+    uint16_t w, h;
+    gfx->setTextSize(1);
+    gfx->getTextBounds("\xD0\x99", 0, 0, &x1, &y1, &w, &h);  // Й en UTF-8
+    gAscCyr = -y1;
+    gFontAscent = gAscCyr;
+    setSize(gReqSize);
+    return;
+  }
   if (!gCjkFont) {
     gfx->setFont();            // 5x7 clasica, CP437: la Y ya es el borde superior
     gfx->setUTF8Print(false);
@@ -98,6 +115,12 @@ void applyLangFont() {
 // Para la fuente clasica devuelve EXACTAMENTE la misma cuenta que habia antes,
 // asi que este cambio no mueve un pixel en los seis idiomas actuales.
 uint16_t textW(const char *s, uint8_t size) {
+  if (gCyrFont) {  // monoespaciada: letras (no bytes: el cirilico ocupa 2 en UTF-8) x 5 px
+    uint16_t n = 0;
+    for (const char *c = s; *c; c++)
+      if (((uint8_t)*c & 0xC0) != 0x80) n++;  // los bytes de continuacion no cuentan
+    return n * CYR_ADV * size;
+  }
   if (!gCjkFont) return (uint16_t)strlen(s) * 6 * size;
   // en chino la fuente depende del tamano: se mide con la de `size` y se
   // deja puesta la que estaba

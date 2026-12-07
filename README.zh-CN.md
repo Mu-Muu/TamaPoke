@@ -28,7 +28,7 @@
 一个宝可梦电子宠物，运行在 **Waveshare ESP32-S3-Touch-AMOLED-1.75**（466×466 圆形
 AMOLED 触摸屏）上。本项目分叉自
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18，改成了节奏更慢、
-更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**九种语言**，没有对战，
+更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**十种语言**，没有对战，
 宠物按天慢慢长大。
 
 > **个人非商业同人项目。** 代码采用 CC BY-NC-SA 4.0 许可（不可出售代码或运行它的设备）；精灵图来自 PMD SpriteCollab
@@ -60,7 +60,7 @@ AMOLED 触摸屏）上。本项目分叉自
 | | 原项目 v1.18 | 本分叉 |
 |---|---|---|
 | 宝可梦 | 第 1 代（151 种） | 第 1-9 代（1025 种），图鉴每个地区一页 |
-| 语言 | 8 种 | 9 种：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语，宝可梦、道馆馆主和徽章都用各语言的官方译名 |
+| 语言 | 8 种 | 10 种：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语，宝可梦、道馆馆主和徽章都用各语言的官方译名；还有俄语（名字用英文） |
 | 成长 | 每小时升 1 级，按等级进化，有对战数值和小游戏 | 按天数进化、等级跟着进化走，可超级进化一天，有性格、生病、能力，没有对战 |
 | 锦标赛 | — | 和随机的两只宝可梦比十一个项目（跑道、泳池、跳跃、举重、攀岩、跳水、滑冰、火炬长跑、越野），看能力和属性自动比，不打架 |
 | 道馆 | — | 每个地区 8 个道馆（共 72 个），和馆主及他们动画里的宝可梦三对三团体赛，徽章、四天王和冠军 |
@@ -555,6 +555,8 @@ python3 tools/test_i18n_formats.py
 
 - 中日韩字库：`tools/make_zh_font.py` 用 U8g2 仓库（`tools/font/bdf`）里的文泉驿 BDF 文件
   生成 `zhfont.h`，只保留实际会显示的字。新增中文、日文或韩文文字后要重新运行。
+- 俄语字库：`tools/make_cyr_font.py` 用 U8g2 Arduino 库（`src/clib/u8g2_fonts.c`）里的 5x8
+  西里尔字体生成 `cyrfont.h`，把它十字形的句点换成方点。
 - 地区图片：`tools/make_regions.py` 根据 `tools/assets/regions_source.png` 生成 `regions.h`
   和背景文件 `bgN.bin`。
 - 图鉴数据：由 PokéAPI 生成（`tools/gen_dex*.py`）。
@@ -574,6 +576,7 @@ python3 tools/test_i18n_formats.py
   每张图的作者见其 `tracker.json`）。
 - 宝可梦数据和名字：[PokéAPI](https://pokeapi.co)。
 - 中日韩字体：文泉驿点阵宋体，取自 [U8g2](https://github.com/olikraus/u8g2) 仓库。
+- 俄语字体：X11 misc-fixed 5x8（公有领域），取自 U8g2。
 - 其他语言的徽章名：WikiDex、Poképédia、PokéWiki、Pokémon Central Wiki、韩文宝可梦维基（Fandom）和 Bulbapedia。
 - 天气数据由 [Open-Meteo.com](https://open-meteo.com/) 提供（CC BY 4.0）。
 - 象棋数据来自 [chess.com 公开数据 API](https://www.chess.com/news/view/published-data-api)。

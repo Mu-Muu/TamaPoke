@@ -16,6 +16,7 @@
 #include <ImuDrv.hpp>  // acelerometro QMI8658 (sacudidas)
 #include <U8g2lib.h>  // formato de fuente U8g2 (la china es la recortada de zhfont.h)
 #include "zhfont.h"   // fuente china recortada (tools/make_zh_font.py)
+#include "cyrfont.h"  // fuente cirilica para el ruso (tools/make_cyr_font.py)
 #include <esp_sleep.h>
 #include <nvs.h>  // nvs_get_stats (HEALTH)
 #include <driver/gpio.h>
@@ -75,6 +76,7 @@ TouchDrvCST92xx touch;
 // fuente CJK activa: de momento siempre false, la carga llegara con el
 // soporte de japones/coreano/chino (ver PR #13)
 bool gCjkFont = false;
+bool gCyrFont = false;  // fuente cirilica activa (ruso)
 #define TOUCH_ADDR 0x5A  // CST9217
 Pet pet;
 
@@ -415,7 +417,10 @@ uint8_t gTextSize = 1;
 int gFontAscent = 0;  // px del borde superior a la linea base, 0 = fuente clasica
 #define CJK_FONT_ZH u8g2_font_tp_zh16
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
+#define CYR_FONT u8g2_font_tp_cyr  // ruso: la 5x8 de U8g2 con otro punto (cyrfont.h)
+#define CYR_ADV 5                          // avance fijo de la 5x8 (la latina, 6)
 int gAsc16 = 0, gAsc12 = 0;  // ascenso medido de cada fuente china
+int gAscCyr = 0;             // y el de la cirilica
 uint8_t gReqSize = 1;        // ultimo tamano pedido (textW lo restaura)
 bool screenKeyValid = false;  // (el renderer del host lo invalida entre escenas)
 uint32_t lastScreenKey = 0;
