@@ -75,7 +75,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Yummy!", "So fun!", "*big stretch*", "Took my medicine!",
     "EVO POTION", "Not needed now",
     "LOCKED", "Register every egg Pokemon of", "NEW REGION!",
-    "energy drains %u%% slower", "joy drains %u%% slower", "gets sick %u%% less",
+    "gets tired %u%% slower", "joy drains %u%% slower", "gets sick %u%% less",
     "%u/%u", "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT",
     "STATS", "Raised", "Pokedex", "Shiny", "Regions open", "Regions done", "Best streak", "Medals",
     "Steps", "Chess points", "Farm",
@@ -658,7 +658,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Registra cada Pok\202mon de huevo de",  // S_UNLOCK_HINT
     "NUEVA REGION!",  // S_REGION_UNLOCK
     "gasta %u%% menos energ\241a",  // S_FX_STA_FMT
-    "pierde %u%% menos alegr\241a",  // S_FX_VIT_FMT
+    "pierde %u%% menos \240nimo",  // S_FX_VIT_FMT
     "enferma %u%% menos",  // S_FX_RES_FMT
     "%u/%u",  // S_DATE_FMT
     "DOM",  // S_WD_0
@@ -1241,8 +1241,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BLOQU\220",  // S_REGION_LOCKED
     "Enregistre chaque Pok\202mon d'oeuf de",  // S_UNLOCK_HINT
     "R\220GION OUVERTE",  // S_REGION_UNLOCK
-    "\202nergie baisse %u%% moins vite",  // S_FX_STA_FMT
-    "joie baisse %u%% moins vite",  // S_FX_VIT_FMT
+    "se fatigue %u%% moins",  // S_FX_STA_FMT
+    "perd %u%% moins de joie",  // S_FX_VIT_FMT
     "%u%% moins de maladies",  // S_FX_RES_FMT
     "%u/%u",  // S_DATE_FMT
     "DIM",  // S_WD_0
@@ -1825,8 +1825,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "GESPERRT",  // S_REGION_LOCKED
     "Registriere alle Ei-Pok\202mon aus",  // S_UNLOCK_HINT
     "NEUE REGION!",  // S_REGION_UNLOCK
-    "Energie sinkt %u%% langsamer",  // S_FX_STA_FMT
-    "Freude sinkt %u%% langsamer",  // S_FX_VIT_FMT
+    "%u%% weniger m\201de",  // S_FX_STA_FMT
+    "%u%% weniger traurig",  // S_FX_VIT_FMT
     "%u%% seltener krank",  // S_FX_RES_FMT
     "%u/%u",  // S_DATE_FMT
     "SO",  // S_WD_0
@@ -2409,8 +2409,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BLOCCATA",  // S_REGION_LOCKED
     "Registra i Pok\202mon delle uova di",  // S_UNLOCK_HINT
     "NUOVA REGIONE!",  // S_REGION_UNLOCK
-    "energia cala %u%% pi\227 piano",  // S_FX_STA_FMT
-    "gioia cala %u%% pi\227 piano",  // S_FX_VIT_FMT
+    "si stanca %u%% in meno",  // S_FX_STA_FMT
+    "si annoia %u%% in meno",  // S_FX_VIT_FMT
     "si ammala %u%% in meno",  // S_FX_RES_FMT
     "%u/%u",  // S_DATE_FMT
     "DOM",  // S_WD_0
@@ -2993,8 +2993,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BLOQUEADA",  // S_REGION_LOCKED
     "Registre todos os Pok\202mon de ovo de",  // S_UNLOCK_HINT
     "NOVA REGIAO!",  // S_REGION_UNLOCK
-    "energia cai %u%% mais lento",  // S_FX_STA_FMT
-    "alegria cai %u%% mais lento",  // S_FX_VIT_FMT
+    "fica cansado %u%% menos",  // S_FX_STA_FMT
+    "fica triste %u%% menos",  // S_FX_VIT_FMT
     "adoece %u%% menos",  // S_FX_RES_FMT
     "%u/%u",  // S_DATE_FMT
     "DOM",  // S_WD_0
@@ -5170,11 +5170,11 @@ static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "等级 10", "等级 20", "等级 30", "连续 7 天", "羁绊 MAX", "最终进化", "精神饱满",
     "吃药治好病", "异色伙伴", "传说宝可梦", "力量练到 50", "速度练到 50",
     "连续 30 天", "陪伴时下棋赢了", "陪伴时棋艺新高" },
-  { "NIVEL 10", "NIVEL 20", "NIVEL 30", "RACHA 7 DIAS", "VINCULO MAX", "FORMA FINAL", "EN FORMA", "SE CURO", "FORMA SHINY", "LEGENDARIO", "FUERZA 50", "RAPIDEZ 50", "RACHA 30 DIAS", "GANO PARTIDA", "RECORD AJEDREZ" },
-  { "NIVEAU 10", "NIVEAU 20", "NIVEAU 30", "SERIE 7 JOURS", "LIEN MAX", "FORME FINALE", "EN FORME", "A ETE GUERI", "FORME SHINY", "LEGENDAIRE", "FORCE 50", "VITESSE 50", "SERIE 30 JOURS", "VICT. ECHECS", "RECORD ECHECS" },
-  { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 TAGE SERIE", "MAX BINDUNG", "ENDFORM", "FIT", "GEHEILT", "SHINY-FORM", "LEGENDE", "KRAFT 50", "TEMPO 50", "30 TAGE SERIE", "SCHACHSIEG", "SCHACHREKORD" },
-  { "LIVELLO 10", "LIVELLO 20", "LIVELLO 30", "SERIE 7 GIORNI", "LEGAME MAX", "FORMA FINALE", "IN FORMA", "E' GUARITO", "FORMA SHINY", "LEGGENDARIO", "FORZA 50", "VELOCITA 50", "SERIE 30 GIORNI", "VITTORIA", "RECORD SCACCHI" },
-  { "NIVEL 10", "NIVEL 20", "NIVEL 30", "SEQ 7 DIAS", "LACO MAX", "FORMA FINAL", "EM FORMA", "FOI CURADO", "FORMA SHINY", "LENDARIO", "FORCA 50", "VELOC. 50", "SEQ 30 DIAS", "VIT. XADREZ", "RECORDE XADREZ" },
+  { "NIVEL 10", "NIVEL 20", "NIVEL 30", "RACHA 7 DIAS", "VINCULO MAX", "FORMA FINAL", "EN FORMA", "SE CURO", "FORMA SHINY", "LEGENDARIO", "FUERZA 50", "RAPIDEZ 50", "RACHA 30DIAS", "GANO PARTIDA", "NUEVO RECORD" },
+  { "NIVEAU 10", "NIVEAU 20", "NIVEAU 30", "SERIE 7 JRS", "LIEN MAX", "FORME FINALE", "EN FORME", "A ETE GUERI", "FORME SHINY", "LEGENDAIRE", "FORCE 50", "VITESSE 50", "SERIE 30 JRS", "VICT. ECHECS", "RECORD BATTU" },
+  { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 TAGE SERIE", "MAX BINDUNG", "ENDFORM", "FIT", "GEHEILT", "SHINY-FORM", "LEGENDE", "KRAFT 50", "TEMPO 50", "30TAGE SERIE", "SCHACHSIEG", "SCHACHREKORD" },
+  { "LIVELLO 10", "LIVELLO 20", "LIVELLO 30", "SERIE 7 GG", "LEGAME MAX", "FORMA FINALE", "IN FORMA", "E' GUARITO", "FORMA SHINY", "LEGGENDARIO", "FORZA 50", "VELOCITA 50", "SERIE 30 GG", "VITTORIA", "NUOVO RECORD" },
+  { "NIVEL 10", "NIVEL 20", "NIVEL 30", "SEQ 7 DIAS", "LACO MAX", "FORMA FINAL", "EM FORMA", "FOI CURADO", "FORMA SHINY", "LENDARIO", "FORCA 50", "VELOC. 50", "SEQ 30 DIAS", "VIT. XADREZ", "NOVO RECORDE" },
   { "レベル 10", "レベル 20", "レベル 30", "7にち れんぞく", "なかよし MAX", "さいしゅうしんか", "げんきいっぱい", "かいふくした", "いろちがい", "でんせつだ！", "ちから 50", "すばやさ 50", "30にち れんぞく", "チェスにかつ", "さいこうきろく" },
   { "레벨 10", "레벨 20", "레벨 30", "연속 7일", "유대감 최대", "최종 진화", "건강함", "약으로 완치", "이로치 포켓몬", "전설 포켓몬", "힘 50", "속도 50", "연속 30일", "체스 승리", "체스 신기록" },
   { "УРОВЕНЬ 10", "УРОВЕНЬ 20", "УРОВЕНЬ 30", "7 ДНЕЙ ПОДРЯД", "ДРУЖБА МАКС", "КОНЕЧНАЯ ФОРМА", "ПОЛОН СИЛ", "ВЫЛЕЧИЛСЯ", "ШАЙНИ-ФОРМА", "ЛЕГЕНДАРНЫЙ", "СИЛА 50", "СКОРОСТЬ 50", "30 ДНЕЙ ПОДРЯД", "ВЫИГРАЛ ПАРТИЮ", "ЛУЧШАЯ ПАРТИЯ" },

@@ -288,7 +288,9 @@ TEST(i18n, las_medallas_estan_en_todos_los_idiomas) {
       // la etiqueta corta va en una casilla de la cuadricula de medallas
       if (!cjk && l) CHECK_MSG(cabe(l, 6), std::string("etiqueta demasiado larga ") + where + ": " + l);
       if (!cjk && n) CHECK_MSG(cabe(n, 12), std::string("nombre demasiado largo ") + where + ": " + n);
-      if (!cjk && d) CHECK_MSG(cabe(d, 16), std::string("descripcion demasiado larga ") + where + ": " + d);
+      // la descripcion va en el boton de la ficha (renderCardMedals): 196 px con el
+      // texto desde x+44 dejan 12 letras de 12 px
+      if (!cjk && d) CHECK_MSG(cabe(d, 12), std::string("descripcion demasiado larga ") + where + ": " + d);
     }
   }
   gLang = LANG_DEFAULT;
@@ -463,7 +465,8 @@ TEST(i18n, el_ruso_no_es_mas_ancho_que_el_latino_mas_ancho) {
 }
 
 // Dos cajas de la ficha medidas en la placa, a tamano 2 (10 px por letra rusa),
-// donde "no mas ancho que el latino" no basta porque los latinos tampoco caben:
+// donde "no mas ancho que el latino" no bastaba porque los latinos tampoco cabian
+// (ahora si: los_latinos_caben_en_las_cajas_de_la_ficha):
 //  - medallas (renderCardMedals): boton de 196 px, texto desde x+44 -> 14 letras
 //    dejan aire hasta el borde
 //  - efecto de cada capacidad (drawAbility): empieza en statBarX() y a esa altura
@@ -479,6 +482,25 @@ TEST(i18n, el_ruso_cabe_en_las_cajas_de_la_ficha) {
   for (StrId id : { S_FX_STA_FMT, S_FX_VIT_FMT, S_FX_RES_FMT }) {
     size_t fin = barX + letrasUtf8(T(id)) * 10;  // "%u%%" y "100%" son 4 letras
     CHECK_MSG(fin <= 440, std::string("[RU] efecto de capacidad: ") + T(id));
+  }
+  gLang = LANG_DEFAULT;
+}
+
+// Las mismas cajas en los seis idiomas latinos (CP437: 12 px por letra a tamano 2).
+// La descripcion de medalla ya la vigila las_medallas_estan_en_todos_los_idiomas
+// (12 letras); aqui va el efecto de cada capacidad, que en frances se salia de
+// la pantalla y volvia a entrar por la izquierda.
+TEST(i18n, los_latinos_caben_en_las_cajas_de_la_ficha) {
+  for (Lang lang : { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT }) {
+    gLang = lang;
+    size_t etiqueta = 0;
+    for (StrId id : { S_STAT_ATK, S_STAT_DEF, S_STAT_SPE, S_STAT_WGT, S_VIN })
+      etiqueta = std::max(etiqueta, strlen(T(id)) * 12);
+    const size_t barX = std::max<size_t>(150, 96 + etiqueta + 12);
+    for (StrId id : { S_FX_STA_FMT, S_FX_VIT_FMT, S_FX_RES_FMT }) {
+      size_t fin = barX + strlen(T(id)) * 12;  // "%u%%" y "100%" son 4 letras
+      CHECK_MSG(fin <= 440, std::string("[") + LANG_NAME[lang] + "] efecto de capacidad: " + T(id));
+    }
   }
   gLang = LANG_DEFAULT;
 }
