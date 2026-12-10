@@ -64,7 +64,7 @@ void openClock() { clockOpen = true; }
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 155
 #define TEMP_PILL_H 28
-static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU" };
+static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU", "NL" };
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.

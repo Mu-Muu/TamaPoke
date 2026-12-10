@@ -5131,6 +5131,593 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Спали в кроватках у лампы.",  // S_GS_BEDS
     "Уложили кирпичей: %u!",  // S_GS_BRICKS
   },
+  // ---------------- NL ----------------
+  // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
+  // palabras cortas y corrientes. Pokemon, lideres y medallas de gimnasio en ingles
+  // (los juegos no tienen version neerlandesa).
+  {
+    "Evolueert!",  // S_EVOLVING
+    "Mjam mjam!",  // S_EATING
+    "Dat is fijn!",  // S_LIKES
+    "Heeft honger!",  // S_HUNGRY
+    "Moet in bad!",  // S_NEEDS_BATH
+    "Helemaal op...",  // S_EXHAUSTED
+    "Verdrietig...",  // S_SAD
+    "Een beetje dik...",  // S_CHUBBY
+    "Een SHINY!!",  // S_IS_SHINY
+    "Helemaal blij",  // S_HAPPY
+    "BEDANKT! Tot in de wei!",  // S_FAREWELL
+    "Weggelopen...",  // S_RUNAWAY
+    "Dag! Nog even zwaaien!",  // S_GOODBYE
+    "EI",  // S_EGG_HDR
+    "Legendarisch ei!?",  // S_EGG_LEGEND
+    "Zeldzaam ei!",  // S_EGG_RARE
+    "Tik op het ei...",  // S_EGG_TOUCH
+    "Het beweegt!",  // S_EGG_MOVES
+    "Nog heel even!",  // S_EGG_ALMOST
+    "POKEDEX %u/1025",  // S_POKEDEX_FMT
+    "%s%s Lv.%u",  // S_NAME_FMT
+    "%s vrijlaten?",  // S_RELEASE_FMT
+    "JA",  // S_YES
+    "NEE",  // S_NO
+    "OPTIES",  // S_SET_TIME
+    "Veeg op: terug",  // S_CLOCK_CANCEL
+    "Taal",  // S_LANG_LABEL
+    "MEDAILLE!",  // S_MEDAL_BANNER
+    "TE GEK!",  // S_GREAT
+    "%u DAGEN OP RIJ!",  // S_STREAK_DAYS_FMT
+    "REEKS %u  beste %u",  // S_STREAK_FMT
+    "BAND",  // S_VIN
+    "%lu dagen oud",  // S_INFO_FMT
+    "Nieuwe naam? Tik erop!",  // S_RENAME_HINT
+    "KRACHTEN",  // S_BATTLE
+    "KRA",  // S_STAT_ATK
+    "FIT",  // S_STAT_DEF
+    "SNL",  // S_STAT_SPE
+    "GEW",  // S_STAT_WGT
+    "MEDAILLES %d/%d",  // S_MEDALS_FMT
+    "Tik: terug",  // S_BACK
+    "NAAM:",  // S_NAME
+    "Tik: terug",  // S_DETAIL_BACK
+    "ETEN",  // S_BAR_FOOD
+    "BLIJ",  // S_BAR_JOY
+    "PUF",  // S_BAR_ENE
+    "BAD",  // S_BAR_HYG
+    "VOORTGANG",  // S_PROGRESS
+    "Lv.%u",  // S_LVL_FMT
+    "%u min tot Lv.%u",  // S_NEXT_LVL_FMT
+    "EVOLUTIE",  // S_EVO_LABEL
+    "Eindvorm",  // S_FINAL_FORM
+    "Klaar om te evolueren!",  // S_EVO_READY
+    "Evolutie: elk balkje 40 of meer",  // S_EVO_BLOCKED
+    "Nog %u dagen en %u uur",  // S_EVO_IN_FMT
+    "Foutjes: %u",  // S_MISTAKES_FMT
+    "GELUID",  // S_SND_ON
+    "STIL",  // S_SND_OFF
+    "EVOLUEER!",  // S_EVO_TAP
+    "%s wil met pensioen",  // S_FAREWELL_BTN
+    "%s voelt zich alleen...",  // S_RUNAWAY_BTN
+    "Evolueren?",  // S_EVO_Q
+    "Zo blijven",  // S_EVO_KEEP
+    "Wonen in de wei?",  // S_FAR_Q
+    "Naar de wei",  // S_FAR_GO
+    "Samen blijven",  // S_FAR_STAY
+    "Kies je Pok\202mon",  // S_CHOOSE_STARTER
+    "Geen plaatjes",  // S_NO_SPRITES
+    "Zet ze op de SD-kaart",  // S_LOAD_SPRITES
+    "Voelt zich ziek",  // S_SICK
+    "Bewaren",  // S_COLLECT
+    "Vrijlaten",  // S_RELEASE
+    "WEI %u",  // S_FARM_FMT
+    "De wei is leeg",  // S_FARM_EMPTY
+    "Wisselen",  // S_SWAP
+    "Broed eerst het ei uit",  // S_HATCH_FIRST
+    "Naar de wei!",  // S_TO_FARM
+    "SD-kaart nodig",  // S_NEED_SD
+    "KANTO",  // S_REGION_1
+    "JOHTO",  // S_REGION_2
+    "HOENN",  // S_REGION_3
+    "SINNOH",  // S_REGION_4
+    "UNOVA",  // S_REGION_5
+    "KALOS",  // S_REGION_6
+    "ALOLA",  // S_REGION_7
+    "GALAR",  // S_REGION_8
+    "PALDEA",  // S_REGION_9
+    "WINKEL  %ld",  // S_SHOP_FMT
+    "TAS",  // S_BAG
+    "SNOEPJE",  // S_ITEM_CANDY
+    "MEDICIJN",  // S_ITEM_MEDICINE
+    "KRACHTDRANK",  // S_ITEM_POTION_STR
+    "SNELDRANKJE",  // S_ITEM_POTION_SPD
+    "AMULET",  // S_ITEM_SHINY_CHARM
+    "EI",  // S_ITEM_EGG_COMMON
+    "ZELDZAAM EI",  // S_ITEM_EGG_RARE
+    "LEGENDE-EI",  // S_ITEM_EGG_LEGEND
+    "Gekocht!",  // S_BOUGHT
+    "Te weinig punten",  // S_NO_POINTS
+    "Op! Naar de winkel",  // S_NONE_LEFT
+    "Klaar!",  // S_USED
+    "Kan niet hoger",  // S_MAXED
+    "Niet ziek",  // S_NOT_SICK
+    "Voor het volgende ei",  // S_CHARM_AUTO
+    "Alleen zonder maatje",  // S_EGG_NEED_EMPTY
+    "Geen maatje",  // S_NO_PARTNER
+    "Kies een ei",  // S_PICK_EGG
+    "WINKEL",  // S_GO_SHOP
+    "Van %u won je er %u",  // S_REPORT_FMT
+    "+%ld punten",  // S_REPORT_PTS_FMT
+    "Nieuw record!",  // S_REPORT_BEST
+    "WI-FI",  // S_WIFI_SETUP
+    "Telefoon: kies TamaPoke",  // S_WIFI_HINT1
+    "Open 192.168.4.1",  // S_WIFI_HINT2
+    "Wifi ingesteld",  // S_WIFI_SAVED
+    "Uitslagen ophalen...",  // S_SYNCING
+    "Niet gelukt",  // S_SYNC_FAIL
+    "Gelukkig nieuwjaar",  // S_HOL_NEWYEAR
+    "Fijn maannieuwjaar!",  // S_HOL_CNY
+    "Lantaarnfeest!",  // S_HOL_LANTERN
+    "Fijne Valentijnsdag!",  // S_HOL_VALENTINE
+    "Vrolijk Pasen!",  // S_HOL_EASTER
+    "Fijne Moederdag!",  // S_HOL_MOTHER
+    "Drakenbootfeest!",  // S_HOL_DRAGONBOAT
+    "Fijne Vaderdag!",  // S_HOL_FATHER
+    "Fijne Canada Day!",  // S_HOL_CANADA
+    "Fijn Maanfeest!",  // S_HOL_MIDAUTUMN
+    "Fijne Thanksgiving!",  // S_HOL_THANKSGIVING
+    "Fijn Halloween!",  // S_HOL_HALLOWEEN
+    "Fijne kerstdagen!",  // S_HOL_CHRISTMAS
+    "Gefeliciteerd, %s!",  // S_HOL_BIRTHDAY
+    "%s-DEX VOL!",  // S_REGION_DONE_FMT
+    "+%d punten  Shiny-ei!",  // S_REGION_REWARD_FMT
+    "SHINY LEGENDE",  // S_ITEM_EGG_REGION
+    "Dol op regen!",  // S_WX_LIKE_RAIN
+    "Bah, regen...",  // S_WX_HATE_RAIN
+    "Sneeuw! Leuk!",  // S_WX_LIKE_SNOW
+    "Brr... wat koud!",  // S_WX_COLD
+    "Lekker zonnetje!",  // S_WX_LIKE_SUN
+    "VANDAAG %lu PASSEN",  // S_STEPS_FMT
+    "ALBUM",  // S_ALBUM
+    "ALBUM %d",  // S_ALBUM_FMT
+    "Album is nog leeg",  // S_ALBUM_EMPTY
+    "Woont in de wei",  // S_END_FAREWELL
+    "Weggelopen",  // S_END_RUNAWAY
+    "Vrijgelaten",  // S_END_RELEASE
+    "Naar de wei",  // S_END_FARM
+    "Rustig",  // S_NAT_EASY
+    "Smulpaap",  // S_NAT_GLUTTON
+    "Speels",  // S_NAT_PLAYFUL
+    "Netjes",  // S_NAT_TIDY
+    "Lui",  // S_NAT_LAZY
+    "Goedemorgen!",  // S_SAY_MORNING
+    "Ik krijg slaap...",  // S_SAY_NIGHT
+    "Ik wil een bes...",  // S_SAY_HUNGRY
+    "Nu in bad?",  // S_SAY_DIRTY
+    "Speel je mee?",  // S_SAY_BORED
+    "Zo moe...",  // S_SAY_TIRED
+    "Je won %u potjes!",  // S_SAY_CHESS_WIN_FMT
+    "Leuke potjes gisteren!",  // S_SAY_CHESS_PLAYED
+    "Ik hou van je, %s!",  // S_SAY_LOVE
+    "Hoi!",  // S_SAY_HI
+    "Mijn buik knort",  // S_SAY_GLUTTON
+    "Kom je spelen?",  // S_SAY_PLAYFUL
+    "Ik ben graag schoon",  // S_SAY_TIDY
+    "Nog vijf minuutjes",  // S_SAY_LAZY
+    "Wat een mooie dag!",  // S_SAY_EASY
+    "Strik",  // S_ACC_BOW
+    "Bloem",  // S_ACC_FLOWER
+    "Pet",  // S_ACC_CAP
+    "Heksenhoed",  // S_ACC_WITCH
+    "Hoge hoed",  // S_ACC_TOPHAT
+    "Kroon",  // S_ACC_CROWN
+    "VERKLEDEN",  // S_ACCESSORIES
+    "VAN JOU",  // S_OWNED
+    "DRAAGT NU",  // S_WEARING
+    "Opgezet!",  // S_PUT_ON
+    "Afgezet",  // S_TAKE_OFF
+    "%s komt op bezoek!",  // S_VISIT_FMT
+    "Nog geen kopie",  // S_NO_BACKUP
+    "Deze kopie terugzetten?",  // S_RESTORE_Q
+    "Terugzetten...",  // S_RESTORING
+    "Wat fijn!",  // S_SAY_STROKE
+    "VERSE OOGST!",  // S_HARVEST
+    "+%u pt",  // S_HARVEST_PTS_FMT
+    "Hihi!",  // S_SAY_HEAD
+    "Hihihi!",  // S_SAY_BELLY
+    "Haha, dat kietelt!",  // S_SAY_TICKLE
+    "H\202, hou op!",  // S_SAY_ANNOYED
+    "Woehoe!",  // S_SAY_SPIN
+    "Lekker!",  // S_SAY_YUM
+    "Wat leuk!",  // S_SAY_FUN
+    "*even rekken*",  // S_SAY_STRETCH
+    "Medicijn geslikt!",  // S_SAY_SELFMED
+    "EVODRANKJE",  // S_ITEM_POTION_EVO
+    "Nu niet nodig",  // S_CANT_USE
+    "OP SLOT",  // S_REGION_LOCKED
+    "Vind alle Pok\202mon uit de eieren van",  // S_UNLOCK_HINT
+    "NIEUWE REGIO!",  // S_REGION_UNLOCK
+    "%u%% minder snel moe",  // S_FX_STA_FMT
+    "%u%% minder snel sip",  // S_FX_VIT_FMT
+    "%u%% minder vaak ziek",  // S_FX_RES_FMT
+    "%u-%u",  // S_DATE_FMT
+    "ZO",  // S_WD_0
+    "MA",  // S_WD_1
+    "DI",  // S_WD_2
+    "WO",  // S_WD_3
+    "DO",  // S_WD_4
+    "VR",  // S_WD_5
+    "ZA",  // S_WD_6
+    "CIJFERS",  // S_STATS
+    "Verzorgd",  // S_ST_RAISED
+    "Pok\202dex",  // S_ST_DEX
+    "Shiny",  // S_ST_SHINY
+    "Regio's open",  // S_ST_UNLOCKED
+    "Regio's klaar",  // S_ST_DONE
+    "Langste reeks",  // S_ST_STREAK
+    "Medailles",  // S_ST_MEDALS
+    "Stappen",  // S_ST_STEPS
+    "Schaakpunten",  // S_ST_CHESS
+    "Wei",  // S_ST_FARM
+    "Tik: open",  // S_TAP_OPEN
+    "BIJWERKEN",  // S_SYNC_NOW
+    "Niks nieuws",  // S_SYNC_NONE
+    "en je naam op chess.com",  // S_WIFI_HINT3
+    "Vul je chess.com-naam in bij wifi",  // S_NEED_CHESS
+    "10.000 stappen +10 punten",  // S_SAY_STEP_BONUS
+    "EROPUIT",  // S_HUB_TITLE
+    "TOERNOOI",  // S_HUB_SPORTS
+    "Win een Mega-steen",  // S_HUB_SPORTS_HINT
+    "Slaapt...",  // S_ASLEEP
+    "Veeg rechts: terug",  // S_SWIPE_R_BACK
+    "MEGA-STEEN",  // S_ITEM_MEGA_STONE
+    "MEGA %s%s",  // S_MEGA_NAME_FMT
+    "Geen Mega-vorm",  // S_MEGA_NO_FORM
+    "Al Mega",  // S_MEGA_ALREADY
+    "MEGA-EVOLUTIE!",  // S_SAY_MEGA
+    "Weer normaal",  // S_SAY_MEGA_END
+    "REN 100 m",  // S_EV_SPRINT
+    "HORDEN",  // S_EV_HURDLES
+    "ZWEM 50 m",  // S_EV_SWIM
+    "VERSPRINGEN",  // S_EV_LONGJUMP
+    "HOOGSPRINGEN",  // S_EV_HIGHJUMP
+    "Snelheid telt",  // S_HOW_SPRINT
+    "Rennen en springen",  // S_HOW_HURDLES
+    "Snelheid en conditie",  // S_HOW_SWIM
+    "Kracht en snelheid",  // S_HOW_LONGJUMP
+    "Kracht telt",  // S_HOW_HIGHJUMP
+    "Tik: start",  // S_TAP_START
+    "START!",  // S_GO
+    "GOUD!",  // S_GOLD
+    "ZILVER",  // S_SILVER
+    "BRONS",  // S_BRONZE
+    "Mega-steen gewonnen!",  // S_GOT_STONE
+    "Steen van vandaag binnen",  // S_STONE_TODAY
+    "%u,%u s",  // S_SECS_FMT
+    "%u,%02u m",  // S_METERS_FMT
+    "tegen %s & %s",  // S_VS_FMT
+    "Te moe",  // S_TOO_TIRED
+    "JIJ",  // S_YOU
+    "Bonus: Elektro, Vechten",  // S_BONUS_SPRINT
+    "Bonus: Vechten, Insect",  // S_BONUS_HURDLES
+    "Bonus: Water, IJs",  // S_BONUS_SWIM
+    "Bonus: Vechten, Vliegen",  // S_BONUS_LONGJUMP
+    "Bonus: Vliegen, Psycho",  // S_BONUS_HIGHJUMP
+    "Jij +%u%%",  // S_BONUS_UP_FMT
+    "Jij -%u%%",  // S_BONUS_DOWN_FMT
+    "In het gras: ",  // S_GRASS_FOUND
+    "Code stappenteller",  // S_ST_PHONE
+    "TILLEN",  // S_EV_LIFT
+    "KLIMMEN",  // S_EV_CLIMB
+    "DUIKEN",  // S_EV_DIVE
+    "SCHAATSEN",  // S_EV_SKATE
+    "FAKKELLOOP",  // S_EV_TORCH
+    "VELDLOOP",  // S_EV_TRAIL
+    "Kracht telt",  // S_HOW_LIFT
+    "Kracht en snelheid",  // S_HOW_CLIMB
+    "Techniek telt",  // S_HOW_DIVE
+    "Snelheid telt",  // S_HOW_SKATE
+    "Conditie telt",  // S_HOW_TORCH
+    "Van alles wat",  // S_HOW_TRAIL
+    "Bonus: Vechten, Staal, Steen",  // S_BONUS_LIFT
+    "Bonus: Steen, Grond, Insect",  // S_BONUS_CLIMB
+    "Bonus: Water, Psycho, Vliegen",  // S_BONUS_DIVE
+    "Bonus: IJs, Fee",  // S_BONUS_SKATE
+    "Bonus: Vuur, Draak",  // S_BONUS_TORCH
+    "Bonus: Duister, Geest, Gif",  // S_BONUS_TRAIL
+    "%u kg",  // S_KG_FMT
+    "%u,%u pt",  // S_PTS_FMT
+    "%u:%02u",  // S_MINSEC_FMT
+    "GYMS",  // S_GYMS
+    "%s GYMS",  // S_GYMS_TITLE_FMT
+    "Badges %u/8",  // S_BADGES_FMT
+    "LEAGUE",  // S_LEAGUE
+    "KAMPIOEN",  // S_CHAMPION
+    "Veeg voor regio's",  // S_GYMS_HINT
+    "Win eerst alle 8 badges",  // S_LEAGUE_LOCKED
+    "Vandaag al geprobeerd",  // S_GYM_TRIED
+    "Win eerst de vorige badge",  // S_GYM_NEED_BADGE
+    "Wei: 2 Pok\202mon nodig",  // S_NEED_FARM2
+    "Elite Four",  // S_ELITE
+    "Kampioen",  // S_CHAMP_ROLE
+    "UITDAGEN",  // S_CHALLENGE
+    "NOG EENS",  // S_REMATCH
+    "KIES 2",  // S_PICK_TWO
+    "VERDER",  // S_NEXT
+    "TEAM",  // S_LINEUP
+    "Tik om te wisselen",  // S_LINEUP_HINT
+    "START",  // S_START
+    "%s  Ronde %u/3",  // S_ROUND_FMT
+    "Je wint!",  // S_ROUND_WON
+    "Verloren",  // S_ROUND_LOST
+    "Tik en ga door",  // S_TAP_NEXT
+    "%s verdiend!",  // S_GOT_BADGE_FMT
+    "Ook: %s",  // S_ALSO_GOT_FMT
+    "Verloren. Morgen weer!",  // S_GYM_LOST
+    "KAMPIOEN!",  // S_LEAGUE_WON
+    "League voorbij. Morgen weer!",  // S_LEAGUE_LOST
+    "Normaal",  // S_TY_NORMAL
+    "Vuur",  // S_TY_FIRE
+    "Water",  // S_TY_WATER
+    "Gras",  // S_TY_GRASS
+    "Elektro",  // S_TY_ELECTRIC
+    "IJs",  // S_TY_ICE
+    "Vechten",  // S_TY_FIGHTING
+    "Gif",  // S_TY_POISON
+    "Grond",  // S_TY_GROUND
+    "Vliegen",  // S_TY_FLYING
+    "Psycho",  // S_TY_PSYCHIC
+    "Insect",  // S_TY_BUG
+    "Steen",  // S_TY_ROCK
+    "Geest",  // S_TY_GHOST
+    "Draak",  // S_TY_DRAGON
+    "Duister",  // S_TY_DARK
+    "Staal",  // S_TY_STEEL
+    "Fee",  // S_TY_FAIRY
+    "%u badges",  // S_BADGES_TOTAL_FMT
+    "SPELEN",  // S_HUB_FUN
+    "Vis, plant, graaf...",  // S_HUB_FUN_HINT
+    "SPELEN  %ld",  // S_FUN_TITLE_FMT
+    "BOOMGAARD",  // S_FUN_GARDEN
+    "VISSEN",  // S_FUN_FISH
+    "MIJN",  // S_FUN_MINE
+    "SCHATZOEKEN",  // S_FUN_QUEST
+    "Gras, Insect, Grond, Gif of Fee",  // S_NEED_GARDEN
+    "Kies Water, IJs of Draak",  // S_NEED_FISH
+    "Kies Steen, Staal, Vechten of Vuur",  // S_NEED_MINE
+    "Norm. Vlieg Elektro Psy Geest Duister",  // S_NEED_QUEST
+    "Keuze uit %u",  // S_FUN_WHO_FMT
+    "%u pt",  // S_PTS_COST_FMT
+    "Winst met schaken: dubbel geluk!",  // S_LUCK_WON
+    "Geschaakt: 1 extra prijs",  // S_LUCK_PLAYED
+    "Schaak voor extra geluk",  // S_LUCK_NONE
+    "WIE GAAT?",  // S_WHO_GOES
+    "Op schattenjacht",  // S_AWAY
+    "Nog %u min",  // S_MIN_LEFT_FMT
+    "Nog %u uur",  // S_HOURS_LEFT_FMT
+    "%u rijp",  // S_RIPE_FMT
+    "Terug! Pak alles",  // S_QUEST_BACK
+    "PLANTEN",  // S_PLANT
+    "GIETEN",  // S_WATER
+    "OOGSTEN",  // S_REAP
+    "Gesproeid",  // S_WATERED
+    "Rijp!",  // S_RIPE
+    "Stel de klok in",  // S_TIME_UNSET
+    "GOOIEN",  // S_CAST
+    "Wacht op een vis...",  // S_WAIT_BITE
+    "Beet! Tik!",  // S_BITE
+    "Goed gevist!",  // S_GREAT_CATCH
+    "Een kleintje maar",  // S_SMALL_CATCH
+    "GRAVEN",  // S_DIG
+    "Tik op de steen!",  // S_TAP_ROCK
+    "OP PAD",  // S_GO_OUT
+    "Over 1 uur terug",  // S_BACK_IN_HOUR
+    "OPHALEN",  // S_CLAIM
+    "Er is al iemand op pad",  // S_QUEST_BUSY
+    "Je krijgt",  // S_LOOT
+    "KRACHTFRUIT",  // S_ITEM_FRUIT_STA
+    "FITFRUIT",  // S_ITEM_FRUIT_RES
+    "TEMPOFRUIT",  // S_ITEM_FRUIT_VIT
+    "GOUDEN FRUIT",  // S_ITEM_FRUIT_GOLD
+    "VIS",  // S_ITEM_FISH
+    "PAREL",  // S_ITEM_PEARL
+    "MEGA-SCHERF",  // S_ITEM_SHARD
+    "WATEREI",  // S_ITEM_EGG_WATER
+    "FOSSIELEI",  // S_ITEM_EGG_FOSSIL
+    "Vandaag vol: alleen een hapje",  // S_FRUIT_FULL
+    "10 scherven = 1 Mega-steen",  // S_SHARD_AUTO
+    "KRA +3",  // S_FRUIT_STA_UP
+    "FIT +3",  // S_FRUIT_RES_UP
+    "SNL +3",  // S_FRUIT_VIT_UP
+    "Alles +3, zo blij!",  // S_FRUIT_GOLD_UP
+    "Dolblij!",  // S_PEARL_HAPPY
+    "Mmm, buikje vol!",  // S_FISH_YUM
+    "WEI",  // S_HUB_FARM
+    "%u Pok\202mon",  // S_FARM_SUB_FMT
+    "HERSTELLEN",  // S_RESTORE
+    "x%u",  // S_OWN_FMT
+    "Goed in: %s, %s",  // S_GOOD_AT_FMT
+    "HP %u  AAN %u  VER %u  SNL %u",  // S_BASE_FMT
+    "KRA %u  FIT %u  SNL %u",  // S_TRAIN_FMT
+    "Kies een ander team",  // S_GYM_TIP1
+    "of train met fruit",  // S_GYM_TIP2
+    "Badges",  // S_ST_BADGES
+    "Leaguetitels",  // S_ST_CHAMP
+    "Vondsten",  // S_ST_FUN
+    "%u u",  // S_HOURS_FMT
+    "%u min",  // S_MINS_FMT
+    "Kopen (%u punten)?",  // S_BUY_FOR_FMT
+    "Voor %u punten?",  // S_SPEND_Q_FMT
+    "PUNTEN  %ld",  // S_BOOK_FMT
+    "Deze week",  // S_THIS_WEEK
+    "Schaken +%u, winst: %u",  // S_BOOK_CHESS_FMT
+    "Stappen +%u  Rest +%u",  // S_BOOK_IN_FMT
+    "Winkel -%u Spelen -%u",  // S_BOOK_OUT_FMT
+    "Vorige week: +%u  -%u",  // S_BOOK_LAST_FMT
+    "Schaken gaf je de meeste punten!",  // S_BOOK_CHESS_TOP
+    "Schaak voor meer punten",  // S_BOOK_MORE_CHESS
+    "VORIGE WEEK",  // S_WEEK_BANNER
+    "Schaken +%u, betaald %u",  // S_WEEK_SUM_FMT
+    "HOCKEY",  // S_HOCKEY_BANNER
+    "Vandaag %u min, +%u pt",  // S_HOCKEY_FMT
+    "Vandaag %u min (maximum bereikt)",  // S_HOCKEY_MAX_FMT
+    "MAATJES",  // S_HUB_LINK
+    "Schermen naast elkaar",  // S_HUB_LINK_HINT
+    "Vrienden zoeken...",  // S_LINK_WAITING
+    "Er is nog niemand",  // S_LINK_NOBODY
+    "Vrienden? Tik hier",  // S_LINK_TAP
+    "Vriend verbonden",  // S_LINK_FRIEND_OK
+    "Vriend",  // S_LINK_FRIEND
+    "Koppelen",  // S_LINK_REPAIR
+    "Te ver weg",  // S_LINK_FAR
+    "Update nodig",  // S_LINK_UPDATE
+    "Trainer van %s",  // S_LINK_ASK_FMT
+    "Vriend worden?",  // S_LINK_ASK2
+    "wil vrienden worden",  // S_LINK_ASKED2
+    "Wachten op JA...",  // S_LINK_WAIT_YES
+    "Zijn de codes gelijk?",  // S_LINK_CODE_HINT
+    "Nu vrienden met %s!",  // S_LINK_DONE_FMT
+    "Mislukt. Probeer het weer",  // S_LINK_FAIL
+    "Antwoord: nee",  // S_LINK_SAID_NO
+    "Koppelen?",  // S_LINK_REPAIR_Q
+    "Vriendenlijst is vol",  // S_LINK_FULL
+    "SPELEN",  // S_FR_PLAY
+    "Samen rondspringen",  // S_FR_PLAY_SUB
+    "CADEAU",  // S_FR_GIFT
+    "Uit je tas",  // S_FR_GIFT_SUB
+    "RACEN",  // S_FR_RACE
+    "Sportwedstrijden",  // S_FR_RACE_SUB
+    "GYM",  // S_FR_GYM
+    "Jij 2 + vriend 1",  // S_FR_GYM_SUB
+    "FOTO'S",  // S_FR_PHOTO
+    "Totaal: %u",  // S_FR_PHOTO_SUB_FMT
+    "Je vriend moet updaten",  // S_FR_OLD
+    "Tik allebei op je Pok\202mon!",  // S_FR_HIFIVE_HINT
+    "High five!",  // S_FR_HIFIVE
+    "Welk cadeau?",  // S_FR_GIFT_PICK
+    "Je tas is leeg",  // S_FR_GIFT_EMPTY
+    "Weggeven?",  // S_FR_GIFT_Q
+    "Wacht op je vriend...",  // S_FR_GIFT_WAIT
+    "%s stuurt je",  // S_FR_GIFT_IN_FMT
+    "%s. Aannemen?",  // S_FR_GIFT_IN2_FMT
+    "Cadeau bezorgd!",  // S_FR_GIFT_SENT
+    "Niet gepakt. Terug in je tas",  // S_FR_GIFT_BACK
+    "%s binnen!",  // S_FR_GIFT_GOT_FMT
+    "%s wil racen",  // S_FR_RACE_IN_FMT
+    "%s wil de Gym in",  // S_FR_GYM_IN_FMT
+    "%s - ga je?",  // S_FR_GO_Q_FMT
+    "Wacht op je vriend...",  // S_FR_WAIT_FRIEND
+    "Je vriend is bezig",  // S_FR_BUSY
+    "Die Pok\202mon kan nu niet mee",  // S_FR_CANT
+    "Je vriend is weg",  // S_FR_GONE
+    "Kies er 1 uit de wei",  // S_PICK_ONE
+    "Samen gewonnen!",  // S_FR_WON
+    "Dit keer verloren",  // S_FR_LOST
+    "Nog geen foto's",  // S_FR_NO_PHOTOS
+    "Ren!",  // S_FR_RUN
+    "Vang!",  // S_FR_CATCH
+    "Dans!",  // S_FR_DANCE
+    "ONTMOET",  // S_LINK_TITLE
+    "Bezoek en post",  // S_HUB_FRIENDS_SUB
+    "Bezoek, kaart, cadeau",  // S_ML_READY
+    "Ontmoet elkaar eerst",  // S_ML_NEED_MEET
+    "Nog geen vrienden",  // S_ML_NO_FRIENDS
+    "BIJWERKEN",  // S_ML_SYNC
+    "Post komt zo",  // S_ML_SYNCING
+    "BEZOEK",  // S_ML_VISIT
+    "Stuur je Pok\202mon",  // S_ML_VISIT_SUB
+    "POSTKAART",  // S_ML_CARD
+    "Met de postbode mee",  // S_ML_CARD_SUB
+    "CADEAU",  // S_ML_GIFT
+    "%u onderweg",  // S_ML_ONWAY_FMT
+    "Kies een postbode",  // S_ML_PICK_MSGR
+    "Wat zeg je?",  // S_ML_PICK_PHRASE
+    "Kies een plaatje",  // S_ML_PICK_STICKER
+    "%s neemt het mee",  // S_ML_CARRIES_FMT
+    "Versturen?",  // S_ML_SEND_Q
+    "%s bezoeken?",  // S_ML_VISIT_Q_FMT
+    "Verstuurd! Komt na het bijwerken aan",  // S_ML_SENT
+    "Te veel post. Wacht even",  // S_ML_FULL
+    "Genoeg bezoek vandaag",  // S_ML_LIMIT
+    "Van %s:",  // S_ML_FROM_CARD_FMT
+    "%s stuurt je:",  // S_ML_FROM_GIFT_FMT
+    "%s stuurt %s op bezoek!",  // S_ML_VISITED_FMT
+    "Een cadeau zit weer in je tas",  // S_ML_BACK
+    "Tik op de post",  // S_ML_TAP
+    "Hallo!",  // S_PH_HELLO
+    "Ik mis je!",  // S_PH_MISS
+    "Kom je spelen?",  // S_PH_PLAY
+    "Tot morgen!",  // S_PH_TOMORROW
+    "Goedemorgen!",  // S_PH_MORNING
+    "Slaap lekker!",  // S_PH_DREAMS
+    "Dank je wel!",  // S_PH_THANKS
+    "Je kunt het!",  // S_PH_CHEER
+    "Gefeliciteerd!",  // S_PH_BIRTHDAY
+    "Wat een fijne dag!",  // S_PH_HAPPY
+    "Ik won met schaken!",  // S_PH_CHESS
+    "Pok\202mon ge\211volueerd!",  // S_PH_EVOLVED
+    "KOPIE",  // S_BACKUP
+    "OPSLAAN",  // S_BK_SAVE
+    "Nieuwe kopie maken?",  // S_BK_SAVE_Q
+    "Kopie gemaakt",  // S_BK_SAVED
+    "Kopie mislukt",  // S_BK_FAIL
+    "BELONING",  // S_REWARD_BANNER
+    "+%u pt (%u vandaag)",  // S_REWARD_FMT
+    "Hockey +%u  Beloning +%u",  // S_BOOK_EXTRA_FMT
+    "Evolueren kan na het slapen",  // S_EVO_ASLEEP
+    "Volgende vorm zit al in de wei",  // S_EVO_FARM
+    "Stad opgeslagen",  // S_PLACE_OK
+    "Stad onbekend",  // S_PLACE_BAD
+    "FITDRANKJE",  // S_ITEM_POTION_END
+    "HARD",  // S_VOL_HIGH
+    "GEWOON",  // S_VOL_MED
+    "ZACHT",  // S_VOL_LOW
+    "%u u %u min tot Lv.%u",  // S_NEXT_LVL_H_FMT
+    "Stel eerst wifi in",  // S_ML_NO_WIFI
+    "Vind 10 Pok\202mon uit",  // S_UNLOCK_EASY_HINT
+    "MUNT",  // S_ITEM_MINT
+    "Al zo eentje in de wei",  // S_FARM_HAS_ONE
+    "RUILEN",  // S_FR_TRADE
+    "Ruil er 1 uit de wei",  // S_FR_TRADE_SUB
+    "%s wil ruilen:",  // S_FR_TRADE_IN_FMT
+    "Ruilen!",  // S_FR_TRADE_GO
+    "Je kreeg %s!",  // S_FR_TRADE_GOT_FMT
+    "Deze keer geen ruil",  // S_FR_TRADE_NO
+    "%s heeft die al",  // S_FR_TRADE_HAS_FMT
+    "Kies een andere",  // S_FR_TRADE_SAME
+    "SHINY-SNOEPJE",  // S_ITEM_SHINY_CANDY
+    "%s is nu Shiny!",  // S_SHINY_NOW_FMT
+    "Geen Shiny-kleuren",  // S_NO_SHINY_ART
+    "Uitnodigen",  // S_G_INVITE
+    "Klaar voor bezoek",  // S_G_READY
+    "%s: voor %u:00",  // S_G_WAIT_FMT
+    "Wacht op %s",  // S_G_LATE_FMT
+    "%s logeert",  // S_G_STAYING_FMT
+    "%s: volgende keer",  // S_G_DECLINED_FMT
+    "Over %u uur weer",  // S_G_AGAIN_FMT
+    "%s is onderweg",  // S_G_TRAVEL_FMT
+    "%s: nog %u uur",  // S_G_AT_FMT
+    "%s is bij %s",  // S_G_AWAY_FMT
+    "Een hele dag",  // S_G_STAY
+    "Een logeerpartij",  // S_G_NIGHT
+    "Een werkdag",  // S_G_WORK
+    "Vandaag %u:00 terug",  // S_G_TODAY_FMT
+    "Morgen %u:00 terug",  // S_G_TOMORROW_FMT
+    "Overmorgen om %u:00 terug",  // S_G_LATER_FMT
+    "Vanaf %u:00",  // S_G_FROM_FMT
+    "%s uitnodigen?",  // S_G_ASK_FMT
+    "%s nodigt je Pok\202mon uit!",  // S_G_INVITED_FMT
+    "Kies er 1",  // S_G_PICK
+    "Andere keer",  // S_G_NEXT_TIME
+    "Mag %s naar %s?",  // S_G_GO_FMT
+    "Kies een nieuw maatje",  // S_G_NEW_COMP
+    "Maatje uit de wei nodig",  // S_G_NEED_COMP
+    "%s laat %s hier logeren!",  // S_GS_WELCOME
+    "Dag!",  // S_GS_BYE
+    "Ik wacht op een speelmaatje",  // S_GS_WAIT
+    "Ik ben terug!",  // S_GS_BACK
+    "We maakten %u goals!",  // S_GS_GOALS
+    "We sliepen in bedjes bij een lamp.",  // S_GS_BEDS
+    "We metselden %u stenen!",  // S_GS_BRICKS
+  },
 };
 
 // Nombres de medalla en sus tres longitudes [idioma][medalla]. nullptr = ingles.
@@ -5148,6 +5735,7 @@ static const char *const MED_NAME[LANG_COUNT][MED_COUNT] = {
   { "Lv.10", "Lv.20", "Lv.30", "7にち", "なかよし", "さいしゅう", "げんき", "なおった", "キラキラ", "でんせつ", "パワー", "スピード", "30にち", "チェスでかち", "チェスきろく" },
   { "Lv.10", "Lv.20", "Lv.30", "연속 7일", "유대", "최고 컨디션", "건강함", "완치", "이로치", "전설", "힘장사", "날쌘돌이", "연속 30일", "체스 승리", "체스 신기록" },
   { "Ур.10", "Ур.20", "Ур.30", "7 ДНЕЙ", "ДРУЖБА", "ФИНАЛ. ФОРМА", "В ФОРМЕ", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛАЧ", "БЫСТРЫЙ", "30 ДНЕЙ", "ШАХ И МАТ", "НОВЫЙ РЕКОРД" },
+  { "Lv.10", "Lv.20", "Lv.30", "7 OP RIJ", "BAND", "TOPVORM", "IN VORM", "WEER BETER", "SHINY", "LEGENDE", "STERK", "SNEL", "30 OP RIJ", "SCHAAKWINST", "SCHAAKRECORD" },
 };
 static const char *const MED_LBL[LANG_COUNT][MED_COUNT] = {
   { "Lv10", "Lv20", "Lv30", "7DAYS", "BOND", "TOP", "FIT",
@@ -5162,6 +5750,7 @@ static const char *const MED_LBL[LANG_COUNT][MED_COUNT] = {
   { "Lv10", "Lv20", "Lv30", "7にち", "なかよし", "しんか", "げんき", "なおった", "キラキラ", "でんせつ", "ちから", "はやさ", "30にち", "かち", "きろく" },
   { "Lv10", "Lv20", "Lv30", "7일", "유대", "최고", "건강", "완치", "이로치", "전설", "힘", "속도", "30일", "승리", "신기록" },
   { "Ур10", "Ур20", "Ур30", "7ДНЕЙ", "ДРУЖБА", "ФИНАЛ", "ФОРМА", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛ", "СКР", "30ДНЕЙ", "МАТ", "РЕКОРД" },
+  { "Lv.10", "Lv.20", "Lv.30", "1 WEEK", "BAND", "TOP", "FIT", "BETER", "SHINY", "LEG.", "STERK", "SNEL", "30 DGN", "WINST", "RECORD" },
 };
 static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 DAY STREAK", "MAX BOND", "FINAL FORM", "IN SHAPE",
@@ -5178,6 +5767,7 @@ static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "レベル 10", "レベル 20", "レベル 30", "7にち れんぞく", "なかよし MAX", "さいしゅうしんか", "げんきいっぱい", "かいふくした", "いろちがい", "でんせつだ！", "ちから 50", "すばやさ 50", "30にち れんぞく", "チェスにかつ", "さいこうきろく" },
   { "레벨 10", "레벨 20", "레벨 30", "연속 7일", "유대감 최대", "최종 진화", "건강함", "약으로 완치", "이로치 포켓몬", "전설 포켓몬", "힘 50", "속도 50", "연속 30일", "체스 승리", "체스 신기록" },
   { "УРОВЕНЬ 10", "УРОВЕНЬ 20", "УРОВЕНЬ 30", "7 ДНЕЙ ПОДРЯД", "ДРУЖБА МАКС", "КОНЕЧНАЯ ФОРМА", "ПОЛОН СИЛ", "ВЫЛЕЧИЛСЯ", "ШАЙНИ-ФОРМА", "ЛЕГЕНДАРНЫЙ", "СИЛА 50", "СКОРОСТЬ 50", "30 ДНЕЙ ПОДРЯД", "ВЫИГРАЛ ПАРТИЮ", "ЛУЧШАЯ ПАРТИЯ" },
+  { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 DAGEN LANG", "BESTE VRIEND", "EINDVORM", "IN VORM", "GENEZEN", "SHINY-VORM", "LEGENDARISCH", "KRACHT 50", "SNELHEID 50", "30 DAGEN", "SCHAAKWINST", "SCHAAKRECORD" },
 };
 
 // nullptr = sin traducir: sale el ingles

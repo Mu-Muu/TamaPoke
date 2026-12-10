@@ -6,10 +6,11 @@
 #include "../pet.h"  // MED_COUNT
 #include <algorithm>
 #include <ctype.h>
+#include <set>
 #include <string.h>
 #include <vector>
 
-static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU" };
+static const char *LANG_NAME[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU", "NL" };
 
 // extrae la firma de los especificadores de printf de una cadena: "%lud" -> "lu"
 static std::vector<std::string> specs(const char *s) {
@@ -168,7 +169,7 @@ static const char *expectedSig(int id) {
 // LANG_NAME con menos entradas que LANG_COUNT deja nulos (ya paso, CHANGELOG)
 TEST(i18n, cada_idioma_tiene_su_nombre_en_los_tests) {
   for (int lang = 0; lang < LANG_COUNT; lang++) CHECK_MSG(LANG_NAME[lang] != NULL, std::to_string(lang));
-  CHECK_EQ((int)LANG_COUNT, 10);
+  CHECK_EQ((int)LANG_COUNT, 11);
 }
 
 // lo guardado en "lang2" (0 ingles, 1 chino) sigue valiendo con los idiomas nuevos
@@ -182,6 +183,8 @@ TEST(i18n, ingles_y_chino_no_cambian_de_numero) {
   // los que habia antes del ruso conservan su numero (la NVS guarda el indice)
   CHECK_EQ((int)LANG_KO, 8);
   CHECK_EQ((int)LANG_RU, 9);
+  CHECK_EQ((int)LANG_NL, 10);
+  CHECK(!LANG_IS_UTF8(LANG_NL));
   CHECK(LANG_IS_CYR(LANG_RU) && !LANG_IS_CJK(LANG_RU) && LANG_IS_UTF8(LANG_RU));
   CHECK(!LANG_IS_UTF8(LANG_EN) && !LANG_IS_UTF8(LANG_DE));
 }
@@ -335,10 +338,10 @@ TEST(i18n, el_idioma_se_guarda_y_se_recupera) {
   gLang = LANG_ZH;
   loadLang();
   CHECK_EQ((int)gLang, (int)LANG_EN);
-  setLang(LANG_RU);  // el ultimo de la tabla
+  setLang(LANG_NL);  // el ultimo de la tabla
   gLang = LANG_EN;
   loadLang();
-  CHECK_EQ((int)gLang, (int)LANG_RU);
+  CHECK_EQ((int)gLang, (int)LANG_NL);
   gLang = LANG_DEFAULT;
 }
 
@@ -433,12 +436,13 @@ TEST(i18n, el_ruso_solo_usa_letras_de_su_fuente) {
 }
 
 // No hay sitio para medir cada caja de la pantalla, pero los seis idiomas latinos
-// ya caben en ellas: el ruso no puede ser mas ancho que el mas ancho de ellos.
-// Latino: bytes x 6 px (CP437, un byte por letra); ruso: letras x 5 px.
+// ya caben en ellas: el ruso y el neerlandes, que llegaron despues, no pueden ser
+// mas anchos que el mas ancho de ellos.
+// Latino y neerlandes: bytes x 6 px (CP437, un byte por letra); ruso: letras x 5 px.
 // Dos excepciones, donde la pantalla mide en vez de suponer:
 //  - S_VIN: statBarX() (screens.ino) mide las etiquetas y aparta la barra.
 //  - S_VOL_*: los tres niveles van en el mismo hueco, el del mas ancho (MEDIUM).
-TEST(i18n, el_ruso_no_es_mas_ancho_que_el_latino_mas_ancho) {
+TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
   const Lang latinos[] = { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT };
   auto latinoMasAncho = [&](int id) {
     size_t t = 0;
@@ -453,13 +457,15 @@ TEST(i18n, el_ruso_no_es_mas_ancho_que_el_latino_mas_ancho) {
     size_t tope = latinoMasAncho(id);
     if (id == S_VOL_HIGH || id == S_VOL_MED || id == S_VOL_LOW)
       tope = std::max({ latinoMasAncho(S_VOL_HIGH), latinoMasAncho(S_VOL_MED), latinoMasAncho(S_VOL_LOW) });
-    gLang = LANG_RU;
-    const char *ru = T((StrId)id);
-    size_t ancho = letrasUtf8(ru) * 5;
-    char msg[400];
-    snprintf(msg, sizeof(msg), "[RU][id %d] \"%s\": %u px, el latino mas ancho %u px", id, ru,
-             (unsigned)ancho, (unsigned)tope);
-    CHECK_MSG(ancho <= tope, msg);
+    for (Lang l : { LANG_RU, LANG_NL }) {
+      gLang = l;
+      const char *t = T((StrId)id);
+      size_t ancho = LANG_IS_CYR(l) ? letrasUtf8(t) * 5 : strlen(t) * 6;
+      char msg[400];
+      snprintf(msg, sizeof(msg), "[%s][id %d] \"%s\": %u px, el latino mas ancho %u px", LANG_NAME[l], id, t,
+               (unsigned)ancho, (unsigned)tope);
+      CHECK_MSG(ancho <= tope, msg);
+    }
   }
   gLang = LANG_DEFAULT;
 }
@@ -486,12 +492,12 @@ TEST(i18n, el_ruso_cabe_en_las_cajas_de_la_ficha) {
   gLang = LANG_DEFAULT;
 }
 
-// Las mismas cajas en los seis idiomas latinos (CP437: 12 px por letra a tamano 2).
+// Las mismas cajas en los idiomas latinos y el neerlandes (CP437: 12 px por letra a tamano 2).
 // La descripcion de medalla ya la vigila las_medallas_estan_en_todos_los_idiomas
 // (12 letras); aqui va el efecto de cada capacidad, que en frances se salia de
 // la pantalla y volvia a entrar por la izquierda.
 TEST(i18n, los_latinos_caben_en_las_cajas_de_la_ficha) {
-  for (Lang lang : { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT }) {
+  for (Lang lang : { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT, LANG_NL }) {
     gLang = lang;
     size_t etiqueta = 0;
     for (StrId id : { S_STAT_ATK, S_STAT_DEF, S_STAT_SPE, S_STAT_WGT, S_VIN })
@@ -505,23 +511,35 @@ TEST(i18n, los_latinos_caben_en_las_cajas_de_la_ficha) {
   gLang = LANG_DEFAULT;
 }
 
-// el ruso esta traducido entero: si un texto coincide con el ingles es que se
-// quedo sin traducir (salvo los que son iguales en todos: numeros, "Lv.", OK...)
-TEST(i18n, el_ruso_no_se_queda_en_ingles) {
-  for (int id = 0; id < STR_COUNT; id++) {
-    gLang = LANG_EN;
-    std::string en = T((StrId)id);
-    gLang = LANG_RU;
-    std::string ru = T((StrId)id);
-    if (ru != en) continue;
-    bool letras = false;  // solo cuenta si el ingles tiene alguna palabra
-    for (char c : en) letras |= (isalpha((unsigned char)c) != 0);
-    // los que el aleman o el espanol tambien dejan igual son siglas o nombres
-    gLang = LANG_DE;
-    bool igualDe = en == T((StrId)id);
-    gLang = LANG_ES;
-    bool igualEs = en == T((StrId)id);
-    CHECK_MSG(!letras || igualDe || igualEs, std::string("[RU][id ") + std::to_string(id) + "] sin traducir: " + en);
+// el ruso y el neerlandes estan traducidos enteros: si un texto coincide con el
+// ingles es que se quedo sin traducir (salvo los que son iguales en todos:
+// numeros, "Lv.", OK...)
+TEST(i18n, ruso_y_neerlandes_no_se_quedan_en_ingles) {
+  // en neerlandes se dicen igual que en ingles (los juegos dicen Gym y Badge),
+  // y los nombres de Pokemon, regiones y Mega siguen en ingles
+  const std::set<std::string> igualNl = {
+    "Water", "GYM", "GYMS", "%s GYMS", "Badges", "Badges %u/8", "%u badges",
+    "LEAGUE", "Elite Four", "START", "High five!", "POKEDEX %u/1025", "UNOVA",
+    "MEGA %s%s",
+  };
+  for (Lang l : { LANG_RU, LANG_NL }) {
+    for (int id = 0; id < STR_COUNT; id++) {
+      gLang = LANG_EN;
+      std::string en = T((StrId)id);
+      gLang = l;
+      std::string tr = T((StrId)id);
+      if (tr != en) continue;
+      if (l == LANG_NL && igualNl.count(en)) continue;
+      bool letras = false;  // solo cuenta si el ingles tiene alguna palabra
+      for (char c : en) letras |= (isalpha((unsigned char)c) != 0);
+      // los que el aleman o el espanol tambien dejan igual son siglas o nombres
+      gLang = LANG_DE;
+      bool igualDe = en == T((StrId)id);
+      gLang = LANG_ES;
+      bool igualEs = en == T((StrId)id);
+      CHECK_MSG(!letras || igualDe || igualEs,
+                std::string("[") + LANG_NAME[l] + "][id " + std::to_string(id) + "] sin traducir: " + en);
+    }
   }
   gLang = LANG_DEFAULT;
 }

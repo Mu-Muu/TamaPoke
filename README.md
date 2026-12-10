@@ -28,7 +28,7 @@ Play chess, earn points, and spend them on candy, eggs and potions for a compani
 A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
 466×466 AMOLED with touch). This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
-into a slower, gentler life sim: all **1025** species, a UI in **ten
+into a slower, gentler life sim: all **1025** species, a UI in **eleven
 languages**, no battles, and a pet that grows up over days.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
@@ -70,7 +70,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | | Upstream v1.18 | This fork |
 |---|---|---|
 | Species | Gen 1 (151) | Gen 1-9 (1025), one Pokédex page per region |
-| Languages | 8 | 10: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each, and Russian (with the English names) |
+| Languages | 8 | 11: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each, plus Russian and Dutch (with the English names) |
 | Growing up | +1 level per hour, evolution by level, battle stats, ball minigame | evolution by age with levels that match it, a day of Mega Evolution, natures, sickness, abilities, no battles |
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
 | Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |

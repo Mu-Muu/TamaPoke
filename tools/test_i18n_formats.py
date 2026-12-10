@@ -44,7 +44,7 @@ import sys
 HERE = os.path.dirname(__file__)
 I18N_CPP = os.path.join(HERE, '..', 'i18n.cpp')
 
-LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO', 'RU']
+LANGS = ['EN', 'ZH', 'ES', 'FR', 'DE', 'IT', 'PT', 'JA', 'KO', 'RU', 'NL']
 CJK = {'ZH', 'JA', 'KO'}
 # UTF-8 with a U8g2 font: CJK plus Russian (Cyrillic 5x8, see i18n.h)
 UTF8 = CJK | {'RU'}

@@ -9,10 +9,11 @@
 // Chino, japones y coreano van en UTF-8 con una fuente U8g2 (zhfont.h).
 // El ruso va en UTF-8 con la 5x8 cirilica de U8g2 (cyrfont.h, tools/make_cyr_font.py):
 // mismo estilo que la 5x7 latina pero 5 px por letra, y solo trae ASCII y cirilico.
+// El neerlandes (NL) es latino: CP437 como el aleman.
 // EN = 0 y ZH = 1 no se mueven: es lo que ya hay guardado en la NVS ("lang2").
 // Los nuevos van al final por lo mismo.
 enum Lang : uint8_t { LANG_EN = 0, LANG_ZH = 1, LANG_ES, LANG_FR, LANG_DE, LANG_IT,
-                      LANG_PT, LANG_JA, LANG_KO, LANG_RU, LANG_COUNT };
+                      LANG_PT, LANG_JA, LANG_KO, LANG_RU, LANG_NL, LANG_COUNT };
 // idiomas que necesitan una fuente china U8g2 y texto UTF-8 en vez de la tabla CP437
 #define LANG_IS_CJK(l) ((l) == LANG_ZH || (l) == LANG_JA || (l) == LANG_KO)
 // el ruso: UTF-8 con la fuente cirilica (text.ino)
@@ -25,7 +26,7 @@ enum Lang : uint8_t { LANG_EN = 0, LANG_ZH = 1, LANG_ES, LANG_FR, LANG_DE, LANG_
 
 extern Lang gLang;  // idioma activo (definido en i18n.cpp)
 // fechas cortas: los europeos ponen el dia delante (3/12 = 3 de diciembre); EN, ZH, JA y KO el mes
-static inline bool langDayFirst() { return (gLang >= LANG_ES && gLang <= LANG_PT) || gLang == LANG_RU; }
+static inline bool langDayFirst() { return (gLang >= LANG_ES && gLang <= LANG_PT) || gLang == LANG_RU || gLang == LANG_NL; }
 
 // IDs de cadena. El orden debe coincidir con la tabla STRINGS de i18n.cpp.
 enum StrId : uint16_t {  // mas de 256 textos
