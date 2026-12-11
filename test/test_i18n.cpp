@@ -515,12 +515,13 @@ TEST(i18n, los_latinos_caben_en_las_cajas_de_la_ficha) {
 // ingles es que se quedo sin traducir (salvo los que son iguales en todos:
 // numeros, "Lv.", OK...)
 TEST(i18n, ruso_y_neerlandes_no_se_quedan_en_ingles) {
-  // en neerlandes se dicen igual que en ingles (los juegos dicen Gym y Badge),
+  // en neerlandes se dicen igual que en ingles (los juegos dicen Gym y Badge;
+  // ENE abrevia Energie, que se entiende en Flandes y en Holanda),
   // y los nombres de Pokemon, regiones y Mega siguen en ingles
   const std::set<std::string> igualNl = {
     "Water", "GYM", "GYMS", "%s GYMS", "Badges", "Badges %u/8", "%u badges",
     "LEAGUE", "Elite Four", "START", "High five!", "POKEDEX %u/1025", "UNOVA",
-    "MEGA %s%s",
+    "MEGA %s%s", "ENE",
   };
   for (Lang l : { LANG_RU, LANG_NL }) {
     for (int id = 0; id < STR_COUNT; id++) {

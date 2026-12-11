@@ -5181,7 +5181,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Tik: terug",  // S_DETAIL_BACK
     "ETEN",  // S_BAR_FOOD
     "BLIJ",  // S_BAR_JOY
-    "PUF",  // S_BAR_ENE
+    "ENE",  // S_BAR_ENE
     "BAD",  // S_BAR_HYG
     "VOORTGANG",  // S_PROGRESS
     "Lv.%u",  // S_LVL_FMT
