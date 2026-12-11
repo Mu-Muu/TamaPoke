@@ -208,6 +208,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "We scored %u goals!",  // S_GS_GOALS
     "We slept in little beds by a lamp.",  // S_GS_BEDS
     "We laid %u bricks!",  // S_GS_BRICKS
+    "Team gift: %s",  // S_COOP_GIFT_FMT
+    "No more team gifts today",  // S_COOP_GIFT_DONE
+    "You've won here before",  // S_COOP_HAD
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -452,6 +455,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "我们进了%u个球！",  // S_GS_GOALS
     "我们睡小床，床边亮着灯。",  // S_GS_BEDS
     "我们砌了%u块砖！",  // S_GS_BRICKS
+    "合作礼物：%s",  // S_COOP_GIFT_FMT
+    "今天的合作礼物领完了",  // S_COOP_GIFT_DONE
+    "这里你以前赢过了",  // S_COOP_HAD
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1039,6 +1045,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "\255Marcamos %u goles!",  // S_GS_GOALS
     "Dormimos en camitas con luz.",  // S_GS_BEDS
     "\255Pusimos %u ladrillos!",  // S_GS_BRICKS
+    "Regalo de equipo: %s",  // S_COOP_GIFT_FMT
+    "Hoy no hay m\240s regalos",  // S_COOP_GIFT_DONE
+    "Aqu\241 ya ganaste antes",  // S_COOP_HAD
   },
   // ---------------- FR ----------------
   {
@@ -1623,6 +1632,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "On a marqu\202 %u buts !",  // S_GS_GOALS
     "Petits lits et veilleuse !",  // S_GS_BEDS
     "On a pos\202 %u briques !",  // S_GS_BRICKS
+    "Cadeau d'\202quipe: %s",  // S_COOP_GIFT_FMT
+    "Plus de cadeau aujourd'hui",  // S_COOP_GIFT_DONE
+    "Tu as d\202j\205 gagn\202 ici",  // S_COOP_HAD
   },
   // ---------------- DE ----------------
   {
@@ -2207,6 +2219,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Wir haben %u Tore erzielt!",  // S_GS_GOALS
     "Kleine Betten mit Nachtlicht!",  // S_GS_BEDS
     "Wir haben %u Steine gelegt!",  // S_GS_BRICKS
+    "Teamgeschenk: %s",  // S_COOP_GIFT_FMT
+    "Heute keine Geschenke mehr",  // S_COOP_GIFT_DONE
+    "Hier hast du schon gewonnen",  // S_COOP_HAD
   },
   // ---------------- IT ----------------
   {
@@ -2791,6 +2806,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Abbiamo fatto %u gol!",  // S_GS_GOALS
     "Lettini e una lucina accesa!",  // S_GS_BEDS
     "Abbiamo posato %u mattoni!",  // S_GS_BRICKS
+    "Regalo di squadra: %s",  // S_COOP_GIFT_FMT
+    "Niente pi\227 regali oggi",  // S_COOP_GIFT_DONE
+    "Qui hai gi\205 vinto",  // S_COOP_HAD
   },
   // ---------------- PT ----------------
   {
@@ -3375,6 +3393,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Fizemos %u gols!",  // S_GS_GOALS
     "Dormimos em caminhas com luz.",  // S_GS_BEDS
     "Colocamos %u tijolos!",  // S_GS_BRICKS
+    "Presente da equipe: %s",  // S_COOP_GIFT_FMT
+    "Sem mais presentes hoje",  // S_COOP_GIFT_DONE
+    "Voc\210 j\240 venceu aqui",  // S_COOP_HAD
   },
   // ---------------- JA ----------------
   {
@@ -3959,6 +3980,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%uかい ゴールしたよ！",  // S_GS_GOALS
     "あかりのそばで ねたよ",  // S_GS_BEDS
     "れんがを %uこ つんだよ！",  // S_GS_BRICKS
+    "チームの おくりもの: %s",  // S_COOP_GIFT_FMT
+    "きょうの おくりものは おしまい",  // S_COOP_GIFT_DONE
+    "ここは もう かってるよ",  // S_COOP_HAD
   },
   // ---------------- KO ----------------
   {
@@ -4543,6 +4567,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u골 넣었어!",  // S_GS_GOALS
     "작은 침대 옆에 등이 켜졌어",  // S_GS_BEDS
     "벽돌 %u개 쌓았어!",  // S_GS_BRICKS
+    "팀 선물: %s",  // S_COOP_GIFT_FMT
+    "오늘 팀 선물은 끝났어요",  // S_COOP_GIFT_DONE
+    "여기는 이미 이겼어요",  // S_COOP_HAD
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5130,6 +5157,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Мы забили голов: %u!",  // S_GS_GOALS
     "Спали в кроватках у лампы.",  // S_GS_BEDS
     "Уложили кирпичей: %u!",  // S_GS_BRICKS
+    "Подарок команде: %s",  // S_COOP_GIFT_FMT
+    "Сегодня подарков больше нет",  // S_COOP_GIFT_DONE
+    "Здесь ты уже побеждал",  // S_COOP_HAD
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -5717,6 +5747,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "We maakten %u goals!",  // S_GS_GOALS
     "We sliepen in bedjes bij een lamp.",  // S_GS_BEDS
     "We metselden %u stenen!",  // S_GS_BRICKS
+    "Teamcadeau: %s",  // S_COOP_GIFT_FMT
+    "Vandaag geen cadeaus meer",  // S_COOP_GIFT_DONE
+    "Hier won je al eerder",  // S_COOP_HAD
   },
 };
 

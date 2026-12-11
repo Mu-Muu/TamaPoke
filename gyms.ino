@@ -19,13 +19,15 @@ static uint8_t gyEv[3], gyPerm[3], foePerm[3];  // pruebas; quien de cada equipo
 static uint8_t gyRound = 0, gyWins = 0, gyLost = 0;
 static bool gyWon = false;
 static uint8_t gyItem = 0xFF;            // regalo con la medalla
-static bool gyNewBadge = false;
+static uint8_t gyBadgeState = COOP_NOT_YET;
+static CoopPrize gyPrize;
 static uint32_t gyEndAt = 0;
 static bool gyPractice = false;         // consola GYM: sin gastar el intento ni ganar nada
 // con un amigo (friend_play.ino): yo pongo el compañero y uno de la granja, el su compañero (el 3o
-// del equipo). El intento y la medalla son mios; yo calculo cada prueba y se la mando (FM_ROUND)
+// del equipo). Yo gasto el intento y mando las pruebas; cada placa decide sus premios.
 static int8_t gyFriend = -1;
 static FAthlete gyFriendAth;
+static uint8_t gyFriendIsNew = 0xFF;
 static bool gyHelper = false;           // soy el amigo: solo se ve lo que manda el
 static uint32_t gyWaitAt = 0;
 
@@ -512,6 +514,22 @@ void gymScoreLine(int y, bool won) {
   printT(t);
 }
 
+static void gymRewards(bool won, bool practice, bool together, bool bothNew) {
+  gyItem = 0xFF;
+  gyPrize = CoopPrize();
+  gyBadgeState = COOP_NOT_YET;
+  if (!won) return;
+  gyBadgeState = pet.coopBadgeState(gyRegion, gySel);
+  if (gyBadgeState == COOP_NEW) {
+    if (practice) {
+      if (!gyLeague) gyItem = pet.nextBadgeGift(gyRegion);
+    } else if (gyLeague) pet.winLeague(gyRegion);
+    else pet.winGym(gyRegion, gySel, gyItem);
+  }
+  if (together)
+    gyPrize = practice ? pet.coopPrize(gyLeague, bothNew) : pet.takeCoopPrize(gyLeague, bothNew);
+}
+
 void gymRoundDone(bool won) {
   if (won) gyWins++;
   else gyLost++;
@@ -521,38 +539,91 @@ void gymRoundDone(bool won) {
     return;
   }
   gyWon = gyWins >= 2;
-  gyItem = 0xFF;
-  gyNewBadge = false;
-  if (gyPractice) {
-    if (gyLeague && gyWon && lgMember < LEAGUE_SIZE - 1) {
-      lgMember++;
-      toOrder();
-      return;
-    }
-  } else if (gyLeague) {
-    if (gyWon && lgMember < LEAGUE_SIZE - 1) {  // siguiente del alto mando (o el campeon)
-      lgMember++;
-      toOrder();
-      return;
-    }
-    if (gyWon) gyNewBadge = pet.winLeague(gyRegion);
-  } else if (gyWon) {
-    gyNewBadge = pet.winGym(gyRegion, gySel, gyItem);
+  if (gyLeague && gyWon && lgMember < LEAGUE_SIZE - 1) {
+    lgMember++;
+    toOrder();
+    return;
   }
+  bool bothNew = gyWon && gyFriend >= 0 && gyFriendIsNew == 1 && pet.coopNew(gyRegion, gySel);
+  gymRewards(gyWon, gyPractice, gyFriend >= 0, bothNew);
   if (!gyPractice) pet.sportsDone(gyWon);
   sfxPlay(gyWon ? SFX_MEDAL : SFX_TAP);
   gyEndAt = millis();
   gyStage = GY_END;
-  if (gyFriend >= 0) {  // el amigo: como acabo (el no se lleva medalla; su compañero se alegra)
+  if (gyFriend >= 0) {
     FGymEnd e;
     e.won = gyWon;
     e.region = gyRegion;
     e.gym = gyLeague ? 8 : gySel;
     e.member = lgMember;
+    e.bothNew = bothNew;
     friendSendGymEnd(gyFriend, e);
   }
-  Serial.printf("gimnasio r=%u g=%u liga=%d %s medalla=%d regalo=%d\n", gyRegion, gySel, gyLeague, gyWon ? "gana" : "pierde",
-                gyNewBadge, gyItem);
+  Serial.printf("gimnasio r=%u g=%u liga=%d %s medalla=%d regalo=%d coop=%d,%d tope=%d prueba=%d\n",
+                gyRegion, gySel, gyLeague, gyWon ? "gana" : "pierde", gyBadgeState == COOP_NEW, gyItem,
+                gyPrize.item[0], gyPrize.item[1], gyPrize.capped, gyPractice);
+}
+
+// lo ancho que es el circulo en una linea de texto de 16 px que empieza en y
+static int gymLineWidth(int y) {
+  int dy = max(abs(y - CY), abs(y + 16 - CY));
+  return dy >= 231 ? 0 : 2 * (int)sqrtf(231 * 231 - dy * dy) - 8;
+}
+
+static void gymResultLine(const char *t, int y, int size, uint16_t color) {
+  int w = min(gymLineWidth(y), 380);  // y no mas de 380 aunque el circulo deje: pegado al borde se lee mal
+  while (size > 1 && textW(t, size) > w) size--;
+  label(t, y, size, color);
+}
+
+// la victoria, igual en la pantalla del que invito y en la del amigo que ayudo (helper): la medalla
+// si es nueva para esa placa (o por que no), sus regalos y el regalo de equipo
+static void drawGymWin(bool helper) {
+  char t[96], rows[4][96];
+  uint16_t cols[4];
+  int nr = 0;
+  if (gyBadgeState == COOP_NOT_YET || (helper && gyBadgeState == COOP_HAD)) {
+    const char *title = helper || gyFriend >= 0 ? T(S_FR_WON) : gyLeague ? T(S_LEAGUE) : gymBadgeName(gyRegion, gySel);
+    gymResultLine(title, 168, 3, UI_INK);
+    StrId why = gyBadgeState == COOP_HAD ? S_COOP_HAD : gyLeague ? S_LEAGUE_LOCKED : S_GYM_NEED_BADGE;
+    gymResultLine(T(why), 214, 2, UI_HINT);
+  } else {
+    drawBadge(CX, 150, 40, gyLeague ? TY_DRAGON : GYMS[gyRegion][gySel].leader.type, true);
+    if (gyLeague) {
+      gymResultLine(T(S_LEAGUE_WON), 220, 3, 0xBC23);  // oro oscuro: se lee sobre el fondo claro
+    } else {
+      snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
+      gymResultLine(t, 220, gyBadgeState == COOP_NEW ? 3 : 2, UI_INK);
+    }
+    if (gyBadgeState == COOP_NEW) {  // los regalos de la medalla (2, 4, 6 y 8) o de la liga
+      int n = gyLeague ? 2 : gyItem != 0xFF;
+      for (int i = 0; i < n; i++) {
+        uint8_t it = gyLeague ? (i ? ITEM_SHINY_CHARM : ITEM_EGG_LEGEND) : gyItem;
+        snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[it]));
+        memcpy(rows[nr], t, sizeof(t));
+        cols[nr++] = UI_BAR_OK;
+      }
+    }
+  }
+  if (gyPrize.capped) {
+    snprintf(rows[nr], sizeof(rows[nr]), "%s", T(S_COOP_GIFT_DONE));
+    cols[nr++] = UI_HINT;
+  } else if (gyPrize.n) {
+    char items[80];
+    snprintf(items, sizeof(items), "%s", T(ITEM_NAME[gyPrize.item[0]]));
+    if (gyPrize.n == 2) snprintf(items + strlen(items), sizeof(items) - strlen(items), " + %s", T(ITEM_NAME[gyPrize.item[1]]));
+    snprintf(t, sizeof(t), T(S_COOP_GIFT_FMT), items);
+    if (textW(t, 2) > 380) {  // no cabe en una: "regalo de equipo:" y debajo lo que es
+      snprintf(t, sizeof(t), T(S_COOP_GIFT_FMT), "");
+      memcpy(rows[nr], t, sizeof(t));
+      cols[nr++] = UI_BAR_OK;
+      memcpy(t, items, sizeof(items));
+    }
+    memcpy(rows[nr], t, sizeof(t));
+    cols[nr++] = UI_BAR_OK;
+  }
+  int step = nr > 3 ? 26 : 28, y = nr > 3 ? 262 : 270;
+  for (int i = 0; i < nr; i++, y += step) gymResultLine(rows[i], y, 2, cols[i]);
 }
 
 static void renderGymEnd() {
@@ -574,38 +645,7 @@ static void renderGymEnd() {
     printT(T(S_GYM_TIP1));
     setCur(centerX(T(S_GYM_TIP2), 2), 286);
     printT(T(S_GYM_TIP2));
-  } else if (gyLeague) {
-    drawBadge(CX, 150, 40, TY_DRAGON, true);
-    gfx->setTextColor(0xBC23);  // oro oscuro: se lee sobre el fondo claro
-    setSize(3);
-    setCur(centerX(T(S_LEAGUE_WON), 3), 220);
-    printT(T(S_LEAGUE_WON));
-    if (gyNewBadge) {  // primera vez: huevo legendario y amuleto iris
-      gfx->setTextColor(UI_BAR_OK);
-      setSize(2);
-      for (int k = 0; k < 2; k++) {
-        snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[k ? ITEM_SHINY_CHARM : ITEM_EGG_LEGEND]));
-        setCur(centerX(t, 2), 270 + k * 28);
-        printT(t);
-      }
-    }
-  } else {
-    const GymInfo &g = GYMS[gyRegion][gySel];
-    drawBadge(CX, 150, 40, g.leader.type, true);
-    snprintf(t, sizeof(t), T(S_GOT_BADGE_FMT), gymBadgeName(gyRegion, gySel));
-    gfx->setTextColor(UI_INK);
-    int ts = gyNewBadge && textW(t, 3) <= 380 ? 3 : 2;
-    setSize(ts);
-    setCur(centerX(t, ts), 220);
-    printT(t);
-    if (gyItem != 0xFF) {
-      snprintf(t, sizeof(t), T(S_ALSO_GOT_FMT), T(ITEM_NAME[gyItem]));
-      gfx->setTextColor(UI_BAR_OK);
-      setSize(2);
-      setCur(centerX(t, 2), 270);
-      printT(t);
-    }
-  }
+  } else drawGymWin(false);
   gfx->setTextColor(UI_HINT);
   setSize(2);
   setCur(centerX(T(S_TAP_NEXT), 2), 372);
@@ -696,6 +736,7 @@ bool gymsWithFriendNow() { return (gymsOpen && gyFriend >= 0) || gyHelper; }
 void gymsWithFriend(uint8_t fi) {
   openGyms();
   gyFriend = fi;
+  gyFriendIsNew = 0xFF;
   gyPractice = friendTestMode();  // consola FRIENDTEST: sin gastar el intento ni ganar nada
 }
 
@@ -709,6 +750,7 @@ void gymsFriendAnswer(uint8_t fi, const FInviteAns &a) {
     return;
   }
   gyFriendAth = a.ath;
+  gyFriendIsNew = a.isNew;
   openTeam();
 }
 
@@ -757,3 +799,20 @@ void gymsHelperRound(const FRound &r) {
 }
 
 void gymsHelperEnd() { gyHelper = false; }
+
+void gymsHelperWin(const FGymEnd &e, bool practice) {
+  gyRegion = e.region;
+  gySel = e.gym;
+  gyLeague = gySel == 8;
+  gymRewards(true, practice, true, e.bothNew == 1);
+  Serial.printf("amigo: gimnasio ganado medalla=%d (estado %u) regalo=%d coop=%d,%d tope=%d prueba=%d\n",
+                gyBadgeState == COOP_NEW, gyBadgeState, gyItem, gyPrize.item[0], gyPrize.item[1], gyPrize.capped, practice);
+}
+
+// el amigo que ayudo: la misma pantalla de victoria, encima de "见面" (friend_play.ino)
+void drawGymHelperWin() {
+  gfx->fillScreen(RGB565_BLACK);
+  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  drawGymWin(true);
+  gymResultLine(T(S_TAP_NEXT), 372, 2, UI_HINT);
+}

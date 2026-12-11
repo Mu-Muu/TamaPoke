@@ -157,6 +157,7 @@ static const ExpectedFmt EXPECTED[] = {
   { S_GS_WELCOME,      "%s,%s" },
   { S_GS_GOALS,        "%u" },
   { S_GS_BRICKS,       "%u" },
+  { S_COOP_GIFT_FMT,   "%s" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

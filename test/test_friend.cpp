@@ -26,10 +26,17 @@ TEST(friend, los_mensajes_caben_y_van_y_vuelven) {
 
   FInviteAns ans;
   ans.kind = FK_RACE; ans.answer = FW_OK; ans.ath = a;
-  CHECK_EQ(fPutInviteAns(b, ans), (size_t)F_INVITE_ANS_LEN);
+  CHECK_EQ(fPutInviteAns(b, ans), (size_t)F_INVITE_ANS_COOP_LEN);
   FInviteAns ans2;
-  CHECK(fGetInviteAns(b, F_INVITE_ANS_LEN, ans2));
-  CHECK(ans2.kind == FK_RACE && ans2.answer == FW_OK && ans2.ath.dex == 1025);
+  CHECK(fGetInviteAns(b, F_INVITE_ANS_COOP_LEN, ans2));
+  CHECK(ans2.kind == FK_RACE && ans2.answer == FW_OK && ans2.ath.dex == 1025 && ans2.isNew == 0xFF);
+  ans.kind = FK_GYM; ans.isNew = 1;
+  CHECK_EQ(fPutInviteAns(b, ans), (size_t)13);
+  CHECK(fGetInviteAns(b, 13, ans2));
+  CHECK(ans2.kind == FK_GYM && ans2.ath.shiny == 1 && ans2.isNew == 1);
+  CHECK(fGetInviteAns(b, 12, ans2));  // respuesta antigua
+  CHECK(ans2.kind == FK_GYM && ans2.answer == FW_OK && ans2.ath.dex == 1025 && ans2.isNew == 0xFF);
+  CHECK(!fGetInviteAns(b, 11, ans2));
 }
 
 TEST(friend, la_carrera_llega_igual) {
@@ -64,10 +71,13 @@ TEST(friend, la_prueba_del_gimnasio_llega_igual) {
   CHECK(s.marks[0] == 612.5f && s.marks[1] == 600.25f);
   CHECK(!fGetRound(b, F_ROUND_LEN - 1, s));
   FGymEnd e, f;
-  e.won = 1; e.region = 2; e.gym = 7; e.member = 0;
-  CHECK_EQ(fPutGymEnd(b, e), (size_t)F_GYM_END_LEN);
-  CHECK(fGetGymEnd(b, F_GYM_END_LEN, f));
-  CHECK(f.won == 1 && f.region == 2 && f.gym == 7);
+  e.won = 1; e.region = 2; e.gym = 8; e.member = 4; e.bothNew = 1;
+  CHECK_EQ(fPutGymEnd(b, e), (size_t)5);
+  CHECK(fGetGymEnd(b, 5, f));
+  CHECK(f.won == 1 && f.region == 2 && f.gym == 8 && f.member == 4 && f.bothNew == 1);
+  CHECK(fGetGymEnd(b, 4, f));  // final antiguo
+  CHECK(f.won == 1 && f.region == 2 && f.gym == 8 && f.member == 4 && f.bothNew == 0);
+  CHECK(!fGetGymEnd(b, 3, f));
 }
 
 TEST(friend, chocar_los_cinco_a_la_vez) {

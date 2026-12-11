@@ -48,13 +48,15 @@ size_t fPutInviteAns(uint8_t *b, const FInviteAns &v) {
   b[0] = v.kind;
   b[1] = v.answer;
   fPutAth(b + 2, v.ath);
-  return F_INVITE_ANS_LEN;
+  b[F_INVITE_ANS_LEN] = v.isNew;
+  return F_INVITE_ANS_COOP_LEN;
 }
 
 bool fGetInviteAns(const uint8_t *b, size_t n, FInviteAns &v) {
   if (n < F_INVITE_ANS_LEN) return false;
   v.kind = b[0];
   v.answer = b[1];
+  v.isNew = n >= F_INVITE_ANS_COOP_LEN ? b[F_INVITE_ANS_LEN] : 0xFF;
   return fGetAth(b + 2, n - 2, v.ath);
 }
 
@@ -106,12 +108,14 @@ bool fGetRound(const uint8_t *b, size_t n, FRound &r) {
 
 size_t fPutGymEnd(uint8_t *b, const FGymEnd &e) {
   b[0] = e.won; b[1] = e.region; b[2] = e.gym; b[3] = e.member;
-  return F_GYM_END_LEN;
+  b[F_GYM_END_LEN] = e.bothNew;
+  return F_GYM_END_COOP_LEN;
 }
 
 bool fGetGymEnd(const uint8_t *b, size_t n, FGymEnd &e) {
   if (n < F_GYM_END_LEN) return false;
   e.won = b[0]; e.region = b[1]; e.gym = b[2]; e.member = b[3];
+  e.bothNew = n >= F_GYM_END_COOP_LEN ? b[F_GYM_END_LEN] : 0;
   return true;
 }
 

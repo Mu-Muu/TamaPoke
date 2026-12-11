@@ -533,7 +533,7 @@ With a friend nearby:
 - **Play**: the two Pokémon run, catch and dance together; when both kids tap their own Pokémon at once, they high-five.
 - **Gift**: pick something from the bag; it only goes if the friend accepts, otherwise it comes back.
 - **Trade**: each kid picks one Pokémon from their farm, both see the pair, and once both say yes they swap. Only farm Pokémon (never the companion), two different species, and never a species the other board already has: on its farm, as its companion, in its egg or away on a stay (it says "<friend> has that one"). Pokémon out on a treasure hunt are greyed out. A lost message or a friend walking away never loses a Pokémon: at worst both keep a copy.
-- **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third. Tied results share a place on the podium, so both boards show the same order.
+- **Race and gyms together**: a tournament race with a third random rival; at a gym the one who invites brings two and the friend's companion is the third. Win together and both boards get a team gift (an egg, up to 3 a day; when neither had won there before, a rare egg, or a legendary one at the league, plus a golden fruit), and each board also takes the badge if that gym is open on it. Tied results share a place on the podium, so both boards show the same order.
 - **Photo**: one per friend per day, the first time you meet, kept on the SD card and shown on the friend page. The Pokédex also marks species a friend has raised (they don't count as raised by you).
 
 **Mail (when apart)**: after meeting once, both boards know each other's mailbox. In the **FRIENDS** list a

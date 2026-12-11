@@ -21,8 +21,9 @@ static uint32_t fpInTx = 0, fpInUntil = 0;
 static FInvite fpInInv;
 static int8_t fpWaitHost = -1;          // dije que si a su carrera o gimnasio: espero lo que mande
 static uint32_t fpWaitUntil = 0;
-static const char *fpMsg = nullptr;     // aviso en un panel (como acabo el gimnasio al que ayude)
+static bool fpGymWon = false;           // tarjeta de victoria o aviso de derrota
 static uint32_t fpMsgUntil = 0;
+static uint32_t fpMsgAt = 0;            // desde cuando se ve (tapado por la ultima prueba no cuenta)
 static bool fpDexSent[LINK_FRIENDS];
 static bool fpBoxSent[LINK_FRIENDS];   // ya le dije mi buzon (correo de lejos) en esta sesion
 static bool fpWasActive = false;
@@ -110,7 +111,7 @@ void friendSendRound(uint8_t fi, const FRound &r) {
 }
 
 void friendSendGymEnd(uint8_t fi, const FGymEnd &e) {
-  uint8_t b[F_GYM_END_LEN];
+  uint8_t b[F_GYM_END_COOP_LEN];
   fPutGymEnd(b, e);
   linkSendGame(fi, FM_GYM_END, b, sizeof(b), true);
 }
@@ -127,8 +128,11 @@ static void fpAnswerInvite(uint8_t fi, uint8_t kind, uint8_t answer) {
   FInviteAns a;
   a.kind = kind;
   a.answer = answer;
-  if (answer == FW_OK) a.ath = myFAthlete();
-  uint8_t b[F_INVITE_ANS_LEN];
+  if (answer == FW_OK) {
+    a.ath = myFAthlete();
+    if (kind == FK_GYM) a.isNew = pet.coopNew(fpInInv.a, fpInInv.b);
+  }
+  uint8_t b[F_INVITE_ANS_COOP_LEN];
   fPutInviteAns(b, a);
   linkSendGame(fi, FM_INVITE_ANS, b, sizeof(b), true);
 }
@@ -166,7 +170,7 @@ void friendLinkClosed() {
 // "一起比赛" y uno elegia la prueba
 static bool fpFree(uint8_t fi) {
   if (!linkOpen || fpIn != FPI_NONE || fpWaitHost >= 0 || fpGift.on || fpGiftAsk >= 0 || fpTr.active() ||
-      linkPairing().busy())
+      linkPairing().busy() || (fpGymWon && timeLeft(fpMsgUntil)))
     return false;
   // lo que se deja se va bajo el dedo: el toque siguiente caia en lo de debajo
   if (chOpen) {
@@ -443,6 +447,7 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     case FM_INVITE: {
       FInvite v;
       if (!fGetInvite(b, n, v)) break;
+      if (v.kind == FK_GYM && (v.a >= REGION_COUNT || v.b > 8)) break;
       // antes lo de "no puede": si no, fpFree cerraba la pantalla para nada
       if (fpSportsBlocked()) { fpAnswerInvite(fi, v.kind, FW_CANT); break; }  // dormido, cansado...
       if (!fpFree(fi)) { fpAnswerInvite(fi, v.kind, FW_BUSY); break; }
@@ -458,7 +463,7 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
       FInviteAns a;
       if (!fGetInviteAns(b, n, a)) break;
       if (a.kind == FK_RACE) sportsFriendAnswer(fi, a);
-      else gymsFriendAnswer(fi, a);
+      else if (a.kind == FK_GYM) gymsFriendAnswer(fi, a);
       break;
     }
     case FM_RACE: {
@@ -477,13 +482,18 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     }
     case FM_GYM_END: {
       FGymEnd e;
-      if (fpWaitHost != fi || !fGetGymEnd(b, n, e)) break;
+      if (fpWaitHost != fi || fpInInv.kind != FK_GYM || !fGetGymEnd(b, n, e) ||
+          e.region != fpInInv.a || e.gym != fpInInv.b) break;
       fpWaitHost = -1;
-      gymsHelperEnd();
       if (!fpTest) pet.sportsDone(e.won);  // su compañero tambien compitio: cansa un poco y alegra
-      Serial.printf("amigo: gimnasio %s\n", e.won ? "ganado" : "perdido");
-      fpMsg = T(e.won ? S_FR_WON : S_FR_LOST);
-      fpMsgUntil = now + 4000;
+      fpGymWon = e.won;
+      if (fpGymWon) {
+        gymsHelperWin(e, fpTest);
+        tapGuard(600);
+      } else Serial.println("amigo: gimnasio perdido");
+      gymsHelperEnd();
+      fpMsgUntil = now + (fpGymWon ? 20000 : 4000);
+      fpMsgAt = now;
       sfxPlay(e.won ? SFX_MEDAL : SFX_TAP);
       break;
     }
@@ -577,7 +587,11 @@ void friendLoop(uint32_t now) {
     tapGuard(600);  // se jugaba tocando sin parar: el toque siguiente abria una fila del menu
   }
   if (fpFi >= 0 && fpFi >= (int8_t)linkFriendCount()) closeFriendMenu();  // lo olvidaron (consola)
-  if (fpMsg && timeLeft(fpMsgUntil) && chOpen) fpMsgUntil = now + 4000;  // el aviso, cuando se cierre la prueba
+  // el aviso o la tarjeta, cuando se cierre la ultima prueba (aun se ve su resultado)
+  if (timeLeft(fpMsgUntil) && chOpen) {
+    fpMsgUntil = now + (fpGymWon ? 20000 : 4000);
+    fpMsgAt = now;
+  }
   // "见面" sigue abierta mientras se toca cualquier cosa o se hace algo juntos
   if (idleSince(now, lastUserAt) < 1000 || fpStage == FP_PLAY || fpWaitHost >= 0 || fpIn != FPI_NONE ||
       fpGift.on || fpTr.active() || fpTrDoneAt || sportsWithFriendNow() || gymsWithFriendNow())
@@ -644,8 +658,9 @@ void friendDrawOverlay() {
     lkPanel(nullptr, T(S_FR_GIFT_WAIT), nullptr);
   } else if (fpWaitHost >= 0) {
     lkPanel(nullptr, T(S_FR_WAIT_FRIEND), nullptr);
-  } else if (timeLeft(fpMsgUntil) && fpMsg) {
-    lkPanel(nullptr, fpMsg, nullptr);
+  } else if (timeLeft(fpMsgUntil)) {
+    if (fpGymWon) drawGymHelperWin();
+    else lkPanel(nullptr, T(S_FR_LOST), nullptr);
   }
 }
 
@@ -720,7 +735,8 @@ bool friendOverlayTap(int16_t x, int16_t y) {
   }
   if (fpGift.on || fpWaitHost >= 0) return true;  // esperando: el toque no hace nada
   if (timeLeft(fpMsgUntil)) {
-    fpMsgUntil = 0;
+    // la tarjeta sale justo tras el toque que cierra la ultima prueba: un toque doble no la quita
+    if (!fpGymWon || now - fpMsgAt >= 1500) fpMsgUntil = 0;
     return true;
   }
   return false;
@@ -753,8 +769,8 @@ bool friendOverlaySwipe() {
     gymsHelperEnd();
     return true;
   }
-  if (timeLeft(fpMsgUntil)) {  // como el toque: quita el aviso (debajo puede haber una pregunta)
-    fpMsgUntil = 0;
+  if (timeLeft(fpMsgUntil)) {
+    if (!fpGymWon) fpMsgUntil = 0;  // la tarjeta de victoria espera un toque
     return true;
   }
   return fpGift.on;  // el regalo espera su respuesta (o el plazo)

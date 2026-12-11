@@ -96,6 +96,14 @@ struct GrassPrize {
   uint8_t item, qty;
   uint8_t item2;  // un segundo objeto (0xFF = no hay)
 };
+// regalos por ganar un gimnasio o la liga con un amigo
+enum : uint8_t { COOP_NEW = 0, COOP_HAD, COOP_NOT_YET };
+#define COOP_GIFTS_PER_DAY 3  // si es la primera victoria de los dos, no cuenta
+struct CoopPrize {
+  uint8_t item[2] = { 0xFF, 0xFF };
+  uint8_t n = 0;
+  bool capped = false;
+};
 // megaevolucion (mega.h): una piedra la da durante un dia y luego vuelve a su forma
 #define MEGA_SECONDS (24UL * 3600)
 enum : uint8_t { MEGA_OK = 0, MEGA_NO_FORM, MEGA_ALREADY, MEGA_NO_STONE, MEGA_BUSY };
@@ -397,6 +405,7 @@ public:
   uint8_t leagueTitles() const;  // ligas ganadas (estadisticas)
   bool gymOpen(uint8_t region, uint8_t gym) const;
   bool startGym(uint8_t region, uint8_t gym);          // gasta el intento de hoy (false: no se puede)
+  uint8_t nextBadgeGift(uint8_t region) const;         // regalo de la siguiente medalla, o 0xFF
   bool winGym(uint8_t region, uint8_t gym, uint8_t &item);  // medalla nueva (y regalo en item, o 0xFF)
   bool gymTriedToday(uint8_t r, uint8_t k) const { return r < 9 && k < 8 && gymTry[r * 8 + k] == (uint16_t)today(); }
   bool leagueTriedToday(uint8_t r) const { return r < 9 && leagueTry[r] == (uint16_t)today(); }
@@ -404,6 +413,10 @@ public:
   bool leagueChampion(uint8_t region) const { return region < 9 && (leagueWon >> region) & 1; }
   bool startLeague(uint8_t region);
   bool winLeague(uint8_t region);  // campeon por primera vez: huevo legendario y amuleto shiny
+  bool coopNew(uint8_t region, uint8_t gym) const;  // nunca ganado, aunque siga cerrado (8: liga)
+  uint8_t coopBadgeState(uint8_t region, uint8_t gym) const;
+  CoopPrize coopPrize(bool league, bool bothNew) const;
+  CoopPrize takeCoopPrize(bool league, bool bothNew);
   uint8_t collectGrass(GrassPrize &g);  // lo coge: a la mochila; devuelve cual era (GRASS_NONE: nada)
   uint32_t megaUntil = 0;         // epoch en que vuelve a su forma (0 = no es mega)
   bool takeMemoir(MemRec &r);  // el ultimo final, una vez, para guardarlo en el album
@@ -615,6 +628,8 @@ private:
   uint16_t leagueWon = 0;       // ligas ganadas: un bit por region
   uint16_t gymTry[72] = {};     // dia (today()) del ultimo intento en cada gimnasio
   uint16_t leagueTry[9] = {};
+  uint16_t coopDay = 0;
+  uint8_t coopCount = 0;        // regalos de equipo ordinarios cobrados ese dia
   bool guardian = false;       // se cuida solo (ver setGuardian); asi no enferma
   void autoCare();
   uint8_t weather = PW_NONE;

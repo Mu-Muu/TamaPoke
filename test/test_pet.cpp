@@ -2960,6 +2960,90 @@ TEST(gyms, regalos_con_las_medallas_y_la_liga) {
   CHECK(!p.winLeague(0));        // campeon otra vez: ya no regala
 }
 
+TEST(gyms, medalla_del_amigo_segun_su_progreso) {
+  Pet p;
+  makePet(p, 4);
+  p.lastSeenEpoch = SAB * 86400;
+  CHECK(p.coopNew(0, 0));
+  CHECK_EQ(p.coopBadgeState(0, 0), COOP_NEW);
+  CHECK(p.coopNew(0, 1));
+  CHECK_EQ(p.coopBadgeState(0, 1), COOP_NOT_YET);
+  CHECK_EQ(p.coopBadgeState(1, 0), COOP_NOT_YET);
+  CHECK_EQ(p.coopBadgeState(1, 8), COOP_NOT_YET);
+  CHECK(p.coopNew(0, 8));
+  CHECK_EQ(p.coopBadgeState(0, 8), COOP_NOT_YET);
+  uint8_t item;
+  for (int k = 0; k < 8; k++) {
+    CHECK_EQ(p.coopBadgeState(0, k), COOP_NEW);
+    uint8_t preview = p.nextBadgeGift(0);
+    CHECK(p.winGym(0, k, item));
+    CHECK_EQ(preview, item);
+    CHECK(!p.coopNew(0, k));
+    CHECK_EQ(p.coopBadgeState(0, k), COOP_HAD);
+    CHECK(!p.gymTriedToday(0, k));
+  }
+  CHECK_EQ(p.coopBadgeState(0, 8), COOP_NEW);
+  CHECK(p.winLeague(0));
+  CHECK(!p.coopNew(0, 8));
+  CHECK_EQ(p.coopBadgeState(0, 8), COOP_HAD);
+  CHECK(!p.leagueTriedToday(0));
+}
+
+TEST(gyms, regalos_de_equipo_y_tope_diario) {
+  Pet p;
+  makePet(p, 4);
+  p.lastSeenEpoch = SAB * 86400;
+  p.flushSave();
+  uint16_t comunes = p.bag[ITEM_EGG_COMMON], raros = p.bag[ITEM_EGG_RARE];
+  uint16_t legend = p.bag[ITEM_EGG_LEGEND], frutas = p.bag[ITEM_FRUIT_GOLD];
+  int puntos = p.points;
+
+  CoopPrize g = p.coopPrize(false, true);
+  CHECK_EQ(g.n, 2);
+  CHECK_EQ(g.item[0], ITEM_EGG_RARE);
+  CHECK_EQ(g.item[1], ITEM_FRUIT_GOLD);
+  CHECK(!g.capped);
+  CHECK_EQ(p.coopPrize(false, false).item[0], ITEM_EGG_COMMON);
+  CHECK_EQ(p.bag[ITEM_EGG_RARE], raros);
+  CHECK_EQ(p.bag[ITEM_FRUIT_GOLD], frutas);
+  CHECK_EQ(p.bag[ITEM_EGG_COMMON], comunes);
+  CHECK(!p.savePending());
+
+  g = p.takeCoopPrize(false, true);
+  CHECK_EQ(g.n, 2);
+  CHECK_EQ(p.bag[ITEM_EGG_RARE], raros + 1);
+  CHECK_EQ(p.bag[ITEM_FRUIT_GOLD], frutas + 1);
+  for (int i = 0; i < 3; i++) {
+    g = p.takeCoopPrize(false, false);
+    CHECK(!g.capped);
+    CHECK_EQ(g.n, 1);
+    CHECK_EQ(g.item[0], ITEM_EGG_COMMON);
+  }
+  p.flushSave();
+  g = p.takeCoopPrize(false, false);
+  CHECK(g.capped);
+  CHECK_EQ(g.n, 0);
+  CHECK_EQ(p.bag[ITEM_EGG_COMMON], comunes + 3);
+  CHECK(!p.savePending());
+  CHECK(p.coopPrize(true, false).capped);  // la liga comparte el tope
+  g = p.takeCoopPrize(true, true);         // dos nuevos aun con el tope alcanzado
+  CHECK(!g.capped);
+  CHECK_EQ(g.n, 2);
+  CHECK_EQ(g.item[0], ITEM_EGG_LEGEND);
+  CHECK_EQ(g.item[1], ITEM_FRUIT_GOLD);
+  CHECK_EQ(p.bag[ITEM_EGG_LEGEND], legend + 1);
+  CHECK_EQ(p.bag[ITEM_FRUIT_GOLD], frutas + 2);
+  CHECK(p.coopPrize(false, false).capped);
+
+  p.lastSeenEpoch += 86400;
+  g = p.takeCoopPrize(true, false);
+  CHECK(!g.capped);
+  CHECK_EQ(g.n, 1);
+  CHECK_EQ(g.item[0], ITEM_EGG_RARE);
+  CHECK_EQ(p.bag[ITEM_EGG_RARE], raros + 2);
+  CHECK_EQ(p.points, puntos);
+}
+
 TEST(gyms, se_guardan) {
   Pet p;
   makePet(p, 4);
@@ -2968,6 +3052,8 @@ TEST(gyms, se_guardan) {
   p.startGym(0, 0);
   p.winGym(0, 0, item);
   p.startGym(0, 1);
+  p.takeCoopPrize(false, false);
+  p.takeCoopPrize(false, false);
   p.rename("X");  // guarda
   Pet b;
   b.begin();
@@ -2976,6 +3062,8 @@ TEST(gyms, se_guardan) {
   CHECK(!b.hasBadge(0, 1));
   CHECK(!b.startGym(0, 1));  // el intento de hoy tambien se guardo
   CHECK_EQ((int)b.totalBadges(), 1);
+  CHECK(!b.takeCoopPrize(false, false).capped);
+  CHECK(b.takeCoopPrize(false, false).capped);
 }
 
 // ---------------------------------------------------------------- ocio

@@ -524,6 +524,7 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_ROUND_FMT': ('lider',),        # lider de gimnasio o de la liga (gyms.h)
         'S_GOT_BADGE_FMT': ('medalla_gym',),
         'S_ALSO_GOT_FMT': ('objeto',),
+        'S_COOP_GIFT_FMT': ('regalo_equipo',),
         'S_GOOD_AT_FMT': ('prueba', 'prueba'),  # las dos pruebas del torneo en que destaca
         'S_LINK_ASK_FMT': ('nombre_o_dueño',),  # "见面": el compañero de otra placa, o el dueño si es amigo
         'S_LINK_DONE_FMT': ('dueño',),           # el nombre que manda la otra placa (LINK_NAME = 16)
@@ -647,6 +648,10 @@ class TestBuffersDeTexto(unittest.TestCase):
                 total += max(self.bytes_literal(v[li]) for k, v in self.LIT.items() if k.startswith('S_EV_'))
             elif arg == 'objeto':
                 total += max(self.bytes_literal(self.LIT[s][li]) for s in self.ITEMS)
+            elif arg == 'regalo_equipo':
+                huevo = max(self.bytes_literal(self.LIT[s][li]) for s in ('S_ITEM_EGG_RARE', 'S_ITEM_EGG_LEGEND'))
+                fruta = self.bytes_literal(self.LIT['S_ITEM_FRUIT_GOLD'][li])
+                total += max(self.bytes_literal(self.LIT['S_ITEM_EGG_COMMON'][li]), huevo + 3 + fruta)
             elif arg == 'mega_tag':  # " X" / " Y" (tag[4])
                 total += 3
         return total

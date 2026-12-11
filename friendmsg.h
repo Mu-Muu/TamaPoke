@@ -64,8 +64,10 @@ struct FInvite {
 struct FInviteAns {
   uint8_t kind = 0, answer = FW_NO;
   FAthlete ath;  // con FW_OK
+  uint8_t isNew = 0xFF;  // 1: nunca gane aqui; 0: ya gane; 0xFF: no se sabe
 };
-#define F_INVITE_ANS_LEN (2 + F_ATH_LEN)
+#define F_INVITE_ANS_LEN (2 + F_ATH_LEN)  // sin isNew (placas anteriores)
+#define F_INVITE_ANS_COOP_LEN (F_INVITE_ANS_LEN + 1)
 
 struct FRace {  // en el orden del que invita: 0 el, 1 el invitado, 2 el rival
   uint8_t ev = 0;
@@ -87,8 +89,10 @@ struct FRound {  // una prueba del gimnasio: el equipo (los dos amigos) contra e
 
 struct FGymEnd {
   uint8_t won = 0, region = 0, gym = 0, member = 0;
+  uint8_t bothNew = 0;  // primera victoria de los dos
 };
-#define F_GYM_END_LEN 4
+#define F_GYM_END_LEN 4  // sin bothNew (placas anteriores)
+#define F_GYM_END_COOP_LEN (F_GYM_END_LEN + 1)
 
 size_t fPutAth(uint8_t *b, const FAthlete &a);
 bool fGetAth(const uint8_t *b, size_t n, FAthlete &a);

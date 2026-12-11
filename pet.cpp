@@ -827,13 +827,17 @@ bool Pet::startGym(uint8_t region, uint8_t gym) {
   return true;
 }
 
+uint8_t Pet::nextBadgeGift(uint8_t region) const {
+  uint8_t n = badgeCount(region) + 1;
+  if (n == 8) return ITEM_EGG_LEGEND;
+  return n % 2 == 0 ? ITEM_EGG_RARE : 0xFF;
+}
+
 bool Pet::winGym(uint8_t region, uint8_t gym, uint8_t &item) {
   item = 0xFF;
   if (region >= 9 || gym >= 8 || hasBadge(region, gym)) return false;
+  item = nextBadgeGift(region);
   badges[region] |= 1 << gym;
-  uint8_t n = badgeCount(region);  // regalos por medallas de la region: 2, 4, 6 y 8
-  if (n == 8) item = ITEM_EGG_LEGEND;
-  else if (n % 2 == 0) item = ITEM_EGG_RARE;
   if (item != 0xFF && bag[item] < 999) bag[item]++;
   pendingSave = true;
   return true;
@@ -854,6 +858,43 @@ bool Pet::winLeague(uint8_t region) {
   if (bag[ITEM_SHINY_CHARM] < 999) bag[ITEM_SHINY_CHARM]++;
   pendingSave = true;
   return true;
+}
+
+bool Pet::coopNew(uint8_t region, uint8_t gym) const {
+  return gym == 8 ? !leagueChampion(region) : !hasBadge(region, gym);
+}
+
+uint8_t Pet::coopBadgeState(uint8_t region, uint8_t gym) const {
+  if (!coopNew(region, gym)) return COOP_HAD;
+  bool open = gym == 8 ? leagueOpen(region) : gymOpen(region, gym);
+  return open ? COOP_NEW : COOP_NOT_YET;
+}
+
+CoopPrize Pet::coopPrize(bool league, bool bothNew) const {
+  CoopPrize p;
+  if (bothNew) {
+    p.item[0] = league ? ITEM_EGG_LEGEND : ITEM_EGG_RARE;
+    p.item[1] = ITEM_FRUIT_GOLD;
+    p.n = 2;
+  } else if (coopDay == dayNow() && coopCount >= COOP_GIFTS_PER_DAY) {
+    p.capped = true;
+  } else {
+    p.item[0] = league ? ITEM_EGG_RARE : ITEM_EGG_COMMON;
+    p.n = 1;
+  }
+  return p;
+}
+
+CoopPrize Pet::takeCoopPrize(bool league, bool bothNew) {
+  CoopPrize p = coopPrize(league, bothNew);
+  if (p.capped) return p;
+  if (!bothNew) {
+    uint16_t d = dayNow();
+    if (coopDay != d) { coopDay = d; coopCount = 0; }
+    coopCount++;
+  }
+  for (uint8_t i = 0; i < p.n; i++) give(p.item[i], 1);
+  return p;
 }
 
 bool Pet::takeStepBonus() {
@@ -1637,6 +1678,8 @@ void Pet::save() {
   prefs.putUShort("gyml", leagueWon);
   prefs.putBytes("gymt", gymTry, sizeof(gymTry));
   prefs.putBytes("leagt", leagueTry, sizeof(leagueTry));
+  prefs.putUShort("coopd", coopDay);
+  prefs.putUChar("coopn", coopCount);
   prefs.putBool("stpj", stepJoy);
   prefs.putUChar("nat", nature);
   prefs.putUChar("acco", accOwned);
@@ -1731,6 +1774,8 @@ void Pet::load() {
   leagueWon = prefs.getUShort("gyml", 0);
   prefs.getBytes("gymt", gymTry, sizeof(gymTry));
   prefs.getBytes("leagt", leagueTry, sizeof(leagueTry));
+  coopDay = prefs.getUShort("coopd", 0);
+  coopCount = prefs.getUChar("coopn", 0);
   stepJoy = prefs.getBool("stpj", false);
   nature = prefs.getUChar("nat", NAT_EASY);
   if (nature >= NAT_COUNT) nature = NAT_EASY;
