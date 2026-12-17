@@ -391,6 +391,21 @@ class TestSketchSanity(unittest.TestCase):
             self.assertEqual(texto.count('{'), texto.count('}'),
                              f'llaves descompensadas en {nombre}')
 
+    def test_el_idioma_se_puede_elegir_antes_que_el_inicial(self):
+        # los ajustes no se abren hasta elegir inicial: el boton va en esa misma
+        # pantalla, sin pisar el de la copia y entero dentro del circulo (radio 231)
+        d = {k: int(v) for k, v in re.findall(r'#define (STARTER_\w+|CX|CY) (\d+)\b', self.ino['TamaPoke.ino'])}
+        arriba, abajo = d['STARTER_LANG_Y'], d['STARTER_LANG_Y'] + d['STARTER_LANG_H']
+        self.assertGreater(arriba, d['STARTER_BK_Y'] + d['STARTER_BK_H'])
+        self.assertLess((d['STARTER_LANG_W'] / 2) ** 2 + (abajo - d['CY']) ** 2, 231 ** 2)
+        # un codigo por idioma: si falta uno, el array lo rellena con un puntero nulo
+        with open(os.path.join(ROOT, 'i18n.h'), encoding='utf-8') as fh:
+            idiomas = re.findall(r'\bLANG_([A-Z]{2})\b', fh.read().split('LANG_COUNT')[0])
+        codigos = re.search(r'LANG_CODES\[LANG_COUNT\] = \{(.*?)\}', self.ino['TamaPoke.ino']).group(1)
+        self.assertEqual(re.findall(r'"(\w+)"', codigos), idiomas)
+        # sin el idioma en la clave, la pantalla no se repinta al tocarlo
+        self.assertIn('if (starter) h = mixKey(h, gLang);', self.ino['text.ino'])
+
 
 
 class TestChinoEnLaFuente(unittest.TestCase):

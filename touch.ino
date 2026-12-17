@@ -376,6 +376,13 @@ static void onTapRoute(int16_t x, int16_t y) {
         return;
       }
     }
+    // la zona de toque baja hasta el borde: alli no hay nada mas
+    if (x >= STARTER_LANG_X - 20 && x <= STARTER_LANG_X + STARTER_LANG_W + 20 && y >= STARTER_LANG_Y) {
+      setLang((Lang)((gLang + 1) % LANG_COUNT));
+      applyLangFont();
+      sfxPlay(SFX_TAP);
+      return;
+    }
     uint32_t bk;
     if (x >= STARTER_BK_X && x <= STARTER_BK_X + STARTER_BK_W &&
         y >= STARTER_BK_Y && y <= STARTER_BK_Y + STARTER_BK_H && sdReady && backupInfo(bk)) {

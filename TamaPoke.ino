@@ -211,6 +211,12 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define STARTER_BK_X (CX - STARTER_BK_W / 2)
 #define STARTER_BK_Y 350
 #define STARTER_BK_H 42
+// el idioma, abajo del todo: los ajustes no se abren hasta elegir inicial
+#define STARTER_LANG_W 110
+#define STARTER_LANG_X (CX - STARTER_LANG_W / 2)
+#define STARTER_LANG_Y 400
+#define STARTER_LANG_H 38
+static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU", "NL" };
 bool starterAskRestore = false;
 // boton-CTA de evolucion (centrado, mitad de pantalla)
 #define EVO_BTN_W 256

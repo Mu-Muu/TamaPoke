@@ -168,6 +168,7 @@ static uint32_t screenKey() {
   bool starter = pet.awaitingStarter();
   h = mixKey(h, starter ? 1 + starterAskRestore * 1000 : kbOpen ? 2 : clockOpen ? 3 + statsOpen * 100 : 4 + cardPage);
   h = mixKey(h, sdEpoch);
+  if (starter) h = mixKey(h, gLang);
   if (starter || clockOpen)
     h = mixKey(h, toastMsg && timeLeft(toastUntil) ? (uint32_t)(uintptr_t)toastMsg : 0);
   if (kbOpen) {

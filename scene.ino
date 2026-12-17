@@ -987,6 +987,13 @@ void renderStarterSelect() {
     setCur(centerX(label, ts), STARTER_BK_Y + (STARTER_BK_H - 7 * ts) / 2);
     printT(label);
   }
+  char lp[10];
+  snprintf(lp, sizeof(lp), "%s >", LANG_CODES[gLang]);
+  gfx->fillRoundRect(STARTER_LANG_X, STARTER_LANG_Y, STARTER_LANG_W, STARTER_LANG_H, 12, UI_WHITE);
+  gfx->drawRoundRect(STARTER_LANG_X, STARTER_LANG_Y, STARTER_LANG_W, STARTER_LANG_H, 12, UI_INK);
+  setSize(2);
+  setCur(centerX(lp, 2), STARTER_LANG_Y + (STARTER_LANG_H - 14) / 2);
+  printT(lp);
   drawToast();
   if (starterAskRestore) drawBackupDialog(BK_ASK_RESTORE, nullptr);
   gfx->flush();
