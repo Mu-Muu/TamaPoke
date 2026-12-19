@@ -91,7 +91,8 @@ bool render() {
   gHoliday = todayHoliday();
   // drawScene cubre los 466x466 completos: sin fillScreen(NEGRO) previo para
   // que un flush DMA solapado nunca capture negro a medias (anti-parpadeo)
-  drawBackground();
+  if (yardOn()) drawYard();
+  else drawBackground();
   drawWeather(millis());
   drawSeason(millis());
   if (!pet.ceremony) drawHoliday(millis());
@@ -137,20 +138,37 @@ bool render() {
     const DexEntry &d = DEX_TBL[pet.speciesId];
     char name[48], nb[40];
     snprintf(name, sizeof(name), T(S_NAME_FMT), pet.shiny ? "*" : "", petName(nb, sizeof(nb)), pet.level());
-    drawHeader(name, gNight ? UI_INK_NIGHT : d.accent, statusMsg());
+    uint16_t nameCol = gNight ? UI_INK_NIGHT : d.accent;
+    bool yard = yardOn();
+    if (!yard) drawHeader(name, nameCol, statusMsg());  // en el patio, encima de todos (drawYardHud)
     drawVisitor(millis());
     drawMailVisitor(millis());  // el mensajero de un amigo lejos
     drawGuestVisitor(millis());  // el que esta de visita (guest_scene.ino): detras del compañero y de los botones
-    drawGrassPrize();  // detras del bicho, delante de los visitantes (su toque gana: mvCovered, guestVisitorTap)
+    int suelo = pet.questAway() ? 300 : petGround(), otro = yard ? yardFarmY() : 0;  // el de la granja, detras o delante
+    if (yard) {
+      if (otro && otro <= suelo) { yardFront(YARD_LANE, otro); drawYardFarm(millis()); }
+      yardFront(otro && otro <= suelo ? otro : YARD_LANE, suelo);
+    } else drawGrassPrize();  // detras del bicho, delante de los visitantes (su toque gana: mvCovered, guestVisitorTap)
     if (pet.questAway()) drawAwaySign();  // de expedicion (fun.ino)
     else drawPet();
+    if (yard) {  // lo que le queda por delante, y la mata
+      if (otro > suelo) { yardFront(suelo, otro); drawYardFarm(millis()); }
+      yardFront(max(suelo, otro), LCD_HEIGHT);
+      drawGrassPrize();
+    }
     drawBath();
     drawPoops();
+    if (yard) drawYardFarmName();
     drawGuestBubble();  // lo que dice el invitado: delante del compañero, detras de los botones
     // panel inferior: base limpia para barras y botones sobre el paisaje
-    gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
-    drawBars();
-    drawButtons();
+    if (yard) {
+      drawYardHud(name, nameCol);
+      drawYardButtons();
+    } else {
+      gfx->fillRect(0, 312, 466, 154, gNight ? UI_BG_NIGHT : UI_BG_DAY);
+      drawBars();
+      drawButtons();
+    }
     drawCelebration();
     if (pet.questAway() || guestCompanionAbroad()) {}      // de expedicion o de visita: nada que decidirle
     else if (pet.wantEvolveButton()) drawEvolveButton();   // CTA rojo: evolucionar
@@ -161,10 +179,12 @@ bool render() {
   if (pet.sleeping && !pet.questAway()) {
     gfx->setTextColor(UI_INK_NIGHT);
     setSize(3);
-    setCur(320, 130);
+    if (yardOn()) setCur(gPmdTopX + 30, gPmdTopY - 24);
+    else setCur(320, 130);
     printT("Zz");
   }
-  if (pet.sick && !pet.isEgg() && !pet.ceremony) drawMap(SPR_ICON_PILL, 16, 112, 118, 2, false);
+  if (pet.sick && !pet.isEgg() && !pet.ceremony)
+    drawMap(SPR_ICON_PILL, 16, yardOn() ? gPmdTopX - 60 : 112, yardOn() ? gPmdTopY - 20 : 118, 2, false);
 
   // pulsacion larga en curso: anillo que se llena hasta los 3 s
   if (wasPressed && holdOnPet() && millis() - tStart > 500) {
@@ -387,6 +407,8 @@ static void drawStatusRow() {
   drawPointsBadge(x, y);
   gPtsX0 = x;
   gPtsX1 = x + wp;
+  gPtsY0 = 0;
+  gPtsY1 = 48;
 }
 
 // texto con un borde alrededor (para leerse encima del paisaje: luna, nubes, hojas que caen)

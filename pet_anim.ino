@@ -60,20 +60,21 @@ void drawBath() {
     return;
   }
   uint32_t el = BATH_MS - timeLeft(bathUntil);  // tiempo de baño transcurrido
-  int cx = (int)beh.x, top = gPmdTopY;
+  int cx = (int)beh.x, top = gPmdTopY, suelo = petGround();
+  bool yard = yardOn();  // alli el compañero es mas pequeño: todo mas cerca
   uint16_t agua = C565(0x8c, 0xd0, 0xf8), metal = C565(0xb4, 0xc0, 0xcc);
 
   // patito que se balancea al lado
-  drawDuck(cx - 78, PET_GROUND - 8 + (int)(3 * sinf(now / 260.0f)));
+  drawDuck(cx - (yard ? 66 : 78), suelo - 8 + (int)(3 * sinf(now / 260.0f)));
 
   // ducha (los 2,6 primeros segundos): alcachofa arriba y chorritos inclinados
   if (el < 2600) {
-    int hx = cx + 26, hy = top - 64;
+    int hx = cx + (yard ? 18 : 26), hy = top - (yard ? 48 : 64);
     if (hy < 112) hy = 112;
     gfx->fillRect(hx + 24, hy - 26, 5, 26, metal);  // tubo
     gfx->fillRoundRect(hx - 24, hy - 6, 50, 12, 6, metal);
     for (int i = 0; i < 8; i++) gfx->fillCircle(hx - 18 + i * 5, hy + 6, 1, C565(0x60, 0x70, 0x80));
-    int largo = PET_GROUND - hy - 10;
+    int largo = suelo - hy - 10;
     for (int i = 0; i < 20; i++) {
       int y = hy + 10 + (int)((now / 2 + i * 41) % (largo > 20 ? largo : 20));
       int x = hx - 20 + (i * 9) % 42 - (y - hy) / 10;
@@ -82,7 +83,7 @@ void drawBath() {
     }
     for (int i = 0; i < 6; i++) {  // salpicaduras en el suelo
       int k = (int)((now / 80 + i * 3) % 6);
-      gfx->fillCircle(cx - 40 + i * 16, PET_GROUND - 2 - k, 2, agua);
+      gfx->fillCircle(cx - 40 + i * 16, suelo - 2 - k, 2, agua);
     }
   }
 
@@ -91,9 +92,10 @@ void drawBath() {
     static const int8_t ESPUMA[][3] = { { -20, 4, 10 }, { -8, -2, 13 }, { 6, -4, 14 }, { 19, 2, 11 },
                                         { -14, 12, 9 }, { 12, 11, 10 }, { 0, 8, 12 } };
     for (auto &e : ESPUMA) {
-      int r = e[2] + (int)(1.5f * sinf(now / 200.0f + e[0]));
-      gfx->fillCircle(cx + e[0], top + e[1], r, UI_WHITE);
-      gfx->drawCircle(cx + e[0], top + e[1], r, C565(0xd4, 0xe8, 0xf8));
+      int r = e[2] + (int)(1.5f * sinf(now / 200.0f + e[0])), ex = e[0], ey = e[1];
+      if (yard) { r = r * 4 / 5; ex = ex * 4 / 5; ey = ey * 4 / 5; }
+      gfx->fillCircle(cx + ex, top + ey, r, UI_WHITE);
+      gfx->drawCircle(cx + ex, top + ey, r, C565(0xd4, 0xe8, 0xf8));
     }
   }
 
@@ -101,8 +103,8 @@ void drawBath() {
   if (el > 300 && el < 3500) {
     for (auto &b : bubbles) {
       int sube = (int)((el - 300) / 18) + b.y;
-      int by = PET_GROUND - 30 - sube;
-      if (by < 112 || by > PET_GROUND) continue;
+      int by = suelo - 30 - (yard ? sube / 2 : sube);
+      if (by < 112 || by > suelo) continue;
       int bx = cx + b.x + (int)(7 * sinf(now / 300.0f + b.ph));
       uint16_t c = (b.ph & 1) ? C565(0xa8, 0xd8, 0xf8) : C565(0xe0, 0xc4, 0xf8);
       gfx->drawCircle(bx, by, b.r, c);
@@ -115,7 +117,7 @@ void drawBath() {
   if (el > 2800) {
     float f = (el - 2800) / 1000.0f;
     for (int i = 0; i < 6; i++) {
-      int x = cx - 60 + (i * 47) % 124, y = top + 10 + (i * 37) % (PET_GROUND - top > 30 ? PET_GROUND - top - 20 : 20);
+      int x = cx - 60 + (i * 47) % 124, y = top + 10 + (i * 37) % (suelo - top > 30 ? suelo - top - 20 : 20);
       int r = (int)(4 + 9 * sinf((f + i * 0.15f) * PI));
       if (r > 2) drawShine(x, y, r, (i & 1) ? UI_WHITE : C565(0xff, 0xe8, 0x70));
     }
@@ -262,12 +264,19 @@ void behNext() {
       break;
     case ACT_WALK:
       beh.mode = 1;
-      beh.targetX = 90 + random(287);
+      if (yardOn()) {
+        float an = random(628) / 100.0f, r = sqrtf(random(101) / 100.0f);
+        beh.targetX = YARD_CX + YARD_RX * r * cosf(an);
+        beh.targetY = YARD_CY + YARD_RY * r * sinf(an);
+      } else {
+        beh.targetX = 90 + random(287);
+      }
       beh.until = now + 15000;
       break;
     case ACT_SEEK:  // va hacia el boton de la comida y la echa de menos
       beh.mode = 1;
       beh.targetX = 120 + random(30);
+      beh.targetY = YARD_CY + YARD_RY;
       beh.until = now + 15000;
       showEmote(EMO_QUESTION, 1500);
       break;
@@ -311,8 +320,14 @@ static uint8_t ballStep(uint32_t now) {
   ball.last = now;
   ball.x += ball.vx * dt;
   ball.vx *= powf(0.35f, dt);
-  if (ball.x < 70) { ball.x = 70; ball.vx = -ball.vx * 0.7f; }
-  if (ball.x > 396) { ball.x = 396; ball.vx = -ball.vx * 0.7f; }
+  float x0 = 70, x1 = 396;
+  if (yardOn()) {  // al centro, donde hay sitio a los lados
+    x0 = YARD_CX - YARD_RX;
+    x1 = YARD_CX + YARD_RX;
+    beh.y += constrain(YARD_CY - beh.y, -30.0f * dt, 30.0f * dt);
+  }
+  if (ball.x < x0) { ball.x = x0; ball.vx = -ball.vx * 0.7f; }
+  if (ball.x > x1) { ball.x = x1; ball.vx = -ball.vx * 0.7f; }
   float d = ball.x - beh.x;
   if (fabsf(d) > 36) {
     float step = 55.0f * dt;
@@ -394,9 +409,10 @@ static void drawFood(int cx, uint32_t now) {
   uint32_t t = now - eatStart;
   if (t >= EAT_ANIM_MS) return;
   int mordisco = (int)(t * 3 / EAT_ANIM_MS);  // 0, 1, 2
-  int s = 3 - mordisco;
+  bool yard = yardOn();  // alli el compañero es mas pequeño
+  int s = yard ? (mordisco ? 1 : 2) : 3 - mordisco;
   const char *const *ic = pet.lastFood == FOOD_CANDY ? SPR_ICON_CANDY : SPR_ICON_FOOD;
-  int fx = cx + 34, fy = PET_GROUND - 34;
+  int fx = cx + 34, fy = petGround() - (yard ? 22 : 34);
   drawMap(ic, 16, fx - 8 * s, fy - 8 * s, s, false);
   for (int i = 0; i < 4; i++) {  // migas
     int k = (int)((t / 90 + i * 5) % 12);
@@ -413,6 +429,11 @@ void drawPetPMD() {
   }
   if (evoPmd.loaded) evoPmd.unload();  // termino la evolucion: libera la forma anterior
 
+  bool yard = yardOn();
+  if (yard) {  // tambien si viene del paisaje, de un arrastre o de una carrera
+    yardClamp(beh.x, beh.y);
+    yardClamp(beh.targetX, beh.targetY);
+  }
   PetMood m = pet.mood();
   uint8_t act;
   bool loop = true;
@@ -446,8 +467,9 @@ void drawPetPMD() {
     if (!timeLeft(beh.until)) behNext();  // a prueba de la vuelta de millis() (49,7 dias enchufada); 0 = ya
     if (beh.mode != 1) walkLast = 0;  // al volver a caminar no se cuenta el tiempo parado
     if (beh.mode == 1) {
-      float d = beh.targetX - beh.x;
-      if (fabsf(d) < 4) {
+      float d = beh.targetX - beh.x, dy = yard ? beh.targetY - beh.y : 0;
+      float dist = yard ? sqrtf(d * d + dy * dy) : fabsf(d);
+      if (dist < 4) {
         if (beh.activity == ACT_SEEK) {  // llego a la comida: la echa de menos
           beh.activity = ACT_IDLE;
           beh.mode = 0;
@@ -467,8 +489,13 @@ void drawPetPMD() {
         // a paso normal, la vitalidad lo hace un poco mas agil (hasta +50%)
         float vel = walkSpeed == 30.0f ? 30.0f * (1.0f + pet.trSpe / 200.0f) : walkSpeed;
         float step = vel * dt / 1000.0f;
-        if (step > fabsf(d)) step = fabsf(d);  // un frame lento no sobrepasa el destino
-        beh.x += d > 0 ? step : -step;
+        if (step > dist) step = dist;  // un frame lento no sobrepasa el destino
+        if (yard) {
+          beh.x += d * step / dist;
+          beh.y += dy * step / dist;
+        } else {
+          beh.x += d > 0 ? step : -step;
+        }
         act = (d > 0) ? PMD_WALKR : PMD_WALKL;
       }
     } else if (beh.mode == 2) {
@@ -495,11 +522,17 @@ void drawPetPMD() {
                 (m == MOOD_HAPPY && !timeLeft(reactUntil) && beh.activity == ACT_HOP && beh.mode == 0) ||
                 (m == MOOD_EATING && eatStyle == 1);
   int salto = brinca ? (int)((m == MOOD_EATING ? 10 : 22) * fabsf(sinf(now * 0.012f))) : 0;
-  drawPmdAct(act, (int)beh.x + tirita, PET_GROUND - salto, now - beh.t0, loop || act == PMD_IDLE, false, 5);
-  if (gHoliday == HOL_CHRISTMAS) drawSantaHat(gPmdTopX, gPmdTopY + 8);
-  else if (gHoliday == HOL_BIRTHDAY) drawPartyHat(gPmdTopX, gPmdTopY + 8);
-  else if (pet.accWorn) drawAccessory(pet.accWorn - 1, gPmdTopX, gPmdTopY + 8);
-  if (ball.on && beh.activity == ACT_BALL) drawMap(SPR_ICON_PLAY, 16, (int)ball.x - 16, PET_GROUND - 30, 2, false);
+  if (yard) salto /= 2;
+  hatDiv = yard ? 2 : 1;
+  drawPmdAct(act, (int)beh.x + tirita, petGround() - salto, now - beh.t0, loop || act == PMD_IDLE, false, yard ? yardScale(pmd) : 5);
+  if (gHoliday == HOL_CHRISTMAS) drawSantaHat(gPmdTopX, gPmdTopY + 8 / hatDiv);
+  else if (gHoliday == HOL_BIRTHDAY) drawPartyHat(gPmdTopX, gPmdTopY + 8 / hatDiv);
+  else if (pet.accWorn) drawAccessory(pet.accWorn - 1, gPmdTopX, gPmdTopY + 8 / hatDiv);
+  hatDiv = 1;  // en la tienda y los dialogos, a su tamaño
+  if (ball.on && beh.activity == ACT_BALL) {
+    if (yard) drawYardSprite(YP_BALL, (int)ball.x, petGround() + 2);
+    else drawMap(SPR_ICON_PLAY, 16, (int)ball.x - 16, PET_GROUND - 30, 2, false);
+  }
   if (m == MOOD_EATING) drawFood((int)beh.x, now);
   if (beh.activity == ACT_DOZE && m == MOOD_HAPPY && beh.mode == 0 && !timeLeft(reactUntil)) showEmote(EMO_ZZZ, 300);
   drawEmote(gPmdTopX + 40, gPmdTopY - 4, now);
@@ -508,7 +541,10 @@ void drawPetPMD() {
   drawBubble(gPmdTopX, gPmdTopY);
   if (dizzy) drawDizzy(gPmdTopX, gPmdTopY, now);
 
-  if (pet.showHeart()) drawMap(SPR_HEART, 32, (int)beh.x + 50, PET_GROUND - 190, 2, false);
+  if (pet.showHeart()) {
+    if (yard) drawMap(SPR_HEART, 32, (int)beh.x + 32, gPmdTopY - 30, 1, false);
+    else drawMap(SPR_HEART, 32, (int)beh.x + 50, PET_GROUND - 190, 2, false);
+  }
 }
 
 // sprite animado desde la SD: zoom entero por pixel, frames a su ritmo
@@ -560,7 +596,8 @@ void overlayMouth(const Species &sp, int x, int y, int s, bool open) {
 
 void drawPoops() {
   for (int i = 0; i < pet.poops; i++) {
-    drawMap(SPR_POOP, 32, 36 + i * 46, 244, 2, false);
+    if (yardOn()) drawMap(SPR_POOP, 32, 136 + i * 42, 304, 1, false);  // por delante de donde anda
+    else drawMap(SPR_POOP, 32, 36 + i * 46, 244, 2, false);
   }
 }
 
@@ -589,6 +626,8 @@ static int barLabelGap() {
   return ancho + 8 < 48 ? 48 : ancho + 8;  // "FOOD" (48 px) quedaba pegada a su barra
 }
 
+uint16_t barColor(uint8_t val) { return (val >= 50) ? UI_BAR_OK : (val >= 25) ? UI_BAR_WARN : UI_BAR_BAD; }
+
 void drawBar(int x, int y, const char *label, uint8_t val) {
   gfx->setTextColor(inkColor());
   setSize(2);
@@ -600,15 +639,18 @@ void drawBar(int x, int y, const char *label, uint8_t val) {
   int bw = 232 - (78 + gap);
   if (bw > 100) bw = 100;   // con etiquetas latinas sale 100, como estaba
   int bx = x + gap, bh = 15;
-  uint16_t fill = (val >= 50) ? UI_BAR_OK : (val >= 25) ? UI_BAR_WARN : UI_BAR_BAD;
+  uint16_t fill = barColor(val);
   gfx->fillRoundRect(bx, y, bw, bh, 4, UI_TRACK);
   int fw = (bw - 4) * val / 100;
   if (fw > 0) gfx->fillRoundRect(bx + 2, y + 2, fw, bh - 4, 3, fill);
 }
 
+// durmiendo solo LUZ; enfermo no juega
+bool buttonOff(int i) { return (pet.sleeping && i != 2) || (pet.sick && i == 1); }
+
 void drawButtons() {
   for (int i = 0; i < 4; i++) {
-    bool off = (pet.sleeping && i != 2) || (pet.sick && i == 1);  // durmiendo solo LUZ; enfermo no juega
+    bool off = buttonOff(i);
     int bx = buttons[i].cx - BTN_HALF, by = buttons[i].cy - BTN_HALF;
     if (!pet.sleeping) gfx->fillRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, UI_WHITE);
     gfx->drawRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, inkColor());

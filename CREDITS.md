@@ -27,6 +27,9 @@ Huge thanks to that whole community for an enormous amount of work.
 > package the sprites from the original sources with `tools/pack_*.py` (or the web
 > installer).
 
+The **yard** drawings (`tools/assets/yard`) were made for this project with an AI image
+generator, then reduced to a small pixel palette.
+
 ## Software / hardware
 
 | Component | Author / source |

@@ -877,7 +877,7 @@ static bool mvOnLabel(int16_t x, int16_t y) {
 
 // un toque sobre el mensajero o su cartel (el mismo recuadro para mailVisitorTap, el invitado y el gesto)
 static bool mvNear(int16_t x, int16_t y) {
-  if (y >= PET_GROUND + 10) return false;
+  if (y >= visitorGround(0) + 10) return false;
   bool lbl = mv.phase == MV_WAIT && mvLblX1 > mvLblX0;
   if (mvOnLabel(x, y)) return true;
   // el compañero va delante: lo que queda mas cerca de el es suyo (como con el invitado, guestTouchAt)
@@ -982,6 +982,7 @@ void mailVisitTick(uint32_t now) {
       // Una postal sin abrir puede esperar horas: se hace sitio para el sobre de colores.
       if (!mv.on) linkFriendsLoad();
       if (muFindInvite(invite, wall)) {
+        if (yardFarmLeave()) return;  // en el patio, primero se va el de la granja
         mvStart(invite, true, now);
         return;
       }
@@ -989,7 +990,7 @@ void mailVisitTick(uint32_t now) {
         for (uint8_t i = 0; mailPeekArrival(head, i); i++) {
           if (muHeldBack(head, wall)) continue;
           if (head.species < 1 || head.species > PET_DEX_MAX) mailPopArrivalId(head.id);
-          else mvStart(head, false, now);
+          else if (!yardFarmLeave()) mvStart(head, false, now);
           return;
         }
       }
@@ -1078,18 +1079,19 @@ void drawMailVisitor(uint32_t now) {
   bool right = mv.phase == MV_OUT ? mv.dir > 0 : mv.goal > mv.x;
   uint8_t act = walk ? (right ? PMD_WALKR : PMD_WALKL) : PMD_IDLE;
   if (!mailPmd.has(act)) act = PMD_IDLE;
-  int top = PET_GROUND - 52;
+  int suelo = visitorGround(0), top = suelo - 52;
   if (mailPmd.loaded) {
     int oldX = gPmdTopX, oldY = gPmdTopY;
-    drawPmdActM(mailPmd, act, (int)mv.x, PET_GROUND - 4, now - mv.t0, true, false, 3);
+    drawPmdActM(mailPmd, act, (int)mv.x, visitorGround(4), now - mv.t0, true, false, visitorScale(mailPmd));
     top = gPmdTopY;
     gPmdTopX = oldX;
     gPmdTopY = oldY;
   } else {
-    gfx->fillCircle((int)mv.x, PET_GROUND - 24, 18, UI_BAR_BAD);
-    gfx->fillRect((int)mv.x - 17, PET_GROUND - 25, 34, 3, UI_INK);
-    gfx->fillCircle((int)mv.x, PET_GROUND - 24, 5, UI_WHITE);
+    gfx->fillCircle((int)mv.x, suelo - 24, 18, UI_BAR_BAD);
+    gfx->fillRect((int)mv.x - 17, suelo - 25, 34, 3, UI_INK);
+    gfx->fillCircle((int)mv.x, suelo - 24, 5, UI_WHITE);
   }
+  if (yardOn() && top < 168) top = 168;  // su cartel, por debajo de la hora y las monedas
   if (mv.phase == MV_WAIT) {
     int bob = (int)(sinf(now / 220.0f) * 4);
     mvBadge((int)mv.x, top - 26 + bob, mv.m.type, mv.invite);

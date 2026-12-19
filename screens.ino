@@ -59,8 +59,10 @@ void openClock() { clockOpen = true; }
 #define BRI_BTN_X 198
 #define BRI_BTN_W 70
 // unidad de la temperatura: una pildora pequeña entre el reloj y los botones
-#define TEMP_PILL_X 148  // dos pildoras bajo la hora: grados (C/F) y reloj (24 h / 12 h)
-#define H12_PILL_X 238
+#define TEMP_PILL_X 87   // tres pildoras bajo la hora: grados (C/F), reloj (24 h / 12 h) y la principal (paisaje / patio)
+#define H12_PILL_X 177
+#define VIEW_PILL_X 267
+#define VIEW_PILL_W 112
 #define TEMP_PILL_W 80
 #define TEMP_PILL_Y 155
 #define TEMP_PILL_H 28
@@ -159,6 +161,17 @@ void renderClock() {
     setSize(2);
     gfx->setTextColor(UI_INK);
     setCur(H12_PILL_X + (TEMP_PILL_W - textW(u, 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
+    printT(u);
+  }
+  // la principal: "风景 >" o "院子 >", cicla al tocar
+  gfx->fillRoundRect(VIEW_PILL_X, TEMP_PILL_Y, VIEW_PILL_W, TEMP_PILL_H, 10, UI_WHITE);
+  gfx->drawRoundRect(VIEW_PILL_X, TEMP_PILL_Y, VIEW_PILL_W, TEMP_PILL_H, 10, UI_INK);
+  {
+    char u[24];
+    snprintf(u, sizeof(u), "%s >", T(yardView ? S_VIEW_YARD : S_VIEW_SCENE));
+    setSize(2);
+    gfx->setTextColor(UI_INK);
+    setCur(VIEW_PILL_X + (VIEW_PILL_W - textW(u, 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
     printT(u);
   }
 
@@ -390,6 +403,16 @@ void clockTap(int16_t x, int16_t y) {
     Preferences p;
     p.begin("tamapoke", false);
     p.putBool("h12", clock12);
+    p.end();
+    sfxPlay(SFX_TAP);
+    return;
+  }
+  if (x >= VIEW_PILL_X && x < VIEW_PILL_X + VIEW_PILL_W && y >= TEMP_PILL_Y - 4 &&
+      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // la principal: paisaje <-> patio
+    yardView = !yardView;
+    Preferences p;
+    p.begin("tamapoke", false);
+    p.putBool("yard", yardView);
     p.end();
     sfxPlay(SFX_TAP);
     return;

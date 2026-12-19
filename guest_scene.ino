@@ -47,7 +47,7 @@ static bool gvCanStart() { return gvCanShow() && guestMainVisible(); }
 
 // un toque encima del invitado no es para el compañero (pulsacion larga, caricia)
 bool guestTouchAt(int16_t x, int16_t y) {
-  if (!gv.drawn || !gvCanShow() || mailPanelOpen() || abs(x - gv.drawnX) >= 60 || y <= 120 || y >= PET_GROUND + 10)
+  if (!gv.drawn || !gvCanShow() || mailPanelOpen() || abs(x - gv.drawnX) >= 60 || y <= 120 || y >= visitorGround(0) + 10)
     return false;
   int mx;  // el mensajero va delante: si esta mas cerca, el toque es para el (abrir la carta)
   if (mailVisitorHit(x, y, mx) && abs(x - mx) <= abs(x - gv.drawnX)) return false;
@@ -319,7 +319,7 @@ static void gvDrawReport(uint32_t now) {
     x -= dir * (int)((t - 9400) * 154 / 2200);
     act = dir > 0 ? PMD_WALKL : PMD_WALKR;
   }
-  gvSprite(mailPmd, r.dex, act, x, PET_GROUND - 4, t, 3);
+  gvSprite(mailPmd, r.dex, act, x, visitorGround(4), t, visitorScale(mailPmd));
   if (t >= 1000 && t < 4500) gvSayLater(T(S_GS_BACK), x, gPmdTopY);
   else if (t >= 4500 && t <= 9400 && !r.met) gvReportRead = true;  // no llego a entrar: solo "我回来了"
   else if (t >= 4500 && t <= 9400) {
@@ -347,7 +347,7 @@ void drawGuestVisitor(uint32_t now) {
     gvDrawReport(now);
   } else if (gv.dex && (gv.leaving || guestHost().on)) {
     int x = (int)gv.x;
-    gvSprite(guestPmd, gv.dex, gv.act, x, PET_GROUND - 4, now, 3);
+    gvSprite(guestPmd, gv.dex, gv.act, x, visitorGround(4), now, visitorScale(guestPmd));
     bool inside = x > 44 && x < 422;
     if (inside && !gv.leaving && !guestHost().greeted && guestMainVisible()) {
       gv.helloUntil = now + 8000;

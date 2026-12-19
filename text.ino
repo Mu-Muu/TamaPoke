@@ -181,6 +181,7 @@ static uint32_t screenKey() {
     h = mixKey(h, userDim);
     h = mixKey(h, tempF);
     h = mixKey(h, clock12);  // 24 h / 12 h: sin esto no cambiaba hasta el minuto siguiente
+    h = mixKey(h, yardView);
     h = mixKey(h, gLang);
     // el menu de la copia: sin esto solo cambiaba al cambiar el minuto
     h = mixKey(h, backupAsk);

@@ -36,6 +36,11 @@ static bool tapGuarded() {
 }
 
 bool inPetZone(int16_t x, int16_t y) {
+  if (yardOn()) {  // alli es mas pequeño y se mueve: su recuadro, de 90x90 como poco
+    if (touchOnFarm) return false;
+    int w = constrain(pmd.acts[PMD_IDLE].w * yardScale(pmd) / 2, 45, 80), g = petGround();
+    return abs(x - (int)beh.x) <= w && y >= min(gPmdTopY - 12, g - 78) && y <= g + 12;
+  }
   return x > 110 && x < 356 && y > 95 && y < 310;
 }
 
@@ -90,13 +95,16 @@ void dragTrack(int16_t x, int16_t y) {
   }
   if (!dragOn) {
     if (earlyMove || strokeFired || swallowGesture || touchOnGuest || touchInScene || touchOnMail || !mainScreenFree() || pet.isEgg() || pet.sleeping ||
-        pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 || abs(x - tX0) < 25)
+        pet.ceremony || !pmd.loaded || abs(tX0 - (int)beh.x) > 70 || tY0 < gPmdTopY - 20 ||
+        (abs(x - tX0) < 25 && !(yardOn() && abs(y - tY0) >= 25)))
       return;
+    if (yardOn() && !inPetZone(tX0, tY0)) return;
     dragOn = dragFired = true;
     walkSpeed = 160.0f;
   }
   beh.mode = 1;
   beh.targetX = x < 80 ? 80 : x > 386 ? 386 : x;
+  beh.targetY = y + 24;  // en el patio, los pies algo por debajo del dedo
   beh.until = millis() + 4000;
 }
 
@@ -106,9 +114,9 @@ void circleTrack(int16_t x, int16_t y) {
   if (circFired || dragOn || swallowGesture || touchInScene || mailPanelOpen() || !mainScreenFree() || pet.isEgg() ||
       pet.sleeping || pet.ceremony)
     return;
-  float cx = beh.x, cy = (gPmdTopY + PET_GROUND) / 2.0f, dx = x - cx, dy = y - cy;
+  float cx = beh.x, cy = (gPmdTopY + petGround()) / 2.0f, dx = x - cx, dy = y - cy;
   float r = sqrtf(dx * dx + dy * dy);
-  if (r < 60 || r > 200) return;
+  if (r < (yardOn() ? 40 : 60) || r > 200) return;
   float a = atan2f(dy, dx);
   if (circHave) {
     float d = a - circLast;
@@ -176,6 +184,7 @@ void handleTouch() {
     touchOnGuest = guestTouchAt(x, y);  // al empezar: el invitado se mueve y el dedo se queda
     touchInScene = guestSceneOn();
     touchOnMail = mailHoldsTouch(x, y);
+    touchOnFarm = yardFarmAt(x, y);
     gestureMoved = false;
     strokeFired = false;
     dragOn = dragFired = earlyMove = false;
@@ -223,7 +232,7 @@ void handleTouch() {
       // (issue #3: al pasar de pagina en la tienda se compraba lo que habia debajo)
       else if (dt < 1500 && !gestureMoved && abs(dx) < 40 && abs(dy) < 40) onTap(tX0, tY0);
     }
-    touchOnGuest = touchInScene = touchOnMail = false;  // la consola (TAP) llama a onTap sin dedo
+    touchOnGuest = touchInScene = touchOnMail = touchOnFarm = false;  // la consola (TAP) llama a onTap sin dedo
   }
   wasPressed = pressed;
 }
@@ -519,9 +528,10 @@ static void onTapRoute(int16_t x, int16_t y) {
     feedMenuUntil = 0;
     return;
   }
+  if (touchOnFarm) { yardFarmTap(); return; }
   if (guestVisitorTap(x, y)) return;
   if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
-  if (y < 48 && x >= gPtsX0 - 12 && x <= gPtsX1 + 12) {  // contador de puntos: abre la tienda
+  if (y >= gPtsY0 && y < gPtsY1 && x >= gPtsX0 - 12 && x <= gPtsX1 + 12) {  // contador de puntos: abre la tienda
     openShop(0);
     return;
   }
@@ -587,6 +597,7 @@ static int tapsWithin(uint32_t now, uint32_t ms) {
 
 void petTap(int16_t x, int16_t y) {
   uint32_t now = millis();
+  yardInfo();
   if (pet.sleeping) {  // dormido: una caricia y nada mas
     pet.caress();
     return;
@@ -612,7 +623,7 @@ void petTap(int16_t x, int16_t y) {
   } else if (doble) {  // doble toque: salta
     react(REACT_BOUNCE, 900, nullptr);
   } else if (abs(x - (int)beh.x) < 70 && !timeLeft(reactUntil)) {  // cabeza o barriga
-    int cabeza = gPmdTopY + (PET_GROUND - gPmdTopY) * 2 / 5;
+    int cabeza = gPmdTopY + (petGround() - gPmdTopY) * 2 / 5;
     if (y < cabeza) react(PMD_NOD, 1200, T(S_SAY_HEAD));
     else react(REACT_BOUNCE, 1200, T(S_SAY_BELLY));
   }

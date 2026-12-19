@@ -242,6 +242,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_GS_BYE, S_GS_WAIT, S_GS_BACK, S_GS_GOALS,
   S_GS_BEDS, S_GS_BRICKS,
   S_COOP_GIFT_FMT, S_COOP_GIFT_DONE, S_COOP_HAD,
+  S_VIEW_SCENE, S_VIEW_YARD,  // ajustes: la principal con el paisaje o con el patio (yard.ino)
   STR_COUNT
 };
 

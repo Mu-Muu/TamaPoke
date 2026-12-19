@@ -211,6 +211,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Team gift: %s",  // S_COOP_GIFT_FMT
     "No more team gifts today",  // S_COOP_GIFT_DONE
     "You've won here before",  // S_COOP_HAD
+    "SCENE",  // S_VIEW_SCENE
+    "YARD",  // S_VIEW_YARD
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -458,6 +460,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "合作礼物：%s",  // S_COOP_GIFT_FMT
     "今天的合作礼物领完了",  // S_COOP_GIFT_DONE
     "这里你以前赢过了",  // S_COOP_HAD
+    "风景",  // S_VIEW_SCENE
+    "院子",  // S_VIEW_YARD
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1048,6 +1052,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Regalo de equipo: %s",  // S_COOP_GIFT_FMT
     "Hoy no hay m\240s regalos",  // S_COOP_GIFT_DONE
     "Aqu\241 ya ganaste antes",  // S_COOP_HAD
+    "VISTA",  // S_VIEW_SCENE
+    "PATIO",  // S_VIEW_YARD
   },
   // ---------------- FR ----------------
   {
@@ -1635,6 +1641,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Cadeau d'\202quipe: %s",  // S_COOP_GIFT_FMT
     "Plus de cadeau aujourd'hui",  // S_COOP_GIFT_DONE
     "Tu as d\202j\205 gagn\202 ici",  // S_COOP_HAD
+    "VUE",  // S_VIEW_SCENE
+    "JARDIN",  // S_VIEW_YARD
   },
   // ---------------- DE ----------------
   {
@@ -2222,6 +2230,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Teamgeschenk: %s",  // S_COOP_GIFT_FMT
     "Heute keine Geschenke mehr",  // S_COOP_GIFT_DONE
     "Hier hast du schon gewonnen",  // S_COOP_HAD
+    "NATUR",  // S_VIEW_SCENE
+    "GARTEN",  // S_VIEW_YARD
   },
   // ---------------- IT ----------------
   {
@@ -2809,6 +2819,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Regalo di squadra: %s",  // S_COOP_GIFT_FMT
     "Niente pi\227 regali oggi",  // S_COOP_GIFT_DONE
     "Qui hai gi\205 vinto",  // S_COOP_HAD
+    "VISTA",  // S_VIEW_SCENE
+    "PRATO",  // S_VIEW_YARD
   },
   // ---------------- PT ----------------
   {
@@ -3396,6 +3408,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Presente da equipe: %s",  // S_COOP_GIFT_FMT
     "Sem mais presentes hoje",  // S_COOP_GIFT_DONE
     "Voc\210 j\240 venceu aqui",  // S_COOP_HAD
+    "VISTA",  // S_VIEW_SCENE
+    "PATIO",  // S_VIEW_YARD
   },
   // ---------------- JA ----------------
   {
@@ -3983,6 +3997,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "チームの おくりもの: %s",  // S_COOP_GIFT_FMT
     "きょうの おくりものは おしまい",  // S_COOP_GIFT_DONE
     "ここは もう かってるよ",  // S_COOP_HAD
+    "けしき",  // S_VIEW_SCENE
+    "にわ",  // S_VIEW_YARD
   },
   // ---------------- KO ----------------
   {
@@ -4570,6 +4586,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "팀 선물: %s",  // S_COOP_GIFT_FMT
     "오늘 팀 선물은 끝났어요",  // S_COOP_GIFT_DONE
     "여기는 이미 이겼어요",  // S_COOP_HAD
+    "풍경",  // S_VIEW_SCENE
+    "마당",  // S_VIEW_YARD
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5160,6 +5178,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Подарок команде: %s",  // S_COOP_GIFT_FMT
     "Сегодня подарков больше нет",  // S_COOP_GIFT_DONE
     "Здесь ты уже побеждал",  // S_COOP_HAD
+    "ВИД",  // S_VIEW_SCENE
+    "ДВОР",  // S_VIEW_YARD
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -5750,6 +5770,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Teamcadeau: %s",  // S_COOP_GIFT_FMT
     "Vandaag geen cadeaus meer",  // S_COOP_GIFT_DONE
     "Hier won je al eerder",  // S_COOP_HAD
+    "ZICHT",  // S_VIEW_SCENE
+    "TUIN",  // S_VIEW_YARD
   },
 };
 

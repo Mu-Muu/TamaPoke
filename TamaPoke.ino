@@ -37,6 +37,7 @@
 #include "power.h"
 #include "farm.h"
 #include "regions.h"
+#include "yard.h"     // la principal vista desde arriba (yard.ino)
 #include "chess.h"
 #include "wifisync.h"
 #include "shake.h"
@@ -95,6 +96,7 @@ struct {
   uint32_t t0 = 0;      // inicio de la animacion en curso
   uint32_t until = 0;   // fin del estado actual
   float x = 233, targetX = 233;
+  float y = YARD_CY, targetY = YARD_CY;  // solo en el patio: en el paisaje pisa siempre en PET_GROUND
   uint8_t activity = 0; // ACT_*: que esta haciendo por su cuenta
 } beh;
 // vida propia del bicho (cuando esta contento y nadie le pide nada)
@@ -128,6 +130,7 @@ bool galleryShowAll = false;
 bool screenOff = false;       // pulsacion corta del boton PWR
 uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0 alto, 1 medio, 2 bajo
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
+bool yardView = false;        // la principal: false = el paisaje, true = el patio (ajustes; yard.ino)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
 bool kbOpen = false;          // teclado para renombrar al bicho
@@ -193,7 +196,7 @@ Btn buttons[4] = {
 #define FEED_H 72
 #define FEED_Y2 (FEED_Y - FEED_H - 6)
 #define STATUS_Y 22   // fila de arriba: racha, temperatura, bateria y puntos (centrada; mas abajo cabe mas)
-int16_t gPtsX0 = 258, gPtsX1 = 330;  // donde quedaron los puntos (tocarlos abre la tienda)
+int16_t gPtsX0 = 258, gPtsX1 = 330, gPtsY0 = 0, gPtsY1 = 48;  // donde quedaron los puntos (tocarlos abre la tienda)
 
 // grietas del huevo (pixeles 'k' sobre el sprite)
 static const uint8_t CRACK1[][2] = { {15,8},{16,9},{15,10} };
@@ -294,6 +297,7 @@ uint8_t backupAsk = BK_NONE;
 bool statsOpen = false;   // ajustes: pagina de estadisticas
 // cima del ultimo sprite PMD dibujado (gorros, complementos, mareo, bocadillo)
 int gPmdTopY = 304 - 150, gPmdTopX = 233;
+int hatDiv = 1;  // los gorros y complementos, a la mitad sobre el compañero del patio
 uint32_t lastRender = 0;
 uint32_t sdEpoch = 0;  // +1 cada vez que se recarga la SD (las miniaturas cambian)
 // proteccion del AMOLED: atenuado por inactividad
@@ -361,6 +365,7 @@ uint32_t tStart = 0;
 bool holdFired = false;
 bool touchOnGuest = false;  // el gesto empezo sobre el invitado (guest_scene.ino): no es para el compañero
 bool touchInScene = false;  // empezo en un juego con el invitado: si el juego acaba con el dedo puesto, no sigue en la principal
+bool touchOnFarm = false;   // empezo sobre el de la granja que anda por el patio (yard.ino): tampoco
 bool touchOnMail = false;   // empezo sobre el mensajero o con su carta abierta (mail_ui.ino): no es para el compañero
 bool gestureMoved = false;  // el dedo se ha movido en este gesto (ya no es pulsacion larga)
 // caricia: pasar el dedo de un lado a otro sobre el bicho
@@ -462,6 +467,7 @@ void setup() {
     userDim = p.getUChar("bri", 0) % BRIGHT_LEVELS;
     tempF = p.getBool("tempf", false);
     clock12 = p.getBool("h12", false);
+    yardView = p.getBool("yard", false);
     p.end();
   }
   panel->setBrightness((uint8_t)(180 * userBrightPct(userDim) / 100));
@@ -582,6 +588,7 @@ void ensureMon() {
   mon.unload();
   pmd.unload();
   beh.x = beh.targetX = 233;
+  beh.y = beh.targetY = YARD_CY;
   beh.mode = 0;
   beh.until = 0;
   if (pet.speciesId >= 1 && pet.speciesId <= DEX_COUNT) {
@@ -795,6 +802,7 @@ void loop() {
   }
 
   visitTick(now);
+  yardFarmTick(now);
   bubbleTick(now);
 
   // comer: cada vez una forma (y a veces lo dice)

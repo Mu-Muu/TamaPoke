@@ -266,6 +266,18 @@ class TestGeneratedFiles(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    @unittest.skipUnless(importlib.util.find_spec('PIL'), 'sin Pillow')
+    def test_make_yard_reproduce_yard_art_h(self):
+        with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+            shutil.copytree(os.path.join(TOOLS, 'assets', 'yard'), os.path.join(tmp, 'tools', 'assets', 'yard'))
+            shutil.copy(os.path.join(TOOLS, 'make_yard.py'), os.path.join(tmp, 'tools'))
+            r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'make_yard.py')],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, f'make_yard.py fallo:\n{r.stderr}')
+            with open(os.path.join(tmp, 'yard_art.h')) as a, open(os.path.join(ROOT, 'yard_art.h')) as b:
+                self.assertEqual(a.read(), b.read(), 'yard_art.h no coincide con tools/make_yard.py '
+                                 '(vuelve a generarlo en vez de editarlo a mano)')
+
     def test_gen_mega_list_reproduce_megas_ts(self):
         archivo = 'website/lib/megas.ts'
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:

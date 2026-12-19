@@ -143,6 +143,7 @@ void orientation(float gy, float gz, uint32_t now) {
   beh.mode = 1;
   // inclinada a la derecha, lo de arriba queda hacia la izquierda: y < 0
   beh.targetX = (gy * TILT_SIGN < 0) ? 386 : 80;
+  beh.targetY = beh.y;
   beh.until = now + 3000;
   tiltWalkUntil = now + 3000;
 }
@@ -268,6 +269,9 @@ void handleSerial() {
     Serial.println("DONE");
   } else if (line.startsWith("WXSET ")) {  // forzar el tiempo para verlo (-1 = el real)
     gWxForce = line.substring(6).toInt();
+    Serial.println("DONE");
+  } else if (line.startsWith("YARD ")) {  // la principal: 0 paisaje, 1 patio (solo en RAM, para verlo)
+    yardView = line.substring(5).toInt() == 1;
     Serial.println("DONE");
   } else if (line.startsWith("PHASE ")) {  // forzar 0 dia, 1 amanecer/atardecer, 2 noche (-1 = real)
     gPhaseForce = line.substring(6).toInt();
@@ -435,6 +439,7 @@ void handleSerial() {
     consoleLink(line.substring(4));
   } else if (line == "VISIT") {  // que venga ya alguien de la granja (pruebas)
     nextVisit = millis();
+    yardFarmNow();
     Serial.println("DONE");
   } else if (line.startsWith("CLOCKAT ")) {  // los relojes enseñan esta hora: CLOCKAT hh mm (CLOCKAT -1 = la real)
     int h = line.substring(8).toInt(), sp = line.indexOf(' ', 8);
@@ -607,7 +612,7 @@ void handleSerial() {
                   pet.weight, pet.atkStat(), pet.defStat(), pet.speStat(),
                   pet.geneAtk, pet.geneDef, pet.geneSpe,
                   pet.trAtk, pet.trDef, pet.trSpe);
-    Serial.printf("beh x=%d act=%u mode=%u walk=%.0f slp=%d idle=%lus user=%lus\n", (int)beh.x, beh.activity,
+    Serial.printf("beh x=%d y=%d act=%u mode=%u walk=%.0f slp=%d idle=%lus user=%lus\n", (int)beh.x, petGround(), beh.activity,
                   beh.mode, walkSpeed, pet.sleeping, (unsigned long)(idleSince(millis(), lastInteract) / 1000),
                   (unsigned long)(idleSince(millis(), lastUserAt) / 1000));
     Serial.printf("shiny=%d streak=%u/%u bond=%u medals=0x%X(%u) nick=%s\n",

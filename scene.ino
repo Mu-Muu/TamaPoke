@@ -71,19 +71,19 @@ void drawNightSky(uint32_t now) {
 }
 
 // tiempo real sobre el paisaje (detras del bicho): nubes, niebla, lluvia,
-// tormenta, nieve. Solo en la parte de arriba (el panel empieza en y=312).
-#define WX_BOTTOM 312
+// tormenta, nieve. Solo en la parte de arriba (el panel empieza en y=312); en el patio, en toda
+#define WX_BOTTOM (yardOn() ? LCD_HEIGHT : 312)
 void drawWeather(uint32_t now) {
   if (!gWxView.valid) return;
   uint8_t k = gWxView.kind;
-  if (k == WX_CLOUDY || k == WX_RAIN || k == WX_STORM || k == WX_SNOW) {
+  if (!yardOn() && (k == WX_CLOUDY || k == WX_RAIN || k == WX_STORM || k == WX_SNOW)) {  // el patio no tiene cielo
     uint16_t c = k == WX_STORM ? C565(0x52, 0x55, 0x60) : gNight ? C565(0x5a, 0x60, 0x70) : C565(0xd6, 0xda, 0xe0);
     drawClouds(now, c);
     drawClouds(now / 2 + 9000, lerp565(c, gNight ? UI_BG_NIGHT : UI_WHITE, 1, 3));
   }
   if (k == WX_FOG) {  // jirones de niebla punteados que se mueven despacio
     uint16_t c = gNight ? C565(0x6a, 0x70, 0x80) : C565(0xe4, 0xe8, 0xec);
-    for (int y = 150, b = 0; y < WX_BOTTOM - 6; y += 13, b++) {
+    for (int y = yardOn() ? 20 : 150, b = 0; y < WX_BOTTOM - 6; y += 13, b++) {
       int off = (int)((now / 80 + b * 53) % 120);
       for (int x0 = -120 + off; x0 < 466; x0 += 120)
         for (int x = x0 + (b & 1) * 2; x < x0 + 70; x += 4)
@@ -92,7 +92,7 @@ void drawWeather(uint32_t now) {
   }
   if (k == WX_RAIN || k == WX_STORM) {  // gotas inclinadas
     uint16_t c = gNight ? C565(0x70, 0x88, 0xb0) : C565(0x8c, 0xb4, 0xe0);
-    for (int i = 0; i < 46; i++) {
+    for (int i = 0; i < (yardOn() ? 68 : 46); i++) {
       int y = (int)((i * 97 + now * 3 / 4) % WX_BOTTOM);
       int x = (int)((i * 61 + 466 - y / 4) % 466);
       gfx->drawLine(x, y, x - 3, y + 11, c);
@@ -109,7 +109,7 @@ void drawWeather(uint32_t now) {
     }
   }
   if (k == WX_SNOW) {  // copos que bajan meciendose
-    for (int i = 0; i < 40; i++) {
+    for (int i = 0; i < (yardOn() ? 60 : 40); i++) {
       int y = (int)((i * 89 + now * (20 + i % 3 * 8) / 1000) % WX_BOTTOM);
       int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % 466);
       if (x < 0) x += 466;
@@ -382,7 +382,7 @@ void drawSparkles(int cx, int topY, uint32_t now) {
   uint32_t t = now % 4000;
   if (t > 900) return;
   uint32_t ciclo = now / 4000;
-  int alto = PET_GROUND - topY;
+  int alto = petGround() - topY;
   for (int i = 0; i < 4; i++) {
     uint32_t h = (ciclo * 2654435761u) ^ (i * 40503u);
     int x = cx - 60 + (int)(h % 121), y = topY + (int)((h >> 8) % (alto > 20 ? alto : 20));
@@ -397,7 +397,7 @@ void drawSparkles(int cx, int topY, uint32_t now) {
 // subir de nivel: un anillo dorado que se abre y "Lv.9!" que sube
 void drawLevelUp(int cx, int topY, uint32_t now) {
   float t = 1.0f - timeLeft(levelUpUntil) / 3000.0f;
-  int cy = (topY + PET_GROUND) / 2, r = 30 + (int)(t * 80);
+  int cy = (topY + petGround()) / 2, r = 30 + (int)(t * 80);
   gfx->drawCircle(cx, cy, r, C_GOLD);
   gfx->drawCircle(cx, cy, r + 1, C_GOLD);
   gfx->drawCircle(cx, cy, r + 6, C565(0xff, 0xf2, 0xb0));
@@ -406,6 +406,7 @@ void drawLevelUp(int cx, int topY, uint32_t now) {
   setSize(3);
   int y = topY - 44 - (int)(t * 18);
   if (y < 112) y = 112;
+  if (yardOn()) return printOutlined(lv, cx - textW(lv, 3) / 2, y, C_GOLD, UI_INK, 2);  // encima del mapa no se leia
   gfx->setTextColor(C_GOLD);
   setCur(cx - textW(lv, 3) / 2, y);
   printT(lv);
@@ -419,6 +420,7 @@ void endVisit() {
 // cada 10-25 min (la primera a los 5-12) alguien de la granja cruza el paisaje,
 // se para al lado del compañero, saluda y se vuelve por donde vino
 void visitTick(uint32_t now) {
+  if (!vis.on && yardOn()) return;  // alli hay siempre uno (yardFarmTick)
   if (!vis.on) {
     if (!nextVisit) nextVisit = now + 300000 + random(420000);
     if ((int32_t)(now - nextVisit) < 0) return;
@@ -477,56 +479,58 @@ void drawVisitor(uint32_t now) {
   if (!vis.on || !visitorPmd.loaded) return;
   uint8_t act = vis.phase == 1 ? PMD_IDLE : (vis.dir > 0 ? PMD_WALKR : PMD_WALKL);
   if (!visitorPmd.has(act)) act = PMD_IDLE;
-  drawPmdActM(visitorPmd, act, (int)vis.x, PET_GROUND - 6, now - vis.t0, true, false, 3);
+  drawPmdActM(visitorPmd, act, (int)vis.x, visitorGround(6), now - vis.t0, true, false, visitorScale(visitorPmd));
   if (vis.phase == 1) drawMap(SPR_HEART, 32, gPmdTopX - 16, gPmdTopY - 36, 1, false);  // saluda
 }
+
+static int S(int v) { return v / hatDiv; }  // medidas de gorros y complementos
 
 // complemento sobre la cabeza: (x, y) = centro de la cima del sprite
 void drawAccessory(uint8_t a, int x, int y) {
   switch (a) {
     case ACC_BOW: {
       uint16_t c = C565(0xf0, 0x5a, 0x8c);
-      gfx->fillTriangle(x - 2, y - 6, x - 20, y - 16, x - 20, y + 4, c);
-      gfx->fillTriangle(x + 2, y - 6, x + 20, y - 16, x + 20, y + 4, c);
-      gfx->fillCircle(x, y - 6, 5, C565(0xc8, 0x30, 0x60));
+      gfx->fillTriangle(x - S(2), y - S(6), x - S(20), y - S(16), x - S(20), y + S(4), c);
+      gfx->fillTriangle(x + S(2), y - S(6), x + S(20), y - S(16), x + S(20), y + S(4), c);
+      gfx->fillCircle(x, y - S(6), S(5), C565(0xc8, 0x30, 0x60));
       break;
     }
     case ACC_FLOWER:
       for (int k = 0; k < 5; k++) {
         float an = k * (2 * PI / 5) - PI / 2;
-        gfx->fillCircle(x + (int)(8 * cosf(an)), y - 10 + (int)(8 * sinf(an)), 6, C565(0xff, 0xf0, 0xf4));
+        gfx->fillCircle(x + (int)(S(8) * cosf(an)), y - S(10) + (int)(S(8) * sinf(an)), S(6), C565(0xff, 0xf0, 0xf4));
       }
-      gfx->fillCircle(x, y - 10, 5, C565(0xf8, 0xc8, 0x30));
+      gfx->fillCircle(x, y - S(10), S(5), C565(0xf8, 0xc8, 0x30));
       break;
     case ACC_CAP:
-      gfx->fillRoundRect(x - 20, y - 18, 40, 22, 11, C565(0x34, 0x78, 0xd8));
-      gfx->fillRect(x - 20, y - 4, 40, 6, C565(0x34, 0x78, 0xd8));
-      gfx->fillRoundRect(x + 10, y - 2, 24, 7, 3, C565(0x24, 0x58, 0xa8));
-      gfx->fillCircle(x, y - 18, 3, UI_WHITE);
+      gfx->fillRoundRect(x - S(20), y - S(18), S(40), S(22), S(11), C565(0x34, 0x78, 0xd8));
+      gfx->fillRect(x - S(20), y - S(4), S(40), S(6), C565(0x34, 0x78, 0xd8));
+      gfx->fillRoundRect(x + S(10), y - S(2), S(24), S(7), S(3), C565(0x24, 0x58, 0xa8));
+      gfx->fillCircle(x, y - S(18), S(3), UI_WHITE);
       break;
     case ACC_WITCH: {
       uint16_t c = C565(0x6a, 0x3c, 0xa8);
-      gfx->fillTriangle(x - 16, y - 4, x + 16, y - 4, x + 10, y - 44, c);
-      gfx->fillTriangle(x + 4, y - 40, x + 16, y - 44, x + 22, y - 34, c);  // punta doblada
-      gfx->fillRect(x - 15, y - 12, 30, 5, C565(0xf0, 0xc8, 0x30));
-      gfx->fillRoundRect(x - 26, y - 6, 52, 8, 4, c);
+      gfx->fillTriangle(x - S(16), y - S(4), x + S(16), y - S(4), x + S(10), y - S(44), c);
+      gfx->fillTriangle(x + S(4), y - S(40), x + S(16), y - S(44), x + S(22), y - S(34), c);  // punta doblada
+      gfx->fillRect(x - S(15), y - S(12), S(30), S(5), C565(0xf0, 0xc8, 0x30));
+      gfx->fillRoundRect(x - S(26), y - S(6), S(52), S(8), S(4), c);
       break;
     }
     case ACC_TOPHAT: {
       uint16_t k = C565(0x22, 0x22, 0x2a);
-      gfx->fillRect(x - 14, y - 36, 28, 32, k);
-      gfx->fillRect(x - 14, y - 14, 28, 5, C565(0xd0, 0x30, 0x40));
-      gfx->fillRoundRect(x - 24, y - 6, 48, 7, 3, k);
+      gfx->fillRect(x - S(14), y - S(36), S(28), S(32), k);
+      gfx->fillRect(x - S(14), y - S(14), S(28), S(5), C565(0xd0, 0x30, 0x40));
+      gfx->fillRoundRect(x - S(24), y - S(6), S(48), S(7), S(3), k);
       break;
     }
     case ACC_CROWN:
-      gfx->fillRect(x - 18, y - 10, 37, 10, C_GOLD);
-      gfx->fillTriangle(x - 18, y - 9, x - 18, y - 28, x - 6, y - 9, C_GOLD);
-      gfx->fillTriangle(x - 8, y - 9, x, y - 32, x + 8, y - 9, C_GOLD);
-      gfx->fillTriangle(x + 6, y - 9, x + 18, y - 28, x + 18, y - 9, C_GOLD);
-      gfx->fillCircle(x, y - 5, 3, C_RED);
-      gfx->fillCircle(x - 11, y - 5, 2, C565(0x40, 0xa0, 0xf0));
-      gfx->fillCircle(x + 11, y - 5, 2, C565(0x40, 0xc0, 0x70));
+      gfx->fillRect(x - S(18), y - S(10), S(37), S(10), C_GOLD);
+      gfx->fillTriangle(x - S(18), y - S(9), x - S(18), y - S(28), x - S(6), y - S(9), C_GOLD);
+      gfx->fillTriangle(x - S(8), y - S(9), x, y - S(32), x + S(8), y - S(9), C_GOLD);
+      gfx->fillTriangle(x + S(6), y - S(9), x + S(18), y - S(28), x + S(18), y - S(9), C_GOLD);
+      gfx->fillCircle(x, y - S(5), S(3), C_RED);
+      gfx->fillCircle(x - S(11), y - S(5), S(2), C565(0x40, 0xa0, 0xf0));
+      gfx->fillCircle(x + S(11), y - S(5), S(2), C565(0x40, 0xc0, 0x70));
       break;
   }
 }
@@ -564,11 +568,13 @@ void drawSeason(uint32_t now) {
   uint8_t s = todaySeason();
   bool precip = gWxView.valid && (gWxView.kind == WX_RAIN || gWxView.kind == WX_STORM || gWxView.kind == WX_SNOW);
   if (s == SEASON_WINTER) {  // nieve en el suelo: un manto con bultos bajo los pies
-    for (int x = -10; x < 476; x += 26) {
-      int bump = 4 + (x * 7) % 5;
-      gfx->fillEllipse(x, WX_BOTTOM - 6, 22, bump + 4, UI_WHITE);
+    if (!yardOn()) {  // en el patio ya esta nevado todo el suelo
+      for (int x = -10; x < 476; x += 26) {
+        int bump = 4 + (x * 7) % 5;
+        gfx->fillEllipse(x, WX_BOTTOM - 6, 22, bump + 4, UI_WHITE);
+      }
+      gfx->fillRect(0, WX_BOTTOM - 6, 466, 6, UI_WHITE);
     }
-    gfx->fillRect(0, WX_BOTTOM - 6, 466, 6, UI_WHITE);
     if (!precip)  // algun copo suelto
       for (int i = 0; i < 8; i++) {
         int y = (int)((i * 131 + now * (14 + i % 3 * 5) / 1000) % WX_BOTTOM);
@@ -634,17 +640,17 @@ void drawCrown(int x, int y) {  // corona dorada (pokedex de region completa)
 
 void drawSantaHat(int x, int y) {
   uint16_t white = C565(0xf4, 0xf4, 0xf4);
-  gfx->fillTriangle(x - 26, y + 2, x + 24, y + 2, x + 34, y - 42, C565(0xd8, 0x20, 0x28));
-  gfx->fillCircle(x + 34, y - 42, 7, white);
-  gfx->fillRoundRect(x - 31, y - 4, 62, 13, 6, white);
+  gfx->fillTriangle(x - S(26), y + S(2), x + S(24), y + S(2), x + S(34), y - S(42), C565(0xd8, 0x20, 0x28));
+  gfx->fillCircle(x + S(34), y - S(42), S(7), white);
+  gfx->fillRoundRect(x - S(31), y - S(4), S(62), S(13), S(6), white);
 }
 
 void drawPartyHat(int x, int y) {
-  gfx->fillTriangle(x - 18, y + 4, x + 18, y + 4, x + 2, y - 40, C565(0x3c, 0x8c, 0xe0));
-  gfx->fillCircle(x - 6, y - 6, 3, C_GOLD);
-  gfx->fillCircle(x + 6, y - 14, 3, C565(0xf0, 0x60, 0xa0));
-  gfx->fillCircle(x + 1, y - 26, 3, C_GOLD);
-  gfx->fillCircle(x + 2, y - 42, 6, C565(0xf0, 0x60, 0xa0));
+  gfx->fillTriangle(x - S(18), y + S(4), x + S(18), y + S(4), x + S(2), y - S(40), C565(0x3c, 0x8c, 0xe0));
+  gfx->fillCircle(x - S(6), y - S(6), S(3), C_GOLD);
+  gfx->fillCircle(x + S(6), y - S(14), S(3), C565(0xf0, 0x60, 0xa0));
+  gfx->fillCircle(x + S(1), y - S(26), S(3), C_GOLD);
+  gfx->fillCircle(x + S(2), y - S(42), S(6), C565(0xf0, 0x60, 0xa0));
 }
 
 static void heartShape(int x, int y, int r, uint16_t c) {
@@ -667,6 +673,7 @@ static void lantern(int x, int y, int sz, uint32_t now, int i, bool string) {
 }
 
 static void pumpkin(int cx, int ground, int r, bool glow) {
+  if (yardOn()) return drawYardSprite(YP_PUMPKIN, cx, ground);
   int cy = ground - r;
   uint16_t o = C565(0xf0, 0x80, 0x10), od = C565(0xc8, 0x5c, 0x08), face = glow ? C565(0xff, 0xe0, 0x50) : C565(0x30, 0x18, 0x08);
   gfx->fillRect(cx - 3, cy - r - 7, 6, 10, C565(0x40, 0x70, 0x20));
@@ -770,7 +777,9 @@ static void stringLights(uint32_t now) {
   }
 }
 
-#define HOL_GROUND 306  // suelo de los adornos (el panel empieza en 312)
+#define HOL_GROUND (yardOn() ? 214 : 306)  // suelo de los adornos (el panel empieza en 312)
+// donde va cada adorno: en el patio, detras de la senda y sin tapar el buzon ni la casa
+static int holX(int x) { return !yardOn() ? x : x < CX ? 88 + (x - 60) * 4 / 5 : 338 - (410 - x) * 4 / 5; }
 
 void drawHoliday(uint32_t now) {
   switch (gHoliday) {
@@ -778,8 +787,13 @@ void drawHoliday(uint32_t now) {
       fireworks(now);
       break;
     case HOL_CNY:
-      lantern(78, 120, 24, now, 0, true);
-      lantern(388, 120, 24, now, 1, true);
+      if (yardOn()) {  // colgados de los arboles
+        lantern(72, 152, 13, now, 0, false);
+        lantern(408, 184, 13, now, 1, false);
+      } else {
+        lantern(78, 120, 24, now, 0, true);
+        lantern(388, 120, 24, now, 1, true);
+      }
       {
         static const uint16_t c[2] = { C_RED, C_GOLD };
         falling(now, 18, c, 2, false);
@@ -804,15 +818,15 @@ void drawHoliday(uint32_t now) {
       break;
     }
     case HOL_EASTER:
-      easterEgg(62, HOL_GROUND, C565(0xf4, 0xa0, 0xc8), C565(0x90, 0xd0, 0xf0));
-      easterEgg(92, HOL_GROUND, C565(0xa8, 0xe0, 0x90), C565(0xf8, 0xe0, 0x70));
-      easterEgg(380, HOL_GROUND, C565(0xf8, 0xe0, 0x70), C565(0xd0, 0x90, 0xf0));
-      easterEgg(410, HOL_GROUND, C565(0x90, 0xc8, 0xf8), C565(0xf4, 0xa0, 0xc8));
+      easterEgg(holX(62), HOL_GROUND, C565(0xf4, 0xa0, 0xc8), C565(0x90, 0xd0, 0xf0));
+      easterEgg(holX(92), HOL_GROUND, C565(0xa8, 0xe0, 0x90), C565(0xf8, 0xe0, 0x70));
+      easterEgg(holX(380), HOL_GROUND, C565(0xf8, 0xe0, 0x70), C565(0xd0, 0x90, 0xf0));
+      easterEgg(holX(410), HOL_GROUND, C565(0x90, 0xc8, 0xf8), C565(0xf4, 0xa0, 0xc8));
       break;
     case HOL_DRAGONBOAT:
-      zongzi(74, HOL_GROUND);
-      zongzi(392, HOL_GROUND);
-      zongzi(420, HOL_GROUND);
+      zongzi(holX(74), HOL_GROUND);
+      zongzi(holX(392), HOL_GROUND);
+      zongzi(holX(420), HOL_GROUND);
       break;
     case HOL_CANADA: {
       static const uint16_t c[2] = { C565(0xe0, 0x20, 0x20), C565(0xf6, 0xf6, 0xf6) };
@@ -821,16 +835,18 @@ void drawHoliday(uint32_t now) {
       break;
     }
     case HOL_MIDAUTUMN:
-      gfx->fillCircle(110, 92, 34, C565(0xf8, 0xe6, 0x9a));
-      gfx->fillCircle(98, 84, 6, C565(0xe8, 0xd2, 0x80));
-      gfx->fillCircle(122, 104, 4, C565(0xe8, 0xd2, 0x80));
-      mooncake(76, HOL_GROUND);
-      mooncake(392, HOL_GROUND);
+      if (!yardOn()) {
+        gfx->fillCircle(110, 92, 34, C565(0xf8, 0xe6, 0x9a));
+        gfx->fillCircle(98, 84, 6, C565(0xe8, 0xd2, 0x80));
+        gfx->fillCircle(122, 104, 4, C565(0xe8, 0xd2, 0x80));
+      }
+      mooncake(holX(76), HOL_GROUND);
+      mooncake(holX(392), HOL_GROUND);
       break;
     case HOL_THANKSGIVING: {
       static const uint16_t c[3] = { C565(0xe0, 0x70, 0x20), C565(0xc0, 0x40, 0x20), C565(0xe8, 0xb0, 0x30) };
       falling(now, 16, c, 3, true);
-      pumpkin(392, HOL_GROUND, 22, false);
+      pumpkin(holX(392), HOL_GROUND, 22, false);
       break;
     }
     case HOL_HALLOWEEN:
@@ -838,11 +854,11 @@ void drawHoliday(uint32_t now) {
         int x = (int)((now / 22 + i * 190) % 560) - 50;
         bat(x, 70 + i * 34 + (int)(10 * sinf(now / 300.0f + i)), now, i);
       }
-      pumpkin(70, HOL_GROUND, 24, gNight);
-      pumpkin(396, HOL_GROUND, 20, gNight);
+      pumpkin(holX(70), HOL_GROUND, 24, gNight);
+      pumpkin(holX(396), HOL_GROUND, 20, gNight);
       break;
     case HOL_CHRISTMAS:
-      stringLights(now);
+      if (!yardOn()) stringLights(now);  // en el patio, las luces van en el pino (yard.ino)
       if (!(gWxView.valid && gWxView.kind == WX_SNOW)) {  // nieve de adorno (si no nieva ya de verdad)
         for (int i = 0; i < 24; i++) {
           int y = (int)((i * 89 + now * (18 + i % 3 * 6) / 1000) % WX_BOTTOM);
@@ -856,7 +872,7 @@ void drawHoliday(uint32_t now) {
       balloon(70, 150, C565(0xf0, 0x50, 0x70), now, 0);
       balloon(104, 128, C565(0x50, 0xa0, 0xf0), now, 1);
       balloon(392, 140, C565(0xf0, 0xc8, 0x30), now, 2);
-      cake(396, HOL_GROUND, now);
+      cake(holX(396), HOL_GROUND, now);
       break;
   }
 }
@@ -1003,8 +1019,11 @@ void renderStarterSelect() {
 // Cuando hay uno (pet.grassReady), una mata se mueve en el suelo de la principal; tocarla lo
 // coge. La del dia es verde; la de la semana brilla en azul y la del mes en dorado.
 
-static const int GRASS_GROUND = PET_GROUND - 4;
-static int grassX() { return 60 + (int)((pet.lastSeenEpoch / 86400 * 71) % 9) * 38; }  // un sitio por dia
+// en el patio la mata esta siempre en su sitio (yardFront la dibuja y la agita)
+static int grassGround() { return yardOn() ? YARD_GRASS_Y : PET_GROUND - 4; }
+static int grassX() {  // en el paisaje, un sitio por dia
+  return yardOn() ? YARD_GRASS_X : 60 + (int)((pet.lastSeenEpoch / 86400 * 71) % 9) * 38;
+}
 
 static bool grassShown() {
   bool fx = grassFxUntil && (int32_t)(millis() - grassFxUntil) < 0;
@@ -1014,16 +1033,17 @@ static bool grassShown() {
 void drawGrassPrize() {
   if (!grassShown()) return;
   uint32_t now = millis();
-  int x = grassX();
+  int x = grassX(), suelo = grassGround();
   bool agita = now % 1600 < 450 && (now / 110) % 2;  // de vez en cuando se agita: las puntas a un lado y a otro
-  drawMap(agita ? SPR_GRASS_B : SPR_GRASS_A, 24, x - 24, GRASS_GROUND - 44, 2, false);
+  if (!yardOn()) drawMap(agita ? SPR_GRASS_B : SPR_GRASS_A, 24, x - 24, suelo - 44, 2, false);
   uint8_t tier = pet.grassReady();
-  if (tier == GRASS_DAY) return;
-  uint16_t col = tier == GRASS_MONTH ? 0xFECB : 0x4C98;  // dorado el del mes, azul el de la semana
+  if (tier == GRASS_DAY && !yardOn()) return;
+  // dorado el del mes, azul el de la semana; el del dia, blanco (en el patio la mata se ve siempre: avisa asi)
+  uint16_t col = tier == GRASS_MONTH ? 0xFECB : tier == GRASS_WEEK ? 0x4C98 : UI_WHITE;
   static const int8_t SP[3][2] = { { -26, -40 }, { 22, -48 }, { 28, -14 } };
   for (int i = 0; i < 3; i++) {
     if (((now / 300) + i) % 3 == 0) continue;  // titilan
-    int sx = x + SP[i][0], sy = GRASS_GROUND + SP[i][1];
+    int sx = x + SP[i][0], sy = suelo + SP[i][1];
     gfx->fillRect(sx - 1, sy - 5, 3, 11, col);
     gfx->fillRect(sx - 5, sy - 1, 11, 3, col);
   }
@@ -1032,8 +1052,8 @@ void drawGrassPrize() {
 // ¿el toque cae en la mata con premio? (el invitado no se lo queda: guestTouchAt)
 bool grassHitAt(int16_t x, int16_t y) {
   // de expedicion el toque no llega a la mata (touch.ino: "no esta"): entonces no la reclama
-  return !pet.questAway() && pet.grassReady() && grassShown() && abs(x - grassX()) <= 34 && y >= GRASS_GROUND - 58 &&
-         y <= GRASS_GROUND + 10;
+  return !pet.questAway() && pet.grassReady() && grassShown() && abs(x - grassX()) <= 34 && y >= grassGround() - 58 &&
+         y <= grassGround() + 10;
 }
 
 static char grassMsg[80];
@@ -1042,7 +1062,7 @@ static char grassMsg[80];
 bool grassTap(int16_t x, int16_t y) {
   if (!grassShown()) return false;
   int gx = grassX();
-  if (abs(x - gx) > 34 || y < GRASS_GROUND - 58 || y > GRASS_GROUND + 10) return false;
+  if (abs(x - gx) > 34 || y < grassGround() - 58 || y > grassGround() + 10) return false;
   GrassPrize g;
   if (!pet.collectGrass(g)) return false;
   char que[48];
