@@ -1,5 +1,5 @@
 #!/bin/bash
-# Regenera el instalador web: web/firmware/*.bin, la version de web/manifest.json
+# Regenera el instalador web: web/firmware/*.bin (con los mapas), la version de web/manifest.json
 # y build/tamapoke-sd.zip (para subirlo a una Release de GitHub).
 #
 # Compila HEAD en un worktree limpio, asi el firmware publico no lleva
@@ -37,6 +37,14 @@ cp "$B/boot_app0.bin"               web/firmware/boot_app0.bin    # 0xe000
 cp "$B/TamaPoke.ino.bin"            web/firmware/tamapoke.bin     # 0x10000
 sed -i '' "s/\"version\": \".*\"/\"version\": \"$VER-fork $REV\"/" web/manifest.json
 echo "OK -> web/firmware/ ($(du -h web/firmware/tamapoke.bin | cut -f1)), manifest $VER-fork $REV"
+
+# Los mapas de los viajes (particion "ffat", 0x610000). Se hacen con travel-plan/, que no esta en el
+# repo: sin el, se queda el paquete que ya hay en web/firmware/places.bin
+if [ -d ../travel-plan/maps ]; then
+  python3 tools/make_places_pack.py ../travel-plan/maps build/places.bin
+  cp build/places.bin web/firmware/places.bin
+fi
+[ -f web/firmware/places.bin ] || { echo "ERROR: falta web/firmware/places.bin"; exit 1; }
 
 echo "Empaquetando la SD..."
 mkdir -p build

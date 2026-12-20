@@ -10,11 +10,13 @@ with no Arduino and no drivers. It uses
 - `index.html`: the page (English and 简体中文). Step 1 flashes the firmware;
   step 2 links to `tamapoke-sd.zip` on the latest GitHub Release, which the
   user unzips onto the microSD; step 3 is the Wi-Fi setup.
-- `manifest.json`: ESP Web Tools config. It flashes four parts at their own
+- `manifest.json`: ESP Web Tools config. It flashes five parts at their own
   offsets (bootloader `0x0`, partition table `0x8000`, `boot_app0` `0xe000`,
-  app `0x10000`) instead of one merged image, so the NVS at `0x9000` (pet,
-  points, Wi-Fi) survives an update as long as "Erase device" stays unticked.
-- `firmware/*.bin`: the four parts.
+  app `0x10000`, travel maps `0x610000` in the `ffat` partition) instead of one
+  merged image, so the NVS at `0x9000` (pet, points, Wi-Fi) survives an update
+  as long as "Erase device" stays unticked.
+- `firmware/*.bin`: the five parts. `places.bin` is the travel map pack, built
+  by `tools/make_places_pack.py` from the original pixel maps.
 
 The public firmware is built **without** `config_private.h`, so it has the
 neutral settings from `config.h`: New York time and weather, no chess.com

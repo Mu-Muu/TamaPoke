@@ -1,6 +1,6 @@
 {
   "name": "TamaPoke (Mu-Muu fork)",
-  "version": "2026.12.11-fork d00fc93",
+  "version": "2026.12.20-fork f912cdb",
   "new_install_prompt_erase": true,
   "builds": [
     {
@@ -9,7 +9,8 @@
         { "path": "firmware/bootloader.bin", "offset": 0 },
         { "path": "firmware/partitions.bin", "offset": 32768 },
         { "path": "firmware/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/tamapoke.bin", "offset": 65536 }
+        { "path": "firmware/tamapoke.bin", "offset": 65536 },
+        { "path": "firmware/places.bin", "offset": 6356992 }
       ]
     }
   ]
