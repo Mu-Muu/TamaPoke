@@ -1,6 +1,7 @@
 #include "blobsafe.h"
 #include <Arduino.h>
 #include <nvs.h>
+#include <memory>
 
 static bool same(Preferences &p, const char *key, const void *d, size_t n) {
   void *was = malloc(n);
@@ -55,12 +56,11 @@ void blobRepair() {
     if (p.getBytesLength(copy + 1)) p.remove(copy);  // el corte fue antes de quitar la vieja, o ya al final: vale la que hay
     else {
       size_t len = p.getBytesLength(copy);
-      void *d = malloc(len);
-      if (d && p.getBytes(copy, d, len) == len) {
-        finish(p, copy, d, len);
+      std::unique_ptr<uint8_t[]> d(new (std::nothrow) uint8_t[len]);  // se libera aunque un corte de prueba salga por excepcion
+      if (d && p.getBytes(copy, d.get(), len) == len) {
+        finish(p, copy, d.get(), len);
         Serial.printf("nvs: \"%s\" se quedo a medias en un corte, recuperado\n", copy + 1);
       }
-      free(d);
     }
     p.end();
   }
