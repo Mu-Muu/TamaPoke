@@ -8,6 +8,7 @@ import { useSite, useT } from "@/lib/state";
 // the sections, in page order
 const LINKS: [string, Key][] = [
   ["#meet", "nav_meet"],
+  ["#new", "nav_new"],
   ["#chess", "nav_chess"],
   ["#live", "nav_play"],
   ["#tournament", "nav_sports"],

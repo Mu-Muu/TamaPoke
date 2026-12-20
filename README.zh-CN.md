@@ -1,11 +1,12 @@
 <div align="center">
 
-<img src="docs/banner-zh.png" alt="TamaPoke 的圆形屏幕：熄屏时钟、伙伴卡片、夜晚的主屏幕、图鉴地区封面和商店" width="100%">
+<img src="docs/banner-zh.png" alt="TamaPoke 的圆形屏幕：熄屏时钟、伙伴卡片、院子（主屏幕）、图鉴地区封面和商店" width="100%">
 
 # TamaPoke with Chess
 
 靠真实的 **chess.com** 国际象棋对局"过日子"的温和宝可梦电子宠物。<br>
-下棋赚积分，给按天慢慢长大的伙伴买糖果、蛋和药剂。
+下棋赚积分，给按天慢慢长大的伙伴买糖果、蛋和药剂。<br>
+它住在一个像素小院子里：农场的朋友会来玩，蛋按自己的时间孵化，每天早上还能到一个新地方旅行。
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#初衷)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
@@ -29,7 +30,7 @@
 AMOLED 触摸屏）上。本项目分叉自
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18，改成了节奏更慢、
 更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**十一种语言**，没有对战，
-宠物按天慢慢长大。
+宠物按天慢慢长大，住在自己的院子里：农场的朋友来串门、蛋在院子里孵化、旅行也从这里出发。
 
 > **个人非商业同人项目。** 代码采用 CC BY-NC-SA 4.0 许可（不可出售代码或运行它的设备）；精灵图来自 PMD SpriteCollab
 > （CC BY-NC 4.0）。宝可梦的版权属于任天堂 / Creatures / GAME FREAK / The Pokémon
@@ -69,7 +70,9 @@ AMOLED 触摸屏）上。本项目分叉自
 | 自主行为 | — | 自己安排行动、冒对话气泡，插电没人管时会自己照顾自己 |
 | 收集 | 图鉴、连续照顾天数、亲密度、奖章 | 另加农场、相册、统计页、装饰品 |
 | 积分 | — | chess.com 下棋、走路步数（也可以从 iPhone 同步）、冰球练习、集齐地区奖励，在商店和趣玩里用 |
-| 环境 | 地形和昼夜背景 | 真实天气、日出日落、季节、节日、地区风景 |
+| 主屏幕 | 地形和昼夜背景 | 俯视的像素院子（原来的近景画面还能在设置里切换） |
+| 院子生活 | — | 农场里的 3 个朋友在家陪伴，一起演出约二十个小场景；定时孵蛋；去 76 个原创地方旅行 |
+| 环境 | — | 真实天气、日出日落、季节、节日、地区风景 |
 | 其他 | 电池管理、屏幕变暗、网页刷机 | 另加待机时钟、联网校时、SD 卡备份（每天自动，也能随时手动），可选 Stack-chan 控制 |
 
 ## 硬件
@@ -153,7 +156,7 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-旅行地图是另外一个文件 `places.bin`，只要往 `ffat` 分区写一次（以后更新固件不会动它）：
+旅行地图是另外一个文件 [`web/firmware/places.bin`](web/firmware/places.bin)，只要往 `ffat` 分区写一次（以后更新固件不会动它；网页安装器也会写）：
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -209,6 +212,10 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 
 ### 界面
 
+主屏幕就是俯视的**院子**：伙伴在里面到处走，能走到东西的前面和后面；农场来的朋友、你放下的蛋、
+去[旅行](#旅行)的路牌都在这里。院子会跟着昼夜、天气、季节和节日变化。如果只想单独照顾一只宝可梦，
+可以在设置里切换成**风景**：原来那个伙伴独自站在地区风景前的近景画面。（孵蛋、进化和告别时总是用这个近景。）
+
 在主屏幕上：
 
 | 操作 | 打开 |
@@ -216,11 +223,12 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 | 向**右**滑 | 图鉴：每个地区一张封面，继续滑换地区；点封面进入该地区的列表（上下滑翻页，点某只看详情） |
 | 向**左**滑 | 活动：农场（底部有相册按钮）、锦标赛、道馆和趣玩 |
 | 向**上**滑 | 宠物卡片：资料、能力、奖章（左右滑翻页） |
-| 向**下**滑 | 设置：时钟（24 小时制，或带 AM/PM 的 12 小时制）、温度单位（°C/°F）、主画面（风景，或俯视的院子，农场里的一只宝可梦也会在里面散步）、声音（大声、中等、小声或关）、Wi-Fi、语言、备份（立即备份或恢复）、统计、屏幕亮度（三档）、立即同步象棋 |
+| 向**下**滑 | 设置：时钟（24 小时制，或带 AM/PM 的 12 小时制）、温度单位（°C/°F）、主画面（**院子**，或只看伙伴一只的近景**风景**）、声音（大声、中等、小声或关）、Wi-Fi、语言、备份（立即备份或恢复）、统计、屏幕亮度（三档）、立即同步象棋 |
 | 点顶部的**积分** | 商店（道具、蛋、装饰品） |
 | **长按**宠物 | 送去农场，或放生 |
 
 底部按钮：**喂食**（树果、糖果、药）、**玩耍**、**开关灯**（睡觉 / 起床）、**洗澡**（顺便清理便便）。
+每个按钮外圈的圆环就是对应的需求；点一下伙伴，能看到它的名字和心情。
 
 和宠物互动：点一下是摸摸它，来回划是抚摸，双击会让它跳一下，可以戳头或戳肚子，挠痒痒
 （挠太多它会烦），拖着它走，画圈让它转圈。把板子倾斜，它会往低处走；屏幕朝下放，它会
@@ -228,7 +236,7 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 
 <table><tr><td align="center"><img src="docs/screenshots/zh/sleep.png" width="220" alt="主屏幕（夜里睡着了）"><br>主屏幕（夜里睡着了）</td><td align="center"><img src="docs/screenshots/zh/card.png" width="220" alt="宠物卡片"><br>宠物卡片</td><td align="center"><img src="docs/screenshots/zh/settings.png" width="220" alt="设置"><br>设置</td></tr></table>
 
-<table><tr><td align="center"><img src="docs/screenshots/zh/stats.png" width="220" alt="统计"><br>统计</td><td align="center"><img src="docs/screenshots/zh/standby.png" width="220" alt="待机时钟"><br>待机时钟</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/zh/scene_view.png" width="220" alt="“风景”画面（在设置里切换）"><br>“风景”画面（在设置里切换）</td><td align="center"><img src="docs/screenshots/zh/stats.png" width="220" alt="统计"><br>统计</td><td align="center"><img src="docs/screenshots/zh/standby.png" width="220" alt="待机时钟"><br>待机时钟</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/zh/activities.png" width="220" alt="活动（向左滑）"><br>活动（向左滑）</td></tr></table>
 
@@ -305,6 +313,8 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 好了的蛋会一跳一跳，放多久都不会坏，点一下就孵出来。宝宝会成为新伙伴，原来的伙伴陪它玩一会儿，再去农场。
 （没有伙伴、农场也是空的时候，开蛋不用等，点三下就孵出来。）每天第一次打开板子，会捡到一颗普通蛋。
 
+<table><tr><td align="center"><img src="docs/screenshots/zh/yard_eggs.png" width="220" alt="院子里的蛋"><br>院子里的蛋</td><td align="center"><img src="docs/screenshots/zh/hatch.png" width="220" alt="孵化"><br>孵化</td><td align="center"><img src="docs/screenshots/zh/hatch_play.png" width="220" alt="新宝宝和老伙伴见面"><br>新宝宝和老伙伴见面</td></tr></table>
+
 在商店里继续向左滑依次是背包、**收获**（[趣玩](#趣玩)得到的东西）、饰品，最后是积分本。
 
 <table><tr><td align="center"><img src="docs/screenshots/zh/shop.png" width="220" alt="商店"><br>商店</td><td align="center"><img src="docs/screenshots/zh/bag.png" width="220" alt="背包"><br>背包</td><td align="center"><img src="docs/screenshots/zh/accessories.png" width="220" alt="装饰品"><br>装饰品</td></tr></table>
@@ -326,7 +336,7 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 
 ### 旅行
 
-主画面选“院子”时，点右下角的**路牌**就能出发。每天早上 7 点，伙伴会到一个新地方。
+点院子右下角的**路牌**就能出发。每天早上 7 点，伙伴会到一个新地方。
 一共 76 处：小镇、海边、森林、山洞、沙漠、雪山……每处都有自己的标志景物。只会去已经开放的地区。
 
 - 到了会弹出一张到达卡片。点一下那里的**标志景物**，就能盖上纪念章。
@@ -338,6 +348,8 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 地图都是原创像素画，存在板子自己的闪存里，不在 SD 卡上（见[用 Arduino 编译](#用-arduino-编译)）。
 没有地图时不显示路牌，其他功能照常。
 
+<table><tr><td align="center"><img src="docs/screenshots/zh/travel_arrive.png" width="220" alt="到了新地方"><br>到了新地方</td><td align="center"><img src="docs/screenshots/zh/travel_map.png" width="220" alt="旅行地图和地标"><br>旅行地图和地标</td></tr></table>
+
 ### 图鉴、农场和相册
 
 - 9 个地区按顺序开放：上一个地区里所有普通和稀有的宝可梦都登记后，下一个地区才开放。
@@ -347,7 +359,7 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
   接回来时是健康的，偶尔还会走到主屏幕上来串门。农场里已有的种类不会再从蛋里孵出，也不会
   通过进化得到。农场里每种宝可梦只放一只：已经有了的话，同一种的另一只就送不进去（可以放生它）。
   在农场里点开一只宝可梦，点右边的爱心可以收藏它；在道馆和趣玩里挑宝可梦时，收藏的排在最前面。
-- **家里的朋友：** 主画面选“院子”时，每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。
+- **家里的朋友：** 每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。
   它们一起玩、分果子，还会种菜（一天一步）。偶尔会闹别扭，但一分钟内一定和好；点一下乌云，
   或者两只都摸一摸，和好得更快。在一起的时间越多，感情越好：点一下来串门的那只，就能看到它的爱心。
   感情好的会站得更近、一起吃、靠着睡。这些都存在 SD 卡上。
@@ -363,6 +375,8 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 <table><tr><td align="center"><img src="docs/screenshots/zh/dex_cover.png" width="220" alt="地区封面"><br>地区封面</td><td align="center"><img src="docs/screenshots/zh/dex_locked.png" width="220" alt="未开放的地区"><br>未开放的地区</td><td align="center"><img src="docs/screenshots/zh/dex_grid.png" width="220" alt="地区列表"><br>地区列表</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/zh/dex_detail.png" width="220" alt="图鉴详情"><br>图鉴详情</td><td align="center"><img src="docs/screenshots/zh/farm.png" width="220" alt="农场"><br>农场</td><td align="center"><img src="docs/screenshots/zh/album.png" width="220" alt="相册"><br>相册</td></tr></table>
+
+<table><tr><td align="center"><img src="docs/screenshots/zh/friends_garden.png" width="220" alt="家里的朋友：一起种菜"><br>家里的朋友：一起种菜</td></tr></table>
 
 ### 锦标赛
 

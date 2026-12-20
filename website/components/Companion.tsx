@@ -136,6 +136,9 @@ export default function Companion() {
     [t("live_energy"), pet.energy],
     [t("live_hygiene"), pet.hygiene],
   ];
+  // donde estan en la placa (TamaPoke.ino, buttons[]), en % de 466
+  const BTN_X = [30, 43.3, 56.7, 70];
+  const BTN_Y = [83.7, 86.7, 86.7, 83.7];
   const buttons: [Act["type"], string, string][] = [
     ["feed", "/img/icon_food.png", t("live_feed")],
     ["play", "/img/icon_play.png", t("live_play")],
@@ -166,11 +169,11 @@ export default function Companion() {
         <div className="case aspect-square w-[min(88vw,420px)]" data-reveal>
           <div className="screen bg-cream">
             {/* scene */}
-            <div className="absolute inset-x-0 top-0 h-[67%] overflow-hidden">
+            <div className="absolute inset-0 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset("/regions/kanto.jpg")} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={asset("/img/yard.png")} alt="" className="pixelated h-full w-full" loading="lazy" />
               <div className="absolute inset-0 transition-colors duration-700" style={{ background: pet.sleeping ? "rgba(14,18,40,.62)" : "transparent" }} />
-              <div className="absolute inset-x-0 top-[9%] text-center">
+              <div className="absolute inset-x-0 top-[7%] text-center">
                 <p className="font-pixel text-[clamp(14px,4.4vw,20px)] text-white" style={{ textShadow: "0 0 3px #2a2a36, 0 2px 0 #2a2a36" }}>
                   {s[lang].toUpperCase()} {t("live_level")}
                   {level}
@@ -179,11 +182,11 @@ export default function Companion() {
                   {status}
                 </p>
               </div>
-              <div className="absolute inset-x-0 bottom-[6%] flex items-end justify-center">
+              <div className="absolute inset-x-0 bottom-[36%] flex items-end justify-center">
                 <Sprite id={starter} anim={spriteAnim} scale={4} label={s[lang]} />
               </div>
               {fx && (
-                <div key={fx.id} className="pointer-events-none absolute inset-x-0 bottom-[52%] flex justify-center gap-2">
+                <div key={fx.id} className="pointer-events-none absolute inset-x-0 bottom-[60%] flex justify-center gap-2">
                   {(fx.kind === "bath" || fx.kind === "play" ? [0, 1, 2] : [0]).map((i) =>
                     fx.kind === "bath" ? (
                       <span key={i} className="anim-rise-s h-4 w-4 rounded-full border-2 border-white bg-white/40" style={{ animationDelay: `${i * 0.12}s` }} />
@@ -202,42 +205,31 @@ export default function Companion() {
                   )}
                 </div>
               )}
-              <div className="absolute bottom-[7%] right-[16%] flex gap-1">
+              <div className="absolute bottom-[34%] right-[22%] flex gap-1">
                 {Array.from({ length: pet.poops }, (_, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img key={i} src={asset("/img/poop.png")} alt="" width={36} height={36} className="pixelated" />
                 ))}
               </div>
             </div>
-            {/* panel */}
-            <div className="absolute inset-x-0 bottom-0 h-[33%] px-[16%] pt-[3%]">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                {bars.map(([label, v]) => (
-                  <div key={label} className="flex items-center gap-2 text-[11px] font-semibold">
-                    <span className="w-9 shrink-0">{label}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#d8d2bd]">
-                      <span className="block h-full rounded-full transition-all duration-500" style={{ width: `${v}%`, background: barColor(v) }} />
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex justify-center gap-2">
-                {buttons.map(([type, icon, label]) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => act(type)}
-                    aria-label={label}
-                    title={label}
-                    disabled={pet.sleeping && type !== "sleep" && type !== "bath"}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-paper shadow-[0_3px_0_var(--color-ink)] active:translate-y-0.5 disabled:opacity-40"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={asset(icon)} alt="" width={28} height={28} className="pixelated" />
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* los cuatro botones redondos del patio: el anillo es la necesidad (yard.ino, drawYardButtons) */}
+            {buttons.map(([type, icon, label], i) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => act(type)}
+                aria-label={`${label} · ${bars[i][0]} ${bars[i][1]}`}
+                title={label}
+                disabled={pet.sleeping && type !== "sleep" && type !== "bath"}
+                className="absolute flex h-[13%] w-[13%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink active:scale-95 disabled:opacity-60"
+                style={{ left: `${BTN_X[i]}%`, top: `${BTN_Y[i]}%`, background: `conic-gradient(${barColor(bars[i][1])} ${bars[i][1]}%, #d8d2bd 0)` }}
+              >
+                <span className="flex h-[76%] w-[76%] items-center justify-center rounded-full bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={asset(icon)} alt="" width={28} height={28} className="pixelated w-[64%]" />
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

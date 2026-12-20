@@ -1,11 +1,12 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="TamaPoke on the round screen: standby clock, pet card, main screen at night, Pokédex region cover and shop" width="100%">
+<img src="docs/banner.png" alt="TamaPoke on the round screen: standby clock, pet card, the yard (main screen), Pokédex region cover and shop" width="100%">
 
 # TamaPoke with Chess
 
 A gentle Pokémon pet that lives on real **chess.com** games.<br>
-Play chess, earn points, and spend them on candy, eggs and potions for a companion that grows up over days.
+Play chess, earn points, and spend them on candy, eggs and potions for a companion that grows up over days<br>
+in a little pixel yard, with friends from its farm, eggs that hatch in their own time and a new place to visit every morning.
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-fork)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
@@ -29,7 +30,8 @@ A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
 466×466 AMOLED with touch). This is a fork of
 [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
 into a slower, gentler life sim: all **1025** species, a UI in **eleven
-languages**, no battles, and a pet that grows up over days.
+languages**, no battles, and a pet that grows up over days in a yard of its
+own, where friends from its farm come to play, eggs hatch and trips start.
 
 > **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
 > selling it or devices that run it). The sprites come
@@ -79,7 +81,9 @@ potions → the next morning the pet cheers about yesterday's games.**
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
-| World | biome and time-of-day backgrounds | real weather, sunrise/sunset, seasons, holidays, region landscapes |
+| Main screen | biome and time-of-day backgrounds | a pixel yard seen from above (the old close-up view is still in settings) |
+| Yard life | — | three farm friends at home with about twenty scenes together, timed eggs, travel to 76 original places |
+| World | — | real weather, sunrise/sunset, seasons, holidays, region landscapes |
 | Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control |
 
 ## Hardware
@@ -190,8 +194,8 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-The travel maps are one more file, `places.bin`, written once to the `ffat` partition
-(a firmware update leaves it there):
+The travel maps are one more file, [`web/firmware/places.bin`](web/firmware/places.bin), written once to
+the `ffat` partition (a firmware update leaves it there; the web installer writes it too):
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -267,6 +271,12 @@ only records that account's current marks.
 
 ### Screens
 
+The main screen is the **yard**, seen from above: your companion walks all over it, in front of and behind
+things, with the friends from its farm, the eggs you put down and a signpost for [travel](#travel). It
+follows the light, the weather, the seasons and the holidays. If you only want to look after one
+Pokémon, settings switch it to **SCENE**: the old close-up of your companion alone in front of its
+region's landscape. (Hatching, evolving and farewells always use that close-up.)
+
 From the main screen:
 
 | Gesture | Opens |
@@ -274,12 +284,13 @@ From the main screen:
 | swipe **right** | Pokédex: one cover per region, swipe on to the next region, tap a cover to open its grid (up/down for pages, tap a Pokémon for details) |
 | swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms and fun |
 | swipe **up** | the pet's card: profile, abilities, medals (swipe left/right for pages) |
-| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (the scenery, or a yard seen from above where one of your farm Pokémon walks around too), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
+| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
 | tap the **points** at the top | shop (items, eggs, accessories) |
 | **long press** the pet | send it to the farm, or release it |
 
 Buttons along the bottom: **Feed** (berry, candy, medicine), **Play**,
-**Light** (sleep / wake) and **Bath** (cleans up poops).
+**Light** (sleep / wake) and **Bath** (cleans up poops). The ring around each
+button shows its need; tap your companion to see its name and how it feels.
 
 Touching the pet: tap to pet it, stroke back and forth, double tap to make it
 hop, poke the head or belly, tickle it (too much and it gets annoyed), drag it
@@ -288,7 +299,7 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Main screen (asleep at night)"><br>Main screen (asleep at night)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Pet card"><br>Pet card</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Settings"><br>Settings</td></tr></table>
 
-<table><tr><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Stats"><br>Stats</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Standby clock"><br>Standby clock</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="The SCENE view (settings)"><br>The SCENE view (settings)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Stats"><br>Stats</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Standby clock"><br>Standby clock</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/activities.png" width="220" alt="Activities (swipe left)"><br>Activities (swipe left)</td></tr></table>
 
@@ -388,6 +399,8 @@ it for a while and then goes to the farm. (With no partner and nobody on the far
 opens right away with three taps.) The first time you turn the board on each day you
 find a common egg.
 
+<table><tr><td align="center"><img src="docs/screenshots/en/yard_eggs.png" width="220" alt="Eggs in the yard"><br>Eggs in the yard</td><td align="center"><img src="docs/screenshots/en/hatch.png" width="220" alt="Hatching"><br>Hatching</td><td align="center"><img src="docs/screenshots/en/hatch_play.png" width="220" alt="The baby meets the old partner"><br>The baby meets the old partner</td></tr></table>
+
 Swipe left in the shop for the bag, then the **harvest** (what you get from [Fun](#fun)), then accessories, then the points book.
 
 Buying asks first (YES / NO), and so does anything in [Fun](#fun) that costs points.
@@ -414,7 +427,7 @@ never give points.
 
 ### Travel
 
-With the main screen set to the yard, tap the **signpost** at the bottom right to set
+Tap the **signpost** at the bottom right of the yard to set
 off. Every day at 07:00 your companion reaches another of 76 places: towns, beaches,
 forests, caves, deserts and snowy peaks, each with a landmark of its own. You only
 visit places in the regions you have opened.
@@ -432,6 +445,8 @@ The maps are original pixel art and live in the board's own flash, not on the SD
 (see [Build with Arduino](#build-with-arduino)). Without them there is no signpost and
 everything else works.
 
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arriving somewhere new"><br>Arriving somewhere new</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="A travel map and its landmark"><br>A travel map and its landmark</td></tr></table>
+
 ### Pokédex, farm and album
 
 - The 9 regions open in order: the next one opens once every common and rare
@@ -447,7 +462,7 @@ everything else works.
   there, another of the same species can't go in (you can release it instead).
   Tap the heart on a farm Pokémon's page to make it a favourite: favourites
   come first when you pick Pokémon for the gyms and Fun.
-- **Friends at home:** with the main screen set to the yard, three farm Pokémon
+- **Friends at home:** in the yard, three farm Pokémon
   take turns to keep your companion company. They are picked every day at 07:00.
   Together they play, share berries and grow vegetables, one step a day. Now and
   then they squabble, but they always make up within a minute, sooner if you tap
@@ -472,6 +487,8 @@ everything else works.
 <table><tr><td align="center"><img src="docs/screenshots/en/dex_cover.png" width="220" alt="Region cover"><br>Region cover</td><td align="center"><img src="docs/screenshots/en/dex_locked.png" width="220" alt="Locked region"><br>Locked region</td><td align="center"><img src="docs/screenshots/en/dex_grid.png" width="220" alt="Region grid"><br>Region grid</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/dex_detail.png" width="220" alt="Pokédex entry"><br>Pokédex entry</td><td align="center"><img src="docs/screenshots/en/farm.png" width="220" alt="Farm"><br>Farm</td><td align="center"><img src="docs/screenshots/en/album.png" width="220" alt="Album"><br>Album</td></tr></table>
+
+<table><tr><td align="center"><img src="docs/screenshots/en/friends_garden.png" width="220" alt="Friends at home: gardening"><br>Friends at home: gardening</td></tr></table>
 
 ### Tournament
 

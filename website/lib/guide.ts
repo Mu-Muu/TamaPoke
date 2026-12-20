@@ -137,6 +137,7 @@ export const GUIDE: Chapter[] = [
     title: t("Finding your way", "认识屏幕"),
     lead: t("Everything starts from the main screen: four swipes, four buttons and the pet itself.", "一切从主屏幕开始：四个方向的滑动、四个按钮，还有宠物本身。"),
     blocks: [
+      { k: "p", t: t("The main screen is the **yard**, seen from above. Your companion walks all over it, with the friends from its farm, the eggs you put down and the signpost for travel. It follows the light, the weather, the seasons and the holidays. If you only want to look after one Pokémon, settings (swipe down) switch it to **SCENE**: the close-up of your companion alone in front of its region's landscape. Hatching, evolving and farewells always use that close-up.", "主屏幕就是俯视的**院子**。伙伴在里面到处走，农场来的朋友、你放下的蛋、去旅行的路牌都在这里。院子会跟着昼夜、天气、季节和节日变化。如果只想单独照顾一只宝可梦，可以在设置（向下滑）里切换成**风景**：伙伴独自站在地区风景前的近景。孵蛋、进化和告别时总是用这个近景。") },
       { k: "swipes" },
       {
         k: "table",
@@ -148,6 +149,8 @@ export const GUIDE: Chapter[] = [
           [t("**Play**", "**玩耍**"), t("Cheers it up, costs a little energy", "让它开心，会消耗一点精力")],
           [t("**Light**", "**开关灯**"), t("Puts it to sleep or wakes it", "让它睡觉或起床")],
           [t("**Bath**", "**洗澡**"), t("Washes it and cleans up the poops", "洗干净，顺便清理便便")],
+          [t("The **ring** around a button", "按钮外的**圆环**"), t("How full that need is", "对应需求还剩多少")],
+          [t("Tap your **companion**", "点一下**伙伴**"), t("Its name and how it feels", "它的名字和心情")],
         ],
       },
       { k: "h", t: t("Touching the pet", "和宠物互动") },
@@ -374,7 +377,7 @@ export const GUIDE: Chapter[] = [
           t("Farm Pokémon keep growing slowly (at a third of the speed until they are old enough to evolve, then at a tenth, and without evolving), come back healthy, and sometimes walk across the main screen.", "农场里的宝可梦慢慢继续长大（到能进化的年龄之前是三分之一的速度，之后是十分之一；不会进化），接回来时是健康的，偶尔还会走到主屏幕上串门。"),
           t("You can take one back at any time. You need **two** in the farm to enter the gyms, and different types open more of Fun.", "随时可以把它换回来。道馆要求农场里至少有**两只**；属性越多，趣玩能玩的也越多。"),
           t("Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first when you pick Pokémon for the gyms and Fun.", "在农场里点开一只宝可梦，点右边的爱心可以收藏它；在道馆和趣玩里挑宝可梦时，收藏的排在最前面。"),
-          t("**Friends at home:** with the main screen set to the yard, three farm Pokémon, picked every day at 07:00, take turns to keep your companion company. They play, share berries and grow vegetables, one step a day. If they squabble they make up within a minute, sooner if you tap the rain cloud or pet them both. Tap the visitor to see its hearts: good friends stand closer, eat together and sleep side by side.", "**家里的朋友：** 主画面选“院子”时，每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。它们一起玩、分果子，还会种菜（一天一步）。闹别扭了，一分钟内一定和好；点一下乌云，或者两只都摸一摸，和好得更快。点一下来串门的那只，就能看到它的爱心：感情好的会站得更近、一起吃、靠着睡。"),
+          t("**Friends at home:** in the yard, three farm Pokémon, picked every day at 07:00, take turns to keep your companion company. They play, share berries and grow vegetables, one step a day. If they squabble they make up within a minute, sooner if you tap the rain cloud or pet them both. Tap the visitor to see its hearts: good friends stand closer, eat together and sleep side by side.", "**家里的朋友：** 每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。它们一起玩、分果子，还会种菜（一天一步）。闹别扭了，一分钟内一定和好；点一下乌云，或者两只都摸一摸，和好得更快。点一下来串门的那只，就能看到它的爱心：感情好的会站得更近、一起吃、靠着睡。"),
         ],
       },
       { k: "h", t: t("Album and backup", "相册和备份") },
@@ -574,7 +577,7 @@ export const GUIDE: Chapter[] = [
     lead: t("Travel, surprises in the grass, real weather, holidays, and points from a phone.", "旅行、草丛彩蛋、真实天气、节日，还有从手机来的积分。"),
     blocks: [
       { k: "h", t: t("Travel", "旅行") },
-      { k: "p", t: t("With the main screen set to the yard, tap the signpost at the bottom right to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.", "主画面选“院子”时，点右下角的路牌就能出发。每天早上 7 点，伙伴会到一个新地方：一共 76 处，都在已经开放的地区里。") },
+      { k: "p", t: t("Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.", "点院子右下角的路牌就能出发。每天早上 7 点，伙伴会到一个新地方：一共 76 处，都在已经开放的地区里。") },
       {
         k: "list",
         items: [
@@ -591,7 +594,7 @@ export const GUIDE: Chapter[] = [
         k: "list",
         items: [
           t("With Wi-Fi the board shows the real weather where you live: rain, snow, fog and storms, with sunrise and sunset. Weather changes moods by type: Water types enjoy rain, Ice types enjoy snow, Grass types enjoy sun.", "连着 Wi-Fi 时，屏幕会显示你所在地的真实天气：雨、雪、雾、雷暴，还有日出日落。天气按属性影响心情：水属性喜欢下雨，冰属性喜欢下雪，草属性喜欢晴天。"),
-          t("The scenery follows the seasons and thirteen holidays, from New Year and Lunar New Year to Halloween and Christmas, and there is a birthday too.", "风景会跟着季节变化，还有十三个节日，从元旦、春节到万圣节、圣诞节，另外还有生日。"),
+          t("The yard follows the seasons and thirteen holidays, from New Year and Lunar New Year to Halloween and Christmas, and there is a birthday too.", "院子会跟着季节变化，还有十三个节日，从元旦、春节到万圣节、圣诞节，另外还有生日。"),
           t("**Standby clock**: plugged in and untouched for 90 seconds, the screen becomes a large clock with the date and the weather. Tap to go back.", "**待机时钟**：插着电、90 秒没人碰时，屏幕变成大时钟，带日期和天气。点一下回到主屏幕。"),
         ],
       },
