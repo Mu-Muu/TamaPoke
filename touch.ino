@@ -25,6 +25,7 @@ static uint32_t tapLayers() {
          (uint32_t)(feedMenuUntil != 0) << 15 | (uint32_t)mailPanelOpen() << 16 | (uint32_t)reportPending << 17 |
          (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19 |  // ajustes: bajo, idioma y Wi-Fi
          (uint32_t)friendOverlay() << 20 |  // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
+         (uint32_t)eggsAsking() << 22 | (uint32_t)hatchOn() << 23 | (uint32_t)tripAsking() << 24 |
          (uint32_t)friendScreenOpen() << 21;  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
 }
 
@@ -37,7 +38,7 @@ static bool tapGuarded() {
 
 bool inPetZone(int16_t x, int16_t y) {
   if (yardOn()) {  // alli es mas pequeño y se mueve: su recuadro, de 90x90 como poco
-    if (touchOnFarm) return false;
+    if (touchOnFarm || touchOnEgg >= 0) return false;
     int w = constrain(pmd.acts[PMD_IDLE].w * yardScale(pmd) / 2, 45, 80), g = petGround();
     return abs(x - (int)beh.x) <= w && y >= min(gPmdTopY - 12, g - 78) && y <= g + 12;
   }
@@ -81,7 +82,7 @@ void strokeTrack(int16_t x, int16_t y) {
     strokeFired = true;
     pet.stroke();
     if (!pet.sleeping) sfxPlay(SFX_HEART);
-    react(PMD_NOD, 1600, T(S_SAY_STROKE));
+    petTouched(TC_STROKE, PMD_NOD, 1600, PS_STROKE, S_SAY_STROKE);
   }
 }
 
@@ -102,6 +103,7 @@ void dragTrack(int16_t x, int16_t y) {
     dragOn = dragFired = true;
     walkSpeed = 160.0f;
   }
+  if (beh.activity == ACT_HABIT) beh.activity = ACT_WALK;  // deja lo que hacia
   beh.mode = 1;
   beh.targetX = x < 80 ? 80 : x > 386 ? 386 : x;
   beh.targetY = y + 24;  // en el patio, los pies algo por debajo del dedo
@@ -129,7 +131,7 @@ void circleTrack(int16_t x, int16_t y) {
   if (fabsf(circAng) > 2 * PI * 0.9f) {
     circFired = true;
     pet.caress();
-    react(REACT_SPIN, 1600, T(S_SAY_SPIN));
+    petTouched(TC_SPIN, REACT_SPIN, 1600, PS_SPIN, S_SAY_SPIN);
   }
 }
 
@@ -185,6 +187,7 @@ void handleTouch() {
     touchInScene = guestSceneOn();
     touchOnMail = mailHoldsTouch(x, y);
     touchOnFarm = yardFarmAt(x, y);
+    touchOnEgg = eggsTouchAt(x, y);
     gestureMoved = false;
     strokeFired = false;
     dragOn = dragFired = earlyMove = false;
@@ -232,6 +235,7 @@ void handleTouch() {
       // (issue #3: al pasar de pagina en la tienda se compraba lo que habia debajo)
       else if (dt < 1500 && !gestureMoved && abs(dx) < 40 && abs(dy) < 40) onTap(tX0, tY0);
     }
+    touchOnEgg = -1;
     touchOnGuest = touchInScene = touchOnMail = touchOnFarm = false;  // la consola (TAP) llama a onTap sin dedo
   }
   wasPressed = pressed;
@@ -242,6 +246,8 @@ void openClock();  // prototipo
 
 void onSwipeV(int dir) {
   if (guestSceneOn()) { guestStopScene(); return; }
+  if (hatchOn()) return;
+  if (eggsAsking()) { eggsCancel(); return; }
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (galleryOpen) {
     gallerySwipeV(dir);
@@ -253,6 +259,7 @@ void onSwipeV(int dir) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha
     return;
   }
+  if (tripAsking() || choiceKind || reportPending || mailPanelOpen()) return;  // lo que hay delante se contesta primero
   if (dir > 0) {                    // deslizar abajo: ajustar hora
     if (!confirmUntil && !actionUntil && !feedMenuUntil) openClock();
   } else if (!pet.isEgg() && !confirmUntil && !actionUntil && !feedMenuUntil) {
@@ -264,6 +271,8 @@ void onSwipeV(int dir) {
 // deslizar: dir +1 = hacia la derecha
 void onSwipe(int dir) {
   if (guestSceneOn()) { guestStopScene(); return; }
+  if (hatchOn()) return;
+  if (eggsAsking()) { eggsCancel(); return; }
   if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
   if (kbOpen || clockOpen) return;
   if (shopOpen) {
@@ -306,7 +315,7 @@ void onSwipe(int dir) {
   // desde la pantalla principal: derecha = pokedex, izquierda = actividades (granja y pruebas)
   // (como tres paginas en fila: [pokedex] [principal] [actividades])
   if (!galleryOpen) {
-    if (!pet.ceremony && !confirmUntil && !actionUntil) {
+    if (!pet.ceremony && !confirmUntil && !actionUntil && !feedMenuUntil && !tripAsking() && !choiceKind && !reportPending && !mailPanelOpen()) {
       if (dir > 0) {
         galleryOpen = true;
         galleryRegion = 0;  // la portada de Kanto, la que esta al lado de la principal
@@ -357,7 +366,7 @@ void onTap(int16_t x, int16_t y) {
   if (tapGuarded()) {  // acaba de abrirse (o cerrarse) algo debajo del dedo
     // con una pregunta que no tiene vuelta (evolucionar, despedirse) o los huevos: si sigue tocando seguido
     // (cosquillas), espera a que pare y mire; si no, el tercer toque caia en "si"
-    if (choiceKind || (pet.vacant && mainScreenFree())) tapGuard(600);
+    if (choiceKind || eggsAsking() || (pet.vacant && mainScreenFree())) tapGuard(600);
     return;
   }
   uint32_t antes = tapLayers(), seq = tapGuardSeq;
@@ -367,6 +376,8 @@ void onTap(int16_t x, int16_t y) {
 
 static void onTapRoute(int16_t x, int16_t y) {
   if (guestSceneOn()) { guestSceneTap(x, y); return; }
+  if (hatchOn()) { hatchTap(); return; }
+  if (eggsAsking()) { eggsAskTap(x, y); return; }
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
     if (starterAskRestore) {
@@ -473,11 +484,12 @@ static void onTapRoute(int16_t x, int16_t y) {
     reportPending = false;
     return;
   }
+  if (tripAsking()) { tripAskTap(x, y); return; }  // el viaje (travel_ui.ino)
   if (choiceKind) {          // dialogo de decision: boton accion (arriba) / mantener (abajo)
     bool b1 = (x >= 93 && x <= 373 && y >= 206 && y <= 258);  // accion
     bool b2 = (x >= 93 && x <= 373 && y >= 268 && y <= 320);  // mantener / quedaros
     if (choiceKind == 1) {                 // evolucion
-      if (b1) { int16_t old = pet.speciesId; pet.evolve(); evoPmd.load(old, pet.shiny); }
+      if (b1) { int16_t old = pet.speciesId; pet.evolve(); evoPmd.load(old, pet.shiny); duosEvolved(old); }
       else if (b2) pet.declineEvolve();
     } else if (choiceKind == 2) {          // despedida
       if (b1) farewellToFarm();  // se va a la granja (farm_ui.ino)
@@ -528,6 +540,9 @@ static void onTapRoute(int16_t x, int16_t y) {
     feedMenuUntil = 0;
     return;
   }
+  if (duosTap(x, y)) return;  // el encuentro con el bebe, o la nube de los enfadados (duos.ino)
+  int huevo = wasPressed ? touchOnEgg : eggsTouchAt(x, y);  // la consola (TAP) llama sin dedo
+  if (huevo >= 0) { eggsTap(huevo); return; }
   if (touchOnFarm) { yardFarmTap(); return; }
   if (guestVisitorTap(x, y)) return;
   if (mailVisitorTap(x, y)) return;  // el mensajero de un amigo lejos (mail_ui.ino)
@@ -545,19 +560,19 @@ static void onTapRoute(int16_t x, int16_t y) {
     return;
   }
   if (pet.questAway()) {  // de expedicion: no esta para botones ni mimos
-    toast(T(S_AWAY));
+    if (!tripButtonTap(x, y) && !tripMarkTap(x, y)) toast(T(S_AWAY));
     return;
   }
-  bool abroad = guestCompanionAbroad();  // de visita en casa de un amigo: sin evolucionar ni despedirse (render.ino)
+  bool cta = ctaOn();
   // boton de evolucion: abre el dialogo evolucionar/mantener
-  if (!abroad && pet.wantEvolveButton() && x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W &&
+  if (cta && pet.wantEvolveButton() && x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W &&
       y >= EVO_BTN_Y && y <= EVO_BTN_Y + EVO_BTN_H) {
     choiceKind = 1; choiceUntil = millis() + 12000;
     tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque evolucionaba
     return;
   }
   // botones de final (mismo recuadro): escapada directa; despedida abre dialogo
-  if (!abroad && x >= FAR_BTN_X && x <= FAR_BTN_X + FAR_BTN_W &&
+  if (cta && x >= FAR_BTN_X && x <= FAR_BTN_X + FAR_BTN_W &&
       y >= FAR_BTN_Y && y <= FAR_BTN_Y + FAR_BTN_H) {
     if (pet.canRunawayNow()) { pet.startRunaway(); return; }
     if (pet.wantFarewellButton()) { choiceKind = 2; choiceUntil = millis() + 12000; tapGuard(600); return; }
@@ -579,12 +594,13 @@ static void onTapRoute(int16_t x, int16_t y) {
       return;
     }
   }
+  if (tripButtonTap(x, y)) return;
   if (grassTap(x, y)) return;  // la mata con premio (scene.ino)
   // tocar al bicho = caricia (y segun como: doble toque, cosquillas, cabeza o barriga)
   if (inPetZone(x, y)) {
     Serial.println("PET");
     petTap(x, y);
-  }
+  } else tripMarkTap(x, y);
 }
 
 // cuantos toques al bicho en los ultimos `ms`
@@ -612,20 +628,20 @@ void petTap(int16_t x, int16_t y) {
   if (tapsWithin(now, 5000) >= 14 && now - lastAnnoy > 6000) {  // demasiadas: harto
     lastAnnoy = now;
     pet.pester();
-    react(PMD_HURT, 1400, T(S_SAY_ANNOYED));
+    react(PMD_HURT, 1400, petSay(PS_ANNOY, S_SAY_ANNOYED));
     return;
   }
   pet.caress();
   sfxPlay(SFX_HEART);
   if (tapsWithin(now, 2000) >= 6 && now - lastTickle > 3000) {  // cosquillas
     lastTickle = now;
-    react(REACT_BOUNCE, 2000, T(S_SAY_TICKLE));
-  } else if (doble) {  // doble toque: salta
-    react(REACT_BOUNCE, 900, nullptr);
+    react(REACT_BOUNCE, 2000, petSay(PS_TICKLE, S_SAY_TICKLE));
+  } else if (doble) {  // doble toque: charla
+    petTalk();
   } else if (abs(x - (int)beh.x) < 70 && !timeLeft(reactUntil)) {  // cabeza o barriga
     int cabeza = gPmdTopY + (petGround() - gPmdTopY) * 2 / 5;
-    if (y < cabeza) react(PMD_NOD, 1200, T(S_SAY_HEAD));
-    else react(REACT_BOUNCE, 1200, T(S_SAY_BELLY));
+    if (y < cabeza) petTouched(TC_HEAD, PMD_NOD, 1200, PS_HEAD, S_SAY_HEAD);
+    else petTouched(TC_BELLY, REACT_BOUNCE, 1200, PS_BELLY, S_SAY_BELLY);
   }
 }
 
@@ -637,6 +653,6 @@ void react(uint8_t act, uint32_t ms, const char *say) {
   beh.t0 = now;
   if (say) {
     bubbleText = say;
-    bubbleUntil = now + ms + 400;
+    bubbleUntil = now + max(ms + 400, (uint32_t)3000);  // que de tiempo a leerlo
   }
 }

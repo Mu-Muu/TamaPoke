@@ -64,7 +64,7 @@ enum : uint8_t { EVO_OK = 0, EVO_BUSY, EVO_FINAL, EVO_WAIT, EVO_NEEDS, EVO_FARM,
 enum : uint8_t {
   ITEM_CANDY = 0, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
   ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND,
-  ITEM_POTION_EVO,  // al final: la mochila guardada antes sigue cuadrando
+  ITEM_POTION_HATCH,  // pocion de incubar (en el hueco de la de evolucion): un dia menos a un huevo del nido
   ITEM_MEGA_STONE,  // piedra megaevolucion (tambien la da una prueba deportiva ganada al dia)
   // del ocio (fun.h): no se venden. Frutas: +FRUIT_GAIN a una capacidad (la dorada, a las tres)
   ITEM_FRUIT_STA, ITEM_FRUIT_RES, ITEM_FRUIT_VIT, ITEM_FRUIT_GOLD,
@@ -79,13 +79,13 @@ enum : uint8_t {
 };
 // lo que se vende, en el orden de la tienda y de la pagina de la mochila (6 filas de 2)
 static const uint8_t SHOP_LIST[] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR, ITEM_POTION_SPD, ITEM_SHINY_CHARM,
-                                     ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_EVO,
+                                     ITEM_EGG_COMMON, ITEM_EGG_RARE, ITEM_EGG_LEGEND, ITEM_POTION_HATCH,
                                      ITEM_MEGA_STONE, ITEM_MINT, ITEM_SHINY_CANDY };
 #define SHOP_COUNT ((int)(sizeof(SHOP_LIST) / sizeof(SHOP_LIST[0])))
 #define FUN_ITEM0 ITEM_FRUIT_STA          // los del ocio: la pagina "cosecha" de la mochila
 #define FUN_ITEMS (ITEM_POTION_END + 1 - FUN_ITEM0)  // la menta y el caramelo shiny no: van con lo de la tienda
 // un precio por objeto (0: no se vende); los que no son 0, los de SHOP_LIST
-static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 30, 100, 100, 150,  // los de la tienda
+static const uint16_t ITEM_PRICE[] = { 2, 3, 5, 5, 50, 10, 50, 300, 20, 150,  // los de la tienda
                                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,            // del ocio y la hierba
                                        50, 500 };                              // la menta y el caramelo shiny
 static_assert(sizeof(ITEM_PRICE) / sizeof(ITEM_PRICE[0]) == ITEM_COUNT, "falta el precio de algun objeto");
@@ -107,16 +107,48 @@ struct CoopPrize {
 // megaevolucion (mega.h): una piedra la da durante un dia y luego vuelve a su forma
 #define MEGA_SECONDS (24UL * 3600)
 enum : uint8_t { MEGA_OK = 0, MEGA_NO_FORM, MEGA_ALREADY, MEGA_NO_STONE, MEGA_BUSY };
-// tipos de huevo (ITEM_EGG_COMMON + tipo) y su probabilidad base (%) de salir
-// raro y legendario; el resto es comun. El cuidado y la despedida la mejoran.
+// tipos de huevo (ITEM_EGG_COMMON + tipo) y su probabilidad (%) de salir raro y
+// legendario; el resto es comun. Solo el comun mejora con el cuidado y la despedida (eggTier).
 // Los del ocio: de agua (pesca: sale uno de tipo agua) y fosil (mina: un fosil).
 enum : uint8_t { EGG_COMMON = 0, EGG_RARE, EGG_LEGEND, EGG_WATER, EGG_FOSSIL, EGG_KINDS };
 #define EGG_BASIC 3  // los de la tienda (salen siempre en la pantalla de elegir huevo)
-static const uint8_t EGG_RARE_PCT[EGG_KINDS] = { 10, 20, 30, 15, 0 };
-static const uint8_t EGG_LEG_PCT[EGG_KINDS] = { 3, 6, 10, 2, 0 };
+#define EGG_REGION EGG_KINDS  // el del premio de region: solo en el nido (en la mochila es regionEggs)
+static const uint8_t EGG_RARE_PCT[EGG_KINDS] = { 14, 95, 0, 95, 0 };
+static const uint8_t EGG_LEG_PCT[EGG_KINDS] = { 1, 5, 100, 5, 0 };
+static const uint8_t EGG_DAYS[EGG_KINDS + 1] = { 1, 3, 7, 3, 3, 7 };  // dias en el nido
 static inline uint8_t eggItem(uint8_t kind) {
   return kind == EGG_WATER ? ITEM_EGG_WATER : kind == EGG_FOSSIL ? ITEM_EGG_FOSSIL : ITEM_EGG_COMMON + kind;
 }
+// nido: los huevos puestos en el suelo, que se abren pasados sus dias (EGG_DAYS). El dia del juego
+// empieza a las 7:00 (la hora guardada ya es la local): lo puesto de madrugada cuenta como de la vispera
+#define NEST_MAX 3
+static inline uint16_t travelDay(uint32_t epoch) { return epoch < 25200 ? 0 : (uint16_t)((epoch - 25200) / 86400); }
+struct EggAt {  // donde se pone (travel.h: TRAVEL_HOME en casa), con que tiempo (WX_*) y a que hora (TM_*)
+  int16_t place = -1;
+  uint8_t wx = 0, hour = 0xFF;  // asi, sin saberlo: no cuenta
+};
+struct NestEgg {
+  uint8_t kind, tier, shiny, region;   // EGG_*; rareza (R_*) y shiny, sorteados al ponerlo; region del premio
+  uint16_t laid, ready, potion, seed;  // dias (travelDay): puesto, listo (0 = hueco libre), ultima pocion;
+                                       // y un azar fijo para que la pantalla le busque sitio
+  EggAt at;                            // lo nuevo, siempre detras: los nidos de antes acababan arriba (12 bytes)
+};
+static_assert(sizeof(NestEgg) == 16, "el nido guardado cambia de tamaño");
+enum : uint8_t {
+  NEST_OK = 0,
+  NEST_TAPS,      // sin compañero ni granja: ha salido el huevo de siempre, el de tres toques
+  NEST_FULL,      // ya hay NEST_MAX
+  NEST_NO_ITEM,   // no queda en la mochila, o ese hueco del nido esta vacio
+  NEST_LOCKED,    // nadie nuevo puede salir de el hasta abrir otra region: se queda donde esta
+  NEST_NO_CLOCK,  // sin hora no se sabe que dia es
+  NEST_WAIT,      // aun le faltan dias
+  NEST_READY,     // ya esta listo: la pocion no se gasta
+  NEST_TODAY,     // ya tomo la de hoy
+  NEST_BUSY,      // ceremonia, expedicion u otro huevo en pantalla: el del nido espera
+};
+#define HATCH_PER_EVO 5  // pociones de incubar por cada una de evolucion (al actualizar y en la hierba)
+#define UPDATE_EGGS 3    // huevos comunes de regalo el dia de la actualizacion
+enum : uint8_t { DAY_FOUND = 1, DAY_UPDATE = 2 };  // lo que trajo openDay (bits)
 // ocio (fun.h): el huerto, la expedicion, frutas al dia y la suerte del ajedrez
 #define GARDEN_PLOTS 3
 #define FRUITS_PER_DAY 3   // frutas que suben capacidades al dia (por pokemon); las demas solo llenan
@@ -210,14 +242,22 @@ struct PetRec {
 #define PET_REC_V4_SIZE offsetof(PetRec, megaUntil)
 
 bool recIsMega(const PetRec &r, uint32_t now);
-
-// En la granja tambien crece, sano, pero FARM_GROWTH_DIV veces mas despacio que
-// criado por el jugador (y sin evolucionar: eso lo ve el jugador al sacarlo).
-#define FARM_GROWTH_DIV 10
-// edad (minutos) de uno de la granja a la hora local `now`
-static inline uint32_t farmAge(uint32_t ageMinutes, uint32_t farmEpoch, uint32_t now) {
-  return ageMinutes + ((farmEpoch && now > farmEpoch) ? (now - farmEpoch) / 60 / FARM_GROWTH_DIV : 0);
+// ¿el mismo individuo? (el de la granja puede ser la copia que dejo un corte: ver hatchNest)
+static inline bool sameMon(const PetRec &a, const PetRec &b) {
+  return a.speciesId == b.speciesId && a.bornEpoch == b.bornEpoch && a.geneAtk == b.geneAtk &&
+         a.geneDef == b.geneDef && a.geneSpe == b.geneSpe;
 }
+
+// En la granja tambien crece, sano, pero mas despacio que criado por el jugador (y sin
+// evolucionar: eso lo ve el jugador al sacarlo): FARM_YOUNG_DIV veces mientras no tiene la edad
+// de su siguiente evolucion, y FARM_GROWTH_DIV despues y en las formas finales
+#define FARM_GROWTH_DIV 10
+#define FARM_YOUNG_DIV 3
+// hora local de la actualizacion que trajo el nido (la pone openDay): hasta entonces todos crecian a
+// 1/FARM_GROWTH_DIV, y asi se sigue contando. 0: partida de antes, aun sin pasar; 1: nueva, aun sin hora
+extern uint32_t gUpdateAt;
+// edad (minutos) de uno de la granja a la hora local `now`
+uint32_t farmAge(int16_t dex, uint8_t evoCount, uint32_t ageMinutes, uint32_t farmEpoch, uint32_t now);
 // nivel de un individuo (especie, veces que ha evolucionado y edad en minutos de juego): el
 // del compañero y el de la granja. La etapa es la del individuo, no la de la especie: un
 // Pikachu o un Snorlax que salen del huevo empiezan en el 1 aunque tengan forma anterior
@@ -306,7 +346,7 @@ public:
   bool stepJoy = false;
   uint8_t nature = NAT_EASY;  // del individuo
   uint8_t evoCount = 0;       // veces que ha evolucionado este individuo
-  bool evoBoost = false;      // tomo la pocion de evolucion: puede evolucionar ya
+  bool evoBoost = false;      // tomo la pocion de evolucion (ya no hay): puede evolucionar ya
   uint8_t accOwned = 0;       // complementos comprados (bit ACC_*)
   uint8_t accWorn = 0;        // el que lleva puesto + 1 (0 = ninguno)
   bool autoSlept = false;     // se durmio solo de noche (se despierta solo por la mañana)
@@ -367,11 +407,50 @@ public:
   bool usePotion(uint8_t item);  // ITEM_POTION_STR / _SPD / _END: +POTION_GAIN
   bool useMint();                // otro caracter al azar, nunca el mismo (dormido tambien vale)
   bool useShinyCandy();          // sale shiny ya (y en la pokedex shiny); no si ya lo es
-  bool hatchEgg(uint8_t kind);   // sin compañero: abre un huevo de la mochila
-  bool hatchRegionEgg();         // sin compañero: abre un huevo de region (el de la region mas baja)
-  // pocion de evolucion: si aun le falta tiempo para evolucionar, ya puede. No
-  // se gasta si no sirve (no evoluciona, ya puede, o ya la tomo)
-  bool useEvoPotion();
+  // el huevo de siempre, el de tres toques: solo sin compañero y con la granja vacia (o sin SD)
+  bool eggAtOnce() const;
+  bool hatchEgg(uint8_t kind);   // abre uno de la mochila
+  bool hatchRegionEgg();         // abre uno de region (el de la region mas baja)
+
+  // Nido. layEgg / layRegionEgg ponen uno de la mochila (con eggAtOnce sale el de tres toques: NEST_TAPS)
+  NestEgg nest[NEST_MAX] = {};
+  uint8_t layEgg(uint8_t kind, const EggAt &at = EggAt());
+  uint8_t layRegionEgg();
+  // para preguntar antes de ponerlo (EGG_REGION tambien): hasta 3 que pueden salir, las mas faciles de su rareza
+  // mas normal. Devuelve cuantas. Recorre la pokedex: una vez al abrir la pregunta, no en cada fotograma
+  int eggPreview(uint8_t kind, const EggAt &at, int16_t out[3]) const;
+  bool eggLocked(uint8_t kind) const;    // nadie nuevo que pueda salir: ni se vende (raro y legendario) ni se pone
+  uint8_t eggDaysLeft(int slot) const;   // 0 = listo (o hueco vacio)
+  uint16_t (*seedFn)(const Pet &) = nullptr;  // quien elige el azar del sitio (eggs.ino); sin nadie, cualquiera
+  bool eggReady(int slot) const { return slot >= 0 && slot < NEST_MAX && nest[slot].ready && !eggDaysLeft(slot); }
+  uint8_t useHatchPotion(int slot);      // un dia menos; una al dia por huevo
+  // Abrir uno listo. hatchNest solo sortea y rellena las fichas del bebe y del compañero (speciesId < 1:
+  // no hay); no cambia nada. La granja se escribe ANTES que la partida: con un corte en medio el huevo
+  // sigue en el nido y, como mucho, sale alguien de mas. El orden de la pantalla:
+  //   PetRec bebe, antes, f;
+  //   if (guestCompanionAbroad()) -> S_AWAY y salir; pet.sleeping -> preguntar si se le despierta
+  //   if (pet.hatchNest(i, bebe, antes) != NEST_OK) -> decir por que y salir
+  //   bool cambia = true;                  // el bebe pasa a ser el compañero
+  //   if (antes.speciesId >= 1) {
+  //     if (!farmReady()) -> S_NEED_SD y salir
+  //     // ya hay otro de la especie del compañero (no el mismo, de un corte): a la granja va el bebe
+  //     if (pet.inFarm(antes.speciesId)) cambia = farmPeek(antes.speciesId, f) && sameMon(f, antes);
+  //     if (!farmPut(pet, cambia ? antes : bebe)) -> S_NEED_SD y salir
+  //   }
+  //   pet.commitHatch(i, bebe, cambia);    // ya esta guardado: ahora la animacion, con las dos fichas
+  uint8_t hatchNest(int slot, PetRec &baby, PetRec &old);
+  void commitHatch(int slot, const PetRec &baby, bool partner);
+  // Cada vez que el jugador la enciende (clockOk = !clockUnsure): el huevo comun de hoy, una vez al dia,
+  // y los de regalo el dia de la actualizacion. Devuelve DAY_* para enseñarlo
+  uint8_t openDay(bool clockOk);
+  bool giftNew = false;  // los huevos de la actualizacion, aun sin contar: su tarjeta sale hasta que alguien la toque
+  void giftSeen() { if (giftNew) { giftNew = false; if (!frozen) prefs.remove("giftc"); } }
+  bool dayDue(bool clockOk) const { return clockOk && lastSeenEpoch && !starterPick && travelDay(lastSeenEpoch) > eggDay; }  // openDay aun traeria algo
+  // los avisos que saltan al nacer (region, medalla), para cuando acabe la escena que los taparia
+  void delayBanners(uint32_t ms) {
+    for (uint32_t *u : { &regionUntil, &medalUntil, &milestoneUntil })
+      if (timeLeft(*u)) *u += ms;
+  }
   uint32_t evoAgeNeeded() const;  // edad (min) para la siguiente evolucion, con los descuidos
   bool showRegionDone() const { return timeLeft(regionUntil) > 0; }
   void dbgRegionBanner(int r) { regionJustDone = r + 1; regionUntil = millis() + 6000; }  // consola REGTEST
@@ -483,7 +562,7 @@ public:
   void startRunaway();   // tambien usable desde la consola serie (RUN)
   void startCollect();   // se va a la granja (el sketch ya guardo su PetRec)
   void exportRec(PetRec &r) const;   // el individuo actual, para guardarlo
-  void importRec(const PetRec &r);   // sacar uno de la granja como compañero
+  void importRec(const PetRec &r, bool farm = true);   // sacar uno de la granja como compañero (o un bebe del nido)
   // registra una especie en la pokedex: uno que no es el compañero (intercambio), con su shiny
   void registerSpecies(int16_t dex, bool sh);
   // la granja recien leida de la SD (farmReg; farmShiny: las shiny, bit por especie): una copia
@@ -580,7 +659,7 @@ public:
   // racha / vinculo / medallas / nombre
   void rename(const char *name);
   bool hasMedal(uint16_t m) const { return medals & m; }
-  bool showMedal() const { return timeLeft(medalUntil) > 0; }
+  bool showMedal() const { return newMedal && timeLeft(medalUntil) > 0; }  // al cambiar de compañero, newMedal se borra
   bool showMilestone() const { return timeLeft(milestoneUntil) > 0; }
   int careBonus() const;  // mejora del huevo por racha + vinculo
 
@@ -592,6 +671,7 @@ public:
   // ultima hora real persistida; sirve para resembrar un RTC que perdio la hora
   uint32_t savedEpoch() { return prefs.getUInt("seen", 0); }
   void flushSave();
+  bool frozen = false;  // consola NESTTEST: nada de lo que pase se guarda, ni aqui ni en la granja
 
 private:
   Preferences prefs;
@@ -636,6 +716,13 @@ private:
   bool memoPending = false;
   MemRec memo;
   void noteEnding(uint8_t how);  // apunta el final para el album
+
+  uint16_t eggDay = 0;         // travelDay del ultimo huevo encontrado
+  uint16_t eggTop = 0;         // el mas alto que ya lo dio, si luego se atraso el reloj
+  uint8_t eggTier(uint8_t kind) const;  // sortea la rareza
+  bool eggShinyRoll(uint8_t kind);      // sortea el shiny, una vez por dia de espera
+  uint8_t putNest(uint8_t kind, uint8_t region, const EggAt &at);
+  void saveNest();
 
   uint32_t today() const { return lastSeenEpoch ? lastSeenEpoch / 86400 : 0; }
   void registerCare();   // primer cuidado del dia: racha + vinculo

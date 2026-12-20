@@ -2,8 +2,8 @@
 #include <Arduino.h>
 #include "pet.h"
 
-// Granja: los compañeros guardados en la SD (alli siguen creciendo, sanos y a
-// 1/FARM_GROWTH_DIV de velocidad, sin evolucionar). Un fichero por
+// Granja: los compañeros guardados en la SD (alli siguen creciendo, sanos y mas
+// despacio, sin evolucionar: ver farmAge). Un fichero por
 // individuo, /farm/fNNNN.bin con su PetRec, nombrado por especie: como no puede
 // haber dos de la misma especie, el nombre ya garantiza que no se repiten.
 // Sin SD no hay granja (farmReady() false).
@@ -14,10 +14,11 @@ struct FarmEntry {
   uint32_t ageMinutes, farmEpoch;  // edad al entrar y cuando entro (crece alli, ver farmAge)
   char nick[12];
   uint8_t evoCount;  // veces que ha evolucionado (para su nivel)
+  uint32_t bornEpoch;  // con la especie, quien es (amistades, rel.h); 0 = no se sabe
 };
 // nivel de hoy (a la hora local `now`): en la granja tambien sube, mas despacio
 static inline uint16_t farmLevel(const FarmEntry &e, uint32_t now) {
-  return levelOf(e.speciesId, e.evoCount, farmAge(e.ageMinutes, e.farmEpoch, now));
+  return levelOf(e.speciesId, e.evoCount, farmAge(e.speciesId, e.evoCount, e.ageMinutes, e.farmEpoch, now));
 }
 
 bool farmLoad(Pet &p);                 // lee el indice de la SD y rellena p.farmReg

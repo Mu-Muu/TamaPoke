@@ -47,7 +47,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "EGG", "RARE EGG", "LEGEND EGG",
     "Bought!", "Not enough points", "None left - shop", "Done!", "Already at max", "Not sick",
     "Used on next egg",
-    "Only with no partner", "No partner", "Pick an egg", "SHOP",
+    "No partner", "Pick an egg", "SHOP",
 
     "%u games %u wins", "+%ld points", "New record!",
 
@@ -73,7 +73,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "So comfy~", "FARM HARVEST!", "+%u pts",
     "Hehe~", "Giggle giggle!", "Haha, that tickles!", "Hey, stop it!", "Wheee!",
     "Yummy!", "So fun!", "*big stretch*", "Took my medicine!",
-    "EVO POTION", "Not needed now",
+    "HATCH POTION", "Not needed now",
     "LOCKED", "Register every egg Pokemon of", "NEW REGION!",
     "gets tired %u%% slower", "joy drains %u%% slower", "gets sick %u%% less",
     "%u/%u", "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT",
@@ -213,6 +213,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "You've won here before",  // S_COOP_HAD
     "SCENE",  // S_VIEW_SCENE
     "YARD",  // S_VIEW_YARD
+    "Just met",  // S_REL_STRANGER
+    "Know each other",  // S_REL_KNOWN
+    "Good friends",  // S_REL_FRIEND
+    "Best friends",  // S_REL_CLOSE
+    "PUT IT DOWN",  // S_NEST_PUT
+    "Days left: %u",  // S_NEST_DAYS_FMT
+    "Ready! Tap the egg",  // S_NEST_READY
+    "3 eggs down already",  // S_NEST_FULL
+    "Nobody new: open a region",  // S_NEST_LOCKED
+    "You found an egg!",  // S_NEST_FOUND
+    "One day less to wait",  // S_NEST_POTION
+    "One a day per egg",  // S_NEST_TODAY
+    "TAP ME!",  // S_NEST_TAP
+    "No eggs in the yard",  // S_NEST_NONE
+    "Which egg?",  // S_NEST_WHICH
+    "Wake it up?",  // S_NEST_WAKE
+    "The last one stays",  // S_NEST_LAST
+    "Open this egg?",  // S_NEST_OPEN
+    "Nobody new",  // S_NEST_NONEW
+    "3 eggs for you!",  // S_NEST_GIFT
+    "In your bag",  // S_NEST_BAG
+    "Eggs waiting",  // S_NEST_ROW
+    "NEW!",  // S_HATCH_NEW
+    "Common",  // S_RAR_COMMON
+    "Rare",  // S_RAR_RARE
+    "Legendary",  // S_RAR_LEGEND
+    "Baby goes to the farm",  // S_HATCH_FARM
+    "%s is already there",  // S_HATCH_WHY_FMT
+    "Go back home?",  // S_TRIP_HOME_Q
+    "It's a day on the road",  // S_TRIP_DAY
+    "Home tomorrow at 7:00",  // S_TRIP_TMRW
+    "Home today at 7:00",  // S_TRIP_TODAY
+    "GO HOME",  // S_TRIP_HOME
+    "STAY A BIT",  // S_TRIP_STAY
+    "On the way home",  // S_TRIP_GOING
+    "TRAVEL ON",  // S_TRIP_KEEP
+    "Set off on a trip?",  // S_TRIP_GO_Q
+    "A new place every day",  // S_TRIP_GO_HINT
+    "No travel maps yet",  // S_TRIP_NO_MAPS
+    "The maps need an update",  // S_TRIP_OLD_MAPS
+    "We're here!",  // S_TRIP_HERE
+    "Home again!",  // S_TRIP_BACK
+    "Clear",  // S_SKY_CLEAR
+    "Cloudy",  // S_SKY_CLOUDY
+    "Fog",  // S_SKY_FOG
+    "Rain",  // S_SKY_RAIN
+    "Snow",  // S_SKY_SNOW
+    "Storm",  // S_SKY_STORM
+    "Day",  // S_SKY_DAY
+    "Dusk",  // S_SKY_DUSK
+    "Night",  // S_SKY_NIGHT
+    "Dawn",  // S_SKY_DAWN
+    "New stamp!",  // S_STAMP_NEW
+    "Stamped already",  // S_STAMP_HAD
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -277,7 +331,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "普通蛋", "稀有蛋", "传说蛋",
     "买好了！", "积分不够", "没有了，去商店买", "用好了！", "已经满了", "没有生病",
     "下一颗蛋自动生效",
-    "没有伙伴时才能孵", "没有伙伴", "选一颗蛋来孵", "去商店",
+    "没有伙伴", "选一颗蛋来孵", "去商店",
 
     "%u盘 赢%u盘", "+%ld分", "创纪录了！",
 
@@ -318,7 +372,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
 
     "好吃！", "好开心！", "伸个懒腰～", "自己吃了药！",
 
-    "进化药水", "现在用不上",
+    "孵蛋药水", "现在用不上",
 
     "未解锁", "集齐上一地区蛋里能孵的宝可梦", "新地区解锁！",
 
@@ -462,6 +516,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "这里你以前赢过了",  // S_COOP_HAD
     "风景",  // S_VIEW_SCENE
     "院子",  // S_VIEW_YARD
+    "生疏",  // S_REL_STRANGER
+    "认识",  // S_REL_KNOWN
+    "好朋友",  // S_REL_FRIEND
+    "形影不离",  // S_REL_CLOSE
+    "放下",  // S_NEST_PUT
+    "还要等 %u 天",  // S_NEST_DAYS_FMT
+    "孵好了！点一下蛋",  // S_NEST_READY
+    "已经放了 3 颗蛋",  // S_NEST_FULL
+    "没有新的了，开了新地区再用",  // S_NEST_LOCKED
+    "找到 1 颗普通蛋！",  // S_NEST_FOUND
+    "少等 1 天",  // S_NEST_POTION
+    "这颗蛋今天已经用过了",  // S_NEST_TODAY
+    "点我",  // S_NEST_TAP
+    "院子里没有蛋",  // S_NEST_NONE
+    "给哪颗蛋？",  // S_NEST_WHICH
+    "要叫醒它吗？",  // S_NEST_WAKE
+    "最后点开的会留下来",  // S_NEST_LAST
+    "打开这颗蛋？",  // S_NEST_OPEN
+    "没有新的了",  // S_NEST_NONEW
+    "送你 3 颗普通蛋！",  // S_NEST_GIFT
+    "放进背包了",  // S_NEST_BAG
+    "正在孵的蛋",  // S_NEST_ROW
+    "新登记！",  // S_HATCH_NEW
+    "普通",  // S_RAR_COMMON
+    "稀有",  // S_RAR_RARE
+    "传说",  // S_RAR_LEGEND
+    "宝宝去农场住",  // S_HATCH_FARM
+    "农场已经有一只%s",  // S_HATCH_WHY_FMT
+    "要回家吗？",  // S_TRIP_HOME_Q
+    "路上要走一天",  // S_TRIP_DAY
+    "明天早上 7 点到家",  // S_TRIP_TMRW
+    "今天早上 7 点到家",  // S_TRIP_TODAY
+    "回家",  // S_TRIP_HOME
+    "再玩玩",  // S_TRIP_STAY
+    "正在回家",  // S_TRIP_GOING
+    "继续旅行",  // S_TRIP_KEEP
+    "要出发去旅行吗？",  // S_TRIP_GO_Q
+    "每天早上 7 点换个新地方",  // S_TRIP_GO_HINT
+    "还没有旅行地图",  // S_TRIP_NO_MAPS
+    "旅行地图要更新",  // S_TRIP_OLD_MAPS
+    "到啦！",  // S_TRIP_HERE
+    "到家啦！",  // S_TRIP_BACK
+    "晴",  // S_SKY_CLEAR
+    "多云",  // S_SKY_CLOUDY
+    "有雾",  // S_SKY_FOG
+    "下雨",  // S_SKY_RAIN
+    "下雪",  // S_SKY_SNOW
+    "打雷下雨",  // S_SKY_STORM
+    "白天",  // S_SKY_DAY
+    "傍晚",  // S_SKY_DUSK
+    "夜晚",  // S_SKY_NIGHT
+    "清晨",  // S_SKY_DAWN
+    "盖上邮戳啦！",  // S_STAMP_NEW
+    "这里盖过邮戳啦",  // S_STAMP_HAD
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -572,7 +680,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ya est\240 al m\240ximo",  // S_MAXED
     "Est\240 sano",  // S_NOT_SICK
     "Va al pr\242ximo huevo",  // S_CHARM_AUTO
-    "Solo sin compa\244ero",  // S_EGG_NEED_EMPTY
     "Sin compa\244ero",  // S_NO_PARTNER
     "Elige un huevo",  // S_PICK_EGG
     "TIENDA",  // S_GO_SHOP
@@ -662,7 +769,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Qu\202 guay!",  // S_SAY_FUN
     "*se estira*",  // S_SAY_STRETCH
     "Tom\202 mi medicina!",  // S_SAY_SELFMED
-    "POCION EVO",  // S_ITEM_POTION_EVO
+    "POCION HUEVO",  // S_ITEM_POTION_HATCH
     "No hace falta",  // S_CANT_USE
     "BLOQUEADA",  // S_REGION_LOCKED
     "Registra cada Pok\202mon de huevo de",  // S_UNLOCK_HINT
@@ -1054,6 +1161,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Aqu\241 ya ganaste antes",  // S_COOP_HAD
     "VISTA",  // S_VIEW_SCENE
     "PATIO",  // S_VIEW_YARD
+    "Nuevos",  // S_REL_STRANGER
+    "Conocidos",  // S_REL_KNOWN
+    "Buenos amigos",  // S_REL_FRIEND
+    "Inseparables",  // S_REL_CLOSE
+    "PONERLO AQUI",  // S_NEST_PUT
+    "D\241as que faltan: %u",  // S_NEST_DAYS_FMT
+    "\255Listo! Toca el huevo",  // S_NEST_READY
+    "Ya hay 3 huevos puestos",  // S_NEST_FULL
+    "Primero abre otra regi\242n",  // S_NEST_LOCKED
+    "\255Has encontrado un huevo!",  // S_NEST_FOUND
+    "Un d\241a menos de espera",  // S_NEST_POTION
+    "Una al d\241a por huevo",  // S_NEST_TODAY
+    "T\242came",  // S_NEST_TAP
+    "No hay huevos puestos",  // S_NEST_NONE
+    "\250Qu\202 huevo?",  // S_NEST_WHICH
+    "\250Lo despertamos?",  // S_NEST_WAKE
+    "Se queda el \243ltimo",  // S_NEST_LAST
+    "\250Abrir este huevo?",  // S_NEST_OPEN
+    "Sin nuevos",  // S_NEST_NONEW
+    "\2553 huevos para ti!",  // S_NEST_GIFT
+    "En tu bolsa",  // S_NEST_BAG
+    "Huevos esperando",  // S_NEST_ROW
+    "\255NUEVO!",  // S_HATCH_NEW
+    "Com\243n",  // S_RAR_COMMON
+    "Raro",  // S_RAR_RARE
+    "Legendario",  // S_RAR_LEGEND
+    "El beb\202 va a la granja",  // S_HATCH_FARM
+    "Ya hay %s all\241",  // S_HATCH_WHY_FMT
+    "\250Volver a casa?",  // S_TRIP_HOME_Q
+    "Es un d\241a de camino",  // S_TRIP_DAY
+    "En casa ma\244ana a las 7",  // S_TRIP_TMRW
+    "En casa hoy a las 7",  // S_TRIP_TODAY
+    "A CASA",  // S_TRIP_HOME
+    "OTRO RATO",  // S_TRIP_STAY
+    "De camino a casa",  // S_TRIP_GOING
+    "VIAJAR MAS",  // S_TRIP_KEEP
+    "\250Salimos de viaje?",  // S_TRIP_GO_Q
+    "Un sitio nuevo cada d\241a",  // S_TRIP_GO_HINT
+    "Faltan los mapas",  // S_TRIP_NO_MAPS
+    "Hay que cambiar los mapas",  // S_TRIP_OLD_MAPS
+    "\255Ya llegamos!",  // S_TRIP_HERE
+    "\255En casa otra vez!",  // S_TRIP_BACK
+    "Despejado",  // S_SKY_CLEAR
+    "Nublado",  // S_SKY_CLOUDY
+    "Niebla",  // S_SKY_FOG
+    "Lluvia",  // S_SKY_RAIN
+    "Nieve",  // S_SKY_SNOW
+    "Tormenta",  // S_SKY_STORM
+    "D\241a",  // S_SKY_DAY
+    "Atardecer",  // S_SKY_DUSK
+    "Noche",  // S_SKY_NIGHT
+    "Amanecer",  // S_SKY_DAWN
+    "\255Sello nuevo!",  // S_STAMP_NEW
+    "Ya tienes este sello",  // S_STAMP_HAD
   },
   // ---------------- FR ----------------
   {
@@ -1161,7 +1322,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "D\202j\205 au max",  // S_MAXED
     "Pas malade",  // S_NOT_SICK
     "Sur le prochain oeuf",  // S_CHARM_AUTO
-    "Seulement sans partenaire",  // S_EGG_NEED_EMPTY
     "Aucun Pok\202mon",  // S_NO_PARTNER
     "Prends un oeuf",  // S_PICK_EGG
     "MAGASIN",  // S_GO_SHOP
@@ -1251,7 +1411,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Trop cool!",  // S_SAY_FUN
     "*s'\202tire*",  // S_SAY_STRETCH
     "J'ai pris mon rem\212de!",  // S_SAY_SELFMED
-    "POTION \220VO",  // S_ITEM_POTION_EVO
+    "POTION OEUF",  // S_ITEM_POTION_HATCH
     "Pas n\202cessaire",  // S_CANT_USE
     "BLOQU\220",  // S_REGION_LOCKED
     "Enregistre chaque Pok\202mon d'oeuf de",  // S_UNLOCK_HINT
@@ -1643,6 +1803,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Tu as d\202j\205 gagn\202 ici",  // S_COOP_HAD
     "VUE",  // S_VIEW_SCENE
     "JARDIN",  // S_VIEW_YARD
+    "Se d\202couvrent",  // S_REL_STRANGER
+    "Se connaissent",  // S_REL_KNOWN
+    "Bons amis",  // S_REL_FRIEND
+    "Ins\202parables",  // S_REL_CLOSE
+    "POSER ICI",  // S_NEST_PUT
+    "Jours restants: %u",  // S_NEST_DAYS_FMT
+    "Pr\210t! Touche l'oeuf",  // S_NEST_READY
+    "D\202j\205 3 oeufs pos\202s",  // S_NEST_FULL
+    "Ouvre d'abord une r\202gion",  // S_NEST_LOCKED
+    "Tu as trouv\202 un oeuf!",  // S_NEST_FOUND
+    "Un jour d'attente en moins",  // S_NEST_POTION
+    "Une par jour et par oeuf",  // S_NEST_TODAY
+    "Touche-moi",  // S_NEST_TAP
+    "Aucun oeuf dehors",  // S_NEST_NONE
+    "Quel oeuf?",  // S_NEST_WHICH
+    "On le r\202veille?",  // S_NEST_WAKE
+    "Le dernier reste",  // S_NEST_LAST
+    "Ouvrir cet oeuf?",  // S_NEST_OPEN
+    "Plus rien",  // S_NEST_NONEW
+    "3 oeufs pour toi!",  // S_NEST_GIFT
+    "Dans ton sac",  // S_NEST_BAG
+    "Oeufs en attente",  // S_NEST_ROW
+    "NOUVEAU!",  // S_HATCH_NEW
+    "Commun",  // S_RAR_COMMON
+    "Rare",  // S_RAR_RARE
+    "L\202gendaire",  // S_RAR_LEGEND
+    "Le b\202b\202 va \205 la ferme",  // S_HATCH_FARM
+    "Il y a d\202j\205 %s l\205-bas",  // S_HATCH_WHY_FMT
+    "Rentrer \205 la maison?",  // S_TRIP_HOME_Q
+    "C'est un jour de route",  // S_TRIP_DAY
+    "Arriv\202e demain \205 7 h",  // S_TRIP_TMRW
+    "Arriv\202e ce matin \205 7 h",  // S_TRIP_TODAY
+    "RENTRER",  // S_TRIP_HOME
+    "RESTER",  // S_TRIP_STAY
+    "En route vers la maison",  // S_TRIP_GOING
+    "VOYAGER",  // S_TRIP_KEEP
+    "On part en voyage?",  // S_TRIP_GO_Q
+    "Un nouveau lieu par jour",  // S_TRIP_GO_HINT
+    "Il manque les cartes",  // S_TRIP_NO_MAPS
+    "Cartes \205 mettre \205 jour",  // S_TRIP_OLD_MAPS
+    "On y est!",  // S_TRIP_HERE
+    "De retour \205 la maison!",  // S_TRIP_BACK
+    "Ciel clair",  // S_SKY_CLEAR
+    "Nuageux",  // S_SKY_CLOUDY
+    "Brouillard",  // S_SKY_FOG
+    "Pluie",  // S_SKY_RAIN
+    "Neige",  // S_SKY_SNOW
+    "Orage",  // S_SKY_STORM
+    "Jour",  // S_SKY_DAY
+    "Soir",  // S_SKY_DUSK
+    "Nuit",  // S_SKY_NIGHT
+    "Aube",  // S_SKY_DAWN
+    "Nouveau tampon!",  // S_STAMP_NEW
+    "Tampon d\202j\205 obtenu",  // S_STAMP_HAD
   },
   // ---------------- DE ----------------
   {
@@ -1750,7 +1964,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Schon am Maximum",  // S_MAXED
     "Nicht krank",  // S_NOT_SICK
     "Gilt f\201rs n\204chste Ei",  // S_CHARM_AUTO
-    "Nur ohne Partner",  // S_EGG_NEED_EMPTY
     "Kein Partner",  // S_NO_PARTNER
     "W\204hle ein Ei",  // S_PICK_EGG
     "SHOP",  // S_GO_SHOP
@@ -1840,7 +2053,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "So toll!",  // S_SAY_FUN
     "*streeeck*",  // S_SAY_STRETCH
     "Medizin genommen!",  // S_SAY_SELFMED
-    "EVO-TRANK",  // S_ITEM_POTION_EVO
+    "BRUT-TRANK",  // S_ITEM_POTION_HATCH
     "Jetzt nicht n\224tig",  // S_CANT_USE
     "GESPERRT",  // S_REGION_LOCKED
     "Registriere alle Ei-Pok\202mon aus",  // S_UNLOCK_HINT
@@ -2232,6 +2445,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Hier hast du schon gewonnen",  // S_COOP_HAD
     "NATUR",  // S_VIEW_SCENE
     "GARTEN",  // S_VIEW_YARD
+    "Noch fremd",  // S_REL_STRANGER
+    "Bekannte",  // S_REL_KNOWN
+    "Gute Freunde",  // S_REL_FRIEND
+    "Unzertrennlich",  // S_REL_CLOSE
+    "HINLEGEN",  // S_NEST_PUT
+    "Tage \201brig: %u",  // S_NEST_DAYS_FMT
+    "Fertig! Tippe aufs Ei",  // S_NEST_READY
+    "Es liegen schon 3 Eier",  // S_NEST_FULL
+    "\231ffne erst eine Region",  // S_NEST_LOCKED
+    "Du hast ein Ei gefunden!",  // S_NEST_FOUND
+    "Ein Tag weniger warten",  // S_NEST_POTION
+    "Nur eine pro Ei und Tag",  // S_NEST_TODAY
+    "Tipp mich",  // S_NEST_TAP
+    "Kein Ei im Garten",  // S_NEST_NONE
+    "Welches Ei?",  // S_NEST_WHICH
+    "Aufwecken?",  // S_NEST_WAKE
+    "Das letzte bleibt",  // S_NEST_LAST
+    "Dieses Ei \224ffnen?",  // S_NEST_OPEN
+    "Alle da",  // S_NEST_NONEW
+    "3 Eier f\201r dich!",  // S_NEST_GIFT
+    "In deinem Beutel",  // S_NEST_BAG
+    "Eier warten",  // S_NEST_ROW
+    "NEU!",  // S_HATCH_NEW
+    "H\204ufig",  // S_RAR_COMMON
+    "Selten",  // S_RAR_RARE
+    "Legend\204r",  // S_RAR_LEGEND
+    "Baby geht auf die Farm",  // S_HATCH_FARM
+    "%s ist schon dort",  // S_HATCH_WHY_FMT
+    "Nach Hause gehen?",  // S_TRIP_HOME_Q
+    "Der Weg dauert einen Tag",  // S_TRIP_DAY
+    "Morgen um 7 Uhr daheim",  // S_TRIP_TMRW
+    "Heute um 7 Uhr daheim",  // S_TRIP_TODAY
+    "HEIM",  // S_TRIP_HOME
+    "BLEIBEN",  // S_TRIP_STAY
+    "Auf dem Heimweg",  // S_TRIP_GOING
+    "REISEN",  // S_TRIP_KEEP
+    "Auf Reisen gehen?",  // S_TRIP_GO_Q
+    "Jeden Tag ein neuer Ort",  // S_TRIP_GO_HINT
+    "Die Reisekarten fehlen",  // S_TRIP_NO_MAPS
+    "Karten sind veraltet",  // S_TRIP_OLD_MAPS
+    "Angekommen!",  // S_TRIP_HERE
+    "Wieder zu Hause!",  // S_TRIP_BACK
+    "Klar",  // S_SKY_CLEAR
+    "Wolkig",  // S_SKY_CLOUDY
+    "Nebel",  // S_SKY_FOG
+    "Regen",  // S_SKY_RAIN
+    "Schnee",  // S_SKY_SNOW
+    "Gewitter",  // S_SKY_STORM
+    "Tag",  // S_SKY_DAY
+    "Abend",  // S_SKY_DUSK
+    "Nacht",  // S_SKY_NIGHT
+    "Morgen",  // S_SKY_DAWN
+    "Neuer Stempel!",  // S_STAMP_NEW
+    "Diesen Stempel hast du",  // S_STAMP_HAD
   },
   // ---------------- IT ----------------
   {
@@ -2339,7 +2606,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Gi\205 al massimo",  // S_MAXED
     "Sta bene",  // S_NOT_SICK
     "Per il prossimo uovo",  // S_CHARM_AUTO
-    "Solo senza Pok\202mon",  // S_EGG_NEED_EMPTY
     "Senza Pok\202mon",  // S_NO_PARTNER
     "Scegli un uovo",  // S_PICK_EGG
     "NEGOZIO",  // S_GO_SHOP
@@ -2429,7 +2695,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Che gioia!",  // S_SAY_FUN
     "*stiracchio*",  // S_SAY_STRETCH
     "Ho preso la medicina!",  // S_SAY_SELFMED
-    "POZIONE EVO",  // S_ITEM_POTION_EVO
+    "POZIONE UOVO",  // S_ITEM_POTION_HATCH
     "Non serve ora",  // S_CANT_USE
     "BLOCCATA",  // S_REGION_LOCKED
     "Registra i Pok\202mon delle uova di",  // S_UNLOCK_HINT
@@ -2821,6 +3087,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Qui hai gi\205 vinto",  // S_COOP_HAD
     "VISTA",  // S_VIEW_SCENE
     "PRATO",  // S_VIEW_YARD
+    "Nuovi",  // S_REL_STRANGER
+    "Si conoscono",  // S_REL_KNOWN
+    "Buoni amici",  // S_REL_FRIEND
+    "Inseparabili",  // S_REL_CLOSE
+    "POSALO QUI",  // S_NEST_PUT
+    "Giorni rimasti: %u",  // S_NEST_DAYS_FMT
+    "Pronto! Tocca l'uovo",  // S_NEST_READY
+    "Ci sono gi\205 3 uova",  // S_NEST_FULL
+    "Prima apri una regione",  // S_NEST_LOCKED
+    "Hai trovato un uovo!",  // S_NEST_FOUND
+    "Un giorno d'attesa in meno",  // S_NEST_POTION
+    "Una al giorno per uovo",  // S_NEST_TODAY
+    "Toccami",  // S_NEST_TAP
+    "Nessun uovo fuori",  // S_NEST_NONE
+    "Quale uovo?",  // S_NEST_WHICH
+    "Lo svegliamo?",  // S_NEST_WAKE
+    "Resta l'ultimo",  // S_NEST_LAST
+    "Aprire quest'uovo?",  // S_NEST_OPEN
+    "Nessuno",  // S_NEST_NONEW
+    "3 uova per te!",  // S_NEST_GIFT
+    "Nel tuo zaino",  // S_NEST_BAG
+    "Uova in attesa",  // S_NEST_ROW
+    "NUOVO!",  // S_HATCH_NEW
+    "Comune",  // S_RAR_COMMON
+    "Raro",  // S_RAR_RARE
+    "Leggendario",  // S_RAR_LEGEND
+    "Il piccolo va al ranch",  // S_HATCH_FARM
+    "%s c'\212 gi\205",  // S_HATCH_WHY_FMT
+    "Torniamo a casa?",  // S_TRIP_HOME_Q
+    "Ci vuole un giorno",  // S_TRIP_DAY
+    "A casa domani alle 7",  // S_TRIP_TMRW
+    "A casa oggi alle 7",  // S_TRIP_TODAY
+    "A CASA",  // S_TRIP_HOME
+    "RESTIAMO",  // S_TRIP_STAY
+    "In viaggio verso casa",  // S_TRIP_GOING
+    "VIAGGIARE",  // S_TRIP_KEEP
+    "Partiamo per un viaggio?",  // S_TRIP_GO_Q
+    "Ogni giorno un posto nuovo",  // S_TRIP_GO_HINT
+    "Mancano le mappe",  // S_TRIP_NO_MAPS
+    "Mappe da aggiornare",  // S_TRIP_OLD_MAPS
+    "Siamo arrivati!",  // S_TRIP_HERE
+    "Di nuovo a casa!",  // S_TRIP_BACK
+    "Sereno",  // S_SKY_CLEAR
+    "Nuvoloso",  // S_SKY_CLOUDY
+    "Nebbia",  // S_SKY_FOG
+    "Pioggia",  // S_SKY_RAIN
+    "Neve",  // S_SKY_SNOW
+    "Temporale",  // S_SKY_STORM
+    "Giorno",  // S_SKY_DAY
+    "Sera",  // S_SKY_DUSK
+    "Notte",  // S_SKY_NIGHT
+    "Alba",  // S_SKY_DAWN
+    "Nuovo timbro!",  // S_STAMP_NEW
+    "Timbro gi\205 preso",  // S_STAMP_HAD
   },
   // ---------------- PT ----------------
   {
@@ -2928,7 +3248,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "J\240 est\240 no m\240ximo",  // S_MAXED
     "Saud\240vel!",  // S_NOT_SICK
     "Vale no pr\242ximo ovo",  // S_CHARM_AUTO
-    "S\242 sem parceiro",  // S_EGG_NEED_EMPTY
     "Sem parceiro",  // S_NO_PARTNER
     "Escolha um ovo",  // S_PICK_EGG
     "LOJA",  // S_GO_SHOP
@@ -3018,7 +3337,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Que legal!",  // S_SAY_FUN
     "*espregui\207a*",  // S_SAY_STRETCH
     "Tomei meu rem\202dio!",  // S_SAY_SELFMED
-    "PO\200AO EVO",  // S_ITEM_POTION_EVO
+    "PO\200AO OVO",  // S_ITEM_POTION_HATCH
     "Nao precisa agora",  // S_CANT_USE
     "BLOQUEADA",  // S_REGION_LOCKED
     "Registre todos os Pok\202mon de ovo de",  // S_UNLOCK_HINT
@@ -3410,6 +3729,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Voc\210 j\240 venceu aqui",  // S_COOP_HAD
     "VISTA",  // S_VIEW_SCENE
     "PATIO",  // S_VIEW_YARD
+    "Novos",  // S_REL_STRANGER
+    "Conhecidos",  // S_REL_KNOWN
+    "Bons amigos",  // S_REL_FRIEND
+    "Insepar\240veis",  // S_REL_CLOSE
+    "COLOCAR AQUI",  // S_NEST_PUT
+    "Dias que faltam: %u",  // S_NEST_DAYS_FMT
+    "Pronto! Toque no ovo",  // S_NEST_READY
+    "J\240 h\240 3 ovos aqui",  // S_NEST_FULL
+    "Abra antes outra regiao",  // S_NEST_LOCKED
+    "Voc\210 achou um ovo!",  // S_NEST_FOUND
+    "Um dia a menos de espera",  // S_NEST_POTION
+    "Uma por dia em cada ovo",  // S_NEST_TODAY
+    "Toque aqui",  // S_NEST_TAP
+    "Nenhum ovo aqui",  // S_NEST_NONE
+    "Qual ovo?",  // S_NEST_WHICH
+    "Vamos acordar?",  // S_NEST_WAKE
+    "O \243ltimo fica",  // S_NEST_LAST
+    "Abrir este ovo?",  // S_NEST_OPEN
+    "Nada novo",  // S_NEST_NONEW
+    "3 ovos para voc\210!",  // S_NEST_GIFT
+    "Na sua bolsa",  // S_NEST_BAG
+    "Ovos \205 espera",  // S_NEST_ROW
+    "NOVO!",  // S_HATCH_NEW
+    "Comum",  // S_RAR_COMMON
+    "Raro",  // S_RAR_RARE
+    "Lend\240rio",  // S_RAR_LEGEND
+    "O beb\210 vai \205 fazenda",  // S_HATCH_FARM
+    "J\240 tem %s l\240",  // S_HATCH_WHY_FMT
+    "Voltar para casa?",  // S_TRIP_HOME_Q
+    "Leva um dia inteiro",  // S_TRIP_DAY
+    "Em casa amanha \205s 7",  // S_TRIP_TMRW
+    "Em casa hoje \205s 7",  // S_TRIP_TODAY
+    "VOLTAR",  // S_TRIP_HOME
+    "FICAR",  // S_TRIP_STAY
+    "A caminho de casa",  // S_TRIP_GOING
+    "VIAJAR MAIS",  // S_TRIP_KEEP
+    "Vamos viajar?",  // S_TRIP_GO_Q
+    "Um lugar novo por dia",  // S_TRIP_GO_HINT
+    "Faltam os mapas",  // S_TRIP_NO_MAPS
+    "Os mapas sao antigos",  // S_TRIP_OLD_MAPS
+    "Chegamos!",  // S_TRIP_HERE
+    "De volta em casa!",  // S_TRIP_BACK
+    "C\202u limpo",  // S_SKY_CLEAR
+    "Nublado",  // S_SKY_CLOUDY
+    "Neblina",  // S_SKY_FOG
+    "Chuva",  // S_SKY_RAIN
+    "Neve",  // S_SKY_SNOW
+    "Trovoada",  // S_SKY_STORM
+    "Dia",  // S_SKY_DAY
+    "Anoitecer",  // S_SKY_DUSK
+    "Noite",  // S_SKY_NIGHT
+    "Amanhecer",  // S_SKY_DAWN
+    "Carimbo novo!",  // S_STAMP_NEW
+    "J\240 tem este carimbo",  // S_STAMP_HAD
   },
   // ---------------- JA ----------------
   {
@@ -3517,7 +3890,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "もう MAXだよ",  // S_MAXED
     "げんきだよ",  // S_NOT_SICK
     "つぎのたまごにきくよ",  // S_CHARM_AUTO
-    "あいぼうがいないときだけ",  // S_EGG_NEED_EMPTY
     "あいぼうなし",  // S_NO_PARTNER
     "たまごをえらぶ",  // S_PICK_EGG
     "おみせ",  // S_GO_SHOP
@@ -3607,7 +3979,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "たのしい！",  // S_SAY_FUN
     "*う～んと のび*",  // S_SAY_STRETCH
     "くすりを のんだよ！",  // S_SAY_SELFMED
-    "しんかのもと",  // S_ITEM_POTION_EVO
+    "ふかのくすり",  // S_ITEM_POTION_HATCH
     "いまは いらない",  // S_CANT_USE
     "ロック",  // S_REGION_LOCKED
     "たまごのポケモンを ぜんぶとうろく",  // S_UNLOCK_HINT
@@ -3999,6 +4371,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ここは もう かってるよ",  // S_COOP_HAD
     "けしき",  // S_VIEW_SCENE
     "にわ",  // S_VIEW_YARD
+    "はじめまして",  // S_REL_STRANGER
+    "しりあい",  // S_REL_KNOWN
+    "なかよし",  // S_REL_FRIEND
+    "ずっといっしょ",  // S_REL_CLOSE
+    "ここにおく",  // S_NEST_PUT
+    "あと %uにち",  // S_NEST_DAYS_FMT
+    "うまれるよ！タッチしてね",  // S_NEST_READY
+    "もう 3こ おいてあるよ",  // S_NEST_FULL
+    "あたらしいこは つぎのちほうで",  // S_NEST_LOCKED
+    "たまごを みつけた！",  // S_NEST_FOUND
+    "1にち はやくなったよ",  // S_NEST_POTION
+    "きょうは もうつかったよ",  // S_NEST_TODAY
+    "タッチしてね",  // S_NEST_TAP
+    "にわに たまごが ないよ",  // S_NEST_NONE
+    "どの たまごに？",  // S_NEST_WHICH
+    "おこしても いい？",  // S_NEST_WAKE
+    "さいごの こが のこるよ",  // S_NEST_LAST
+    "この たまごを あける？",  // S_NEST_OPEN
+    "もう いないよ",  // S_NEST_NONEW
+    "たまごを 3こ どうぞ！",  // S_NEST_GIFT
+    "バッグに いれたよ",  // S_NEST_BAG
+    "まっている たまご",  // S_NEST_ROW
+    "はじめて！",  // S_HATCH_NEW
+    "ふつう",  // S_RAR_COMMON
+    "レア",  // S_RAR_RARE
+    "でんせつ",  // S_RAR_LEGEND
+    "あかちゃんは まきばへ",  // S_HATCH_FARM
+    "%sが もういるよ",  // S_HATCH_WHY_FMT
+    "おうちに かえる？",  // S_TRIP_HOME_Q
+    "いちにち あるくよ",  // S_TRIP_DAY
+    "あしたの あさ 7じに つくよ",  // S_TRIP_TMRW
+    "きょうの あさ 7じに つくよ",  // S_TRIP_TODAY
+    "かえる",  // S_TRIP_HOME
+    "まだ あそぶ",  // S_TRIP_STAY
+    "おうちへ かえるところ",  // S_TRIP_GOING
+    "たびを つづける",  // S_TRIP_KEEP
+    "たびに でかける？",  // S_TRIP_GO_Q
+    "まいあさ あたらしい ばしょ",  // S_TRIP_GO_HINT
+    "ちずが まだ ないよ",  // S_TRIP_NO_MAPS
+    "ちずが ふるいよ",  // S_TRIP_OLD_MAPS
+    "とうちゃく！",  // S_TRIP_HERE
+    "おうちに ついた！",  // S_TRIP_BACK
+    "はれ",  // S_SKY_CLEAR
+    "くもり",  // S_SKY_CLOUDY
+    "きり",  // S_SKY_FOG
+    "あめ",  // S_SKY_RAIN
+    "ゆき",  // S_SKY_SNOW
+    "かみなり",  // S_SKY_STORM
+    "ひる",  // S_SKY_DAY
+    "ゆうがた",  // S_SKY_DUSK
+    "よる",  // S_SKY_NIGHT
+    "あさ",  // S_SKY_DAWN
+    "スタンプ ゲット！",  // S_STAMP_NEW
+    "スタンプは もう あるよ",  // S_STAMP_HAD
   },
   // ---------------- KO ----------------
   {
@@ -4106,7 +4532,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "이미 최대예요",  // S_MAXED
     "안 아파요",  // S_NOT_SICK
     "다음 알에 쓰여요",  // S_CHARM_AUTO
-    "파트너가 없을 때만",  // S_EGG_NEED_EMPTY
     "파트너 없음",  // S_NO_PARTNER
     "알을 골라요",  // S_PICK_EGG
     "상점",  // S_GO_SHOP
@@ -4196,7 +4621,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "재밌어!",  // S_SAY_FUN
     "*기지개 쭉*",  // S_SAY_STRETCH
     "혼자 약 먹었어!",  // S_SAY_SELFMED
-    "진화 물약",  // S_ITEM_POTION_EVO
+    "부화 물약",  // S_ITEM_POTION_HATCH
     "지금은 필요없어요",  // S_CANT_USE
     "잠김",  // S_REGION_LOCKED
     "알 포켓몬 모두 등록하기:",  // S_UNLOCK_HINT
@@ -4588,6 +5013,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "여기는 이미 이겼어요",  // S_COOP_HAD
     "풍경",  // S_VIEW_SCENE
     "마당",  // S_VIEW_YARD
+    "아직 서먹",  // S_REL_STRANGER
+    "아는 사이",  // S_REL_KNOWN
+    "좋은 친구",  // S_REL_FRIEND
+    "단짝",  // S_REL_CLOSE
+    "여기에 놓기",  // S_NEST_PUT
+    "%u일 남음",  // S_NEST_DAYS_FMT
+    "다 됐어요! 알을 터치하세요",  // S_NEST_READY
+    "벌써 알이 3개 있어요",  // S_NEST_FULL
+    "새 지방을 열면 쓸 수 있어요",  // S_NEST_LOCKED
+    "알을 찾았어요!",  // S_NEST_FOUND
+    "하루 덜 기다려요",  // S_NEST_POTION
+    "오늘은 이미 썼어요",  // S_NEST_TODAY
+    "터치!",  // S_NEST_TAP
+    "마당에 알이 없어요",  // S_NEST_NONE
+    "알을 골라요",  // S_NEST_WHICH
+    "깨울까요?",  // S_NEST_WAKE
+    "마지막에 연 아이가 남아요",  // S_NEST_LAST
+    "이 알을 열까요?",  // S_NEST_OPEN
+    "새 친구 없음",  // S_NEST_NONEW
+    "알 3개를 드려요!",  // S_NEST_GIFT
+    "가방에 넣었어요",  // S_NEST_BAG
+    "기다리는 알",  // S_NEST_ROW
+    "새로 등록!",  // S_HATCH_NEW
+    "보통",  // S_RAR_COMMON
+    "희귀",  // S_RAR_RARE
+    "전설",  // S_RAR_LEGEND
+    "아기는 농장에서 살아요",  // S_HATCH_FARM
+    "농장에 이미 있어요: %s",  // S_HATCH_WHY_FMT
+    "집에 갈까요?",  // S_TRIP_HOME_Q
+    "하루 동안 걸어가요",  // S_TRIP_DAY
+    "내일 아침 7시에 도착해요",  // S_TRIP_TMRW
+    "오늘 아침 7시에 도착해요",  // S_TRIP_TODAY
+    "집으로",  // S_TRIP_HOME
+    "더 놀기",  // S_TRIP_STAY
+    "집으로 가는 중",  // S_TRIP_GOING
+    "계속 여행하기",  // S_TRIP_KEEP
+    "여행을 떠날까요?",  // S_TRIP_GO_Q
+    "매일 아침 새로운 곳으로",  // S_TRIP_GO_HINT
+    "아직 여행 지도가 없어요",  // S_TRIP_NO_MAPS
+    "지도를 새로 받아야 해요",  // S_TRIP_OLD_MAPS
+    "도착했어요!",  // S_TRIP_HERE
+    "집에 도착했어요!",  // S_TRIP_BACK
+    "맑음",  // S_SKY_CLEAR
+    "흐림",  // S_SKY_CLOUDY
+    "안개",  // S_SKY_FOG
+    "비",  // S_SKY_RAIN
+    "눈",  // S_SKY_SNOW
+    "천둥 번개",  // S_SKY_STORM
+    "낮",  // S_SKY_DAY
+    "저녁",  // S_SKY_DUSK
+    "밤",  // S_SKY_NIGHT
+    "아침",  // S_SKY_DAWN
+    "새 스탬프!",  // S_STAMP_NEW
+    "이미 스탬프가 있어요",  // S_STAMP_HAD
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -4698,7 +5177,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Уже максимум",  // S_MAXED
     "Не болеет",  // S_NOT_SICK
     "Для следующего яйца",  // S_CHARM_AUTO
-    "Только без напарника",  // S_EGG_NEED_EMPTY
     "Нет напарника",  // S_NO_PARTNER
     "Выбери яйцо",  // S_PICK_EGG
     "МАГАЗИН",  // S_GO_SHOP
@@ -4788,7 +5266,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Весело!",  // S_SAY_FUN
     "*потягушки*",  // S_SAY_STRETCH
     "Выпил лекарство сам!",  // S_SAY_SELFMED
-    "ЗЕЛЬЕ ЭВОЛ.",  // S_ITEM_POTION_EVO
+    "ЗЕЛЬЕ ДЛЯ ЯИЦ",  // S_ITEM_POTION_HATCH
     "Сейчас не нужно",  // S_CANT_USE
     "ЗАКРЫТО",  // S_REGION_LOCKED
     "Собери всех покемонов из яиц",  // S_UNLOCK_HINT
@@ -5180,6 +5658,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Здесь ты уже побеждал",  // S_COOP_HAD
     "ВИД",  // S_VIEW_SCENE
     "ДВОР",  // S_VIEW_YARD
+    "Незнакомцы",  // S_REL_STRANGER
+    "Знакомые",  // S_REL_KNOWN
+    "Друзья",  // S_REL_FRIEND
+    "Неразлучные",  // S_REL_CLOSE
+    "ПОЛОЖИТЬ",  // S_NEST_PUT
+    "Осталось дней: %u",  // S_NEST_DAYS_FMT
+    "Готово! Коснись яйца",  // S_NEST_READY
+    "Уже лежат 3 яйца",  // S_NEST_FULL
+    "Новых нет: открой регион",  // S_NEST_LOCKED
+    "Найдено яйцо!",  // S_NEST_FOUND
+    "На день меньше ждать",  // S_NEST_POTION
+    "Одно в день на яйцо",  // S_NEST_TODAY
+    "Нажми!",  // S_NEST_TAP
+    "Во дворе нет яиц",  // S_NEST_NONE
+    "Какое яйцо?",  // S_NEST_WHICH
+    "Разбудить?",  // S_NEST_WAKE
+    "Останется последний",  // S_NEST_LAST
+    "Открыть это яйцо?",  // S_NEST_OPEN
+    "Новых нет",  // S_NEST_NONEW
+    "Тебе 3 яйца!",  // S_NEST_GIFT
+    "В твоей сумке",  // S_NEST_BAG
+    "Яйца ждут",  // S_NEST_ROW
+    "НОВЫЙ!",  // S_HATCH_NEW
+    "Обычный",  // S_RAR_COMMON
+    "Редкий",  // S_RAR_RARE
+    "Легендарный",  // S_RAR_LEGEND
+    "Малыш едет на ферму",  // S_HATCH_FARM
+    "%s уже там",  // S_HATCH_WHY_FMT
+    "Пойдём домой?",  // S_TRIP_HOME_Q
+    "Идти целый день",  // S_TRIP_DAY
+    "Дома завтра в 7 утра",  // S_TRIP_TMRW
+    "Дома сегодня в 7 утра",  // S_TRIP_TODAY
+    "ДОМОЙ",  // S_TRIP_HOME
+    "ОСТАТЬСЯ",  // S_TRIP_STAY
+    "Идём домой",  // S_TRIP_GOING
+    "ЕДЕМ ДАЛЬШЕ",  // S_TRIP_KEEP
+    "Отправимся в путь?",  // S_TRIP_GO_Q
+    "Каждый день новое место",  // S_TRIP_GO_HINT
+    "Карт пока нет",  // S_TRIP_NO_MAPS
+    "Карты надо обновить",  // S_TRIP_OLD_MAPS
+    "Мы на месте!",  // S_TRIP_HERE
+    "Мы дома!",  // S_TRIP_BACK
+    "Ясно",  // S_SKY_CLEAR
+    "Облачно",  // S_SKY_CLOUDY
+    "Туман",  // S_SKY_FOG
+    "Дождь",  // S_SKY_RAIN
+    "Снег",  // S_SKY_SNOW
+    "Гроза",  // S_SKY_STORM
+    "День",  // S_SKY_DAY
+    "Вечер",  // S_SKY_DUSK
+    "Ночь",  // S_SKY_NIGHT
+    "Утро",  // S_SKY_DAWN
+    "Новый штамп!",  // S_STAMP_NEW
+    "Штамп уже есть",  // S_STAMP_HAD
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -5290,7 +5822,6 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Kan niet hoger",  // S_MAXED
     "Niet ziek",  // S_NOT_SICK
     "Voor het volgende ei",  // S_CHARM_AUTO
-    "Alleen zonder maatje",  // S_EGG_NEED_EMPTY
     "Geen maatje",  // S_NO_PARTNER
     "Kies een ei",  // S_PICK_EGG
     "WINKEL",  // S_GO_SHOP
@@ -5380,7 +5911,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Wat leuk!",  // S_SAY_FUN
     "*even rekken*",  // S_SAY_STRETCH
     "Medicijn geslikt!",  // S_SAY_SELFMED
-    "EVODRANKJE",  // S_ITEM_POTION_EVO
+    "BROEDDRANK",  // S_ITEM_POTION_HATCH
     "Nu niet nodig",  // S_CANT_USE
     "OP SLOT",  // S_REGION_LOCKED
     "Vind alle Pok\202mon uit de eieren van",  // S_UNLOCK_HINT
@@ -5772,6 +6303,60 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Hier won je al eerder",  // S_COOP_HAD
     "ZICHT",  // S_VIEW_SCENE
     "TUIN",  // S_VIEW_YARD
+    "Nog nieuw",  // S_REL_STRANGER
+    "Kennen elkaar",  // S_REL_KNOWN
+    "Vrienden",  // S_REL_FRIEND
+    "Beste vrienden",  // S_REL_CLOSE
+    "NEERLEGGEN",  // S_NEST_PUT
+    "Dagen te gaan: %u",  // S_NEST_DAYS_FMT
+    "Klaar! Tik op het ei",  // S_NEST_READY
+    "Er liggen al 3 eieren",  // S_NEST_FULL
+    "Open eerst een regio",  // S_NEST_LOCKED
+    "Je vond een ei!",  // S_NEST_FOUND
+    "Een dag minder wachten",  // S_NEST_POTION
+    "Eentje per dag per ei",  // S_NEST_TODAY
+    "Tik mij",  // S_NEST_TAP
+    "Geen ei in de tuin",  // S_NEST_NONE
+    "Welk ei?",  // S_NEST_WHICH
+    "Wakker maken?",  // S_NEST_WAKE
+    "De laatste blijft",  // S_NEST_LAST
+    "Dit ei openen?",  // S_NEST_OPEN
+    "Niets meer",  // S_NEST_NONEW
+    "3 eieren voor jou!",  // S_NEST_GIFT
+    "In je tas",  // S_NEST_BAG
+    "Eieren wachten",  // S_NEST_ROW
+    "NIEUW!",  // S_HATCH_NEW
+    "Gewoon",  // S_RAR_COMMON
+    "Zeldzaam",  // S_RAR_RARE
+    "Legendarisch",  // S_RAR_LEGEND
+    "Baby gaat naar de wei",  // S_HATCH_FARM
+    "%s is er al",  // S_HATCH_WHY_FMT
+    "Naar huis gaan?",  // S_TRIP_HOME_Q
+    "Het is een dag lopen",  // S_TRIP_DAY
+    "Morgen om 7 uur thuis",  // S_TRIP_TMRW
+    "Vandaag om 7 uur thuis",  // S_TRIP_TODAY
+    "TERUG",  // S_TRIP_HOME
+    "BLIJVEN",  // S_TRIP_STAY
+    "Op weg naar huis",  // S_TRIP_GOING
+    "DOORREIZEN",  // S_TRIP_KEEP
+    "Op reis gaan?",  // S_TRIP_GO_Q
+    "Elke dag een nieuwe plek",  // S_TRIP_GO_HINT
+    "Nog geen kaarten",  // S_TRIP_NO_MAPS
+    "De kaarten zijn te oud",  // S_TRIP_OLD_MAPS
+    "We zijn er!",  // S_TRIP_HERE
+    "Weer thuis!",  // S_TRIP_BACK
+    "Helder",  // S_SKY_CLEAR
+    "Bewolkt",  // S_SKY_CLOUDY
+    "Mist",  // S_SKY_FOG
+    "Regen",  // S_SKY_RAIN
+    "Sneeuw",  // S_SKY_SNOW
+    "Onweer",  // S_SKY_STORM
+    "Dag",  // S_SKY_DAY
+    "Avond",  // S_SKY_DUSK
+    "Nacht",  // S_SKY_NIGHT
+    "Ochtend",  // S_SKY_DAWN
+    "Nieuwe stempel!",  // S_STAMP_NEW
+    "Deze stempel heb je al",  // S_STAMP_HAD
   },
 };
 

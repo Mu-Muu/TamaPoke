@@ -1,4 +1,5 @@
 #include "mailbox.h"
+#include "blobsafe.h"
 #include "link.h"
 #include "config.h"
 #include "pet.h"  // ITEM_COUNT, PET_DEX_MAX: lo que llega tiene que existir en esta placa
@@ -49,18 +50,21 @@ static void boxKey(uint64_t pid, char *k) {  // clave NVS (15 como mucho): "b" +
 static bool saveOut() {
   Preferences p;
   p.begin("mail", false);
-  bool ok = p.putBytes("out", outq, sizeof(outq)) == sizeof(outq);
+  bool ok = blobPut(p, "out", outq, sizeof(outq)) == sizeof(outq);
   p.end();
   return ok;
 }
 
-static void saveIn() {
+static bool saveIn() {  // false: no cupo, y la NVS se queda como estaba (la cuenta nueva con la cola vieja perdia cartas)
   Preferences p;
   p.begin("mail", false);
-  p.putBytes("in", inq, sizeof(inq));
-  p.putUChar("inN", inN);
-  p.putBytes("seen", &seen, sizeof(seen));
+  bool ok = blobPut(p, "in", inq, sizeof(inq)) == sizeof(inq);
+  if (ok) {
+    p.putUChar("inN", inN);
+    blobPut(p, "seen", &seen, sizeof(seen));
+  }
   p.end();
+  return ok;
 }
 
 static void saveCursor() {
@@ -83,11 +87,19 @@ void mailBegin() {
   if (inN > MAIL_INQ) inN = 0;
   if (p.getBytes("seen", &seen, sizeof(seen)) != sizeof(seen)) seen = MailSeen();
   if (seen.repair()) Serial.println("correo: lista de vistos estropeada, vaciada");
+  // un corte entre la cola y lo demas: la cuenta acaba en el primer hueco (popAt lo deja a 0), y lo que ya esta
+  // en la cola esta visto (si no, el buzon lo volvia a dar y el regalo salia dos veces)
+  bool falta = false;
+  for (uint8_t i = 0; i < inN; i++) {
+    if (!inq[i].id) inN = i;
+    else if (!seen.seen(inq[i].id)) { seen.add(inq[i].id); falta = true; }
+  }
+  if (falta) blobPut(p, "seen", &seen, sizeof(seen));
   if (!p.isKey("gk")) {  // el byte de estancia era relleno en las colas antiguas
     for (auto &m : inq) m.gx = 0;
     for (auto &o : outq) o.msg.gx = 0;
-    if (p.putBytes("in", inq, sizeof(inq)) == sizeof(inq) &&
-        p.putBytes("out", outq, sizeof(outq)) == sizeof(outq))
+    if (blobPut(p, "in", inq, sizeof(inq)) == sizeof(inq) &&
+        blobPut(p, "out", outq, sizeof(outq)) == sizeof(outq))
       p.putUChar("gk", 1);
   }
   p.end();
@@ -206,7 +218,7 @@ void mailSetFriendBox(uint64_t pid, const MailBox &b) {
   p.begin("mail", false);
   MailBox old;
   bool igual = p.getBytes(k, &old, sizeof(old)) == sizeof(old) && !memcmp(&old, &b, sizeof(b));
-  if (!igual) p.putBytes(k, &b, sizeof(b));  // solo si cambio (la NVS congela al escribir)
+  if (!igual) blobPut(p, k, &b, sizeof(b));  // solo si cambio (la NVS congela al escribir)
   p.end();
   for (uint8_t i = 0; i < frN; i++)
     if (fr[i].pid == pid) {
@@ -216,6 +228,17 @@ void mailSetFriendBox(uint64_t pid, const MailBox &b) {
   unlock();
   // sin la direccion: la de un Worker propio es de ese amigo (MAIL INFO la enseña si hace falta)
   if (!igual) Serial.printf("correo: buzon de un amigo apuntado (%s)\n", strncmp(b.url, "https://ntfy.sh", 15) ? "propio" : "ntfy.sh");
+}
+
+void mailForget(uint64_t pid) {  // ya no es amigo: su buzon no se queda ocupando sitio
+  lock();
+  char k[16];
+  boxKey(pid, k);
+  Preferences p;
+  p.begin("mail", false);
+  p.remove(k);
+  p.end();
+  unlock();
 }
 
 bool mailFriendReady(uint64_t pid) {
@@ -332,7 +355,7 @@ bool mailPeekArrival(MailMsg &m, uint8_t at) {
 
 static void popAt(int i) {
   memmove(inq + i, inq + i + 1, sizeof(MailMsg) * (inN - i - 1));
-  inN--;
+  inq[--inN] = MailMsg();
   saveIn();
 }
 
@@ -555,10 +578,14 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     return;
   }
   if (nuevo && mailInboxRoom(inN, MAIL_INQ, m)) {  // las postales dejan sitio a las de estancias (plazo de horas)
+    const MailSeen antes = seen;
     seen.add(m.id);
     inq[inN++] = m;
-    saveIn();
-    Serial.printf("correo: llega tipo %u de %08lx\n", m.type, (unsigned long)(m.from >> 32));
+    if (saveIn()) Serial.printf("correo: llega tipo %u de %08lx\n", m.type, (unsigned long)(m.from >> 32));
+    else {  // no cabe: como si no hubiera llegado, y sin acuse. Lo vuelve a mandar
+      inq[--inN] = MailMsg();
+      seen = antes;
+    }
   }
   // acuse (tambien a un repetido: se perdio el anterior). Sin su buzon no saldria nunca y llenaba la cola de
   // salida (14 dias): se guarda igual y se confirma cuando lo repita, ya con el buzon (al veros)

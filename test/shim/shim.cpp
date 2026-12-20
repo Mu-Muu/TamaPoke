@@ -1,5 +1,6 @@
 #include "Arduino.h"
 #include "Preferences.h"
+#include "nvs.h"
 #include "../../audio.h"
 #include <map>
 #include <vector>
@@ -66,6 +67,12 @@ typedef std::map<std::string, std::vector<uint8_t> > KV;
 static std::map<std::string, KV> gStore;
 
 void mockNvsReset() { gStore.clear(); }
+static int gCutAt = 0, gWrites = 0;
+static bool gFull = false;
+void mockNvsFull(bool si) { gFull = si; }
+void mockNvsCutAt(int n) { gCutAt = n; gWrites = 0; }
+int mockNvsWrites() { return gWrites; }
+static bool cutNow() { return ++gWrites == gCutAt; }
 size_t mockNvsKeyCount(const char *ns) {
   std::map<std::string, KV>::iterator it = gStore.find(ns);
   return it == gStore.end() ? 0 : it->second.size();
@@ -89,14 +96,22 @@ bool Preferences::isKey(const char *key) {
   return kv.find(key) != kv.end();
 }
 bool Preferences::remove(const char *key) {
-  if (!open_ || ro_) return false;
+  if (!open_ || ro_ || !gStore[ns_].count(key)) return false;
+  if (cutNow()) throw MockCut();
   return gStore[ns_].erase(key) > 0;
 }
 
 static size_t rawPut(std::map<std::string, KV> &store, const std::string &ns, bool open,
-                     bool ro, const char *k, const void *v, size_t len) {
+                     bool ro, const char *k, const void *v, size_t len, bool blob = false) {
   if (!open || ro) return 0;
   const uint8_t *p = (const uint8_t *)v;
+  KV::iterator it = store[ns].find(k);
+  if (it != store[ns].end() && it->second == std::vector<uint8_t>(p, p + len)) return len;
+  if (blob && gFull) return 0;
+  if (cutNow()) {
+    if (blob) store[ns].erase(k);  // Page::mLoadEntryTable (ver blobsafe.h)
+    throw MockCut();
+  }
   store[ns][k].assign(p, p + len);
   return len;
 }
@@ -126,8 +141,9 @@ size_t Preferences::putShort(const char *k, int16_t v)   { return putScalar(gSto
 size_t Preferences::putUShort(const char *k, uint16_t v) { return putScalar(gStore, ns_, open_, ro_, k, v); }
 size_t Preferences::putInt(const char *k, int32_t v)     { return putScalar(gStore, ns_, open_, ro_, k, v); }
 size_t Preferences::putUInt(const char *k, uint32_t v)   { return putScalar(gStore, ns_, open_, ro_, k, v); }
+size_t Preferences::putULong64(const char *k, uint64_t v) { return putScalar(gStore, ns_, open_, ro_, k, v); }
 size_t Preferences::putBytes(const char *k, const void *v, size_t len) {
-  return rawPut(gStore, ns_, open_, ro_, k, v, len);
+  return rawPut(gStore, ns_, open_, ro_, k, v, len, true);
 }
 size_t Preferences::putString(const char *k, const char *v) {
   return rawPut(gStore, ns_, open_, ro_, k, v, strlen(v) + 1);
@@ -141,6 +157,11 @@ uint16_t Preferences::getUShort(const char *k, uint16_t def){ return getScalar(g
 int32_t Preferences::getInt(const char *k, int32_t def)    { return getScalar(gStore, ns_, open_, k, def); }
 uint32_t Preferences::getUInt(const char *k, uint32_t def) { return getScalar(gStore, ns_, open_, k, def); }
 
+uint64_t Preferences::getULong64(const char *k, uint64_t def) { return getScalar(gStore, ns_, open_, k, def); }
+size_t Preferences::getBytesLength(const char *k) {
+  if (!open_ || !gStore[ns_].count(k)) return 0;
+  return gStore[ns_][k].size();
+}
 size_t Preferences::getBytes(const char *k, void *buf, size_t maxLen) {
   if (!open_) return 0;
   KV &kv = gStore[ns_];
@@ -161,3 +182,29 @@ size_t Preferences::getString(const char *k, char *buf, size_t maxLen) {
   buf[n < maxLen ? n : maxLen - 1] = 0;
   return strlen(buf);
 }
+
+// ---------------- recorrer la NVS (nvs.h) ----------------
+struct nvs_opaque_iterator_t { std::vector<std::pair<std::string, std::string> > all; size_t i; };
+esp_err_t nvs_entry_find(const char *, const char *ns, nvs_type_t, nvs_iterator_t *out) {  // todas: el tipo no se guarda
+  nvs_iterator_t it = new nvs_opaque_iterator_t();
+  for (auto &s : gStore)
+    if (!ns || s.first == ns)
+      for (auto &k : s.second) it->all.push_back(std::make_pair(s.first, k.first));
+  *out = it;
+  if (!it->all.empty()) return ESP_OK;
+  nvs_release_iterator(it);
+  *out = nullptr;
+  return -1;
+}
+esp_err_t nvs_entry_next(nvs_iterator_t *it) {
+  if (++(*it)->i < (*it)->all.size()) return ESP_OK;
+  nvs_release_iterator(*it);
+  *it = nullptr;
+  return -1;
+}
+esp_err_t nvs_entry_info(nvs_iterator_t it, nvs_entry_info_t *o) {
+  snprintf(o->namespace_name, sizeof(o->namespace_name), "%s", it->all[it->i].first.c_str());
+  snprintf(o->key, sizeof(o->key), "%s", it->all[it->i].second.c_str());
+  return ESP_OK;
+}
+void nvs_release_iterator(nvs_iterator_t it) { delete it; }

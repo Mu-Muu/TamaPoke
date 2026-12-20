@@ -1,8 +1,10 @@
 #include "link.h"
+#include "blobsafe.h"
 #include "wifisync.h"
 #include "rtcbat.h"
 #include "config.h"
 #include "friendmsg.h"  // FRIEND_CAPS
+#include "mailbox.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
@@ -218,7 +220,7 @@ static void saveFriends() {
     if (frRam[i]) continue;
     char key[4];
     frKey(k++, key);
-    p.putBytes(key, &fr[i], sizeof(LinkFriend));
+    blobPut(p, key, &fr[i], sizeof(LinkFriend));
   }
   for (; k < LINK_FRIENDS; k++) {
     char key[4];
@@ -735,6 +737,7 @@ bool linkFriendRam(uint8_t i) { return i < frN && frRam[i]; }
 bool linkForget(uint8_t i) {
   if (i >= frN) return false;
   bool ram = frRam[i];
+  const uint64_t pid = fr[i].pid;
   for (int k = 0; k < nearN; k++) {
     if (near[k].fr == i) {
       near[k].fr = -1;
@@ -750,7 +753,10 @@ bool linkForget(uint8_t i) {
     frSeen[k] = frSeen[k + 1];
   }
   frN--;
-  if (!ram) saveFriends();
+  if (!ram) {
+    saveFriends();
+    mailForget(pid);
+  }
   return true;
 }
 

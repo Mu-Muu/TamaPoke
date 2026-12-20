@@ -242,7 +242,8 @@ static void fpRecName(const PetRec &r, char *out, size_t n) {
 }
 
 static uint16_t fpRecLevel(const PetRec &r) {
-  return levelOf(r.speciesId, r.ver >= 4 ? r.evoCount : 0, farmAge(r.ageMinutes, r.farmEpoch, pet.lastSeenEpoch));
+  uint8_t evo = r.ver >= 4 ? r.evoCount : 0;
+  return levelOf(r.speciesId, evo, farmAge(r.speciesId, evo, r.ageMinutes, r.farmEpoch, pet.lastSeenEpoch));
 }
 
 struct FpTradeIO : TradeIO {
@@ -263,7 +264,8 @@ struct FpTradeIO : TradeIO {
     PetRec r = fpRecOf(rec, len);
     if (r.speciesId < 1 || r.speciesId > DEX_COUNT || r.speciesId != fpTr.theirs) return false;
     uint32_t now = pet.lastSeenEpoch;
-    r.ageMinutes = farmAge(r.ageMinutes, r.farmEpoch, now);  // lo que crecio en su granja, hasta hoy
+    // lo que crecio en su granja, hasta hoy
+    r.ageMinutes = farmAge(r.speciesId, r.ver >= 4 ? r.evoCount : 0, r.ageMinutes, r.farmEpoch, now);
     r.farmEpoch = now;                                       // y desde ahora crece en la mia
     if (len < sizeof(PetRec)) r.megaUntil = 0;
     r.ver = PET_REC_VER;

@@ -565,6 +565,25 @@ static const char* const SPR_ICON_POTION_END[16] = {  // 16x16
   "................",
 };
 
+static const char* const SPR_ICON_POTION_HATCH[16] = {  // 16x16
+  "................",
+  ".....kkkkkk.....",
+  "......kssk......",
+  "......kssk......",
+  "......kffk......",
+  "....kkffffkk....",
+  "...kfffOOfffk...",
+  "..kwffOwwOffok..",
+  "..kwfOwwgwOfok..",
+  "..kffOwgwwOfok..",
+  "..kffOwwwwOfok..",
+  "..kffOwwgwOook..",
+  "...kffOwwOfok...",
+  "....kkfOOfkk....",
+  "......kkkk......",
+  "................",
+};
+
 static const char* const SPR_GRASS_A[24] = {  // 24x24
   "........................",
   "........................",
@@ -712,6 +731,63 @@ static const char* const SPR_ICON_LINK[16] = {  // 16x16
   "................",
   "................",
   "................",
+};
+
+static const char* const SPR_ICON_GO_HOME[16] = {  // 16x16
+  "................",
+  ".......kk.kkk...",
+  "......kookkck...",
+  ".....kooookck...",
+  "....kooooookk...",
+  "...kooooooook...",
+  "..koooooooooOk..",
+  ".kooooooooooOOk.",
+  "kkkkkkkkkkkkkkkk",
+  "..kyyyyyyyyyyk..",
+  "..kykkkyykkkyk..",
+  "..kykfkyykckyk..",
+  "..kykkkyykckyk..",
+  "..kyyyyyykckYk..",
+  "..kkkkkkkkkkkk..",
+  "................",
+};
+
+static const char* const SPR_ICON_FOOTPRINTS[16] = {  // 16x16
+  "................",
+  "..........kk....",
+  ".......kk.kk.kk.",
+  ".......kk....kk.",
+  ".........kkkk...",
+  "........kkcckk..",
+  "........kcccck..",
+  ".........kkkk...",
+  "...kk...........",
+  "kk.kk.kk........",
+  "kk....kk........",
+  "..kkkk..........",
+  ".kkcckk.........",
+  ".kcccck.........",
+  "..kkkk..........",
+  "................",
+};
+
+static const char* const SPR_ICON_DEPART[16] = {  // 16x16
+  "................",
+  "......kkk.......",
+  "......kck.......",
+  ".kkkkkkkkkkk....",
+  ".kffffffffffk...",
+  ".kffffffffffYk..",
+  ".kfffffffffffYk.",
+  ".kffffffffffYk..",
+  ".kYYYYYYYYYYk...",
+  ".kkkkkkkkkkk....",
+  "......kck.......",
+  "......kck.......",
+  "...kk.kck.kk....",
+  "..kggkkCkkggk...",
+  ".kgggggggggGGk..",
+  "..kkkkkkkkkkk...",
 };
 
 static const char* const SPR_ICON_STAR[16] = {  // 16x16

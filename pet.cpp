@@ -1,9 +1,11 @@
 #include "pet.h"
+#include "blobsafe.h"
 #include "dex.h"
 #include "regions.h"  // rangos de cada region (los paisajes no se usan aqui: el compilador los quita)
 #include "audio.h"
 #include "mega.h"
 #include "fun.h"
+#include "travel.h"  // que nace, segun donde se puso el huevo
 
 // libro de puntos (abajo, con el ocio)
 static void ptAdd(uint16_t &v, int32_t n);
@@ -13,6 +15,9 @@ static void ptLog(Pet &p, uint8_t src, int32_t n);
 
 static_assert(PET_DEX_MAX == DEX_COUNT, "PET_DEX_MAX (pet.h) no coincide con DEX_COUNT (dex.h)");
 static_assert(PET_DEX_BYTES == DEX_BITMAP_BYTES, "bitmap de la pokedex desalineado");
+
+uint32_t gUpdateAt = 0;
+#define NEST_VER 1  // del bloque "nest" de la NVS
 
 // destinos de una especie como mucho (Eevee: 8)
 #define MAX_EVO_TARGETS 12
@@ -40,6 +45,7 @@ void Pet::begin() {
   prefs.begin("tamapoke", false);
   if (!prefs.getBool("init", false)) {
     prefs.putBool("init", true);
+    gUpdateAt = 1;  // partida nueva: sin regalo de la actualizacion
     newEgg();
   } else {
     load();
@@ -58,16 +64,8 @@ void Pet::newEgg(uint8_t kind) {
   prevSpeciesId = -1;
   eggTarget = pickEggSpecies(kind);  // especie oculta segun rareza y pokedex
   starterPick = (registeredCount() == 0);  // primera partida: el jugador elige inicial
-  // sorteo shiny: 1/48 base, mejor con despedida y con racha/vinculo altos;
-  // un amuleto shiny de la mochila (se gasta aqui) lo divide por 4
-  int shinyBase = (lastEnd == CER_FAREWELL ? 24 : 48) - careBonus();
-  if (shinyBase < 8) shinyBase = 8;
-  if (bag[ITEM_SHINY_CHARM] > 0) {
-    bag[ITEM_SHINY_CHARM]--;
-    shinyBase /= 4;
-    if (shinyBase < 2) shinyBase = 2;
-  }
-  eggShiny = (random(shinyBase) == 0);
+  eggShiny = eggShinyRoll(kind);
+  if (kind == EGG_COMMON) lastEnd = CER_NONE;  // la despedida (o la escapada) ya ha contado
   eggTaps = 0;
   fullness = 80;
   joy = 80;
@@ -311,84 +309,83 @@ uint8_t Pet::eggRarity() const {
   return (eggTarget >= 1 && eggTarget <= DEX_COUNT) ? DEX_TBL[eggTarget].rarity : R_COMUN;
 }
 
-// una base de las regiones abiertas (hasta maxDex) del tier o, si no hay, de los de debajo
-// hasta comun. Primero las de linea incompleta; si no hay, cualquiera. water: solo de agua;
-// farm: valen tambien las que ya estan en la granja. 0 = ninguna
-static int16_t eggCand(const Pet &p, int tier, int16_t maxDex, bool water, bool farm) {
-  static int16_t cand[DEX_COUNT];  // static: 2 KB fuera de la pila
-  for (int pass = 0; pass < 2; pass++) {
-    for (int t = tier; t >= R_COMUN; t--) {
-      int n = 0;
-      for (int16_t d = 1; d <= maxDex; d++) {
-        if (DEX_TBL[d].rarity != t) continue;
-        if (water && typeOf(d) != TY_WATER) continue;  // el de la pesca: de agua
-        if (!farm && p.inFarm(d)) continue;  // ya hay uno en la granja (vale para el shiny)
-        if (pass == 0 && !p.lineHasUnregistered(d)) continue;
-        cand[n++] = d;
-      }
-      if (n > 0) return cand[random(n)];
+// ¿puede salir d de un huevo de ese tipo? Nunca una que ya este en la granja o con el jugador: en la
+// granja solo cabe una de cada especie
+static bool eggCan(const Pet &p, uint8_t kind, int16_t d) {
+  static const int16_t FOSIL[] = { 138, 140, 142, 345, 347, 408, 410, 564, 566, 696, 698, 880, 881, 882, 883 };
+  uint8_t ra = DEX_TBL[d].rarity;
+  if (ra < R_COMUN || ra > R_LEGENDARIO || p.inFarm(d) || d == p.speciesId) return false;
+  if (kind == EGG_WATER) return typeOf(d) == TY_WATER;
+  if (kind == EGG_LEGEND) return ra == R_LEGENDARIO;
+  if (kind != EGG_FOSSIL) return true;
+  for (int16_t f : FOSIL)
+    if (f == d) return true;
+  return false;
+}
+
+// una de la rareza t (el fosil no la mira) y de las regiones abiertas, o 0. Donde se puso el huevo reparte las
+// papeletas (travel.h). Pasada 0: sin registrar; 1: le falta alguna evolucion; 2: cualquiera.
+// Con tres, en vez de sortear, las que enseñar: y devuelve cuantas
+struct EggPass { const Pet &p; uint8_t kind; int pass; };
+static bool eggInPass(int16_t d, void *ctx) {
+  const EggPass &e = *(const EggPass *)ctx;
+  return eggCan(e.p, e.kind, d) && (e.pass == 0 ? !e.p.isRegistered(d) : e.pass == 2 || e.p.lineHasUnregistered(d));
+}
+static int16_t eggCand(const Pet &p, uint8_t kind, int t, int pass, const EggAt &at, int16_t *tres = nullptr) {
+  EggPass e = { p, kind, pass };
+  EggAsk q = { (uint8_t)(kind == EGG_FOSSIL ? 0 : t), at.place, at.wx, at.hour, p.unlockedRegions(), eggInPass, &e };
+  return tres ? travelEggPreview(q, travelDay(p.lastSeenEpoch), tres) : travelEggPick(q, random(0x7FFFFFFF));
+}
+
+// la especie de un huevo de la rareza tier: primero las que faltan en la pokedex, y si no quedan de
+// esa rareza, otra que no tenga; luego las rarezas de debajo (el raro nunca trae una comun), y al final
+// las de encima. Sin comunes por registrar, el comun trae una rara que falte (issue #20: son las que
+// abren la region siguiente). 0 = las tiene todas. El sitio solo elige entre las de la misma pasada
+static int16_t eggPick(const Pet &p, uint8_t kind, int tier, const EggAt &at, int16_t *tres = nullptr) {
+  int16_t d;
+  for (int t = tier; t >= (kind == EGG_RARE ? R_RARO : R_COMUN); t--)
+    for (int pass = 0; pass < 3; pass++) {
+      if ((d = eggCand(p, kind, t, pass, at, tres))) return d;
+      if (!pass && t == R_COMUN && (d = eggCand(p, kind, R_RARO, 0, at, tres))) return d;
     }
-  }
+  for (int t = R_RARO; t <= R_LEGENDARIO; t++)
+    for (int pass = 0; pass < 3; pass++)
+      if ((d = eggCand(p, kind, t, pass, at, tres))) return d;
   return 0;
 }
 
-// una que no este en la granja para un huevo del tier: de agua si lo era, si no de otro tipo.
-// Si las de su rareza y las de debajo ya estan todas alli, una rara (issue #20: el huevo comun casi
-// nunca sortea rara y de comun solo quedaban repetidas, que no caben en la granja y habia que
-// soltar; las raras son las que abren la region siguiente). 0 = ninguna
-static int16_t eggNew(const Pet &p, int tier, int16_t maxDex, bool water) {
-  int16_t d = 0;
-  for (int t = tier; !d && t <= (tier > R_RARO ? tier : R_RARO); t++) {
-    d = eggCand(p, t, maxDex, water, false);
-    if (!d && water) d = eggCand(p, t, maxDex, false, false);
-  }
-  return d;
+// rareza de un huevo, en medios puntos (EGG_*_PCT): el comun pasa a raro la mitad del cuidado (racha +
+// vinculo), y 10 puntos mas tras una despedida. Tras una escapada, nada
+uint8_t Pet::eggTier(uint8_t kind) const {
+  int rare = 2 * EGG_RARE_PCT[kind], leg = 2 * EGG_LEG_PCT[kind];
+  if (kind == EGG_COMMON && lastEnd != CER_RUNAWAY) rare += careBonus() + (lastEnd == CER_FAREWELL ? 20 : 0);
+  int r = random(200);
+  return r < leg ? R_LEGENDARIO : r < leg + rare ? R_RARO : R_COMUN;
 }
 
-// elige la especie del huevo: tirada de rareza (mejorada por una despedida
-// completa, castigada por una escapada) y sesgo hacia lineas incompletas
+// un sorteo por cada dia de espera del huevo: 1/48, mejor con el cuidado (y 1/24 el comun de tras una
+// despedida). Un amuleto shiny de la mochila se gasta aqui y divide por 4 el primero
+bool Pet::eggShinyRoll(uint8_t kind) {
+  int base = (kind == EGG_COMMON && lastEnd == CER_FAREWELL ? 24 : 48) - (lastEnd == CER_RUNAWAY ? 0 : careBonus());
+  if (base < 8) base = 8;
+  int una = base;
+  if (bag[ITEM_SHINY_CHARM] > 0) {
+    bag[ITEM_SHINY_CHARM]--;
+    una = base / 4;
+  }
+  bool sale = random(una) == 0;
+  for (int i = 1; i < EGG_DAYS[kind]; i++) sale |= random(base) == 0;
+  return sale;
+}
+
+// la especie del huevo de tres toques
 int16_t Pet::pickEggSpecies(uint8_t kind) {
   // primera partida: inicial clasico
   if (registeredCount() == 0) {
     return CLASSIC_DEX[random(NUM_CLASSIC_DEX)];
   }
-  if (kind >= EGG_KINDS) kind = EGG_COMMON;
-  int16_t maxDex = REGIONS[unlockedRegions() - 1].last;
-  if (kind == EGG_FOSSIL) {  // un fosil de las regiones abiertas (mejor uno sin registrar)
-    static const int16_t FOSIL[] = { 138, 140, 142, 345, 347, 408, 410, 564, 566, 696, 698, 880, 881, 882, 883 };
-    for (int pass = 0; pass < 2; pass++) {
-      int16_t cand[sizeof(FOSIL) / sizeof(FOSIL[0])];
-      int n = 0;
-      for (int16_t d : FOSIL)
-        if (d <= maxDex && !inFarm(d) && (pass == 1 || lineHasUnregistered(d))) cand[n++] = d;
-      if (n > 0) return cand[random(n)];
-    }
-    return 138;
-  }
-
-  // la base la pone el tipo de huevo; el cuidado (racha + vinculo) y una
-  // despedida la mejoran. Una escapada quita esas mejoras (antes forzaba
-  // comun, pero un huevo comprado conserva su base). En el huevo comun el
-  // legendario solo sale con 25+ registradas.
-  bool blessed = (lastEnd == CER_FAREWELL);
-  int bonus = (lastEnd == CER_RUNAWAY) ? 0 : careBonus();
-  int rare = EGG_RARE_PCT[kind] + bonus + (blessed ? 10 : 0);
-  int leg = (kind == EGG_COMMON && registeredCount() < 25)
-                ? 0 : EGG_LEG_PCT[kind] + bonus / 3 + (blessed ? 3 : 0);
-  uint8_t tier = R_COMUN;
-  int r = random(100);
-  if (r < leg) tier = R_LEGENDARIO;
-  else if (r < leg + rare) tier = R_RARO;
-  // solo de las regiones abiertas (son rangos seguidos de la pokedex)
-
-  // candidatos del tier con linea incompleta; si no hay, baja de tier; si la pokedex del tier
-  // esta completa, vale cualquiera del tier; si todas estan en la granja, sube a rara
-  int16_t d = eggNew(*this, tier, maxDex, kind == EGG_WATER);
-  // nada fuera de la granja (issue #20: la granja de otra partida mas avanzada). Antes salia un
-  // inicial clasico: repetido o de una region cerrada (Pichu). Una repetida, de las que completan
-  // la pokedex
-  if (!d) d = eggCand(*this, tier, maxDex, false, true);
-  return d ? d : 1;  // inalcanzable: Kanto siempre esta abierta y tiene comunes
+  int16_t d = eggPick(*this, kind, eggTier(kind), EggAt());
+  return d ? d : 1;  // inalcanzable: sale sin nadie en la granja
 }
 
 // issue #20: la granja vive en la SD y la copia no la lleva. Restaurar una copia mas vieja que la
@@ -405,11 +402,13 @@ void Pet::farmLoaded(const uint8_t *farmShiny) {
     cambio |= !isRegistered(d) || (sh && !isShinyRegistered(d));
     registerSpecies(d, sh);
   }
-  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra nueva como al poner el huevo (eggNew)
+  if (isEgg() && !vacant && inFarm(eggTarget)) {  // otra nueva como al poner el huevo (eggPick)
     uint8_t tier = DEX_TBL[eggTarget].rarity;
     if (tier < R_COMUN || tier > R_LEGENDARIO) tier = R_COMUN;
-    int16_t maxDex = REGIONS[unlockedRegions() - 1].last;
-    int16_t d = eggNew(*this, tier, maxDex, typeOf(eggTarget) == TY_WATER);
+    int16_t d = 0;
+    for (int pass = 0; pass < 3 && !d && typeOf(eggTarget) == TY_WATER; pass++)  // de agua, si lo era
+      d = eggCand(*this, EGG_WATER, tier, pass, EggAt());
+    if (!d) d = eggPick(*this, EGG_COMMON, tier, EggAt());
     if (d) {
       eggTarget = d;
       cambio = true;
@@ -484,25 +483,29 @@ void Pet::checkRegionOf(int16_t dex) {
   }
 }
 
-// legendario de la region r para su huevo: uno que no este en la granja (la
-// granja manda); si no queda ninguno, cualquier legendario fuera de la granja
-static int16_t regionLegend(const Pet &p, int r) {
-  int16_t opts[64];
+// legendario de la region r para su huevo: uno que no tenga (ni en la granja ni con el);
+// si no queda ninguno, cualquier legendario; 0 = ni eso
+static int regionLegends(const Pet &p, int r, int16_t opts[64]) {
   int n = 0;
   for (int pass = 0; pass < 3 && n == 0; pass++) {
     int lo = pass == 0 ? REGIONS[r].first : 1, hi = pass == 0 ? REGIONS[r].last : DEX_COUNT;
     for (int d = lo; d <= hi && n < 64; d++) {
-      if (p.inFarm(d)) continue;
+      if (p.inFarm(d) || d == p.speciesId) continue;
       if (pass < 2 && DEX_TBL[d].rarity != R_LEGENDARIO) continue;
       if (pass == 2 && (d < REGIONS[r].first || d > REGIONS[r].last)) continue;  // ultimo recurso: de la region
       opts[n++] = d;
     }
   }
-  return n ? opts[random(n)] : REGIONS[r].first;
+  return n;
+}
+static int16_t regionLegend(const Pet &p, int r) {
+  int16_t opts[64];
+  int n = regionLegends(p, r, opts);
+  return n ? opts[random(n)] : 0;
 }
 
 bool Pet::hatchRegionEgg() {
-  if (!vacant || !regionEggs) return false;
+  if (!eggAtOnce() || !regionEggs) return false;
   int r = 0;
   while (!(regionEggs & (1 << r))) r++;
   regionEggs &= ~(1 << r);
@@ -780,9 +783,10 @@ uint8_t Pet::collectGrass(GrassPrize &g) {
   uint32_t d = today();
   g.qty = 1;
   g.item2 = 0xFF;
-  if (tier == GRASS_MONTH) {  // bueno: huevo legendario, piedra megaevolucion o pocion de evolucion
-    static const uint8_t alto[3] = { ITEM_EGG_LEGEND, ITEM_MEGA_STONE, ITEM_POTION_EVO };
+  if (tier == GRASS_MONTH) {  // bueno: huevo legendario, piedra megaevolucion o cinco pociones de incubar
+    static const uint8_t alto[3] = { ITEM_EGG_LEGEND, ITEM_MEGA_STONE, ITEM_POTION_HATCH };
     g.item = alto[random(3)];
+    if (g.item == ITEM_POTION_HATCH) g.qty = HATCH_PER_EVO;
     grassMonth = monthOf(d);
   } else if (tier == GRASS_WEEK) {  // medio: huevo raro, amuleto shiny o dos pociones (la de
     uint8_t r = random(3);           // resistencia, que no se vende, y una de las otras)
@@ -986,7 +990,7 @@ void Pet::exportRec(PetRec &r) const {
 }
 
 // vuelve como lo dejaste, pero crecido (despacio) y sano: ver farmAge
-void Pet::importRec(const PetRec &r) {
+void Pet::importRec(const PetRec &r, bool farm) {
   speciesId = r.speciesId;
   megaUntil = recIsMega(r, lastSeenEpoch) ? r.megaUntil : 0;
   prevSpeciesId = -1;
@@ -1005,10 +1009,10 @@ void Pet::importRec(const PetRec &r) {
   nature = (r.ver >= 2 && r.nature < NAT_COUNT) ? r.nature : NAT_EASY;
   evoCount = r.ver >= 4 ? r.evoCount : 0;
   evoBoost = r.ver >= 4 && r.evoBoost;
-  // lo que crecio en la granja (a 1/FARM_GROWTH_DIV) y, si estuvo al menos una
+  // lo que crecio en la granja (farmAge) y, si estuvo al menos una
   // hora, vuelve sano: alli le cuidan
   uint32_t desde = r.ver >= 3 ? r.farmEpoch : 0;
-  ageMinutes = farmAge(r.ageMinutes, desde, lastSeenEpoch);
+  ageMinutes = farmAge(speciesId, evoCount, r.ageMinutes, desde, lastSeenEpoch);
   if (desde && lastSeenEpoch >= desde + 3600) {
     sick = false;
     sickMinutes = 0;
@@ -1018,7 +1022,7 @@ void Pet::importRec(const PetRec &r) {
     if (joy < 80) joy = 80;
     if (energy < 80) energy = 80;
   }
-  fromFarm = true;
+  fromFarm = farm;
   vacant = false;
   sleeping = false;
   ceremony = CER_NONE;
@@ -1102,21 +1106,26 @@ uint8_t Pet::evoBlock() const {
   return EVO_OK;
 }
 
-uint32_t Pet::evoAgeNeeded() const {
-  uint32_t base = evoCount == 0 ? EVO1_AGE_MIN : evoCount == 1 ? EVO2_AGE_MIN : EVO3_AGE_MIN;
-  return base + (uint32_t)careMistakes * EVO_MISTAKE_MIN;
+static uint32_t evoAgeBase(uint8_t evoCount) {
+  return evoCount == 0 ? EVO1_AGE_MIN : evoCount == 1 ? EVO2_AGE_MIN : EVO3_AGE_MIN;
 }
 
-bool Pet::useEvoPotion() {
-  if (bag[ITEM_POTION_EVO] == 0 || isEgg() || ceremony != CER_NONE || evoBoost) return false;
-  if (DEX_TBL[speciesId].evolvesTo == 0 || ageMinutes >= evoAgeNeeded()) return false;
-  int16_t libres[MAX_EVO_TARGETS];
-  if (freeTargets(*this, speciesId, libres) == 0) return false;
-  bag[ITEM_POTION_EVO]--;
-  evoBoost = true;
-  evoDeclinedLv = 0;  // que salga el boton ya
-  save();
-  return true;
+uint32_t Pet::evoAgeNeeded() const {
+  return evoAgeBase(evoCount) + (uint32_t)careMistakes * EVO_MISTAKE_MIN;
+}
+
+uint32_t farmAge(int16_t dex, uint8_t evoCount, uint32_t ageMinutes, uint32_t farmEpoch, uint32_t now) {
+  if (!farmEpoch || now <= farmEpoch) return ageMinutes;
+  uint32_t lento = now - farmEpoch, rapido = 0, desde = gUpdateAt > farmEpoch ? gUpdateAt : farmEpoch;
+  if (gUpdateAt > 1 && now > desde && dex >= 1 && dex <= DEX_COUNT && DEX_TBL[dex].evolvesTo) {
+    uint32_t antes = ageMinutes + (desde - farmEpoch) / 60 / FARM_GROWTH_DIV, meta = evoAgeBase(evoCount);
+    if (antes < meta) {
+      rapido = (meta - antes) * 60 * FARM_YOUNG_DIV;
+      if (rapido > now - desde) rapido = now - desde;
+      lento -= rapido;
+    }
+  }
+  return ageMinutes + lento / 60 / FARM_GROWTH_DIV + rapido / 60 / FARM_YOUNG_DIV;
 }
 
 void Pet::evolve() {
@@ -1271,6 +1280,7 @@ void Pet::funDone() {
 
 bool Pet::buy(uint8_t item) {
   if (item >= ITEM_COUNT || !ITEM_PRICE[item] || points < ITEM_PRICE[item] || bag[item] >= 999) return false;
+  if (item == ITEM_EGG_RARE ? eggLocked(EGG_RARE) : item == ITEM_EGG_LEGEND && eggLocked(EGG_LEGEND)) return false;
   points -= ITEM_PRICE[item];
   ptLog(*this, PT_SHOP, ITEM_PRICE[item]);
   bag[item]++;
@@ -1308,11 +1318,184 @@ bool Pet::useShinyCandy() {
   return true;
 }
 
+bool Pet::eggAtOnce() const {
+  for (uint8_t b : farmReg)
+    if (b) return false;
+  return vacant;
+}
+
 bool Pet::hatchEgg(uint8_t kind) {
-  if (!vacant || kind >= EGG_KINDS || bag[eggItem(kind)] == 0) return false;
+  if (!eggAtOnce() || kind >= EGG_KINDS || bag[eggItem(kind)] == 0 || eggLocked(kind)) return false;
   bag[eggItem(kind)]--;
   newEgg(kind);
   return true;
+}
+
+// ---------- nido ----------
+
+// el legendario es para los que faltan en la pokedex; el raro, para las raras que no tenga (los
+// legendarios son el 5 %, no el relevo); los demas, para cualquiera que no tenga. Los ya puestos de
+// su tipo cuentan: cada uno se llevara uno
+bool Pet::eggLocked(uint8_t kind) const {
+  int n = 0;
+  for (int16_t d = REGIONS[unlockedRegions() - 1].last; d >= 1; d--)
+    n += eggCan(*this, kind, d) && (kind != EGG_LEGEND || !isRegistered(d)) &&
+         (kind != EGG_RARE || DEX_TBL[d].rarity == R_RARO);
+  for (const NestEgg &e : nest) n -= e.ready && e.kind == kind;
+  return n <= 0;
+}
+
+int Pet::eggPreview(uint8_t kind, const EggAt &at, int16_t out[3]) const {
+  if (kind < EGG_KINDS)
+    return eggLocked(kind) ? 0 : eggPick(*this, kind, kind == EGG_COMMON ? R_COMUN : kind == EGG_LEGEND ? R_LEGENDARIO : R_RARO, at, out);
+  if (!regionEggs) return 0;
+  int r = 0;
+  while (!(regionEggs & (1 << r))) r++;
+  int16_t opts[64];
+  int n = min(regionLegends(*this, r, opts), 3);
+  memcpy(out, opts, n * sizeof(out[0]));
+  return n;
+}
+
+uint8_t Pet::layEgg(uint8_t kind, const EggAt &at) {
+  if (kind >= EGG_KINDS || bag[eggItem(kind)] == 0) return NEST_NO_ITEM;
+  if (eggLocked(kind)) return NEST_LOCKED;
+  if (hatchEgg(kind)) return NEST_TAPS;
+  return putNest(kind, 0, at);
+}
+
+uint8_t Pet::layRegionEgg() {
+  if (!regionEggs) return NEST_NO_ITEM;
+  if (hatchRegionEgg()) return NEST_TAPS;
+  uint8_t r = 0;
+  while (!(regionEggs & (1 << r))) r++;
+  return putNest(EGG_REGION, r, EggAt());  // su region manda: el sitio no cuenta
+}
+
+uint8_t Pet::putNest(uint8_t kind, uint8_t region, const EggAt &at) {
+  if (!lastSeenEpoch) return NEST_NO_CLOCK;
+  int i = 0;
+  while (i < NEST_MAX && nest[i].ready) i++;
+  if (i == NEST_MAX) return NEST_FULL;
+  bool premio = kind == EGG_REGION;
+  NestEgg e = {};
+  e.kind = kind;
+  e.region = region;
+  e.tier = premio ? R_LEGENDARIO : eggTier(kind);
+  e.shiny = premio || eggShinyRoll(kind);
+  e.laid = travelDay(lastSeenEpoch);
+  e.ready = e.laid + EGG_DAYS[kind];
+  e.seed = seedFn ? seedFn(*this) : (uint16_t)random(65536);
+  e.at = at;
+  nest[i] = e;
+  if (premio) regionEggs &= ~(1 << region);
+  else bag[eggItem(kind)]--;
+  if (kind == EGG_COMMON) lastEnd = CER_NONE;  // la despedida (o la escapada) ya ha contado
+  saveNest();  // antes que la mochila: con un corte en medio sobra un huevo, no falta
+  save();
+  return NEST_OK;
+}
+
+// nunca mas de los suyos, aunque el reloj se haya ido atras
+uint8_t Pet::eggDaysLeft(int i) const {
+  if (i < 0 || i >= NEST_MAX || !nest[i].ready) return 0;
+  int n = (int)nest[i].ready - travelDay(lastSeenEpoch);
+  return n < 0 ? 0 : n > EGG_DAYS[nest[i].kind] ? EGG_DAYS[nest[i].kind] : n;
+}
+
+uint8_t Pet::useHatchPotion(int i) {
+  if (i < 0 || i >= NEST_MAX || !nest[i].ready || bag[ITEM_POTION_HATCH] == 0) return NEST_NO_ITEM;
+  if (!lastSeenEpoch) return NEST_NO_CLOCK;
+  uint16_t hoy = travelDay(lastSeenEpoch);
+  uint8_t n = eggDaysLeft(i);
+  if (!n) return NEST_READY;
+  if (nest[i].potion >= hoy) return NEST_TODAY;
+  nest[i].ready = hoy + n - 1;
+  nest[i].potion = hoy;
+  bag[ITEM_POTION_HATCH]--;
+  saveNest();
+  save();
+  return NEST_OK;
+}
+
+uint8_t Pet::hatchNest(int i, PetRec &baby, PetRec &old) {
+  if (i < 0 || i >= NEST_MAX || !nest[i].ready) return NEST_NO_ITEM;
+  if (ceremony != CER_NONE || (isEgg() && !vacant) || questAway()) return NEST_BUSY;
+  if (eggDaysLeft(i)) return NEST_WAIT;
+  const NestEgg &e = nest[i];
+  int16_t d = e.kind == EGG_REGION ? regionLegend(*this, e.region) : eggPick(*this, e.kind, e.tier, e.at);
+  if (!d) return NEST_LOCKED;
+  memset(&baby, 0, sizeof(baby));  // el resto, como nace uno en hatch()
+  baby.ver = PET_REC_VER;
+  baby.speciesId = d;
+  baby.shiny = e.shiny;
+  baby.fullness = baby.joy = baby.energy = 80;
+  baby.hygiene = 100;
+  baby.geneAtk = 90 + random(21);
+  baby.geneDef = 90 + random(21);
+  baby.geneSpe = 90 + random(21);
+  baby.nature = (uint8_t)random(NAT_COUNT);
+  baby.bornEpoch = baby.farmEpoch = lastSeenEpoch;
+  exportRec(old);
+  return NEST_OK;
+}
+
+void Pet::commitHatch(int i, const PetRec &baby, bool partner) {
+  if (i < 0 || i >= NEST_MAX) return;
+  raisedCount++;
+  registerSpecies(baby.speciesId, baby.shiny);  // puede guardar (region completa): el huevo, aun en el nido
+  nest[i] = NestEgg();
+  if (!partner) { save(); return; }
+  bondToday = 0;
+  importRec(baby, false);  // guarda
+  checkMedals();           // por si nace ya en forma final (legendario)
+}
+
+uint8_t Pet::openDay(bool clockOk) {
+  if (!clockOk || !lastSeenEpoch || starterPick) return 0;
+  uint16_t hoy = travelDay(lastSeenEpoch);
+  uint8_t trae = 0;
+  bool cambio = false;
+  if (gUpdateAt < 2 || gUpdateAt > lastSeenEpoch + 86400) {  // o se apunto con el reloj adelantado
+    if (!gUpdateAt) {
+      give(ITEM_EGG_COMMON, UPDATE_EGGS);
+      trae |= DAY_UPDATE;
+      giftNew = true;
+      if (!frozen) prefs.putBool("giftc", true);
+    }
+    gUpdateAt = lastSeenEpoch;
+    cambio = true;
+  }
+  for (int i = 0; i < NEST_MAX; i++) {  // el reloj se fue atras: cuentan desde hoy
+    NestEgg &e = nest[i];
+    if (!e.ready || e.laid <= hoy) continue;
+    e.ready = hoy + eggDaysLeft(i);
+    e.laid = hoy;
+    if (e.potion > hoy) e.potion = hoy;
+    cambio = true;
+  }
+  if (eggDay > hoy + 1) {  // iba adelantado (un dia puede ser otra ciudad): hoy no, mañana otra vez
+    if (eggDay > eggTop) eggTop = eggDay;
+    eggDay = hoy;
+    cambio = true;
+  }
+  if (hoy > eggDay) {
+    eggDay = hoy;
+    if (hoy != eggTop) {  // ese ya dio el suyo: atrasar el reloj y volver no da otro
+      give(ITEM_EGG_COMMON, 1);
+      trae |= DAY_FOUND;
+    }
+    cambio = true;
+  }
+  if (cambio) save();
+  return trae;
+}
+
+void Pet::saveNest() {
+  if (frozen) return;
+  uint8_t raw[1 + sizeof(nest)] = { NEST_VER };
+  memcpy(raw + 1, nest, sizeof(nest));
+  blobPut(prefs, "nest", raw, sizeof(raw));
 }
 
 // ---------- libro de puntos ----------
@@ -1648,6 +1831,7 @@ PetMood Pet::mood() const {
 void Pet::save() {
   ticksSinceSave = 0;
   pendingSave = false;
+  if (frozen) return;
   // la partida ya existe: sin esto, una restauracion que fallo a medias (nvs_erase_all ya borro "init")
   // y luego guardo la de la RAM dejaba la NVS sin "init", y el siguiente arranque empezaba con un huevo
   prefs.putBool("init", true);
@@ -1659,8 +1843,12 @@ void Pet::save() {
   prefs.putBool("sick", sick);
   prefs.putBool("memb", fromFarm);
   prefs.putBool("vac", vacant);
+  blobPut(prefs, "bag", bag, sizeof(bag));  // antes que los puntos: si se va la luz al comprar, mejor uno de mas que uno de menos
   prefs.putInt("pts", points);
-  prefs.putBytes("bag", bag, sizeof(bag));
+  prefs.putUShort("potx", 1);  // las de evolucion ya son de incubar (ver load)
+  prefs.putUInt("updat", gUpdateAt);
+  prefs.putUShort("eggday", eggDay);
+  prefs.putUShort("eggtop", eggTop);
   prefs.putUShort("rgdone", regionDone);
   prefs.putBool("ezreg", easyRegions);
   prefs.putUChar("rgopen", regionsOpen);
@@ -1674,10 +1862,10 @@ void Pet::save() {
   prefs.putUInt("grd", grassDay);
   prefs.putUInt("grw", grassWeek);
   prefs.putUInt("grm", grassMonth);
-  prefs.putBytes("gymb", badges, sizeof(badges));
+  blobPut(prefs, "gymb", badges, sizeof(badges));
   prefs.putUShort("gyml", leagueWon);
-  prefs.putBytes("gymt", gymTry, sizeof(gymTry));
-  prefs.putBytes("leagt", leagueTry, sizeof(leagueTry));
+  blobPut(prefs, "gymt", gymTry, sizeof(gymTry));
+  blobPut(prefs, "leagt", leagueTry, sizeof(leagueTry));
   prefs.putUShort("coopd", coopDay);
   prefs.putUChar("coopn", coopCount);
   prefs.putBool("stpj", stepJoy);
@@ -1694,7 +1882,7 @@ void Pet::save() {
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putUInt("chst", chessPtsTotal);
-  prefs.putBytes("plot", plotAt, sizeof(plotAt));
+  blobPut(prefs, "plot", plotAt, sizeof(plotAt));
   prefs.putUChar("plotw", plotWet);
   prefs.putUInt("qend", questEnd);
   prefs.putShort("qdex", questDex);
@@ -1704,8 +1892,8 @@ void Pet::save() {
   prefs.putUShort("chwin", chessWinDay);
   prefs.putUInt("chseen", chessSeen);
   prefs.putUInt("funf", funFinds);
-  prefs.putBytes("ptwk", &ptNow, sizeof(ptNow));  // (ptnow/ptlast: el de antes, sin hockey)
-  prefs.putBytes("ptwl", &ptLast, sizeof(ptLast));
+  blobPut(prefs, "ptwk", &ptNow, sizeof(ptNow));  // (ptnow/ptlast, el de antes, se borra en load)
+  blobPut(prefs, "ptwl", &ptLast, sizeof(ptLast));
   prefs.putUShort("hkday", hockeyDay);
   prefs.putUShort("hkmin", hockeyMin);
   prefs.putUChar("hkpts", hockeyPts);
@@ -1723,9 +1911,9 @@ void Pet::save() {
   prefs.putBool("shy", shiny);
   prefs.putBool("eshy", eggShiny);
   prefs.putBool("stpk", starterPick);
-  prefs.putBytes("dexsh", dexShinyReg, sizeof(dexShinyReg));
-  prefs.putBytes("dexfr", dexFriend, sizeof(dexFriend));
-  prefs.putBytes("fav", favReg, sizeof(favReg));
+  blobPut(prefs, "dexsh", dexShinyReg, sizeof(dexShinyReg));
+  blobPut(prefs, "dexfr", dexFriend, sizeof(dexFriend));
+  blobPut(prefs, "fav", favReg, sizeof(favReg));
   prefs.putUInt("age", ageMinutes);
   prefs.putShort("dexn", speciesId);
   prefs.putShort("eggT2", eggTarget);
@@ -1734,7 +1922,7 @@ void Pet::save() {
   prefs.putBool("sleep", sleeping);
   prefs.putUChar("lend", lastEnd);
   if (lastSeenEpoch) prefs.putUInt("seen", lastSeenEpoch);
-  prefs.putBytes("dexreg", dexReg, sizeof(dexReg));
+  blobPut(prefs, "dexreg", dexReg, sizeof(dexReg));
   prefs.putUShort("strk", streak);
   prefs.putUShort("bstrk", bestStreak);
   prefs.putUInt("cday", lastCareDay);
@@ -1743,6 +1931,7 @@ void Pet::save() {
   prefs.putUShort("tmedal", totalMedals);
   prefs.putUShort("mstone", lastMilestone);
   prefs.putString("nick", nick);
+  saveNest();  // lo ultimo: si la luz se va al abrir un huevo, sigue en el nido (commitHatch)
 }
 
 void Pet::load() {
@@ -1756,6 +1945,30 @@ void Pet::load() {
   vacant = prefs.getBool("vac", false);
   points = prefs.getInt("pts", START_POINTS);  // partida anterior a la tienda: START_POINTS
   prefs.getBytes("bag", bag, sizeof(bag));
+  if (prefs.isKey("ptnow")) {  // el libro de puntos de antes del hockey: ya nadie lo lee, y la NVS esta casi llena
+    prefs.remove("ptnow");
+    prefs.remove("ptlast");
+  }
+  // la pocion de evolucion es ahora la de incubar: cada una, HATCH_PER_EVO, una sola vez. "potx": 1 = hecho;
+  // n + 2 = a medias, y habia n (un corte no las pierde ni las repite)
+  uint16_t conv = prefs.getUShort("potx", 0);
+  if (conv != 1) {
+    if (!conv) prefs.putUShort("potx", conv = bag[ITEM_POTION_HATCH] + 2);
+    uint32_t n = (conv - 2) * HATCH_PER_EVO;
+    bag[ITEM_POTION_HATCH] = n > 999 ? 999 : n;
+    blobPut(prefs, "bag", bag, sizeof(bag));
+    prefs.putUShort("potx", 1);
+  }
+  gUpdateAt = prefs.getUInt("updat", 0);
+  giftNew = prefs.getBool("giftc", false);
+  eggDay = prefs.getUShort("eggday", 0);
+  eggTop = prefs.getUShort("eggtop", 0);
+  uint8_t raw[1 + sizeof(nest)];
+  size_t largo = prefs.getBytes("nest", raw, sizeof(raw)), paso = largo / NEST_MAX;  // lo que ocupa cada huevo
+  if ((largo == sizeof(raw) || largo == 1 + NEST_MAX * 12) && raw[0] == NEST_VER)  // 12: sin donde se puso
+    for (int i = 0; i < NEST_MAX; i++) memcpy(&nest[i], raw + 1 + i * paso, paso);
+  for (NestEgg &e : nest)
+    if (e.kind > EGG_REGION || e.region >= REGION_COUNT || e.tier > R_LEGENDARIO) e = NestEgg();
   regionDone = prefs.getUShort("rgdone", 0);
   easyRegions = prefs.getBool("ezreg", false);
   regionsOpen = prefs.getUChar("rgopen", 1);

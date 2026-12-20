@@ -73,6 +73,7 @@ static FarmEntry entryOf(const PetRec &r) {
   e.ageMinutes = r.ageMinutes;
   e.farmEpoch = r.farmEpoch;
   e.evoCount = r.ver >= 4 ? r.evoCount : 0;  // como importRec
+  e.bornEpoch = r.ver >= 2 ? r.bornEpoch : 0;
   memcpy(e.nick, r.nick, sizeof(e.nick));
   e.nick[sizeof(e.nick) - 1] = 0;
   return e;
@@ -145,7 +146,7 @@ bool farmPut(Pet &p, const PetRec &r) {
   if (!sdReady || r.speciesId < 1 || r.speciesId > PET_DEX_MAX) return false;
   char path[32];
   farmPath(path, sizeof(path), r.speciesId);
-  if (!writeRec(path, r)) return false;  // el que hubiera de esta especie sigue como estaba
+  if (!p.frozen && !writeRec(path, r)) return false;  // el que hubiera de esta especie sigue como estaba
   indexPut(entryOf(r));
   setBit(p, r.speciesId, true);
   return true;
@@ -163,7 +164,7 @@ bool farmTake(Pet &p, int16_t dex, PetRec &out) {
   char path[32];
   farmPath(path, sizeof(path), dex);
   if (!readRec(path, out)) return false;
-  SD_MMC.remove(path);
+  if (!p.frozen) SD_MMC.remove(path);
   indexDel(dex);
   setBit(p, dex, false);
   return true;

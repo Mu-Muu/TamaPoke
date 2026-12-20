@@ -535,6 +535,26 @@ def icon_clean():
     return g.rows()
 
 
+# pocion de incubar: frasco ancho de liquido dorado con un huevo dentro
+ICON_POTION_HATCH = [
+    "................",
+    ".....kkkkkk.....",
+    "......kssk......",
+    "......kssk......",
+    "......kffk......",
+    "....kkffffkk....",
+    "...kfffOOfffk...",
+    "..kwffOwwOffok..",
+    "..kwfOwwgwOfok..",
+    "..kffOwgwwOfok..",
+    "..kffOwwwwOfok..",
+    "..kffOwwgwOook..",
+    "...kffOwwOfok...",
+    "....kkfOOfkk....",
+    "......kkkk......",
+    "................",
+]
+
 # mata de hierba alta donde se esconde un premio (scene.ino): hojas en punta, las de detras
 # oscuras; B, las puntas al otro lado (al agitarse se alternan). Hecha con un script: hojas
 # como triangulos curvados, un solo contorno por fuera
@@ -692,6 +712,62 @@ ICON_LINK = [
     "................",
 ]
 
+# viaje: volver a casa (una casita con chimenea), ir de camino (dos huellas) y salir (una flecha de madera)
+ICON_GO_HOME = [
+    "................",
+    ".......kk.kkk...",
+    "......kookkck...",
+    ".....kooookck...",
+    "....kooooookk...",
+    "...kooooooook...",
+    "..koooooooooOk..",
+    ".kooooooooooOOk.",
+    "kkkkkkkkkkkkkkkk",
+    "..kyyyyyyyyyyk..",
+    "..kykkkyykkkyk..",
+    "..kykfkyykckyk..",
+    "..kykkkyykckyk..",
+    "..kyyyyyykckYk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+]
+ICON_FOOTPRINTS = [
+    "................",
+    "..........kk....",
+    ".......kk.kk.kk.",
+    ".......kk....kk.",
+    ".........kkkk...",
+    "........kkcckk..",
+    "........kcccck..",
+    ".........kkkk...",
+    "...kk...........",
+    "kk.kk.kk........",
+    "kk....kk........",
+    "..kkkk..........",
+    ".kkcckk.........",
+    ".kcccck.........",
+    "..kkkk..........",
+    "................",
+]
+ICON_DEPART = [
+    "................",
+    "......kkk.......",
+    "......kck.......",
+    ".kkkkkkkkkkk....",
+    ".kffffffffffk...",
+    ".kffffffffffYk..",
+    ".kfffffffffffYk.",
+    ".kffffffffffYk..",
+    ".kYYYYYYYYYYk...",
+    ".kkkkkkkkkkk....",
+    "......kck.......",
+    "......kck.......",
+    "...kk.kck.kk....",
+    "..kggkkCkkggk...",
+    ".kgggggggggGGk..",
+    "..kkkkkkkkkkk...",
+]
+
 SPRITES = {
     "CHARMANDER": charmander(),
     "CHARMELEON": charmeleon(),
@@ -711,6 +787,7 @@ SPRITES = {
     "ICON_POTION_STR": icon_potion('r', 'R'),
     "ICON_POTION_SPD": icon_potion('b', 'B'),
     "ICON_POTION_END": icon_potion('g', 'G'),
+    "ICON_POTION_HATCH": ICON_POTION_HATCH,
     "GRASS_A": GRASS_A,
     "GRASS_B": GRASS_B,
     "ICON_FARM": ICON_FARM,
@@ -718,6 +795,9 @@ SPRITES = {
     "ICON_FUN": ICON_FUN,
     "ICON_GYM": ICON_GYM,
     "ICON_LINK": ICON_LINK,
+    "ICON_GO_HOME": ICON_GO_HOME,
+    "ICON_FOOTPRINTS": ICON_FOOTPRINTS,
+    "ICON_DEPART": ICON_DEPART,
     "ICON_STAR": icon_star(),
     "EGG": egg(),
     "POOP": poop(),

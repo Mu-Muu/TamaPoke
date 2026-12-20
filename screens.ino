@@ -458,6 +458,13 @@ void clockTap(int16_t x, int16_t y) {
 }
 
 // banner temporal: medalla nueva o hito de racha
+// hay un cartel puesto, o a punto: lo que saldria encima (tarjetas, escenas) espera
+bool bannerOn() {
+  if (pet.vacant || pet.isEgg()) return false;  // ahi no se dibujan
+  return timeLeft(unlockUntil) || timeLeft(hockeyUntil) || timeLeft(harvestUntil) || timeLeft(weekUntil) || timeLeft(levelUpUntil) || pet.ptReport ||
+         pet.showRegionDone() || pet.showMedal() || pet.showMilestone();
+}
+
 void drawCelebration() {
   const char *l1 = nullptr, *l2 = nullptr;
   // 32 y no 20: "%u にちれんぞく！" ya pasa de 20 con una sola cifra, y snprintf
@@ -465,7 +472,6 @@ void drawCelebration() {
   char buf[48];  // 48: en japones cada kana son 3 bytes
   char reg[40];
   char wk[64];
-  static uint32_t weekUntil = 0;
   if (timeLeft(unlockUntil) && unlockShow < REGION_COUNT) {  // region nueva
     l1 = T(S_REGION_UNLOCK);
     l2 = T((StrId)(S_REGION_1 + unlockShow));

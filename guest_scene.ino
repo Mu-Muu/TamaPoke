@@ -57,12 +57,18 @@ bool guestTouchAt(int16_t x, int16_t y) {
 
 // los botones grandes del compañero (evolucionar, despedida, escapada) van encima del invitado
 static bool gvOnCta(int16_t x, int16_t y) {
-  if (pet.questAway() || guestCompanionAbroad()) return false;  // fuera de casa no hay botones (render.ino)
+  if (!ctaOn()) return false;
   if (pet.wantEvolveButton())
     return x >= EVO_BTN_X && x <= EVO_BTN_X + EVO_BTN_W && y >= EVO_BTN_Y && y <= EVO_BTN_Y + EVO_BTN_H;
   if (pet.canRunawayNow() || pet.wantFarewellButton())
     return x >= FAR_BTN_X && x <= FAR_BTN_X + FAR_BTN_W && y >= FAR_BTN_Y && y <= FAR_BTN_Y + FAR_BTN_H;
   return false;
+}
+
+// quieto y lejos del centro: no tapa la escena de los de casa (duos.ino), o no hay nadie
+bool guestAside() {
+  float x;
+  return !guestSpot(x) || (fabsf(gv.x - x) < 2 && fabsf(x - DUO_CX) > 140);
 }
 
 static bool gvAlone() { return pet.isEgg() || pet.vacant || pet.questAway(); }
@@ -143,6 +149,7 @@ static void gvLoad(uint32_t now) {
   gv.invite = h.inviteId;
   gv.since = h.since;
   guestPmd.load(gv.dex, gv.shiny);
+  duosGuest();
   gv.right = beh.x < CX;
   gv.goal = constrain(beh.x + (gv.right ? 135 : -135), 57.0f, 409.0f);
   gv.x = h.greeted ? gv.goal : (gv.right ? 495 : -29);
@@ -157,6 +164,11 @@ static float gvDt(uint32_t now, uint32_t last) {
   return ms > 0 ? fminf(ms * 0.001f, 0.25f) : 0;
 }
 
+// encima del de la granja o del compañero, o habria que cruzar por detras de este
+static bool gvCrowds(float x, bool alone) {
+  return (yf.dex && fabsf(x - yf.x) < duosApartGuest(yf.y)) || (!alone && (fabsf(x - beh.x) < 110 || (x > beh.x) != (gv.x > beh.x)));
+}
+
 static void gvWander(uint32_t now) {
   float dt = gvDt(now, gv.last);
   gv.last = now;
@@ -164,22 +176,23 @@ static void gvWander(uint32_t now) {
   if (alone || !pet.sleeping) {
     if ((int32_t)(now - gv.wander) >= 0) {
       gv.wander = now + 4200 + random(5000);
-      gv.goal = 56 + random(355);
+      for (int k = 0; k < 6 && (!k || gvCrowds(gv.goal, alone)); k++) gv.goal = 56 + random(355);
     }
   }
   float mx;
   bool mail = mailVisitorSpot(mx);
-  if ((!alone && (pet.sleeping || fabsf(gv.goal - beh.x) < 110)) || (mail && fabsf(gv.goal - mx) < 100)) {
+  if (!alone && duosWant()) gv.goal = gv.x < CX ? 57 : 409;  // los de casa van a hacer una escena en el centro
+  else if ((!alone && (pet.sleeping || fabsf(gv.goal - beh.x) < 110)) || (mail && fabsf(gv.goal - mx) < 100)) {
     // como el mensajero (mvKeepClear): a un lado del compañero o del mensajero, lo mas cerca que quede
     // libre de los dos; andando, sin saltar
-    float cand[4] = {beh.x - 120, beh.x + 120, mail ? mx - 120 : -1000, mail ? mx + 120 : -1000};
+    float cand[6] = {beh.x - 120, beh.x + 120, mail ? mx - 120 : -1000, mail ? mx + 120 : -1000, 57, 409};
     float best = gv.goal, bestD = 1e9f;
     bool found = false;
     for (float c : cand) {
       if (c < 57 || c > 409) continue;
       if (!alone && fabsf(c - beh.x) < 110) continue;
       if (mail && fabsf(c - mx) < 100) continue;
-      float d = fabsf(c - gv.x);
+      float d = fabsf(c - gv.x) + (gvCrowds(c, alone) ? 400 : 0);
       if (d < bestD) { bestD = d; best = c; found = true; }
     }
     if (!found) {  // no cabe lejos de los dos: lejos del compañero, que es el que se toca
@@ -244,7 +257,7 @@ void guestDebugBack(int16_t dex) {
 static void gvReportTick(uint32_t now, bool visible, bool shown) {
   if (!guestReportOn()) {
     // el mensajero usa el mismo sprite (mailPmd): con el en pantalla, la vuelta espera
-    if (!visible || gs.on || gv.leaving || mailVisitorOn() || pet.evolving() || (!gst.report.on && !gvDemoReport.on))
+    if (!visible || gs.on || gv.leaving || mailVisitorOn() || duosMeeting() || pet.evolving() || (!gst.report.on && !gvDemoReport.on))
       return;
     gvDemoPlaying = !gst.report.on;
     gvPlayingReport = gvDemoPlaying ? gvDemoReport : gst.report;
@@ -293,11 +306,13 @@ void guestVisualTick(uint32_t now) {
 // bocadillo del compañero lo tapaban): se apunta al dibujarlo y se pinta despues (drawGuestBubble)
 static char gvSay[128];
 static int gvSayX = 0, gvSayTop = 0;
+static uint32_t gvSayAt = 0;  // cuando hablo por ultima vez
 
 static void gvSayLater(const char *s, int x, int top) {
   snprintf(gvSay, sizeof(gvSay), "%s", s);
   gvSayX = x;
   gvSayTop = top;
+  gvSayAt = millis();
 }
 
 void drawGuestBubble() {

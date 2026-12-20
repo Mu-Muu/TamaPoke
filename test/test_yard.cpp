@@ -80,3 +80,109 @@ TEST(yard, siempre_hay_sitio_para_el_de_la_granja) {
     }
   CHECK(peor >= 1.1f);  // lo que pide yfPick
 }
+
+// ---------- el agua del estanque y la casa de noche ----------
+static const YardSprite &ESTANQUE = YARD_SPRITES[YP_POND];
+static uint8_t ORILLA[YARD_POND];
+
+struct Agua { uint8_t luz; bool lluvia, hielo; };
+template <class F> static void cadaAgua(F f) {  // todas las luces, con y sin lluvia, con y sin hielo
+  yardShore(ORILLA);
+  for (uint8_t luz = PH_DAY; luz <= PH_NIGHT; luz++)
+    for (int k = 0; k < 4; k++) f(Agua{ luz, (k & 1) != 0, (k & 2) != 0 });
+}
+static uint8_t tono(const Agua &a, int i, uint32_t ms) {
+  return yardWater(i % ESTANQUE.w, i / ESTANQUE.w, ORILLA[i], a.luz, a.lluvia, a.hielo, ms);
+}
+
+TEST(yard, solo_es_agua_lo_que_es_agua_en_el_dibujo) {
+  CHECK_EQ(ESTANQUE.w * ESTANQUE.h, YARD_POND);
+  yardShore(ORILLA);
+  int agua = 0, borde = 0;
+  for (int i = 0; i < YARD_POND; i++) {
+    CHECK_EQ(ORILLA[i] != 0, ESTANQUE.px[i] == YARD_WATER);
+    agua += ORILLA[i] != 0;
+    borde += ORILLA[i] == 1;
+  }
+  CHECK(agua > 200 && borde > 30 && borde < agua / 2);
+  CHECK(ORILLA[14 * ESTANQUE.w + 21] > 2);  // entre el nenufar y la flor no hay orilla
+  for (const YardItem &it : YARD_ITEMS) {
+    if (it.id == YP_POND) CHECK(it.x - ESTANQUE.w / 2 == YARD_POND_X && it.base - ESTANQUE.h == YARD_POND_Y);
+    if (it.id == YP_H_BOAT)  // la barca, entera dentro del dibujo del estanque (yardCompose no lo mira)
+      yardEach(it, [&](int x, int y, uint8_t) { CHECK(x >= YARD_POND_X && x < YARD_POND_X + ESTANQUE.w && y >= YARD_POND_Y && y < YARD_POND_Y + ESTANQUE.h); });
+  }
+}
+
+TEST(yard, el_agua_no_parpadea) {  // ningun pixel cambia mas de 3 veces en un segundo, a cualquier ritmo de dibujo
+  static const int CADA[] = { 20, 90, 100, 110, 150, 200, 250, 300, 500, 1000 };
+  int peor = 0;
+  cadaAgua([&](Agua a) {
+    for (int dt : CADA)
+      for (int i = 0; i < YARD_POND; i++) {
+        if (!ORILLA[i]) continue;
+        uint32_t cambio[4] = { 0, 0, 0, 0 };  // cuando fueron los cuatro ultimos
+        int n = 0;
+        uint8_t antes = tono(a, i, 0);
+        for (uint32_t ms = dt; ms < 2 * YARD_WATER_MS; ms += dt) {
+          uint8_t v = tono(a, i, ms);
+          if (v == antes) continue;
+          antes = v;
+          cambio[n++ % 4] = ms;
+          int c = 0;
+          for (int j = 0; j < 4 && j < n; j++) c += ms - cambio[j] < 1000;
+          if (c > peor) peor = c;
+        }
+      }
+  });
+  CHECK(peor > 0 && peor <= 3);
+}
+
+TEST(yard, el_agua_se_mueve_siempre_y_vuelve_a_empezar) {
+  cadaAgua([&](Agua a) {
+    for (uint32_t ms = 0; ms < YARD_WATER_MS; ms += 630) {
+      int n = 0;
+      for (int i = 0; i < YARD_POND; i++) n += ORILLA[i] && tono(a, i, ms) != tono(a, i, ms + 630);
+      CHECK(n >= 5);
+    }
+    int distintos = 0;
+    for (int i = 0; i < YARD_POND; i++) distintos += ORILLA[i] && tono(a, i, 1234) != tono(a, i, 1234 + YARD_WATER_MS);
+    CHECK_EQ(distintos, 0);
+  });
+}
+
+TEST(yard, cada_luz_tiene_su_agua) {
+  cadaAgua([&](Agua a) {
+    int cuenta[AGUA_TONOS] = {}, camino = 0, luz = 0;
+    for (uint32_t ms = 0; ms < YARD_WATER_MS; ms += 210)
+      for (int i = 0; i < YARD_POND; i++) {
+        if (!ORILLA[i]) continue;
+        uint8_t v = tono(a, i, ms);
+        cuenta[v]++;
+        bool helado = v == AGUA_HIELO || v == AGUA_ESCARCHA;
+        if (a.hielo && ORILLA[i] == 1) CHECK_EQ(helado, true);   // un cerco de hielo en la orilla
+        if (!a.hielo || ORILLA[i] > 2) CHECK_EQ(helado, false);  // y en medio, agua
+        if (v < AGUA_LUZ || helado) continue;
+        luz++;
+        camino += abs(i % ESTANQUE.w - YARD_GLITTER_X) <= 7;
+      }
+    CHECK(cuenta[AGUA_BRILLO] > 0 && cuenta[AGUA_LUZ] > 0);
+    if (a.lluvia) return;
+    if (a.luz == PH_DAY) CHECK(camino < luz * 6 / 10);  // de dia, chispas por todas partes
+    else CHECK(camino > luz * 8 / 10);                  // al atardecer y de noche, un camino de luz
+  });
+}
+
+TEST(yard, las_ventanas_son_la_puerta_y_la_huella) {
+  const YardSprite &s = YARD_SPRITES[YP_HOUSE];
+  int puerta = 0, huella = 0;
+  for (int i = 0; i < s.w * s.h; i++) {
+    if (!yardWindow(i % s.w, i / s.w, s.px[i])) continue;
+    CHECK(s.px[i] != YARD_CLEAR && !(s.px[i] & YARD_SNOW));
+    (i / s.w < 20 ? huella : puerta)++;
+  }
+  CHECK(puerta > 70 && puerta < 110);
+  CHECK(huella > 12 && huella < 25);
+  CHECK(yardDoorLight(152, 93) > 0);    // el suelo delante de la puerta
+  CHECK_EQ(yardDoorLight(152, 104), 0);  // y nada mas
+  CHECK_EQ(yardDoorLight(128, 93), 0);   // el farol, como estaba
+}

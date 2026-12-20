@@ -190,6 +190,13 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
+The travel maps are one more file, `places.bin`, written once to the `ffat` partition
+(a firmware update leaves it there):
+
+```bash
+esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
+```
+
 ### Personal settings
 
 Owner name, chess.com username, weather coordinates and time zone go in
@@ -320,15 +327,14 @@ laying it face down puts it to sleep, and a hard shake makes it dizzy.
 - Evolution is by **age**, the same for every line: the first at 3 days, the
   second at 5 days. Each care mistake delays it by 2 hours and all needs must
   be at 40 or more. When it's ready, a button lets you evolve or keep the
-  current form. An **evolution potion** (100 points) skips the wait in days; the
-  needs still have to be at 40 or more.
+  current form.
 - The **level** follows evolution: in each stage it climbs to the level that
   species evolves at in the games (Bulbasaur 16, Ivysaur 32) right when it is
   due to evolve. In a final form, or while it waits to evolve, it gains a level
   every 4 hours, up to 100. Level medals at 10, 20 and 30.
 - In its final form, after **7 days** it asks to retire (you can choose to stay
   together for a while). It then moves to the **farm**, where you can take it
-  back any time; the album keeps the page, and you open a new egg.
+  back any time; the album keeps the page, and you hatch a new egg.
 - **Abilities** (0-100, no battles): strength (strength potion) slows energy loss
   by up to 50%, speed (speed potion) slows joy loss by up to 50%, and
   endurance grows by 1 for every 3 hours of good care (screen off counts in the
@@ -367,16 +373,22 @@ You start with 10 points. Basic care is free.
 | Candy (joy and food, but fattening) | 2 |
 | Medicine | 3 |
 | Strength potion / speed potion | 5 each |
-| Evolution potion | 100 |
+| Hatch potion (an egg in the yard waits one day less; one a day per egg) | 20 |
 | Mega Stone (also from a tournament gold, one a day) | 150 |
 | Mint (gives your companion a new random nature) | 50 |
 | Shiny charm | 50 |
 | Shiny Candy (makes your companion shiny right away) | 500 |
-| Common / rare / legendary egg | 10 / 30 / 100 |
+| Common / rare / legendary egg (1 / 3 / 7 days to hatch) | 10 / 50 / 300 |
 | Accessories (bow, flower, cap, witch hat, top hat, crown) | 15-80 |
 
-Eggs can only be opened when you have no partner. Swipe left in the shop for the
-bag, then the **harvest** (what you get from [Fun](#fun)), then accessories, then the points book.
+Tap an egg in the bag to put it down in the yard, up to three at a time. The moons
+next to it are the days left; days change at 07:00. A ready egg hops and never
+spoils: tap it to hatch it. The baby becomes your partner, and the old one plays with
+it for a while and then goes to the farm. (With no partner and nobody on the farm, an egg
+opens right away with three taps.) The first time you turn the board on each day you
+find a common egg.
+
+Swipe left in the shop for the bag, then the **harvest** (what you get from [Fun](#fun)), then accessories, then the points book.
 
 Buying asks first (YES / NO), and so does anything in [Fun](#fun) that costs points.
 
@@ -394,11 +406,31 @@ last week.
 Now and then a tuft of grass rustles on the ground of the main screen: tap it to
 find what's hidden there. One a day (two candies, a medicine, a potion or a
 common egg), one a week from Monday (a rare egg, a shiny charm or two potions: endurance plus strength or speed,
-with blue sparkles) and one a month (a legendary egg, a Mega Stone or an
-evolution potion, with gold sparkles). The most valuable one shows first. They
+with blue sparkles) and one a month (a legendary egg, a Mega Stone or
+five hatch potions, with gold sparkles). The most valuable one shows first. They
 never give points.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/grass.png" width="220" alt="A rustling clump of grass"><br>A rustling clump of grass</td></tr></table>
+
+### Travel
+
+With the main screen set to the yard, tap the **signpost** at the bottom right to set
+off. Every day at 07:00 your companion reaches another of 76 places: towns, beaches,
+forests, caves, deserts and snowy peaks, each with a landmark of its own. You only
+visit places in the regions you have opened.
+
+- A card tells you where you have arrived. Tap the **landmark** for the place's stamp.
+- Each place has its own weather, and the light, seasons and holidays change there too.
+  (It never rains in a cave.)
+- Your eggs, the daily visitors from the farm, feeding, play and the mail travel along.
+- An egg remembers where you put it down: Pokémon that fit that place, and to a lesser
+  extent its weather and time of day, are more likely to hatch.
+- To go home, tap the **house** button. It takes a day: the board asks first, and you
+  are home the next morning at 07:00. Until then you can change your mind.
+
+The maps are original pixel art and live in the board's own flash, not on the SD card
+(see [Build with Arduino](#build-with-arduino)). Without them there is no signpost and
+everything else works.
 
 ### Pokédex, farm and album
 
@@ -408,12 +440,20 @@ never give points.
   registered species of a region open the next one; if it's turned off later,
   regions already open stay open.
 - The **farm** keeps companions you send there on the SD card. They keep
-  growing at a tenth of the speed (without evolving), come back healthy, and
+  growing slowly (at a third of the speed until they are old enough to evolve,
+  then at a tenth, and without evolving), come back healthy, and
   sometimes walk across the main screen. Species in the farm don't come out of
   eggs or evolutions. The farm keeps one of each species: if one is already
   there, another of the same species can't go in (you can release it instead).
   Tap the heart on a farm Pokémon's page to make it a favourite: favourites
   come first when you pick Pokémon for the gyms and Fun.
+- **Friends at home:** with the main screen set to the yard, three farm Pokémon
+  take turns to keep your companion company. They are picked every day at 07:00.
+  Together they play, share berries and grow vegetables, one step a day. Now and
+  then they squabble, but they always make up within a minute, sooner if you tap
+  the rain cloud or pet them both. The more time they share, the better friends they
+  become: tap the visitor to see its hearts. Good friends stand closer, eat
+  together and sleep side by side. Friendships are kept on the SD card.
 - The **album** keeps one page per companion that has left, with dates, level,
   medals and how it ended.
 - A **backup** of the game is written to the SD once a day (Wi-Fi details are

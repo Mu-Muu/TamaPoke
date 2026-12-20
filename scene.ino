@@ -120,6 +120,7 @@ void drawWeather(uint32_t now) {
 
 // el tiempo que siente el compañero: lluvia/tormenta, nieve o sol de dia (PW_*)
 uint8_t petWeather() {
+  if (tripAway()) return PW_NONE;  // de viaje no le afecta: ni el de casa ni el de alli
   Weather w = weatherNow();
   if (gWxForce >= 0) {
     w.valid = true;
@@ -308,7 +309,7 @@ void renderStandby() {
 // la pantalla principal esta libre (sin otras pantallas ni dialogos encima)
 static bool mainScreenUncovered() {
   return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
-         !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !pet.awaitingStarter();
+         !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !tripAsking() && !pet.awaitingStarter() && !eggsAsking() && !hatchOn();
 }
 
 bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
@@ -317,7 +318,7 @@ bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
 // invitado sigue en ella (no se va ni vuelve a entrar por abrir la comida)
 bool guestMainDrawn() {
   return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
-         !pet.awaitingStarter() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
+         !pet.awaitingStarter() && !hatchOn() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
 }
 
 bool guestMainVisible() {
@@ -326,10 +327,10 @@ bool guestMainVisible() {
 
 // que decir: primero lo que necesita; si no, el ajedrez de anoche, la hora o su caracter
 const char *pickBubble() {
-  if (pet.fullness < 40) return T(S_SAY_HUNGRY);
-  if (pet.hygiene < 40 || pet.poops) return T(S_SAY_DIRTY);
-  if (pet.energy < 30) return T(S_SAY_TIRED);
-  if (pet.joy < 40) return T(S_SAY_BORED);
+  if (pet.fullness < 40) return petSay(PS_HUNGRY, S_SAY_HUNGRY);
+  if (pet.hygiene < 40 || pet.poops) return petSay(PS_DIRTY, S_SAY_DIRTY);
+  if (pet.energy < 30) return petSay(PS_TIRED, S_SAY_TIRED);
+  if (pet.joy < 40) return petSay(PS_BORED, S_SAY_BORED);
   int r = random(100), h = sceneHour();
   ChessReport rep;
   uint32_t day;
@@ -338,12 +339,14 @@ const char *pickBubble() {
     snprintf(bubbleBuf, sizeof(bubbleBuf), T(S_SAY_CHESS_WIN_FMT), rep.wins);
     return bubbleBuf;
   }
-  if (r < 50 && h >= 6 && h < 10) return T(S_SAY_MORNING);
-  if (r < 50 && h >= 21) return T(S_SAY_NIGHT);
-  if (r < 75) return T(pet.nature == NAT_EASY || pet.nature >= NAT_COUNT ? S_SAY_EASY
+  if (r < 45 && h >= 6 && h < 10) return petSay(PS_MORNING, S_SAY_MORNING);
+  if (r < 45 && h >= 21) return petSay(PS_NIGHT, S_SAY_NIGHT);
+  if (r < 52 && gHoliday) return personaSay(pet.speciesId, PS_HOLIDAY);
+  if (r < 84) return petChat(pet.speciesId, bubbleBuf, sizeof(bubbleBuf));
+  if (r < 90) return T(pet.nature == NAT_EASY || pet.nature >= NAT_COUNT ? S_SAY_EASY
                                                                           : (StrId)(S_SAY_GLUTTON + pet.nature - 1));
-  if (r >= 88) return T(S_SAY_HI);
-  snprintf(bubbleBuf, sizeof(bubbleBuf), T(S_SAY_LOVE), shownName(OWNER_NAME));  // con el nombre del dueño (config.h)
+  if (r >= 96) return petSay(PS_HELLO, S_SAY_HI);
+  snprintf(bubbleBuf, sizeof(bubbleBuf), petSay(PS_LOVE, S_SAY_LOVE), shownName(OWNER_NAME));  // con el nombre del dueño (config.h)
   return bubbleBuf;
 }
 
@@ -619,8 +622,9 @@ uint8_t todayHoliday() {
   static uint8_t cached = HOL_NONE;
   uint32_t e = pet.lastSeenEpoch;  // hora local "de pared"
   if (!e) return HOL_NONE;
-  if (e / 86400 != day) {
-    day = e / 86400;
+  uint32_t k = e / 86400 * 1000 + gBdayM * 32 + gBdayD;  // tambien si cambia el cumpleaños
+  if (k != day) {
+    day = k;
     time_t t = e;
     struct tm tm;
     gmtime_r(&t, &tm);
@@ -673,7 +677,6 @@ static void lantern(int x, int y, int sz, uint32_t now, int i, bool string) {
 }
 
 static void pumpkin(int cx, int ground, int r, bool glow) {
-  if (yardOn()) return drawYardSprite(YP_PUMPKIN, cx, ground);
   int cy = ground - r;
   uint16_t o = C565(0xf0, 0x80, 0x10), od = C565(0xc8, 0x5c, 0x08), face = glow ? C565(0xff, 0xe0, 0x50) : C565(0x30, 0x18, 0x08);
   gfx->fillRect(cx - 3, cy - r - 7, 6, 10, C565(0x40, 0x70, 0x20));
@@ -777,18 +780,22 @@ static void stringLights(uint32_t now) {
   }
 }
 
-#define HOL_GROUND (yardOn() ? 214 : 306)  // suelo de los adornos (el panel empieza en 312)
-// donde va cada adorno: en el patio, detras de la senda y sin tapar el buzon ni la casa
-static int holX(int x) { return !yardOn() ? x : x < CX ? 88 + (x - 60) * 4 / 5 : 338 - (410 - x) * 4 / 5; }
+#define HOL_GROUND 306  // suelo de los adornos (el panel empieza en 312)
 
+// en el patio, los adornos del suelo estan en el mapa (yard.h): aqui, solo lo que se mueve
 void drawHoliday(uint32_t now) {
   switch (gHoliday) {
     case HOL_NEWYEAR:
       fireworks(now);
+      if (yardOn()) {  // y confeti, que de dia los fuegos se ven poco
+        static const uint16_t c[4] = { C_RED, C_GOLD, C565(0x3c, 0x8c, 0xe0), C565(0xf0, 0x60, 0xa0) };
+        falling(now, 20, c, 4, false);
+      }
       break;
     case HOL_CNY:
-      if (yardOn()) {  // colgados de los arboles
-        lantern(72, 152, 13, now, 0, false);
+      if (tripOn()) {}  // de viaje no hay de donde colgarlos
+      else if (yardOn()) {  // colgados de los arboles
+        lantern(52, 148, 13, now, 0, false);
         lantern(408, 184, 13, now, 1, false);
       } else {
         lantern(78, 120, 24, now, 0, true);
@@ -818,15 +825,17 @@ void drawHoliday(uint32_t now) {
       break;
     }
     case HOL_EASTER:
-      easterEgg(holX(62), HOL_GROUND, C565(0xf4, 0xa0, 0xc8), C565(0x90, 0xd0, 0xf0));
-      easterEgg(holX(92), HOL_GROUND, C565(0xa8, 0xe0, 0x90), C565(0xf8, 0xe0, 0x70));
-      easterEgg(holX(380), HOL_GROUND, C565(0xf8, 0xe0, 0x70), C565(0xd0, 0x90, 0xf0));
-      easterEgg(holX(410), HOL_GROUND, C565(0x90, 0xc8, 0xf8), C565(0xf4, 0xa0, 0xc8));
+      if (yardOn()) break;
+      easterEgg(62, HOL_GROUND, C565(0xf4, 0xa0, 0xc8), C565(0x90, 0xd0, 0xf0));
+      easterEgg(92, HOL_GROUND, C565(0xa8, 0xe0, 0x90), C565(0xf8, 0xe0, 0x70));
+      easterEgg(380, HOL_GROUND, C565(0xf8, 0xe0, 0x70), C565(0xd0, 0x90, 0xf0));
+      easterEgg(410, HOL_GROUND, C565(0x90, 0xc8, 0xf8), C565(0xf4, 0xa0, 0xc8));
       break;
     case HOL_DRAGONBOAT:
-      zongzi(holX(74), HOL_GROUND);
-      zongzi(holX(392), HOL_GROUND);
-      zongzi(holX(420), HOL_GROUND);
+      if (yardOn()) break;
+      zongzi(74, HOL_GROUND);
+      zongzi(392, HOL_GROUND);
+      zongzi(420, HOL_GROUND);
       break;
     case HOL_CANADA: {
       static const uint16_t c[2] = { C565(0xe0, 0x20, 0x20), C565(0xf6, 0xf6, 0xf6) };
@@ -835,18 +844,17 @@ void drawHoliday(uint32_t now) {
       break;
     }
     case HOL_MIDAUTUMN:
-      if (!yardOn()) {
-        gfx->fillCircle(110, 92, 34, C565(0xf8, 0xe6, 0x9a));
-        gfx->fillCircle(98, 84, 6, C565(0xe8, 0xd2, 0x80));
-        gfx->fillCircle(122, 104, 4, C565(0xe8, 0xd2, 0x80));
-      }
-      mooncake(holX(76), HOL_GROUND);
-      mooncake(holX(392), HOL_GROUND);
+      if (yardOn()) break;
+      gfx->fillCircle(110, 92, 34, C565(0xf8, 0xe6, 0x9a));
+      gfx->fillCircle(98, 84, 6, C565(0xe8, 0xd2, 0x80));
+      gfx->fillCircle(122, 104, 4, C565(0xe8, 0xd2, 0x80));
+      mooncake(76, HOL_GROUND);
+      mooncake(392, HOL_GROUND);
       break;
     case HOL_THANKSGIVING: {
       static const uint16_t c[3] = { C565(0xe0, 0x70, 0x20), C565(0xc0, 0x40, 0x20), C565(0xe8, 0xb0, 0x30) };
       falling(now, 16, c, 3, true);
-      pumpkin(holX(392), HOL_GROUND, 22, false);
+      if (!yardOn()) pumpkin(392, HOL_GROUND, 22, false);
       break;
     }
     case HOL_HALLOWEEN:
@@ -854,12 +862,13 @@ void drawHoliday(uint32_t now) {
         int x = (int)((now / 22 + i * 190) % 560) - 50;
         bat(x, 70 + i * 34 + (int)(10 * sinf(now / 300.0f + i)), now, i);
       }
-      pumpkin(holX(70), HOL_GROUND, 24, gNight);
-      pumpkin(holX(396), HOL_GROUND, 20, gNight);
+      if (yardOn()) break;
+      pumpkin(70, HOL_GROUND, 24, gNight);
+      pumpkin(396, HOL_GROUND, 20, gNight);
       break;
     case HOL_CHRISTMAS:
       if (!yardOn()) stringLights(now);  // en el patio, las luces van en el pino (yard.ino)
-      if (!(gWxView.valid && gWxView.kind == WX_SNOW)) {  // nieve de adorno (si no nieva ya de verdad)
+      if (!(gWxView.valid && gWxView.kind == WX_SNOW) && tripSeasons()) {  // nieve de adorno (si no nieva ya de verdad, ni es un sitio donde no nieva)
         for (int i = 0; i < 24; i++) {
           int y = (int)((i * 89 + now * (18 + i % 3 * 6) / 1000) % WX_BOTTOM);
           int x = (int)((i * 67 + (int)(12 * sinf(now / 700.0f + i))) % 466);
@@ -869,10 +878,11 @@ void drawHoliday(uint32_t now) {
       }
       break;
     case HOL_BIRTHDAY:
+      if (yardOn()) break;
       balloon(70, 150, C565(0xf0, 0x50, 0x70), now, 0);
       balloon(104, 128, C565(0x50, 0xa0, 0xf0), now, 1);
       balloon(392, 140, C565(0xf0, 0xc8, 0x30), now, 2);
-      cake(holX(396), HOL_GROUND, now);
+      cake(396, HOL_GROUND, now);
       break;
   }
 }

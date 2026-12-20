@@ -281,9 +281,9 @@ export const GUIDE: Chapter[] = [
           [t("Medicine", "药"), t("3", "3"), t("Cures a sick pet", "治病")],
           [t("Strength potion", "力量药剂"), t("5", "5"), t("Raises strength: energy drops more slowly", "提高力量：精力掉得更慢")],
           [t("Speed potion", "速度药剂"), t("5", "5"), t("Raises speed: joy drops more slowly", "提高速度：心情掉得更慢")],
-          [t("Common / rare / legendary egg", "普通蛋 / 稀有蛋 / 传说蛋"), t("10 / 30 / 100", "10 / 30 / 100"), t("Your next companion", "下一位伙伴")],
-          [t("Shiny charm", "异色符"), t("50", "50"), t("Makes the next egg four times as likely to be shiny", "让下一颗蛋出异色的机会变成四倍")],
-          [t("Evolution potion", "进化药水"), t("100", "100"), t("Skips the wait in days (needs still 40+)", "省掉要等的天数（四项仍要 40 以上）")],
+          [t("Common / rare / legendary egg", "普通蛋 / 稀有蛋 / 传说蛋"), t("10 / 50 / 300", "10 / 50 / 300"), t("Your next companion, after 1 / 3 / 7 days in the yard", "下一位伙伴，在院子里等 1 / 3 / 7 天")],
+          [t("Shiny charm", "异色符"), t("50", "50"), t("A better chance of a shiny from the next egg you put down", "下一颗放下的蛋更容易出异色")],
+          [t("Hatch potion", "孵蛋药水"), t("20", "20"), t("An egg in the yard waits one day less (one a day per egg)", "院子里的一颗蛋少等 1 天（每颗蛋每天最多一瓶）")],
           [t("Mega Stone", "Mega石"), t("150", "150"), t("Mega Evolution for 24 hours, including on the farm and on your gym team", "超级进化 24 小时，在农场和道馆队伍里也有效")],
           [t("Mint", "薄荷"), t("50", "50"), t("Gives your companion a new random nature", "让伙伴随机换一种新性格")],
           [t("Shiny Candy", "闪光糖"), t("500", "500"), t("Makes your companion shiny right away (not the few species without shiny colours)", "让伙伴马上变成异色（少数没有异色样子的宝可梦不行）")],
@@ -291,7 +291,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "tip", t: t("One win at chess is 10 points: five candies, or three medicines and a candy. A Mega Stone is also the prize for the first tournament gold of the day, so you rarely need to buy one.", "赢一盘棋是 10 分：能买五颗糖果，或者三颗药加一颗糖果。每天第一块锦标赛金牌也送 Mega石，一般不用花积分买。") },
-      { k: "warn", t: t("An egg can only be opened when you have **no companion**. Send the current one to the farm first (long press it).", "只有**没有伙伴**的时候才能开蛋。先把现在这只送去农场（长按它）。") },
+      { k: "tip", t: t("Tap an egg in the bag to put it down in the yard, up to **three at a time**. The moons next to it are the days left; days change at 7 in the morning. A ready egg hops and never spoils: tap it. The baby becomes your companion, and the old one plays with it for a while and then goes to the farm. The first time you turn the board on each day you find a common egg.", "在背包里点一颗蛋，就能把它放到院子里，**最多同时放三颗**。蛋旁边的月亮是还要等的天数，每天早上 7 点换日。好了的蛋会一跳一跳，放多久都不会坏，点一下就孵出来。宝宝会成为新伙伴，原来的伙伴陪它玩一会儿，再去农场。每天第一次打开板子，会捡到一颗普通蛋。") },
       {
         k: "shots",
         items: [
@@ -313,8 +313,8 @@ export const GUIDE: Chapter[] = [
         items: [
           t("**Level** follows evolution: in each stage it climbs to the level that species evolves at in the games (Bulbasaur 16, Ivysaur 32) right when it is due to evolve. In a final form, or while it waits to evolve, it gains a level every 4 hours, up to 100.", "**等级**跟着进化走：每个阶段在该进化的时候，正好升到这种宝可梦在正作里的进化等级（妙蛙种子 16 级、妙蛙草 32 级）。最终形态或等着进化时，每 4 小时升 1 级，最高 100 级。"),
           t("**Evolution** goes by age, the same for every Pokémon: the first at **3 days**, the second at **5 days**. All four needs must be at 40 or more, and each care mistake adds 2 hours.", "**进化**看天数，所有宝可梦都一样：第一次在**第 3 天**，第二次在**第 5 天**。四项需求都要在 40 以上，每次照顾失误多等 2 小时。"),
-          t("When it is ready a button appears: evolve, or keep the form you like. An **evolution potion** skips the wait.", "时间到了会出现按钮：可以进化，也可以保持喜欢的样子。**进化药水**可以跳过等待。"),
-          t("**Retiring**: 7 days after reaching its final form it asks to retire (you can stay together a while longer). It moves to the farm, the album keeps its page, and you open a new egg.", "**养老**：到达最终形态满 7 天后，它会想去农场养老（也可以再陪它一段时间）。它搬进农场，相册里留下一页，然后你开一颗新蛋。"),
+          t("When it is ready a button appears: evolve, or keep the form you like.", "时间到了会出现按钮：可以进化，也可以保持喜欢的样子。"),
+          t("**Retiring**: 7 days after reaching its final form it asks to retire (you can stay together a while longer). It moves to the farm, the album keeps its page, and you hatch a new egg.", "**养老**：到达最终形态满 7 天后，它会想去农场养老（也可以再陪它一段时间）。它搬进农场，相册里留下一页，然后你孵一颗新蛋。"),
         ],
       },
       { k: "h", t: t("Abilities", "能力") },
@@ -325,12 +325,12 @@ export const GUIDE: Chapter[] = [
         tight: true,
         head: [t("Egg", "蛋"), t("Rare species", "出稀有"), t("Legendary", "出传说")],
         rows: [
-          [t("Common", "普通蛋"), t("10%", "10%"), t("3%", "3%")],
-          [t("Rare", "稀有蛋"), t("20%", "20%"), t("6%", "6%")],
-          [t("Legendary", "传说蛋"), t("30%", "30%"), t("10%", "10%")],
+          [t("Common", "普通蛋"), t("14%", "14%"), t("1%", "1%")],
+          [t("Rare", "稀有蛋"), t("95%", "95%"), t("5%", "5%")],
+          [t("Legendary", "传说蛋"), t("0%", "0%"), t("100%", "100%")],
         ],
       },
-      { k: "p", t: t("These are the base chances; good care of the companion before it improves them. Eggs only bring species from regions you have opened, and never one that is already in your farm. About 1 egg in 48 is **shiny** (1 in 24 after a proper farewell); a shiny charm in the bag is used on the next egg and makes it four times as likely.", "这是基础几率，上一位伙伴照顾得好会提高。蛋里只会孵出已开放地区的宝可梦，而且不会和农场里已有的重复。大约每 48 颗蛋出一只**异色**（好好告别之后是 24 颗）；背包里有异色符时，下一颗蛋会用掉它，机会变成四倍。") },
+      { k: "p", t: t("Good care of your companion raises the common egg's chance of a rare species. Eggs only bring species from regions you have opened, never one that is already in your farm, and the ones you haven't registered come first. Every day an egg has to wait gives it about a 1 in 48 chance of being **shiny**, so the eggs with a longer wait are shiny more often; a shiny charm in the bag is used on the next egg you put down and makes one of those days four times as likely.", "伙伴照顾得好，普通蛋更容易出稀有。蛋里只会孵出已开放地区的宝可梦，不会和农场里已有的重复，还没登记过的先出。蛋每要等一天，就多一次约 1/48 的**异色**机会，所以等得越久的蛋越容易出异色；背包里有异色符时，下一颗放下的蛋会用掉它，其中一天的机会变成四倍。") },
       { k: "h", t: t("Mega Evolution", "超级进化") },
       { k: "p", t: t(`Use a **Mega Stone** from the bag: ${MEGAS.length} species (Charizard X, Mewtwo Y, Gengar, Lucario, Rayquaza...) Mega Evolve for 24 hours and then change back. They stay Mega on the farm and when you pick them from there for your gym team. It adds 15% in the tournament and the gyms. If your companion has no Mega form, the stone is greyed out in the bag and can't be tapped.`, `在背包里用一颗 **Mega石**：${MEGAS.length} 种宝可梦（喷火龙 X、超梦 Y、耿鬼、路卡利欧、烈空坐……）会超级进化 24 小时，然后变回来。这期间，送去农场的宝可梦会保持超级进化形态，选进道馆队伍时也一样。超级进化在锦标赛和道馆里有 15% 的加成。伙伴没有超级进化形态时，背包里的 Mega石是灰的，点不了。`) },
       {
@@ -371,9 +371,10 @@ export const GUIDE: Chapter[] = [
         items: [
           t("**Long press** your companion to send it to the farm. Swipe left for activities and tap **Farm** to visit.", "**长按**伙伴可以把它送去农场。向左滑打开活动，点**农场**去看它们。"),
           t("The farm keeps one of each species: if one is already there, another of the same species can't go in (you can release it instead).", "农场里每种宝可梦只放一只：已经有了的话，同一种的另一只就送不进去（可以放生它）。"),
-          t("Farm Pokémon keep growing at a tenth of the speed (without evolving), come back healthy, and sometimes walk across the main screen.", "农场里的宝可梦以十分之一的速度继续长大（不会进化），接回来时是健康的，偶尔还会走到主屏幕上串门。"),
+          t("Farm Pokémon keep growing slowly (at a third of the speed until they are old enough to evolve, then at a tenth, and without evolving), come back healthy, and sometimes walk across the main screen.", "农场里的宝可梦慢慢继续长大（到能进化的年龄之前是三分之一的速度，之后是十分之一；不会进化），接回来时是健康的，偶尔还会走到主屏幕上串门。"),
           t("You can take one back at any time. You need **two** in the farm to enter the gyms, and different types open more of Fun.", "随时可以把它换回来。道馆要求农场里至少有**两只**；属性越多，趣玩能玩的也越多。"),
           t("Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first when you pick Pokémon for the gyms and Fun.", "在农场里点开一只宝可梦，点右边的爱心可以收藏它；在道馆和趣玩里挑宝可梦时，收藏的排在最前面。"),
+          t("**Friends at home:** with the main screen set to the yard, three farm Pokémon, picked every day at 07:00, take turns to keep your companion company. They play, share berries and grow vegetables, one step a day. If they squabble they make up within a minute, sooner if you tap the rain cloud or pet them both. Tap the visitor to see its hearts: good friends stand closer, eat together and sleep side by side.", "**家里的朋友：** 主画面选“院子”时，每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。它们一起玩、分果子，还会种菜（一天一步）。闹别扭了，一分钟内一定和好；点一下乌云，或者两只都摸一摸，和好得更快。点一下来串门的那只，就能看到它的爱心：感情好的会站得更近、一起吃、靠着睡。"),
         ],
       },
       { k: "h", t: t("Album and backup", "相册和备份") },
@@ -570,10 +571,21 @@ export const GUIDE: Chapter[] = [
   {
     id: "world",
     title: t("More to discover", "更多发现"),
-    lead: t("Surprises in the grass, real weather, holidays, and points from a phone.", "草丛彩蛋、真实天气、节日，还有从手机来的积分。"),
+    lead: t("Travel, surprises in the grass, real weather, holidays, and points from a phone.", "旅行、草丛彩蛋、真实天气、节日，还有从手机来的积分。"),
     blocks: [
+      { k: "h", t: t("Travel", "旅行") },
+      { k: "p", t: t("With the main screen set to the yard, tap the signpost at the bottom right to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.", "主画面选“院子”时，点右下角的路牌就能出发。每天早上 7 点，伙伴会到一个新地方：一共 76 处，都在已经开放的地区里。") },
+      {
+        k: "list",
+        items: [
+          t("A card tells you where you have arrived. Tap the **landmark** for the place's stamp.", "到了会弹出一张到达卡片。点一下那里的**标志景物**，就能盖上纪念章。"),
+          t("Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.", "每个地方有自己的天气，白天黑夜、季节和节日也会跟着变。蛋、串门的朋友、喂食和信件都跟着一起走。"),
+          t("An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.", "蛋会记住是在哪里放下的：适合那个地方的宝可梦更容易孵出来。"),
+          t("To go home, tap the **house**. It takes a day: the board asks first, and you are home the next morning at 7.", "想回家就点**小房子**。路上要走一天：会先问一下，确认后第二天早上 7 点到家。"),
+        ],
+      },
       { k: "h", t: t("Surprises in the grass", "草丛彩蛋") },
-      { k: "p", t: t("Now and then a tuft of grass rustles on the main screen. Tap it. There is one a day (two candies, a medicine, a potion or a common egg), one a week from Monday (a rare egg, a shiny charm or two potions, endurance plus strength or speed; blue sparkles) and one a month (a legendary egg, a Mega Stone or an evolution potion; gold sparkles). They never give points.", "主屏幕地上有时会有一丛草在晃，点它。每天一个（两颗糖果、一颗药、一瓶药剂或一个普通蛋），每周一个（从周一算起；稀有蛋、异色符或两瓶药剂（耐力药剂加一瓶力量或速度药剂），闪蓝光），每月一个（传说蛋、Mega石或进化药水，闪金光）。彩蛋不送积分。") },
+      { k: "p", t: t("Now and then a tuft of grass rustles on the main screen. Tap it. There is one a day (two candies, a medicine, a potion or a common egg), one a week from Monday (a rare egg, a shiny charm or two potions, endurance plus strength or speed; blue sparkles) and one a month (a legendary egg, a Mega Stone or five hatch potions; gold sparkles). They never give points.", "主屏幕地上有时会有一丛草在晃，点它。每天一个（两颗糖果、一颗药、一瓶药剂或一个普通蛋），每周一个（从周一算起；稀有蛋、异色符或两瓶药剂（耐力药剂加一瓶力量或速度药剂），闪蓝光），每月一个（传说蛋、Mega石或五瓶孵蛋药水，闪金光）。彩蛋不送积分。") },
       { k: "h", t: t("Weather, seasons and holidays", "天气、季节和节日") },
       {
         k: "list",
@@ -651,8 +663,8 @@ export const GUIDE: Chapter[] = [
             a: t("The board only uses 2.4 GHz networks. On an iPhone hotspot turn on Maximize Compatibility. Public Wi-Fi that asks you to accept on a web page won't work: use a phone hotspot. To change a network, open the Wi-Fi page again and fill in only the field you want to change.", "板子只支持 2.4 GHz 的网络。iPhone 热点要打开“最大兼容性”。要在网页上点“同意”的公共 Wi-Fi 连不了，请用手机热点。要改某个 Wi-Fi，重新打开 Wi-Fi 设置页，只填要改的那一栏。"),
           },
           {
-            q: t("I bought an egg but can't open it.", "买了蛋，但是打不开。"),
-            a: t("An egg opens only when you have no companion. Long press your current one and send it to the farm; you can take it back later.", "只有没有伙伴时才能开蛋。长按现在这只，把它送去农场，以后可以再换回来。"),
+            q: t("I bought an egg. How do I hatch it?", "买了蛋，怎么孵？"),
+            a: t("Tap it in the bag to put it down in the yard, then wait for the days its moons show. When it hops, tap it. The old companion goes to the farm by itself; you can take it back later.", "在背包里点它，把它放到院子里，然后按月亮的个数等几天。等它一跳一跳，就点一下。原来的伙伴会自己去农场，以后可以再换回来。"),
           },
           {
             q: t("The gyms won't let me in.", "道馆进不去。"),
@@ -664,7 +676,7 @@ export const GUIDE: Chapter[] = [
           },
           {
             q: t("The evolution button doesn't appear.", "到时间了，进化按钮没出现。"),
-            a: t("All four needs must be at 40 or more, and each care mistake adds 2 hours to the wait. An evolution potion (100 points) skips the wait in days, but the four needs still have to be at 40 or more.", "四项需求都要在 40 以上，而且每次照顾失误要多等 2 小时。进化药水（100 分）能省掉要等的天数，但四项需求仍要在 40 以上。"),
+            a: t("All four needs must be at 40 or more, and each care mistake adds 2 hours to the wait.", "四项需求都要在 40 以上，而且每次照顾失误要多等 2 小时。"),
           },
           {
             q: t("I got a new board. Can I move my game to it?", "换了一块新板子，存档能搬过去吗？"),

@@ -89,13 +89,19 @@ bool render() {
   gPhase = gPhaseForce >= 0 ? (uint8_t)gPhaseForce : dayPhase(mod, gWxView.sunriseMin, gWxView.sunsetMin);
   gNight = pet.sleeping || gPhase == PH_NIGHT;
   gHoliday = todayHoliday();
+  tripWeather();  // de viaje, el tiempo de alli (travel_ui.ino)
+  if (hatchOn()) {
+    renderHatch(millis());
+    return true;
+  }
   // drawScene cubre los 466x466 completos: sin fillScreen(NEGRO) previo para
   // que un flush DMA solapado nunca capture negro a medias (anti-parpadeo)
-  if (yardOn()) drawYard();
+  if (yardOn()) { drawYard(); eggsShadow(); }
   else drawBackground();
-  drawWeather(millis());
-  drawSeason(millis());
+  if (!tripIndoor()) drawWeather(millis());
+  if (tripSeasons()) drawSeason(millis());
   if (!pet.ceremony) drawHoliday(millis());
+  drawTripBack(millis());
 
   if (pet.ceremony) {
     const DexEntry &d = DEX_TBL[pet.speciesId];
@@ -110,7 +116,7 @@ bool render() {
   }
 
   if (pet.vacant) {
-    drawHeader(T(S_NO_PARTNER), inkColor(), T(S_PICK_EGG));
+    drawHeader(T(S_NO_PARTNER), inkColor(), T(eggsDown() ? S_NEST_ROW : S_PICK_EGG));
     drawVacant();
   } else if (pet.isEgg()) {
     drawHeader(T(S_EGG_HDR), inkColor(), eggMsg());
@@ -146,8 +152,8 @@ bool render() {
     drawGuestVisitor(millis());  // el que esta de visita (guest_scene.ino): detras del compañero y de los botones
     int suelo = pet.questAway() ? 300 : petGround(), otro = yard ? yardFarmY() : 0;  // el de la granja, detras o delante
     if (yard) {
-      if (otro && otro <= suelo) { yardFront(YARD_LANE, otro); drawYardFarm(millis()); }
-      yardFront(otro && otro <= suelo ? otro : YARD_LANE, suelo);
+      if (otro && otro <= suelo) { yardFront(visitorGround(0), otro); drawYardFarm(millis()); }
+      yardFront(otro && otro <= suelo ? otro : visitorGround(0), suelo);
     } else drawGrassPrize();  // detras del bicho, delante de los visitantes (su toque gana: mvCovered, guestVisitorTap)
     if (pet.questAway()) drawAwaySign();  // de expedicion (fun.ino)
     else drawPet();
@@ -158,10 +164,11 @@ bool render() {
     }
     drawBath();
     drawPoops();
-    if (yard) drawYardFarmName();
+    if (yard) { drawYardFarmName(); eggsTalk(); }
     drawGuestBubble();  // lo que dice el invitado: delante del compañero, detras de los botones
     // panel inferior: base limpia para barras y botones sobre el paisaje
     if (yard) {
+      drawTripStamp(millis());  // el sello del sitio (travel_ui.ino), por detras de la hora
       drawYardHud(name, nameCol);
       drawYardButtons();
     } else {
@@ -169,14 +176,15 @@ bool render() {
       drawBars();
       drawButtons();
     }
+    drawTripButton();  // el del viaje
     drawCelebration();
-    if (pet.questAway() || guestCompanionAbroad()) {}      // de expedicion o de visita: nada que decidirle
+    if (!ctaOn()) {}
     else if (pet.wantEvolveButton()) drawEvolveButton();   // CTA rojo: evolucionar
     else if (pet.canRunawayNow()) drawRunawayButton();     // CTA sombrio: escapada (abandono)
     else if (pet.wantFarewellButton()) drawFarewellButton();  // CTA dorado: despedida
   }
 
-  if (pet.sleeping && !pet.questAway()) {
+  if (pet.sleeping && !pet.questAway() && !bannerOn()) {
     gfx->setTextColor(UI_INK_NIGHT);
     setSize(3);
     if (yardOn()) setCur(gPmdTopX + 30, gPmdTopY - 24);
@@ -291,7 +299,9 @@ bool render() {
   }
 
   drawMailPanel();  // lo que trae el mensajero, encima de todo
+  drawTripAsk();
   if (reportPending) drawReport();
+  drawEggAsk();
   drawToast();
   gfx->flush();
   return true;
@@ -381,7 +391,7 @@ static void drawStatusRow() {
   char rs[6] = "", ts[8] = "", ps[12];
   if (pet.streak >= 1 && !pet.isEgg()) snprintf(rs, sizeof(rs), "%u", pet.streak);
   Weather w = weatherNow();
-  if (w.valid) snprintf(ts, sizeof(ts), "%d", tempF ? w.tempF : w.tempC);
+  if (w.valid && !tripView()) snprintf(ts, sizeof(ts), "%d", tempF ? w.tempF : w.tempC);
   snprintf(ps, sizeof(ps), "%ld", (long)pet.points);
   setSize(2);
   int wr = rs[0] ? 18 + textW(rs, 2) : 0, wt = ts[0] ? textW(ts, 2) + 8 : 0;
@@ -542,6 +552,17 @@ void drawEvolveButton() {
   printT(t);
 }
 
+// el nombre y la frase, en medio del boton; mas pequeños si no caben
+static void drawFarText(StrId frase, uint16_t color, int cy) {
+  char buf[52];
+  snprintf(buf, sizeof(buf), T(frase), pet.nick[0] ? pet.nick : dexName(pet.speciesId));
+  int z = textW(buf, 2) <= FAR_BTN_W - 12 ? 2 : 1;
+  gfx->setTextColor(color);
+  setSize(z);
+  setCur(centerX(buf, z), cy - 4 * z);
+  printT(buf);
+}
+
 // boton-CTA dorado de despedida: "<nombre> quiere decirte algo..."
 void drawFarewellButton() {
   uint32_t now = millis();
@@ -549,13 +570,7 @@ void drawFarewellButton() {
   int x = FAR_BTN_X - p, y = FAR_BTN_Y - p, w = FAR_BTN_W + 2 * p, h = FAR_BTN_H + 2 * p;
   gfx->fillRoundRect(x, y, w, h, 16, UI_BAR_WARN);
   gfx->drawRoundRect(x, y, w, h, 16, UI_INK);
-  char buf[52];
-  const char *nm = pet.nick[0] ? pet.nick : dexName(pet.speciesId);
-  snprintf(buf, sizeof(buf), T(S_FAREWELL_BTN), nm);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(buf, 2), y + h / 2 - 8);
-  printT(buf);
+  drawFarText(S_FAREWELL_BTN, UI_INK, y + h / 2);
 }
 
 // boton-CTA sombrio de escapada por abandono: "<nombre> se siente abandonado..."
@@ -566,13 +581,7 @@ void drawRunawayButton() {
   int x = FAR_BTN_X - p, y = FAR_BTN_Y - p, w = FAR_BTN_W + 2 * p, h = FAR_BTN_H + 2 * p;
   gfx->fillRoundRect(x, y, w, h, 16, C565(0x3a, 0x44, 0x5a));
   gfx->drawRoundRect(x, y, w, h, 16, C565(0x70, 0x80, 0x98));
-  char buf[52];
-  const char *nm = pet.nick[0] ? pet.nick : dexName(pet.speciesId);
-  snprintf(buf, sizeof(buf), T(S_RUNAWAY_BTN), nm);
-  gfx->setTextColor(C565(0xc8, 0xd2, 0xe0));
-  setSize(2);
-  setCur(centerX(buf, 2), y + h / 2 - 8);
-  printT(buf);
+  drawFarText(S_RUNAWAY_BTN, C565(0xc8, 0xd2, 0xe0), y + h / 2);
 }
 
 // animacion epica de evolucion: halo radial + rayos giratorios + parpadeo del

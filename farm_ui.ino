@@ -70,15 +70,21 @@ int farmFavOrder(int *order) {
   return home;
 }
 
+// uno por especie (issue #20): farmPut pisaria al que ya vive alli. Si es el mismo (la copia que dejo un
+// apagon a medias de un cambio) no pasa nada: se guarda encima
+static bool farmOther(const PetRec &r) {
+  PetRec f;
+  return pet.inFarm(r.speciesId) && !(farmPeek(r.speciesId, f) && sameMon(f, r));
+}
+
 // despedida (al final de su ciclo): se va a vivir a la granja, no desaparece. Antes se iba del
 // todo y un toque sin querer a "despedirse" lo perdia. Si no se puede guardar, no se despide
 void farewellToFarm() {
   if (pet.isEgg() || pet.ceremony) return;
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
-  // uno por especie (issue #20): farmPut pisaria al de alli. Se queda; se puede soltar
-  if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }
   PetRec r;
   pet.exportRec(r);
+  if (farmOther(r)) { toast(T(S_FARM_HAS_ONE)); return; }  // se queda; se puede soltar
   r.farDeclinedAge = r.ageMinutes + 1440;  // si vuelve a salir, no lo pide enseguida
   if (!farmPut(pet, r)) { toast(T(S_NEED_SD)); return; }
   pet.startFarewell();
@@ -88,9 +94,9 @@ void farewellToFarm() {
 void collectCurrent() {
   if (pet.isEgg() || pet.ceremony) return;
   if (!farmReady()) { toast(T(S_NEED_SD)); return; }
-  if (pet.inFarm(pet.speciesId)) { toast(T(S_FARM_HAS_ONE)); return; }  // como en la despedida
   PetRec r;
   pet.exportRec(r);
+  if (farmOther(r)) { toast(T(S_FARM_HAS_ONE)); return; }  // como en la despedida
   if (farmPut(pet, r)) pet.startCollect();
 }
 
@@ -242,7 +248,12 @@ bool farmSwapIn(int idx) {
   pet.exportRec(cur);
   // Si se reinicio tras guardar al viajero, su fichero ya esta en su sitio.
   bool viajeroGuardado = gst.abroad.needSwap && guestAbroad(cur.speciesId) && pet.inFarm(cur.speciesId);
-  if (!viajeroGuardado && cur.speciesId != dex && pet.inFarm(cur.speciesId)) {
+  if (sameMon(cur, sale)) {  // es el que ya esta fuera: sobra la copia de la granja
+    farmTake(pet, dex, sale);
+    swappedIn();
+    return true;
+  }
+  if (!viajeroGuardado && cur.speciesId != dex && farmOther(cur)) {
     toast(T(S_FARM_HAS_ONE));
     return false;
   }

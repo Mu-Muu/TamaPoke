@@ -16,9 +16,12 @@ ART = os.path.join(HERE, 'assets', 'yard')
 OUT = os.path.join(os.path.dirname(HERE), 'yard_art.h')
 # el orden es el de YP_* en el .h
 PROPS = ['tree', 'pine', 'rock', 'bush', 'fence', 'mail', 'house', 'lantern', 'flowers', 'pond', 'tallgrass',
-         'snowman', 'pumpkin', 'ball']
+         'snowman', 'pumpkin', 'ball'] + ['h_' + n for n in (  # y los de cada fiesta
+             'fireworks partyhat crackers redlantern starlamp tangyuan hearts roses eggs egg carnations zongzi boat '
+             'tiegift toolbox leafflag mooncakes harvest ghost cauldron gifts canes cake balloons').split()]
 SNOWY = {'tree', 'pine', 'rock', 'bush', 'fence', 'mail', 'house', 'lantern'}
 SNOW, CLEAR = 0x40, 0xFF
+WATER = (60, 142, 201)  # el agua del estanque, de un solo color: yard.ino la mueve
 
 
 def load(name):
@@ -55,7 +58,9 @@ def main():
          '#define YARD_N %d       // lado del dibujo (cada pixel, 2x2 en pantalla)\n' % gw,
          '#define YARD_COLORS %d\n' % len(colors),
          '#define YARD_SNOW 0x40   // este pixel es nieve en invierno\n',
-         '#define YARD_CLEAR 0xFF  // transparente\n\n',
+         '#define YARD_CLEAR 0xFF  // transparente\n',
+         '#define YARD_WATER %d     // el agua del estanque\n' % pal[WATER],
+         '#define YARD_POND (%d * %d)  // pixeles del dibujo del estanque\n\n' % load('pond')[:2],
          'static const uint8_t YARD_PAL[YARD_COLORS][3] = {\n%s\n};\n' % ',\n'.join('{%d,%d,%d}' % c for c in colors),
          c_array('YARD_GROUND', ground),
          'enum : uint8_t { %s, YP_COUNT };\n' % ', '.join('YP_' + n.upper() for n in PROPS),

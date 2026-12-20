@@ -140,6 +140,7 @@ void orientation(float gy, float gz, uint32_t now) {
   if (now - tiltSince < 600) return;
   tiltDone = true;
   walkSpeed = 60.0f;
+  if (beh.activity == ACT_HABIT) beh.activity = ACT_WALK;
   beh.mode = 1;
   // inclinada a la derecha, lo de arriba queda hacia la izquierda: y < 0
   beh.targetX = (gy * TILT_SIGN < 0) ? 386 : 80;
@@ -272,6 +273,12 @@ void handleSerial() {
     Serial.println("DONE");
   } else if (line.startsWith("YARD ")) {  // la principal: 0 paisaje, 1 patio (solo en RAM, para verlo)
     yardView = line.substring(5).toInt() == 1;
+    Serial.println("DONE");
+  } else if (line == "TRIP") {  // el viaje: donde esta y lo guardado
+    tripInfo();
+    Serial.println("DONE");
+  } else if (line == "TRIPTEST" || line.startsWith("TRIPTEST ")) {  // ver el mapa n sin guardar nada; sin numero, lo de antes
+    tripShow(line.length() > 9 ? (int)line.substring(9).toInt() : -1);
     Serial.println("DONE");
   } else if (line.startsWith("PHASE ")) {  // forzar 0 dia, 1 amanecer/atardecer, 2 noche (-1 = real)
     gPhaseForce = line.substring(6).toInt();
@@ -437,9 +444,21 @@ void handleSerial() {
     consoleMail(line.substring(4));
   } else if (line.startsWith("LINK")) {  // "见面" sin la pagina (pruebas con dos placas; ver link.h)
     consoleLink(line.substring(4));
+  } else if (line == "NEST") {  // los huevos puestos
+    eggsPrint();
+    Serial.println("DONE");
+  } else if (line.startsWith("NESTTEST ")) {  // NESTTEST 1: tres huevos de prueba sin guardar nada; 0: reinicia y todo como estaba
+    eggsTest(line.substring(9).toInt() != 0);
+    Serial.println("DONE");
   } else if (line == "VISIT") {  // que venga ya alguien de la granja (pruebas)
     nextVisit = millis();
     yardFarmNow();
+    Serial.println("DONE");
+  } else if (line.startsWith("DUO")) {  // DUO <escena> [paso]: los dos del patio la hacen ya (duos.ino)
+    consoleDuo(line.length() > 4 ? line.substring(4) : String());
+    Serial.println("DONE");
+  } else if (line == "REL") {  // los tres de hoy y lo amigos que son
+    consoleRel();
     Serial.println("DONE");
   } else if (line.startsWith("CLOCKAT ")) {  // los relojes enseñan esta hora: CLOCKAT hh mm (CLOCKAT -1 = la real)
     int h = line.substring(8).toInt(), sp = line.indexOf(' ', 8);
@@ -473,16 +492,21 @@ void handleSerial() {
     forceAct = line.substring(4).toInt();
     beh.until = 0;
     Serial.println("DONE");
+  } else if (line.startsWith("HABIT ")) {  // una costumbre (HB_*; -1, la suya) ya mismo, en el patio (pruebas)
+    habitForce(line.substring(6).toInt());
+    forceAct = ACT_HABIT;
+    beh.until = 0;
+    Serial.println("DONE");
   } else if (line == "BATH") {  // baño (pruebas)
     startBath(true);
     Serial.println("DONE");
   } else if (line.startsWith("REACT ")) {  // ver una reaccion a un gesto sin tocar (pruebas)
     int n = line.substring(6).toInt();
-    if (n == 1) react(PMD_NOD, 3000, T(S_SAY_HEAD));
-    else if (n == 2) react(REACT_BOUNCE, 3000, T(S_SAY_BELLY));
-    else if (n == 3) react(REACT_BOUNCE, 3000, T(S_SAY_TICKLE));
-    else if (n == 4) react(PMD_HURT, 3000, T(S_SAY_ANNOYED));
-    else if (n == 5) react(REACT_SPIN, 3000, T(S_SAY_SPIN));
+    if (n == 1) petTouched(TC_HEAD, PMD_NOD, 3000, PS_HEAD, S_SAY_HEAD);
+    else if (n == 2) petTouched(TC_BELLY, REACT_BOUNCE, 3000, PS_BELLY, S_SAY_BELLY);
+    else if (n == 3) react(REACT_BOUNCE, 3000, petSay(PS_TICKLE, S_SAY_TICKLE));
+    else if (n == 4) react(PMD_HURT, 3000, petSay(PS_ANNOY, S_SAY_ANNOYED));
+    else if (n == 5) petTouched(TC_SPIN, REACT_SPIN, 3000, PS_SPIN, S_SAY_SPIN);
     Serial.println("DONE");
   } else if (line.startsWith("FXTEST ")) {  // ver una celebracion sin que pase de verdad (pruebas)
     int n = line.substring(7).toInt();

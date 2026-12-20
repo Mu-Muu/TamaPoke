@@ -426,10 +426,9 @@ TEST(level, al_evolucionar_tarde_o_con_pocion_no_baja) {
   q.begin();
   CHECK_EQ(q.level(), p.level());
   Pet r;
-  makePet(r, 1);  // Bulbasaur, con un dia y la pocion de evolucion
+  makePet(r, 1);  // Bulbasaur, con un dia y la pocion de evolucion ya bebida
   r.ageMinutes = 24 * 60;
-  r.bag[ITEM_POTION_EVO] = 1;
-  CHECK(r.useEvoPotion());
+  r.evoBoost = true;
   setStats(r, 100, 100, 100, 100);
   r.evolve();
   CHECK_EQ(r.speciesId, (int16_t)2);
@@ -503,14 +502,13 @@ TEST(evolve, muchos_descuidos_no_adelantan_la_evolucion) {
   CHECK_MSG(!p.canEvolveNow(), "con 250 descuidos aun le falta");
 }
 
-TEST(evolve, la_pocion_deja_evolucionar_ya_y_no_se_gasta_si_no_sirve) {
+// la pocion de evolucion ya no existe (ahora es la de incubar), pero la que se bebio antes vale
+TEST(evolve, la_pocion_ya_bebida_deja_evolucionar_una_vez) {
   Pet p;
   makePet(p, 4);
   p.ageMinutes = 60;
-  p.bag[ITEM_POTION_EVO] = 1;
   CHECK(!p.canEvolveNow());
-  CHECK(p.useEvoPotion());
-  CHECK_EQ(p.bag[ITEM_POTION_EVO], (uint16_t)0);
+  p.evoBoost = true;
   CHECK(p.canEvolveNow());
   CHECK(p.wantEvolveButton());
   p.evolve();
@@ -519,16 +517,6 @@ TEST(evolve, la_pocion_deja_evolucionar_ya_y_no_se_gasta_si_no_sirve) {
   // la siguiente vuelve a esperar sus 5 dias
   mockAdvanceMillis(EVOLVE_ANIM_MS + 1);
   CHECK(!p.canEvolveNow());
-
-  p.bag[ITEM_POTION_EVO] = 1;
-  p.ageMinutes = EVO2_AGE_MIN;  // ya puede: no hace falta
-  CHECK(!p.useEvoPotion());
-  CHECK_EQ(p.bag[ITEM_POTION_EVO], (uint16_t)1);
-  Pet f;
-  makePet(f, 6);  // CHARIZARD: forma final
-  f.bag[ITEM_POTION_EVO] = 1;
-  CHECK(!f.useEvoPotion());
-  CHECK_EQ(f.bag[ITEM_POTION_EVO], (uint16_t)1);
 }
 
 TEST(evolve, la_cuenta_viaja_con_la_granja) {
@@ -995,26 +983,34 @@ TEST(farm, un_huevo_nunca_sale_de_una_especie_de_la_granja) {
 }
 
 // issue #20: la granja de la SD es de otra partida mas avanzada (se restauro una copia) y tiene
-// todas las de Kanto. Antes salian iniciales clasicos repetidos y hasta Pichu (Johto, cerrada)
+// todas las de Kanto: no sale una repetida ni Pichu (Johto, cerrada). El huevo espera en la mochila
 static bool esBase(int16_t d) { return DEX_TBL[d].rarity >= R_COMUN && DEX_TBL[d].rarity <= R_LEGENDARIO; }
 
-TEST(farm, con_toda_kanto_en_la_granja_salen_las_que_faltan) {
+TEST(farm, con_toda_kanto_en_la_granja_el_huevo_espera_y_luego_salen_las_que_faltan) {
   Pet p;
   makePet(p, 4);
+  p.setClock(1767614400);
   static const int16_t FALTAN[] = { 23, 37, 46, 58, 77, 95, 104, 123, 129, 147 };  // 10 de las 63
   memset(p.dexReg, 0xFF, sizeof(p.dexReg));  // el resto, con sus lineas enteras, registrado
   for (int16_t d : FALTAN) p.dexReg[(d - 1) >> 3] &= (uint8_t)~(1 << ((d - 1) & 7));
   for (int d = 1; d <= 151; d++)
     if (esBase(d)) aLaGranja(p, d);
   CHECK_EQ(p.unlockedRegions(), (uint8_t)1);  // faltan 10: Johto sigue cerrada
+  p.bag[ITEM_EGG_COMMON] = 1;
+  CHECK(p.eggLocked(EGG_COMMON));
+  CHECK_EQ((int)p.layEgg(EGG_COMMON), (int)NEST_LOCKED);
+  CHECK_EQ(p.bag[ITEM_EGG_COMMON], (uint16_t)1);
+  for (int16_t f : FALTAN) p.farmReg[(f - 1) >> 3] &= (uint8_t)~(1 << ((f - 1) & 7));  // esas ya no estan
+  p.farmReg[0] &= (uint8_t)~1;                                                          // ni Bulbasaur, ya registrado
+  CHECK_EQ((int)p.layEgg(EGG_COMMON), (int)NEST_OK);
+  p.lastSeenEpoch += 86400;
   for (int i = 0; i < 500; i++) {
     randomSeed(i * 7919 + 11);
-    int16_t d = p.pickEggSpecies(EGG_COMMON);
-    CHECK_MSG(d >= 1 && d <= 151, "salio una de una region cerrada");
-    CHECK_MSG(esBase(d), "de un huevo solo salen bases");
+    PetRec b, o;
+    CHECK_EQ((int)p.hatchNest(0, b, o), (int)NEST_OK);
     bool falta = false;
-    for (int16_t f : FALTAN) falta |= (f == d);
-    CHECK_MSG(falta, "repetida y ya registrada: mejor una de las que faltan");
+    for (int16_t f : FALTAN) falta |= (f == b.speciesId);
+    CHECK_MSG(falta, "mejor una de las que faltan que una ya registrada");
   }
 }
 
@@ -1044,18 +1040,17 @@ TEST(farm, con_las_abiertas_en_la_granja_no_sale_de_una_cerrada) {
   }
 }
 
+// el de agua es solo de agua: con todas ya en la granja no trae otra cosa, espera en la mochila
 TEST(farm, huevo_de_agua_con_todas_las_de_agua_en_la_granja) {
   Pet p;
   makePet(p, 4);
+  p.setClock(1767614400);
   for (int d = 1; d <= 151; d++)
     if (esBase(d) && typeOf(d) == TY_WATER) aLaGranja(p, d);
-  for (int i = 0; i < 300; i++) {
-    randomSeed(i * 131 + 3);
-    int16_t d = p.pickEggSpecies(EGG_WATER);
-    CHECK_MSG(!p.inFarm(d), "mejor una nueva de otro tipo que una repetida");
-    CHECK(d >= 1 && d <= 151);
-    CHECK(esBase(d));
-  }
+  p.bag[ITEM_EGG_WATER] = 1;
+  CHECK_EQ((int)p.layEgg(EGG_WATER), (int)NEST_LOCKED);
+  CHECK_EQ(p.bag[ITEM_EGG_WATER], (uint16_t)1);
+  CHECK(!p.eggLocked(EGG_COMMON));
 }
 
 // issue #20, tercera parte: todas las comunes de Kanto ya en la granja y faltan 6 raras para abrir
@@ -1077,14 +1072,13 @@ static void comunesEnLaGranja(Pet &p) {
 }
 
 TEST(farm, sin_comunes_nuevas_el_huevo_trae_una_rara_nueva) {
-  static const uint8_t KINDS[] = { EGG_COMMON, EGG_WATER };
   Pet p;
   comunesEnLaGranja(p);
   CHECK_EQ(p.unlockedRegions(), (uint8_t)1);
   int raras = 0;
   for (int i = 0; i < 400; i++) {
     randomSeed(i * 7919 + 17);
-    int16_t d = p.pickEggSpecies(KINDS[i % 2]);
+    int16_t d = p.pickEggSpecies(EGG_COMMON);
     CHECK_MSG(!p.inFarm(d), "salio una repetida que no cabe en la granja");
     CHECK_MSG(d >= 1 && d <= 151, "solo Kanto abierta");
     CHECK(esBase(d));
@@ -1266,8 +1260,7 @@ TEST(evolve, con_la_pocion_no_espera_pero_si_pide_las_necesidades) {
   Pet p;
   makePet(p, 4);
   p.ageMinutes = 10;
-  p.bag[ITEM_POTION_EVO] = 1;
-  CHECK(p.useEvoPotion());
+  p.evoBoost = true;
   CHECK_EQ((int)p.evoBlock(), (int)EVO_OK);
   p.hygiene = 10;
   CHECK_EQ((int)p.evoBlock(), (int)EVO_NEEDS);
@@ -1411,9 +1404,9 @@ TEST(shop, los_precios_son_los_acordados) {
   CHECK_EQ(ITEM_PRICE[ITEM_POTION_SPD], (uint16_t)5);
   CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CHARM], (uint16_t)50);
   CHECK_EQ(ITEM_PRICE[ITEM_EGG_COMMON], (uint16_t)10);
-  CHECK_EQ(ITEM_PRICE[ITEM_EGG_RARE], (uint16_t)30);
-  CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)100);
-  CHECK_EQ(ITEM_PRICE[ITEM_POTION_EVO], (uint16_t)100);
+  CHECK_EQ(ITEM_PRICE[ITEM_EGG_RARE], (uint16_t)50);
+  CHECK_EQ(ITEM_PRICE[ITEM_EGG_LEGEND], (uint16_t)300);
+  CHECK_EQ(ITEM_PRICE[ITEM_POTION_HATCH], (uint16_t)20);
   CHECK_EQ(ITEM_PRICE[ITEM_MINT], (uint16_t)50);
   CHECK_EQ(ITEM_PRICE[ITEM_SHINY_CANDY], (uint16_t)500);
 }
@@ -1783,20 +1776,20 @@ TEST(egg, cada_tipo_de_huevo_tiene_su_probabilidad) {
     CHECK_MSG(raro > EGG_RARE_PCT[k] - 2.5 && raro < EGG_RARE_PCT[k] + 2.5, msg);
     CHECK_MSG(leg > EGG_LEG_PCT[k] - 1.5 && leg < EGG_LEG_PCT[k] + 1.5, msg);
   }
-  CHECK_EQ(EGG_RARE_PCT[EGG_COMMON], (uint8_t)10);
-  CHECK_EQ(EGG_RARE_PCT[EGG_RARE], (uint8_t)20);
-  CHECK_EQ(EGG_RARE_PCT[EGG_LEGEND], (uint8_t)30);
-  CHECK_EQ(EGG_LEG_PCT[EGG_COMMON], (uint8_t)3);
-  CHECK_EQ(EGG_LEG_PCT[EGG_RARE], (uint8_t)6);
-  CHECK_EQ(EGG_LEG_PCT[EGG_LEGEND], (uint8_t)10);
+  CHECK_EQ(EGG_RARE_PCT[EGG_COMMON], (uint8_t)14);
+  CHECK_EQ(EGG_RARE_PCT[EGG_RARE], (uint8_t)95);
+  CHECK_EQ(EGG_RARE_PCT[EGG_LEGEND], (uint8_t)0);
+  CHECK_EQ(EGG_LEG_PCT[EGG_COMMON], (uint8_t)1);
+  CHECK_EQ(EGG_LEG_PCT[EGG_RARE], (uint8_t)5);
+  CHECK_EQ(EGG_LEG_PCT[EGG_LEGEND], (uint8_t)100);
 }
 
-TEST(egg, el_huevo_comun_no_da_legendarios_hasta_25_registradas) {
+TEST(egg, el_huevo_comun_puede_dar_legendarios_con_pocas_registradas) {
   double raro, leg;
   tiradas(EGG_COMMON, 10, raro, leg);
-  CHECK_EQ(leg, 0.0);
+  CHECK_RANGE(leg, 0.3, 2.0);
   tiradas(EGG_LEGEND, 10, raro, leg);
-  CHECK_MSG(leg > 5.0, "el huevo legendario si puede, aunque haya pocas registradas");
+  CHECK_EQ(leg, 100.0);
 }
 
 TEST(egg, el_amuleto_shiny_se_gasta_y_multiplica_el_shiny) {
@@ -1901,15 +1894,21 @@ TEST(egg, el_primer_huevo_es_un_inicial_clasico) {
   }
 }
 
-TEST(egg, una_escapada_castiga_la_rareza) {
+// tras una escapada el siguiente comun pierde lo que suma el cuidado (21 % de raros con todo al maximo)
+TEST(egg, una_escapada_quita_la_mejora_del_cuidado) {
   Pet p;
   makePet(p, 4);
-  p.lastEnd = CER_RUNAWAY;
-  for (int seed = 1; seed <= 60; seed++) {
-    randomSeed(seed);
-    int16_t d = p.pickEggSpecies();
-    CHECK_MSG(DEX_TBL[d].rarity == R_COMUN, "tras una escapada solo salen comunes");
-  }
+  p.streak = 30;
+  p.bond = 100;
+  int n[2] = { 0, 0 };
+  for (int e = 0; e < 2; e++)
+    for (int i = 0; i < 10000; i++) {
+      randomSeed(i * 2654435761u + e);
+      p.lastEnd = e ? CER_RUNAWAY : CER_NONE;
+      n[e] += DEX_TBL[p.pickEggSpecies()].rarity == R_RARO;
+    }
+  CHECK_RANGE(n[0] / 100.0, 19.5, 22.5);
+  CHECK_RANGE(n[1] / 100.0, 12.5, 15.5);
 }
 
 // ---------------------------------------------------------------- racha
@@ -2005,6 +2004,21 @@ TEST(medals, nivel_10_da_medalla) {
   advance(p, 1);
   CHECK(p.hasMedal(MED_LV10));
   CHECK(p.showMedal());
+}
+
+// cambiar de compañero con el cartel puesto: newMedal se borra, y sin ella no hay nombre que pintar
+TEST(medals, el_cartel_se_va_al_cambiar_de_companero) {
+  Pet p, q;
+  makePet(p, 4);
+  p.ageMinutes = ageForLevel(4, 0, 10) - 1;
+  advance(p, 1);
+  CHECK(p.showMedal());
+  makePet(q, 25);
+  PetRec r;
+  q.exportRec(r);
+  p.importRec(r);
+  CHECK_EQ(p.newMedal, 0);
+  CHECK(!p.showMedal());
 }
 
 // con el nivel nuevo (mas lento) las de nivel son 10, 20 y 30
@@ -2503,13 +2517,17 @@ TEST(region, el_huevo_de_region_respeta_la_granja_y_no_gasta_el_amuleto) {
   p.startCollect();
   mockAdvanceMillis(CEREMONY_MS + 1);
   p.update(millis());
+  p.setClock(1767614400);
   p.regionEggs = 1;
   p.bag[ITEM_SHINY_CHARM] = 1;
-  CHECK(p.hatchRegionEgg());
+  CHECK_MSG(!p.hatchRegionEgg(), "con alguien en la granja va al nido");
+  CHECK_EQ((int)p.layRegionEgg(), (int)NEST_OK);
   CHECK_EQ(p.bag[ITEM_SHINY_CHARM], (uint16_t)1);
-  p.eggTap(); p.eggTap(); p.eggTap();
-  CHECK(!p.inFarm(p.speciesId));
-  CHECK_EQ(DEX_TBL[p.speciesId].rarity, (uint8_t)R_LEGENDARIO);
+  p.lastSeenEpoch += 7 * 86400;
+  PetRec b, o;
+  CHECK_EQ((int)p.hatchNest(0, b, o), (int)NEST_OK);
+  CHECK(!p.inFarm(b.speciesId));
+  CHECK_EQ(DEX_TBL[b.speciesId].rarity, (uint8_t)R_LEGENDARIO);
 }
 
 TEST(region, se_guarda) {
@@ -2831,7 +2849,7 @@ TEST(grass, primero_el_del_mes_luego_la_semana_luego_el_dia) {
   CHECK_EQ((int)p.grassReady(), (int)GRASS_MONTH);
   GrassPrize g;
   CHECK_EQ((int)p.collectGrass(g), (int)GRASS_MONTH);
-  CHECK(g.item == ITEM_EGG_LEGEND || g.item == ITEM_MEGA_STONE || g.item == ITEM_POTION_EVO);
+  CHECK(g.item == ITEM_EGG_LEGEND || g.item == ITEM_MEGA_STONE || g.item == ITEM_POTION_HATCH);
   CHECK_EQ((int)p.grassReady(), (int)GRASS_WEEK);
   CHECK_EQ((int)p.collectGrass(g), (int)GRASS_WEEK);
   CHECK(g.item == ITEM_EGG_RARE || g.item == ITEM_SHINY_CHARM || g.item == ITEM_POTION_END);
@@ -3545,9 +3563,9 @@ TEST(farm, en_la_granja_crece_a_un_decimo_y_vuelve_sano) {
 }
 
 TEST(farm, el_nivel_de_la_granja_se_calcula_con_la_hora) {
-  CHECK_EQ(farmAge(600, 0, 2000000), (uint32_t)600);  // sin fecha de entrada: no crece
-  CHECK_EQ(farmAge(600, 1000000, 1000000 + 36000), (uint32_t)(600 + 60));  // 10 h -> 1 h
-  CHECK_EQ(levelOf(150, 0, farmAge(0, 1000000, 1000000 + 10 * 3600 * 8)), (uint16_t)3);  // 80 h en la granja = 8 h de edad
+  CHECK_EQ(farmAge(150, 0, 600, 0, 2000000), (uint32_t)600);  // sin fecha de entrada: no crece
+  CHECK_EQ(farmAge(150, 0, 600, 1000000, 1000000 + 36000), (uint32_t)(600 + 60));  // 10 h -> 1 h
+  CHECK_EQ(levelOf(150, 0, farmAge(150, 0, 0, 1000000, 1000000 + 10 * 3600 * 8)), (uint16_t)3);  // 80 h en la granja = 8 h de edad
 }
 
 TEST(farm, sacarlo_enseguida_no_lo_cambia) {

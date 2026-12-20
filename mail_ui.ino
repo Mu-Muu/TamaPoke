@@ -975,7 +975,8 @@ void mailVisitTick(uint32_t now) {
   // la invitacion solo aparta a un mensajero cuyo correo aun esta sin abrir (vuelve luego); una
   // visita ya ha llegado (se borro al llegar) y se perderia
   bool cede = mv.on && !mv.invite && (mv.phase == MV_IN || mv.phase == MV_WAIT) && mv.m.type != MT_VISIT;
-  if (!screenOff && !dimStage && !vis.on && (int32_t)(now - mvNextTry) >= 0 && (!mv.on || cede)) {
+  // y uno nuevo no se adelanta a los avisos ni al huevo del dia: abierta su carta, esperaban tres minutos
+  if (!screenOff && !dimStage && !vis.on && (int32_t)(now - mvNextTry) >= 0 && (cede || (!mv.on && !bannerOn() && !pet.dayDue(!clockUnsure)))) {
     mvNextTry = now + 3000;
     MailMsg head, invite;
     if (mailPeekArrival(head)) {

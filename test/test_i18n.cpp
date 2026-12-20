@@ -4,6 +4,7 @@
 #include "shim/Preferences.h"
 #include "../i18n.h"
 #include "../pet.h"  // MED_COUNT
+#include "../weather.h"  // WX_*, PH_*
 #include <algorithm>
 #include <ctype.h>
 #include <set>
@@ -128,6 +129,8 @@ static const ExpectedFmt EXPECTED[] = {
   { S_MINS_FMT,        "%u" },
   { S_FARM_SUB_FMT,    "%u" },
   { S_OWN_FMT,         "%u" },
+  { S_NEST_DAYS_FMT,   "%u" },
+  { S_HATCH_WHY_FMT,   "%s" },
   { S_GOOD_AT_FMT,     "%s,%s" },
   { S_BASE_FMT,        "%u,%u,%u,%u" },
   { S_TRAIN_FMT,       "%u,%u,%u" },
@@ -454,7 +457,7 @@ TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
     return t;
   };
   for (int id = 0; id < STR_COUNT; id++) {
-    if (id == S_VIN) continue;
+    if (id == S_VIN || id == S_RAR_RARE || id == S_RAR_LEGEND) continue;  // la rareza, al nacer, va sola en su linea
     size_t tope = latinoMasAncho(id);
     if (id == S_VOL_HIGH || id == S_VOL_MED || id == S_VOL_LOW)
       tope = std::max({ latinoMasAncho(S_VOL_HIGH), latinoMasAncho(S_VOL_MED), latinoMasAncho(S_VOL_LOW) });
@@ -469,6 +472,25 @@ TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
     }
   }
   gLang = LANG_DEFAULT;
+}
+
+// los textos del viaje, a tamano 2: las preguntas y avisos en un cartel de 338 px (drawAskBox) y los botones
+// de "volver a casa" y "salir" en dos de 144
+TEST(i18n, los_textos_del_viaje_caben_en_su_cartel) {
+  for (int l = 0; l < LANG_COUNT; l++) {
+    gLang = (Lang)l;
+    for (int id = S_TRIP_HOME_Q; id <= S_STAMP_HAD; id++) {
+      const char *t = T((StrId)id);
+      size_t px = 0;  // en CJK, 16 px las suyas (3 bytes) y 8 el ASCII
+      if (LANG_IS_CJK(l)) for (const char *c = t; *c; c++) px += (*c & 0xC0) == 0x80 ? 0 : *c & 0x80 ? 16 : 8;
+      else px = LANG_IS_CYR(l) ? letrasUtf8(t) * 10 : strlen(t) * 12;
+      size_t tope = id == S_TRIP_HOME || id == S_TRIP_STAY || id == S_TRIP_KEEP ? 132 : 322;
+      CHECK_MSG(px && px <= tope, std::string("[") + LANG_NAME[l] + "] " + t + ": " + std::to_string(px) + " px");
+    }
+  }
+  gLang = LANG_DEFAULT;
+  // se cogen por posicion: el tiempo desde WX_CLEAR y la luz desde PH_DAY
+  CHECK(S_SKY_STORM - S_SKY_CLEAR == WX_STORM - WX_CLEAR && S_SKY_NIGHT - S_SKY_DAY == PH_NIGHT - PH_DAY);
 }
 
 // Dos cajas de la ficha medidas en la placa, a tamano 2 (10 px por letra rusa),

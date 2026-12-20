@@ -30,6 +30,7 @@ void mailMyBox(MailBox &b);                      // el mio, para decirselo a un 
 bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out);  // lo que llega por "见面"
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
+void mailForget(uint64_t pid);                   // deja de ser amigo: se borra su buzon
 bool mailFriendReady(uint64_t pid);              // ya sabemos su buzon
 int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada de ese amigo
 // a la cola (from, id y horas los pone esto). control: invitaciones y respuestas de estancias, que tienen

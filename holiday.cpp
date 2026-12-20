@@ -69,7 +69,7 @@ uint8_t holidayOn(int y, int m, int d, int bdayM, int bdayD) {
     if (today == dayNum(y, LUNAR[ly][1][0], LUNAR[ly][1][1])) return HOL_DRAGONBOAT;
     long ma = dayNum(y, LUNAR[ly][2][0], LUNAR[ly][2][1]);
     if (today >= ma - 1 && today <= ma + 1) return HOL_MIDAUTUMN;
-    if (today >= cny - 1 && today <= cny + 6) return HOL_CNY;
+    if (today >= cny - 1 && today <= cny + 6 && (m != 2 || d != 14 || today <= cny)) return HOL_CNY;  // del 2o dia en adelante, el 14 es San Valentin
   }
   if (m == 2 && d == 14) return HOL_VALENTINE;
   int em, ed;

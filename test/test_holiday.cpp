@@ -54,6 +54,15 @@ TEST(holiday, fiestas_lunares) {
   CHECK_EQ(holidayOn(2050, 2, 1, 0, 0), (uint8_t)HOL_NONE);  // fuera de la tabla
 }
 
+// el año nuevo chino dura 8 dias: San Valentin no desaparece esos años, salvo en la vispera
+TEST(holiday, san_valentin_dentro_del_ano_nuevo_chino) {
+  CHECK_EQ(holidayOn(2029, 2, 13, 0, 0), (uint8_t)HOL_CNY);        // año nuevo
+  CHECK_EQ(holidayOn(2029, 2, 14, 0, 0), (uint8_t)HOL_VALENTINE);  // 2o dia
+  CHECK_EQ(holidayOn(2029, 2, 15, 0, 0), (uint8_t)HOL_CNY);
+  CHECK_EQ(holidayOn(2037, 2, 14, 0, 0), (uint8_t)HOL_CNY);        // nochevieja
+  CHECK_EQ(holidayOn(2033, 2, 14, 0, 0), (uint8_t)HOL_LANTERN);    // los faroles, ese mismo dia
+}
+
 TEST(holiday, el_cumpleanos_manda) {
   CHECK_EQ(holidayOn(2026, 12, 25, 12, 25), (uint8_t)HOL_BIRTHDAY);
   CHECK_EQ(holidayOn(2027, 5, 20, 5, 20), (uint8_t)HOL_BIRTHDAY);

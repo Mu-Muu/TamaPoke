@@ -1,6 +1,7 @@
 #include "wifisync.h"
 #include "rtcbat.h"
 #include <WiFi.h>
+#include <nvs.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <WebServer.h>
@@ -1041,6 +1042,15 @@ void netBegin() {
   // las credenciales se pasan siempre: que el wifi no las vuelva a escribir en la
   // NVS en cada intento (con varias redes, cada cambio era una escritura en flash)
   WiFi.persistent(false);
+  nvs_handle_t h;  // y lo que dejo ahi un firmware de antes (94 entradas) no lo lee nadie: fuera, una vez
+  size_t n = 0;
+  if (nvs_open("nvs.net80211", NVS_READWRITE, &h) == ESP_OK) {
+    if (nvs_get_used_entry_count(h, &n) == ESP_OK && n > 4) {  // 1: lo que el wifi guarda siempre (ap.sndchan)
+      nvs_erase_all(h);
+      nvs_commit(h);
+    }
+    nvs_close(h);
+  }
   {  // el lugar del portal (o el de la conexion): su ultimo desfase, hasta que llegue el tiempo
     Preferences p;
     p.begin("place", false);

@@ -41,6 +41,11 @@ static int eggKindOfItem(int item) {
   return -1;
 }
 
+// raro y legendario, si ya no queda nadie nuevo: no se venden (Pet::buy)
+static bool eggSoldOut(int item) {
+  return (item == ITEM_EGG_RARE || item == ITEM_EGG_LEGEND) && pet.eggLocked(eggKindOfItem(item));
+}
+
 // icono de un objeto en una caja de 48x48
 void drawItemIcon(int item, int x, int y) {
   if (item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD) {
@@ -101,19 +106,7 @@ void drawItemIcon(int item, int x, int y) {
     case ITEM_POTION_SPD:  drawMap(SPR_ICON_POTION_SPD, 16, x, y, 3, false); break;
     case ITEM_POTION_END:  drawMap(SPR_ICON_POTION_END, 16, x, y, 3, false); break;
     case ITEM_SHINY_CHARM: drawMap(SPR_ICON_STAR, 16, x, y, 3, false); break;
-    case ITEM_POTION_EVO: {  // frasco con un remolino de colores y un destello
-      gfx->fillRoundRect(x + 18, y + 2, 12, 10, 3, C565(0x9a, 0x70, 0x50));
-      gfx->fillCircle(x + 24, y + 30, 16, C565(0xc0, 0x80, 0xf0));
-      gfx->fillCircle(x + 19, y + 34, 7, C565(0x70, 0xc8, 0xf8));
-      gfx->fillCircle(x + 30, y + 26, 6, C565(0xf8, 0x90, 0xc0));
-      gfx->drawCircle(x + 24, y + 30, 16, UI_INK);
-      gfx->fillRect(x + 20, y + 10, 8, 6, C565(0xc0, 0x80, 0xf0));
-      gfx->fillTriangle(x + 38, y + 4, x + 36, y + 10, x + 40, y + 10, UI_BAR_WARN);
-      gfx->fillTriangle(x + 38, y + 16, x + 36, y + 10, x + 40, y + 10, UI_BAR_WARN);
-      gfx->fillTriangle(x + 32, y + 10, x + 38, y + 8, x + 38, y + 12, UI_BAR_WARN);
-      gfx->fillTriangle(x + 44, y + 10, x + 38, y + 8, x + 38, y + 12, UI_BAR_WARN);
-      break;
-    }
+    case ITEM_POTION_HATCH: drawMap(SPR_ICON_POTION_HATCH, 16, x, y, 3, false); break;
     case ITEM_MEGA_STONE: {  // esfera de colores con el simbolo (dos hebras) en blanco
       gfx->fillCircle(x + 24, y + 24, 18, C565(0x58, 0xc8, 0xf0));
       gfx->fillCircle(x + 19, y + 19, 10, C565(0xf8, 0x98, 0xc8));
@@ -126,13 +119,7 @@ void drawItemIcon(int item, int x, int y) {
       gfx->fillCircle(x + 17, y + 14, 3, UI_WHITE);  // brillo
       break;
     }
-    default: {  // huevos: el de siempre, con una gema del color de su rareza
-      drawMap(SPR_EGG, SPRITE_H, x + 8, y + 8, 1, false);
-      if (item == ITEM_EGG_RARE) gfx->fillCircle(x + 24, y + 26, 5, 0x4C98);
-      if (item == ITEM_EGG_LEGEND) gfx->fillCircle(x + 24, y + 26, 5, UI_BAR_WARN);
-      if (item == ITEM_EGG_WATER) gfx->fillCircle(x + 24, y + 26, 5, C565(0x60, 0xd8, 0xf8));
-      if (item == ITEM_EGG_FOSSIL) gfx->fillCircle(x + 24, y + 26, 5, C565(0x9a, 0x68, 0x40));
-    }
+    default: eggArt(eggKindOfItem(item), x + 9, y + 4, 2, 0, false, 0);  // huevos: como se ven en el patio
   }
 }
 
@@ -165,7 +152,7 @@ void shopSwipe(int dir) {
 // usar algo de la mochila
 void useItem(int item) {
   if (pet.bag[item] == 0) { toast(T(S_NONE_LEFT)); return; }
-  if (pet.questAway() && eggKindOfItem(item) < 0) { toast(T(S_AWAY)); return; }  // de expedicion
+  if (pet.questAway() && eggKindOfItem(item) < 0 && item != ITEM_POTION_HATCH) { toast(T(S_AWAY)); return; }  // de expedicion
   if (item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD) {
     uint8_t r = pet.eatFruit(item);
     if (r == FRUIT_UP) sfxPlay(SFX_EAT);
@@ -211,9 +198,7 @@ void useItem(int item) {
               : pet.sleeping ? S_ASLEEP : S_CANT_USE));
       break;
     }
-    case ITEM_POTION_EVO:  // ya puede evolucionar (si le hacia falta)
-      toast(pet.useEvoPotion() ? T(S_EVO_READY) : T(S_CANT_USE));
-      break;
+    case ITEM_POTION_HATCH: eggAskPotion(); return;  // primero, a cual
     case ITEM_MINT:  // otro caracter al azar: el aviso dice cual
       if (pet.useMint()) { sfxPlay(SFX_EAT); toast(T((StrId)(S_NAT_EASY + pet.nature))); }
       else toast(T(S_CANT_USE));
@@ -230,9 +215,7 @@ void useItem(int item) {
       sfxPlay(SFX_MEDAL);
       break;
     }
-    default:  // huevos: solo con el hueco libre
-      if (!pet.vacant) { toast(T(S_EGG_NEED_EMPTY)); return; }
-      if (pet.hatchEgg(eggKindOfItem(item))) closeShop();
+    default: eggAskLay(eggKindOfItem(item)); return;  // huevos: al patio
   }
   shopDirty = true;
 }
@@ -264,6 +247,7 @@ void shopTap(int16_t x, int16_t y) {
   if (c > 1 || r > 5) return;
   if (shopPage == 2) {  // cosecha: lo del ocio
     if (item < FUN_ITEMS) useItem(FUN_ITEM0 + item);
+    else if (item == FUN_ITEMS && pet.regionEggs) eggAskLay(EGG_REGION);
     shopDirty = true;
     return;
   }
@@ -285,7 +269,8 @@ void shopTap(int16_t x, int16_t y) {
   if (item >= SHOP_COUNT) return;  // tienda y mochila: lo que se vende, en su orden
   item = SHOP_LIST[item];
   if (shopPage == 0) {
-    if (pet.points >= ITEM_PRICE[item] && pet.bag[item] < 999) {
+    if (eggSoldOut(item)) toast(T(S_NEST_LOCKED));
+    else if (pet.points >= ITEM_PRICE[item] && pet.bag[item] < 999) {
       shopAsk = item;  // primero, confirmar
       shopAskAcc = false;
       tapGuard(600);  // la pregunta sale bajo el dedo: un doble toque contestaba "si" sin verla
@@ -358,6 +343,7 @@ static void renderBook() {
 }
 
 void renderShop() {
+  eggsAsking();  // la pregunta se cansa de esperar: repinta
   bool avisando = toastMsg && timeLeft(toastUntil);
   if (!shopDirty && !avisando) return;
   shopDirty = avisando;  // repinta una vez mas al apagarse el aviso
@@ -390,10 +376,26 @@ void renderShop() {
     printT(l2);
   }
   int nItems = shopPage < 2 ? SHOP_COUNT : (shopPage == 2 ? FUN_ITEMS : 0);
+  if (shopPage == 2 && pet.regionEggs) {  // los de region, detras de la cosecha
+    int x = SHOP_X0 + (FUN_ITEMS % 2) * SHOP_W, y = SHOP_Y0 + (FUN_ITEMS / 2) * SHOP_H;
+    gfx->fillRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, UI_WHITE);
+    gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, UI_BAR_WARN);
+    eggArt(EGG_REGION, x + 12, y + 7, 2, 0, false, 0);
+    char own[16];
+    snprintf(own, sizeof(own), T(S_OWN_FMT), (unsigned)__builtin_popcount(pet.regionEggs));
+    gfx->setTextColor(UI_INK);
+    setSize(textW(T(S_ITEM_EGG_REGION), 2) <= SHOP_W - 56 ? 2 : 1);
+    setCur(x + 53, y + 8);
+    printT(T(S_ITEM_EGG_REGION));
+    setSize(2);
+    setCur(x + SHOP_W - 8 - textW(own, 2), y + 31);
+    printT(own);
+  }
   for (int k = 0; k < nItems; k++) {
     int i = shopPage == 2 ? FUN_ITEM0 + k : SHOP_LIST[k];  // la cosecha: los del ocio
     int x = SHOP_X0 + (k % 2) * SHOP_W, y = SHOP_Y0 + (k / 2) * SHOP_H;
-    bool apagado = (shopPage == 0) ? pet.points < ITEM_PRICE[i]
+    bool agotado = shopPage == 0 && eggSoldOut(i);
+    bool apagado = (shopPage == 0) ? agotado || pet.points < ITEM_PRICE[i]
                    : pet.bag[i] == 0 || (i == ITEM_MEGA_STONE && !pet.canMega());  // sin mega: no se puede
     gfx->fillRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, apagado ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, UI_INK);
@@ -408,6 +410,14 @@ void renderShop() {
     char own[16];
     snprintf(own, sizeof(own), T(S_OWN_FMT), pet.bag[i]);
     setSize(2);
+    if (agotado) {  // en vez del precio
+      const char *no = T(S_NEST_NONEW);
+      int z = textW(no, 2) <= SHOP_W - 56 ? 2 : 1;
+      setSize(z);
+      setCur(x + 53, y + (z == 2 ? 31 : 35));
+      printT(no);
+      continue;
+    }
     if (shopPage == 0) {
       char pr[8];
       snprintf(pr, sizeof(pr), "%u", ITEM_PRICE[i]);
@@ -432,6 +442,7 @@ void renderShop() {
     snprintf(l2, sizeof(l2), T(S_BUY_FOR_FMT), (unsigned)(shopAskAcc ? ACC_PRICE[shopAsk] : ITEM_PRICE[shopAsk]));
     drawAskBox(shopAskAcc ? T((StrId)(S_ACC_BOW + shopAsk)) : T(ITEM_NAME[shopAsk]), l2);
   }
+  drawEggAsk();
   drawToast();
   gfx->flush();
 }
@@ -441,18 +452,22 @@ void renderShop() {
 #define VAC_X 103
 #define VAC_W 260
 
-// filas de la pantalla de elegir huevo: los tres de la tienda siempre, los del ocio si hay,
-// el de region si hay y el boton de la tienda. Con muchas, mas juntas y empezando mas arriba
-enum : int8_t { VAC_REGION = 20, VAC_SHOP = 21 };
+// filas de la pantalla de elegir huevo: los que esperan en el suelo, si hay; los tres de la tienda siempre
+// (con alguno esperando, solo si quedan y hay hueco; el de tres toques no lo ocupa), los del ocio y el de
+// region si hay, y abajo la tienda y la granja. Con muchas, mas juntas y empezando mas arriba
+enum : int8_t { VAC_REGION = 20, VAC_SHOP = 21, VAC_NEST = 22 };
 static int vacRows(int8_t out[10]) {
   int n = 0;
-  for (int k = 0; k < EGG_KINDS; k++)
-    if (k < EGG_BASIC || pet.bag[eggItem(k)] > 0) out[n++] = k;
-  if (pet.regionEggs) out[n++] = VAC_REGION;
+  bool nido = eggsDown(), hueco = pet.eggAtOnce();
+  for (const NestEgg &e : pet.nest) hueco |= !e.ready;
+  if (nido) out[n++] = VAC_NEST;
+  for (int k = 0; k < EGG_KINDS && hueco; k++)
+    if ((k < EGG_BASIC && !nido) || pet.bag[eggItem(k)] > 0) out[n++] = k;
+  if (pet.regionEggs && hueco) out[n++] = VAC_REGION;
   out[n++] = VAC_SHOP;
   return n;
 }
-static int vacStep(int n) { return n > 5 ? 46 : 54; }
+static int vacStep(int n) { return n > 7 ? 40 : n > 5 ? 46 : 54; }
 static int vacY0(int n) { return n > 5 ? 116 : 150; }
 
 void drawVacant() {
@@ -460,27 +475,32 @@ void drawVacant() {
   int n = vacRows(rows), step = vacStep(n), h = step - 8;
   for (int i = 0; i < n; i++) {
     int y = vacY0(n) + i * step;
-    if (rows[i] == VAC_SHOP) {  // sin huevos: a la tienda
-      gfx->fillRoundRect(VAC_X + 40, y + 6, VAC_W - 80, h, 12, UI_BAR_OK);
-      gfx->setTextColor(UI_WHITE);
-      setSize(2);
-      setCur(VAC_X + 40 + (VAC_W - 80 - textW(T(S_GO_SHOP), 2)) / 2, y + 6 + h / 2 - 8);
-      printT(T(S_GO_SHOP));
+    if (rows[i] == VAC_NEST) { eggsRow(VAC_X, y, VAC_W, h); continue; }
+    if (rows[i] == VAC_SHOP) {  // a la tienda, y a la granja si hay a quien recoger
+      bool granja = farmReady() && farmCount();
+      for (int k = 0; k <= (int)granja; k++) {
+        const char *t = T(k ? S_HUB_FARM : S_GO_SHOP);
+        int w = granja ? 104 : VAC_W - 80, x = granja ? CX - 107 + k * 110 : VAC_X + 40, z = textW(t, 2) <= w - 6 ? 2 : 1;
+        gfx->fillRoundRect(x, y + 6, w, h, 12, k ? UI_BAR_WARN : UI_BAR_OK);
+        gfx->setTextColor(k ? UI_INK : UI_WHITE);
+        setSize(z);
+        setCur(x + (w - textW(t, z)) / 2, y + 6 + h / 2 - 4 * z);
+        printT(t);
+      }
       continue;
     }
     char l[32];
     if (rows[i] == VAC_REGION) {  // huevos legendarios shiny de region (premio de pokedex completa)
       gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, UI_WHITE);
       gfx->drawRoundRect(VAC_X, y, VAC_W, h, 12, UI_BAR_WARN);
-      drawMap(SPR_EGG, SPRITE_H, VAC_X + 10, y + h / 2 - 16, 1, false);
-      drawMap(SPR_ICON_STAR, 16, VAC_X + 18, y + h / 2 - 8, 1, false);
+      eggArt(EGG_REGION, VAC_X + 11, y + h / 2 - 19, 2, 0, false, 0);
       snprintf(l, sizeof(l), "%s  x%u", T(S_ITEM_EGG_REGION), (unsigned)__builtin_popcount(pet.regionEggs));
     } else {
       int item = eggItem(rows[i]);
       bool hay = pet.bag[item] > 0;
       gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, hay ? UI_WHITE : UI_TRACK);
       gfx->drawRoundRect(VAC_X, y, VAC_W, h, 12, inkColor());
-      drawItemIcon(item, VAC_X + 2, y + h / 2 - 26);
+      drawItemIcon(item, VAC_X + 2, y + h / 2 - 23);
       snprintf(l, sizeof(l), "%s  x%u", T(ITEM_NAME[item]), pet.bag[item]);
     }
     gfx->setTextColor(UI_INK);
@@ -497,7 +517,10 @@ void vacantTap(int16_t x, int16_t y) {
   if (y < vacY0(n)) return;
   int i = (y - vacY0(n)) / step;
   if (i >= n) return;
-  if (rows[i] == VAC_SHOP) openShop(0);
-  else if (rows[i] == VAC_REGION) pet.hatchRegionEgg();
-  else if (!pet.hatchEgg(rows[i])) toast(T(S_NONE_LEFT));
+  if (rows[i] == VAC_NEST) eggsRowTap(x - VAC_X, VAC_W);
+  else if (rows[i] == VAC_SHOP && x >= CX && farmReady() && farmCount()) openFarm();
+  else if (rows[i] == VAC_SHOP) openShop(0);
+  else if (rows[i] == VAC_REGION) eggAskLay(EGG_REGION);
+  else if (pet.bag[eggItem(rows[i])] == 0) toast(T(S_NONE_LEFT));
+  else eggAskLay(rows[i]);
 }

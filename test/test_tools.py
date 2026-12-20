@@ -278,6 +278,18 @@ class TestGeneratedFiles(unittest.TestCase):
                 self.assertEqual(a.read(), b.read(), 'yard_art.h no coincide con tools/make_yard.py '
                                  '(vuelve a generarlo en vez de editarlo a mano)')
 
+    def test_make_places_reproduce_places_data_h(self):
+        with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+            os.mkdir(os.path.join(tmp, 'tools'))
+            for f in ('make_places.py', 'places.csv'):
+                shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
+            shutil.copy(os.path.join(ROOT, 'places_data.h'), tmp)  # comprueba ademas que nadie cambia de numero
+            r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'make_places.py')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, f'make_places.py fallo:\n{r.stderr}')
+            with open(os.path.join(tmp, 'places_data.h')) as a, open(os.path.join(ROOT, 'places_data.h')) as b:
+                self.assertEqual(a.read(), b.read(), 'places_data.h no coincide con tools/places.csv '
+                                 '(vuelve a generarlo en vez de editarlo a mano)')
+
     def test_gen_mega_list_reproduce_megas_ts(self):
         archivo = 'website/lib/megas.ts'
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
@@ -442,6 +454,26 @@ class TestChinoEnLaFuente(unittest.TestCase):
         for c in 'ピカチュウ피카츄♀':  # kana, hangul y el de Nidoran
             self.assertIn(c, en_fuente)
 
+    def test_los_nombres_de_los_sitios_se_pintan_enteros(self):
+        import make_zh_font as m
+
+        with open(os.path.join(ROOT, 'places_data.h'), encoding='utf-8') as fh:
+            src = fh.read()
+        nombres = m.place_names()
+        self.assertEqual(len(nombres), int(re.search(r'#define PLACES_N (\d+)', src)[1]))
+        with open(os.path.join(ROOT, 'zhfont.h'), encoding='utf-8') as fh:
+            tablas = re.findall(r'u8g2_font_tp_zh(\d+)\[\d+\] = \{(.*?)\};', fh.read(), re.S)
+        self.assertEqual([t[0] for t in tablas], ['16', '12'])
+        for alto, cuerpo in tablas:  # en los bytes de las dos fuentes, no solo en la lista
+            fuente = bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})', cuerpo))
+            for n in nombres:
+                glifos = [m.decode_font(fuente, ord(c)) for c in n]
+                self.assertTrue(all(g and g[0] for g in glifos), f'{n}: le falta una letra en la de {alto} px')
+                # de titulo (tamaño 3: la de 12 px al doble) cabe en un cartel de 300
+                self.assertLessEqual(sum(g[4] for g in glifos) * (2 if alto == '12' else 1), 300, n)
+        for n in re.findall(r'^  \{ "\w+", "[^"]+", "([^"]+)"', src, re.M):  # en los demas idiomas, el ingles
+            self.assertTrue(n.isascii() and len(n) * 18 <= 300, n)
+
     def test_el_codificador_de_fuentes_lee_lo_que_escribe(self):
         import make_zh_font as m
 
@@ -562,6 +594,7 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_FR_TRADE_GOT_FMT': ('nombre_o_apodo',),
         'S_FR_TRADE_HAS_FMT': ('dueño',),
         'S_SHINY_NOW_FMT': ('nombre_o_apodo',),      # caramelo shiny (shop.ino)
+        'S_HATCH_WHY_FMT': ('nombre',),              # el que ya esta en la granja (eggs.ino)
         'S_FR_RACE_IN_FMT': ('dueño',),
         'S_FR_GYM_IN_FMT': ('dueño',),
         'S_FR_GO_Q_FMT': ('prueba_o_lider',),    # la prueba de la carrera o el lider del gimnasio

@@ -78,7 +78,7 @@ void guestBegin() {
 void guestSave() {
   mailLock();
   Preferences p;
-  guestSavePending = !p.begin("mail", false) || p.putBytes("gst", &gst, sizeof(gst)) != sizeof(gst);
+  guestSavePending = !p.begin("mail", false) || blobPut(p, "gst", &gst, sizeof(gst)) != sizeof(gst);
   p.end();
   mailUnlock();
   if (guestSavePending) {

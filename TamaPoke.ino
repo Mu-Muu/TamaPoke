@@ -24,6 +24,7 @@
 #include "species.h"
 #include "dex.h"
 #include "pet.h"
+#include "blobsafe.h"  // guardar sin que un corte borre nada
 #include "mega.h"
 #include "sport.h"
 #include "gym.h"
@@ -38,6 +39,12 @@
 #include "farm.h"
 #include "regions.h"
 #include "yard.h"     // la principal vista desde arriba (yard.ino)
+#include "eggspot.h"  // donde caen los huevos (eggs.ino)
+#include "persona.h"  // como es cada especie (habit.ino)
+#include "travel.h"   // los viajes (travel_ui.ino)
+#include "places.h"   // y sus mapas
+#include "rel.h"      // el cariño entre los de casa...
+#include "duo.h"      // ...y sus escenas de dos (duos.ino)
 #include "chess.h"
 #include "wifisync.h"
 #include "shake.h"
@@ -100,7 +107,7 @@ struct {
   uint8_t activity = 0; // ACT_*: que esta haciendo por su cuenta
 } beh;
 // vida propia del bicho (cuando esta contento y nadie le pide nada)
-enum : uint8_t { ACT_IDLE = 0, ACT_LOOK, ACT_WALK, ACT_GESTURE, ACT_HOP, ACT_BALL, ACT_DOZE, ACT_SIT, ACT_SEEK, ACT_COUNT };
+enum : uint8_t { ACT_IDLE = 0, ACT_LOOK, ACT_WALK, ACT_GESTURE, ACT_HOP, ACT_BALL, ACT_DOZE, ACT_SIT, ACT_SEEK, ACT_HABIT, ACT_COUNT };  // HABIT: la costumbre de su especie (habit.ino)
 // expresiones sobre la cabeza (en un bocadillo redondo)
 enum : uint8_t { EMO_NONE = 0, EMO_HEART, EMO_NOTE, EMO_EXCLAIM, EMO_QUESTION, EMO_SWEAT, EMO_DOTS, EMO_ZZZ,
                  EMO_ANGRY, EMO_SPARK, EMO_FOOD };
@@ -221,21 +228,22 @@ static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
 #define STARTER_LANG_H 38
 static const char *const LANG_CODES[LANG_COUNT] = { "EN", "ZH", "ES", "FR", "DE", "IT", "PT", "JA", "KO", "RU", "NL" };
 bool starterAskRestore = false;
-// boton-CTA de evolucion (centrado, mitad de pantalla)
+// boton-CTA de evolucion (centrado, mitad de pantalla; en el patio, entre los puntos y los huevos, que
+// con sus lunas y su aviso llegan hasta y=171)
 #define EVO_BTN_W 256
-#define EVO_BTN_H 64
+#define EVO_BTN_H (ctaHigh() ? 50 : 64)
 #define EVO_BTN_X (CX - EVO_BTN_W / 2)
-#define EVO_BTN_Y 172
+#define EVO_BTN_Y (ctaHigh() ? 114 : 172)
 // el mismo boton en la ficha "成长" (ultima pagina): apagado si aun no puede evolucionar
 #define CEVO_BTN_W 200
 #define CEVO_BTN_H 44
 #define CEVO_BTN_X (CX - CEVO_BTN_W / 2)
 #define CEVO_BTN_Y 304
 // boton-CTA de despedida (mas ancho: lleva el nombre + frase)
-#define FAR_BTN_W 408
-#define FAR_BTN_H 58
+#define FAR_BTN_W (ctaHigh() ? 384 : 408)  // mas arriba, la pantalla redonda es mas estrecha
+#define FAR_BTN_H (ctaHigh() ? 41 : 58)
 #define FAR_BTN_X (CX - FAR_BTN_W / 2)
-#define FAR_BTN_Y 176
+#define FAR_BTN_Y (ctaHigh() ? 110 : 176)
 // el CST9217 avisa por el pin INT cuando hay datos tactiles; lo usamos para no
 // leer el bus I2C mientras el chip esta dormido (esa lectura se colgaba ~1s)
 volatile bool gTouchIrq = false;
@@ -269,7 +277,7 @@ int8_t gSeasonForce = -1;  // consola SEASON n: ver una estacion
 uint8_t gBdayM = 0, gBdayD = 0;
 // bocadillo: lo que dice el compañero de vez en cuando
 const char *bubbleText = nullptr;
-char bubbleBuf[48];
+char bubbleBuf[96];
 uint32_t bubbleUntil = 0, nextBubble = 0;
 // visita de un compañero de la granja (cruza el paisaje, saluda y se va)
 PmdMon visitorPmd;
@@ -282,6 +290,28 @@ struct {
   char name[24] = "";
 } vis;
 uint32_t nextVisit = 0;
+// el de la granja que anda por el patio (yard.ino) y lo que hace con el compañero (duos.ino)
+PmdMon farmPmd;
+enum { YR_IN, YR_STAY, YR_LEAVE, YR_OUT };  // llega, se queda, va hacia el lado, sale
+struct {
+  int16_t dex = 0;  // 0: no hay nadie
+  uint8_t phase = YR_IN, act = PMD_IDLE;
+  const char *say = nullptr;  // al tocarlo otra vez, algo suyo
+  int8_t side = 1;
+  float x = 0, y = 0, gx = 0, gy = 0;
+  int topY = 0;
+  uint32_t last = 0, wander = 0, change = 0, nameUntil = 0, still = 0;  // still: desde cuando esta parado
+  bool slow = false;  // se va sin prisa: se ha despedido del bebe
+  uint32_t aside = 0, plan = 0;  // el compañero le viene encima o esta en medio: hasta entonces va a (sx, sy); cuando lo miro
+  float sx = 0, sy = 0;
+  int8_t esq = 0;  // con la pelota y un invitado: su esquina (-1, 1)
+} yf;
+uint32_t yfNext = 0;
+int16_t yfBefore = 0;
+
+// para el siguiente drawPmdActM, y solo ese: inclinado (pixeles del dibujo, la fila de arriba), encogido (filas
+// que se quitan de la mitad de abajo), en espejo o sin pintar
+struct PmdWarp { int8_t lean; uint8_t sink; bool flip, gone; } pmdWarp = {};
 // ajustes, el boton de la copia: elegir (guardar ya / restaurar) y despues confirmar
 enum : uint8_t { BK_NONE = 0, BK_MENU, BK_ASK_RESTORE, BK_ASK_SAVE };
 uint8_t backupAsk = BK_NONE;
@@ -366,6 +396,7 @@ bool holdFired = false;
 bool touchOnGuest = false;  // el gesto empezo sobre el invitado (guest_scene.ino): no es para el compañero
 bool touchInScene = false;  // empezo en un juego con el invitado: si el juego acaba con el dedo puesto, no sigue en la principal
 bool touchOnFarm = false;   // empezo sobre el de la granja que anda por el patio (yard.ino): tampoco
+int8_t touchOnEgg = -1;     // y en cual de los huevos del patio (eggs.ino); -1: en ninguno
 bool touchOnMail = false;   // empezo sobre el mensajero o con su carta abierta (mail_ui.ino): no es para el compañero
 bool gestureMoved = false;  // el dedo se ha movido en este gesto (ya no es pulsacion larga)
 // caricia: pasar el dedo de un lado a otro sobre el bicho
@@ -395,7 +426,7 @@ int8_t faceUpSign = -1;   // signo de z con la pantalla hacia arriba (se aprende
 bool faceDownOff = false; // la pantalla la apago ponerla boca abajo
 #define TILT_SIGN 1       // si al inclinar va hacia el lado alto, cambiar a -1
 // celebraciones: subir de nivel y cosecha de la granja
-uint32_t levelUpUntil = 0, harvestUntil = 0, hockeyUntil = 0;
+uint32_t levelUpUntil = 0, harvestUntil = 0, hockeyUntil = 0, weekUntil = 0;
 uint16_t levelUpShow = 0;
 uint32_t unlockUntil = 0;  // region recien abierta (cartel)
 uint8_t unlockShow = 0;
@@ -405,7 +436,7 @@ StrId phoneBanner = S_HOCKEY_BANNER;  // su titulo: hockey o premio de casa (los
 // nombre de cada objeto de la tienda (orden de ITEM_*)
 static const StrId ITEM_NAME[ITEM_COUNT] = {
   S_ITEM_CANDY, S_ITEM_MEDICINE, S_ITEM_POTION_STR, S_ITEM_POTION_SPD, S_ITEM_SHINY_CHARM,
-  S_ITEM_EGG_COMMON, S_ITEM_EGG_RARE, S_ITEM_EGG_LEGEND, S_ITEM_POTION_EVO, S_ITEM_MEGA_STONE,
+  S_ITEM_EGG_COMMON, S_ITEM_EGG_RARE, S_ITEM_EGG_LEGEND, S_ITEM_POTION_HATCH, S_ITEM_MEGA_STONE,
   S_ITEM_FRUIT_STA, S_ITEM_FRUIT_RES, S_ITEM_FRUIT_VIT, S_ITEM_FRUIT_GOLD, S_ITEM_FISH, S_ITEM_PEARL, S_ITEM_SHARD,
   S_ITEM_EGG_WATER, S_ITEM_EGG_FOSSIL, S_ITEM_POTION_END, S_ITEM_MINT, S_ITEM_SHINY_CANDY,
 };
@@ -445,6 +476,7 @@ void setup() {
   Serial.setTxTimeoutMs(0);
   if (FW_BUILD[0]) Serial.printf("TamaPoke fw v%s (%s)\n", FW_VERSION, FW_BUILD);
   else Serial.printf("TamaPoke fw v%s\n", FW_VERSION);
+  blobRepair();  // lo que un corte dejo a medio guardar, antes de leer nada
   loadLang();  // idioma guardado (ES por defecto)
   Wire.begin(IIC_SDA, IIC_SCL);
   // CST9217 (tactil), AXP2101 (PMU) y PCF85063 (RTC) comparten este bus I2C.
@@ -508,12 +540,13 @@ void setup() {
     Serial.println("QMI8658 no detectado");
   }
 
+  pet.seedFn = eggNewSeed;
   pet.begin();
   {  // la NVS al arrancar (ver printMemHealth): si va casi llena, que se vea en el registro
     nvs_stats_t nv = {};
     if (nvs_get_stats(nullptr, &nv) == ESP_OK)
       Serial.printf("nvs: %u de %u entradas usadas%s\n", (unsigned)nv.used_entries, (unsigned)nv.total_entries,
-                    nv.free_entries < nv.total_entries / 8 ? " (CASI LLENA: los guardados pueden fallar)" : "");
+                    nv.available_entries < 60 ? " (CASI LLENA: los guardados pueden fallar)" : "");  // free_entries cuenta tambien la pagina de reserva
   }
   sdBegin();
   thumbs.load();
@@ -554,6 +587,7 @@ void setup() {
   // arranca con la pantalla encendida: si dormia por tenerla apagada, despierta
   // (de noche sigue dormido hasta la mañana)
   pet.screenNap(false);
+  duosBegin();
 
   audioBegin();  // ES8311 + I2S + amplificador (suena un jingle de arranque)
 
@@ -564,6 +598,8 @@ void setup() {
     gBdayD = f.getUChar("bd", 0);
     f.end();
   }
+
+  tripBegin();  // de viaje o en casa (travel_ui.ino)
 
   // el correo antes que la tarea de red: ella usa su cerrojo y su cola (mailNetSync)
   mailBegin();  // correo con amigos lejos (lo que salia o llego se conserva)
@@ -587,8 +623,11 @@ void ensureMon() {
   monMegaFor = pet.isMega();
   mon.unload();
   pmd.unload();
-  beh.x = beh.targetX = 233;
-  beh.y = beh.targetY = YARD_CY;
+  beh.x = 233;
+  beh.y = YARD_CY;
+  eggsStand(beh.x, beh.y);
+  beh.targetX = beh.x;
+  beh.targetY = beh.y;
   beh.mode = 0;
   beh.until = 0;
   if (pet.speciesId >= 1 && pet.speciesId <= DEX_COUNT) {
@@ -602,12 +641,15 @@ void ensureMon() {
 // les ha quedado libre a la pila del bucle (8 KB; la sincronizacion del ajedrez hace TLS aqui) y a
 // la de la tarea de red, la PSRAM libre (sprites, fondo, descargas) y las entradas usadas de la NVS:
 // con esta tabla de particiones son 20 KB, y si se llena los guardados fallan sin avisar
+static uint32_t frames = 0, framesMs = 0, frameMax = 0, lapMax = 0;  // desde el ultimo HEALTH: cuanto tarda un fotograma, y la vuelta mas larga
 void printMemHealth() {
   nvs_stats_t nv = {};
   nvs_get_stats(nullptr, &nv);
   Serial.printf(" stk=%u net=%u psram=%u psmin=%u nvs=%u/%u\n", (unsigned)uxTaskGetStackHighWaterMark(nullptr),
                 (unsigned)netStackFree(), (unsigned)ESP.getFreePsram(), (unsigned)ESP.getMinFreePsram(),
                 (unsigned)nv.used_entries, (unsigned)nv.total_entries);
+  Serial.printf("frame=%u/%u ms lap=%u ms\n", (unsigned)(frames ? framesMs / frames : 0), (unsigned)frameMax, (unsigned)lapMax);
+  frames = framesMs = frameMax = lapMax = 0;
 }
 
 void loop() {
@@ -686,7 +728,7 @@ void loop() {
   if (now - lastUsb > 2000) {
     lastUsb = now;
     bool usb = usbPresent();
-    netSetUsb(usb);
+    netSetUsb(usb && !pet.frozen);  // en la prueba del nido, sin linea: lo que llegara se perderia
     // enchufado y sin que nadie lo atienda 10 min: se cuida solo (hasta la mitad)
     pet.setGuardian(usb && idleSince(now, lastUserAt) > 10UL * 60 * 1000);
   }
@@ -721,7 +763,7 @@ void loop() {
   if (linkEra && !linkActive()) mailRefreshFriends();
   linkEra = linkActive();
   uint8_t devuelto;
-  if (mailTakeRefund(devuelto)) {
+  if (!pet.frozen && mailTakeRefund(devuelto)) {
     if (!friendTestMode() && devuelto < ITEM_COUNT) {
       pet.give(devuelto, 1);
       pet.flushSave();  // ya salio de la cola en la NVS: que no se pierda con un reinicio
@@ -729,8 +771,8 @@ void loop() {
     }
     toast(T(S_ML_BACK));
   }
-  guestTick(now);
-  mailVisitTick(now);
+  if (!pet.frozen || guestFake.on) guestTick(now);
+  if (!pet.frozen) mailVisitTick(now);
   if (linkOpen && !linkActive()) linkOpen = false;
 
   // hora del NTP (al arrancar y cada hora): si el reloj se ha ido mas de 10 s
@@ -763,7 +805,7 @@ void loop() {
   // (a medianoche si esta encendida; si estaba apagada, al encenderla). Si
   // falla, se reintenta a los 30 min. Sin cuenta de chess.com no se intenta.
   static uint32_t nextSyncCheck = 0;
-  if (!wifiPortalActive() && !linkActive() && (syncRequested || (int32_t)(now - nextSyncCheck) >= 0)) {
+  if (!wifiPortalActive() && !linkActive() && !pet.frozen && (syncRequested || (int32_t)(now - nextSyncCheck) >= 0)) {
     nextSyncCheck = now + 60000;
     if (syncRequested || (wifiHasCreds() && rtcEpoch() / 86400 != chessSyncDay())) {
       bool manual = syncRequested;
@@ -783,11 +825,12 @@ void loop() {
     if (pet.lastSeenEpoch)
       pet.nightCheck((int)((pet.lastSeenEpoch / 60) % 1440), idleSince(now, lastInteract) > 10UL * 60 * 1000);
   }
+  tripTick(now);  // a las 7, a otro sitio (travel_ui.ino)
 
   // copia de seguridad diaria en la SD (una sola: la nueva sustituye a la de ayer),
   // con la pantalla a oscuras o el bicho dormido (vuelca antes lo pendiente)
   static uint32_t backupDay = 0, nextBackupTry = 0;
-  if (sdReady && pet.lastSeenEpoch && (screenOff || dimStage >= 1 || pet.sleeping) &&
+  if (sdReady && !pet.frozen && pet.lastSeenEpoch && (screenOff || dimStage >= 1 || pet.sleeping) &&
       (int32_t)(now - nextBackupTry) >= 0) {
     nextBackupTry = now + 60000;
     uint32_t d = pet.lastSeenEpoch / 86400, e;
@@ -803,18 +846,22 @@ void loop() {
 
   visitTick(now);
   yardFarmTick(now);
+  eggsTick(now);
+  duosTick(now);
   bubbleTick(now);
 
   // comer: cada vez una forma (y a veces lo dice)
   static bool comia = false;
   if (pet.eating() && !comia) {
     eatStart = now;
-    eatStyle = random(4);
+    const bool fav = pet.lastFood == (personaOf(pet.speciesId).candy ? FOOD_CANDY : FOOD_BERRY);
+    eatStyle = fav ? 1 : random(4);  // lo que mas le gusta, dando saltitos
     if (eatStyle == 1) showEmote(EMO_HEART, EAT_ANIM_MS);
     if (eatStyle == 2) showEmote(EMO_NOTE, EAT_ANIM_MS);
-    if (eatStyle == 3 || !random(3)) {
-      bubbleText = T(S_SAY_YUM);
-      bubbleUntil = now + EAT_ANIM_MS;
+    if (fav || eatStyle == 3 || !random(3)) {
+      int r = fav ? random(3) : 2;
+      bubbleText = r < 2 ? personaLike(pet.speciesId, r ? PK_FLAVOR : PK_FOOD) : petSay(PS_YUM, S_SAY_YUM);
+      bubbleUntil = now + max((uint32_t)EAT_ANIM_MS, (uint32_t)3000);
     }
   }
   comia = pet.eating();
@@ -823,7 +870,8 @@ void loop() {
   if (jugadas == 0xFFFF) jugadas = pet.playSeq;
   if (pet.playSeq != jugadas) {
     jugadas = pet.playSeq;
-    playStyle = random(5);
+    const uint8_t fav = personaOf(pet.speciesId).play;
+    playStyle = random(2) ? fav : random(5);
     if (playStyle == 0) { react(REACT_BOUNCE, 1800, nullptr); showEmote(EMO_NOTE, 1800); }
     else if (playStyle == 1) { react(REACT_SPIN, 1500, nullptr); showEmote(EMO_SPARK, 1500); }
     else if (playStyle == 2 && pmd.has(PMD_WALKL)) {  // a la pelota un rato
@@ -837,7 +885,11 @@ void loop() {
       beh.until = now + 6000;
       showEmote(EMO_EXCLAIM, 1000);
     } else if (playStyle == 3) { react(pmd.has(PMD_POSE) ? PMD_POSE : REACT_BOUNCE, 1600, nullptr); showEmote(EMO_HEART, 1600); }
-    else react(REACT_BOUNCE, 1500, T(S_SAY_FUN));
+    else react(REACT_BOUNCE, 1500, petSay(PS_FUN, S_SAY_FUN));
+    if (playStyle == fav && random(2)) {
+      bubbleText = personaLike(pet.speciesId, PK_PLAY);
+      bubbleUntil = now + 3000;
+    }
   }
   // se tomo una medicina el solo
   if (pet.takeSelfMed()) {
@@ -897,7 +949,7 @@ void loop() {
   // region nueva abierta (se registraron todas las de huevo de la anterior)
   static uint32_t lastUnlockCheck = 0;
   static uint8_t knownUnlocked = 0;
-  if (now - lastUnlockCheck > 5000) {
+  if (now - lastUnlockCheck > 5000 && !hatchOn()) {
     lastUnlockCheck = now;
     uint8_t u = pet.unlockedRegions();
     if (knownUnlocked && u > knownUnlocked) {
@@ -945,7 +997,7 @@ void loop() {
 
   // album: cada final se apunta en la SD
   MemRec mem;
-  if (pet.takeMemoir(mem)) memoirAdd(mem);
+  if (pet.takeMemoir(mem) && !pet.frozen) memoirAdd(mem);
 
   // latido de salud cada 5 min (para el soak test; se descarta si no hay monitor)
   static uint32_t lastHealth = 0;
@@ -974,8 +1026,12 @@ void loop() {
   bool drewFrame = false;
   if (interval && now - lastRender >= interval) {
     lastRender = now;
+    uint32_t t = millis();
     drewFrame = render();
+    t = millis() - t;
+    if (drewFrame) { frames++; framesMs += t; frameMax = max(frameMax, t); }
   }
+  lapMax = max(lapMax, (uint32_t)(millis() - now));
   // cede la CPU en los pases que no dibujan: sin esto el loop gira a pleno rendimiento
   // entre frames; 1 ms no se nota en el tactil (se lee cada 20 ms) y el frame no se retrasa
   if (!drewFrame) idleWait(pc);

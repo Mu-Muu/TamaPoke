@@ -238,14 +238,13 @@ TEST(dex, el_sorteo_ve_todas_las_especies_de_cada_tier) {
     for (int i = 0; i < 20000; i++) {
       randomSeed(i * 2654435761u + r);
       Pet p;
-      p.dexReg[0] = 1;  // ya hay pokedex: no sale el inicial clasico
+      p.dexReg[0] = 2;  // ya hay pokedex (Ivysaur, que no sale de huevo): no sale el inicial clasico
       int16_t d = p.pickEggSpecies();
       if (DEX_TBL[d].rarity == r) salen.insert(d);
     }
     int n = 0;
     for (int d = 1; d <= 151; d++)
       if (DEX_TBL[d].rarity == r) n++;
-    if (r == R_LEGENDARIO) continue;  // solo con 25+ registradas
     CHECK_MSG((int)salen.size() == n, "hay especies del tier que nunca salen del huevo");
   }
 }

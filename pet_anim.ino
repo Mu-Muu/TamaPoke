@@ -152,7 +152,9 @@ uint8_t pmdFrameAt(const PmdAct &a, uint32_t t, bool loop) {
 // dibuja una accion de un PmdMon concreto (m); drawPmdAct usa el global pmd
 void drawPmdActM(PmdMon &m, uint8_t actId, int cx, int groundY, uint32_t t, bool loop, bool sil, uint8_t maxS) {
   const PmdAct &a = m.acts[actId];
-  if (!a.frames) return;
+  const PmdWarp w = pmdWarp;
+  pmdWarp = {};
+  if (!a.frames || w.gone) return;
   // la escala sale del alto del bicho quieto (sin el margen del lienzo): con el lienzo, los de
   // mucho margen (Mewtwo, Snorlax, Fearow...) salian pequeños. Se busca PMD_TARGET_PX de alto
   uint8_t sBase = m.idleH ? PMD_TARGET_PX / m.idleH : (m.acts[PMD_IDLE].h ? 170 / m.acts[PMD_IDLE].h : 5);
@@ -166,9 +168,17 @@ void drawPmdActM(PmdMon &m, uint8_t actId, int cx, int groundY, uint32_t t, bool
   // con padding distinto (Hurt, Eat...) quedan todas a la misma altura de suelo
   int x0 = cx - a.w * s / 2, y0 = groundY - (a.base ? a.base : a.h) * s;
   bool top = false;
+  const int pie = a.base ? a.base : a.h, alto = max<int>(m.idleH, 2), medio = pie - alto / 2;
+  const int bx = x0;
+  if (w.sink) y0 += w.sink * s;
   for (int r = 0; r < a.h; r++) {
     const uint8_t *row = fr + r * a.w;
-    forRuns(a.w, [&](int c) { return indexedKey(row[c], sil); },
+    if (w.lean) x0 = bx + w.lean * s * (pie - r) / alto;
+    if (w.sink && r >= medio && r < pie && (r - medio + 1) * w.sink / (pie - medio) > (r - medio) * w.sink / (pie - medio)) {
+      y0 -= s;  // esta fila no se pinta, y las de abajo se quedan donde estaban
+      continue;
+    }
+    forRuns(a.w, [&](int c) { return indexedKey(row[w.flip ? a.w - 1 - c : c], sil); },
             [&](int c0, int len, int k) {
               if (!top) {  // primera fila con pixeles: la cima
                 top = true;
@@ -202,8 +212,8 @@ static uint8_t flairPick(uint8_t *pick) {
 static void behEnd(uint32_t now) {
   if (beh.activity == ACT_DOZE) {
     pet.selfRest();
-    bubbleText = T(S_SAY_STRETCH);
-    bubbleUntil = now + 1800;
+    bubbleText = petSay(PS_STRETCH, S_SAY_STRETCH);
+    bubbleUntil = now + 3000;
   } else if (beh.activity == ACT_BALL) {
     pet.selfPlay();
   }
@@ -216,6 +226,7 @@ static void behEnd(uint32_t now) {
 // el gloton va a buscar comida, de noche se adormila, con frio se queda quieto...
 void behNext() {
   uint32_t now = millis();
+  if (beh.activity == ACT_HABIT && forceAct < 0 && habitStep(now)) return;  // aun no ha acabado con lo suyo
   behEnd(now);
   bool anda = pmd.has(PMD_WALKL) || pmd.has(PMD_WALKR);
   uint8_t gestos[3];
@@ -240,6 +251,20 @@ void behNext() {
     case NAT_TIDY: w[ACT_GESTURE] += nGestos ? 6 : 0; break;
     default: w[ACT_IDLE] += 4; break;
   }
+  // y de su especie (persona.h): que hace mas, y su costumbre cada minuto o dos
+  static const uint8_t MAS[TP_COUNT][6] = {  // IDLE, LOOK, WALK, GESTURE, HOP, SIT
+    { 0, 0, 4, 0, 8, 0 }, { 8, 0, 0, 0, 0, 4 }, { 4, 8, 0, 0, 0, 0 }, { 0, 0, 6, 6, 0, 0 }, { 0, 4, 4, 0, 4, 0 }, { 8, 0, 0, 0, 0, 6 },
+    { 0, 8, 6, 0, 0, 0 }, { 0, 0, 2, 10, 0, 0 }, { 6, 0, 0, 6, 0, 0 }, { 0, 4, 0, 0, 8, 0 }, { 0, 4, 8, 0, 0, 0 }, { 8, 0, 0, 0, 0, 4 } };
+  const Persona &per = personaOf(pet.speciesId);
+  const uint8_t *mas = MAS[per.temper];
+  w[ACT_IDLE] += mas[0];
+  w[ACT_LOOK] += anda ? mas[1] : 0;
+  w[ACT_WALK] += anda ? mas[2] : 0;
+  w[ACT_GESTURE] += nGestos ? mas[3] : 0;
+  w[ACT_HOP] += mas[4];
+  w[ACT_SIT] += pmd.has(PMD_SIT) ? mas[5] : 0;
+  if (skyNow() == per.wx) w[ACT_HOP] += 6;
+  if (yardOn() && anda && habitDue(now)) w[ACT_HABIT] = 60;
   int h = sceneHour();
   if (h >= 21 || h < 6) w[ACT_DOZE] += 8;
   if (pet.weatherFeel() > 0) w[ACT_HOP] += 8;
@@ -265,18 +290,24 @@ void behNext() {
     case ACT_WALK:
       beh.mode = 1;
       if (yardOn()) {
-        float an = random(628) / 100.0f, r = sqrtf(random(101) / 100.0f);
-        beh.targetX = YARD_CX + YARD_RX * r * cosf(an);
-        beh.targetY = YARD_CY + YARD_RY * r * sinf(an);
+        for (int k = 0; k < 4 && (!k || !yardFarmYields()); k++) {  // por donde el de la granja le pueda dejar paso
+          float an = random(628) / 100.0f, r = sqrtf(random(101) / 100.0f);
+          beh.targetX = YARD_CX + YARD_RX * r * cosf(an);
+          beh.targetY = YARD_CY + YARD_RY * r * sinf(an);
+          petSpot(beh.targetX, beh.targetY);
+        }
+        petShorten();
       } else {
         beh.targetX = 90 + random(287);
       }
       beh.until = now + 15000;
       break;
+    case ACT_HABIT: habitStart(now); break;
     case ACT_SEEK:  // va hacia el boton de la comida y la echa de menos
       beh.mode = 1;
       beh.targetX = 120 + random(30);
       beh.targetY = YARD_CY + YARD_RY;
+      petShorten();
       beh.until = now + 15000;
       showEmote(EMO_QUESTION, 1500);
       break;
@@ -313,6 +344,9 @@ void behNext() {
   }
 }
 
+// a paso normal, la vitalidad lo hace un poco mas agil (hasta +50%)
+float petSpeed() { return walkSpeed == 30.0f ? 30.0f * (1.0f + pet.trSpe / 200.0f) * petPace() : walkSpeed; }
+
 // pelota: rueda, se frena, rebota en los lados; el bicho va detras y le da
 static uint8_t ballStep(uint32_t now) {
   float dt = (now - ball.last) / 1000.0f;
@@ -324,10 +358,18 @@ static uint8_t ballStep(uint32_t now) {
   if (yardOn()) {  // al centro, donde hay sitio a los lados
     x0 = YARD_CX - YARD_RX;
     x1 = YARD_CX + YARD_RX;
-    beh.y += constrain(YARD_CY - beh.y, -30.0f * dt, 30.0f * dt);
+    if (eggsDown()) {  // con huevos, por la linea que siempre esta libre; primero, hasta ella
+      x0 = EGG_LX0;
+      x1 = EGG_LX1;
+      int va = eggsToLine(40 * dt);
+      if (va) return va > 0 ? PMD_WALKR : PMD_WALKL;
+    } else beh.y += constrain(YARD_CY - beh.y, -30.0f * dt, 30.0f * dt);
+    const float cabe = yf.dex ? duosApart(beh.y, yf.y) - 32 : 0;  // sin llegar a donde mira el de la granja
+    if (cabe > 0 && yf.x < beh.x) x0 = min(max(x0, yf.x + cabe), x1);
+    else if (cabe > 0) x1 = max(min(x1, yf.x - cabe), x0);
   }
-  if (ball.x < x0) { ball.x = x0; ball.vx = -ball.vx * 0.7f; }
-  if (ball.x > x1) { ball.x = x1; ball.vx = -ball.vx * 0.7f; }
+  if (ball.x < x0) { ball.x = x0; ball.vx = -ball.vx * 0.6f; }
+  if (ball.x > x1) { ball.x = x1; ball.vx = -ball.vx * 0.6f; }
   float d = ball.x - beh.x;
   if (fabsf(d) > 36) {
     float step = 55.0f * dt;
@@ -433,12 +475,18 @@ void drawPetPMD() {
   if (yard) {  // tambien si viene del paisaje, de un arrastre o de una carrera
     yardClamp(beh.x, beh.y);
     yardClamp(beh.targetX, beh.targetY);
+    if (!duosOn()) eggsMakeRoom();
   }
   PetMood m = pet.mood();
   uint8_t act;
   bool loop = true;
   bool dizzy = timeLeft(dizzyUntil) > 0 && m != MOOD_SLEEPING;
-  if (dizzy) {
+  bool suyo = false;  // esta con su costumbre (habit.ino)
+  const DuoActor *duo = yard ? duosActor(0) : nullptr;  // haciendo algo con el de la granja (duos.ino)
+  if (duo) {
+    act = pmd.has(duo->act) ? duo->act : PMD_IDLE;
+    beh.t0 = now - duo->ms;
+  } else if (dizzy) {
     act = pmd.has(PMD_HURT) ? PMD_HURT : PMD_IDLE;
     beh.mode = 0;
   } else if (timeLeft(reactUntil) && m != MOOD_SLEEPING) {  // reacciona a un gesto
@@ -486,9 +534,14 @@ void drawPetPMD() {
         uint32_t cap = frameIntervalMs(powerCtx(now)) + 100;  // un hueco mayor (otra pantalla de por medio) no es un paso largo
         if (dt > cap) dt = cap;
         walkLast = now;
-        // a paso normal, la vitalidad lo hace un poco mas agil (hasta +50%)
-        float vel = walkSpeed == 30.0f ? 30.0f * (1.0f + pet.trSpe / 200.0f) : walkSpeed;
-        float step = vel * dt / 1000.0f;
+        float step = petSpeed() * dt / 1000.0f;
+        if (yard) {  // rodeando los huevos
+          float gx = beh.targetX, gy = beh.targetY;
+          eggsWay(beh.x, beh.y, gx, gy);
+          d = gx - beh.x;
+          dy = gy - beh.y;
+          dist = sqrtf(d * d + dy * dy);
+        }
         if (step > dist) step = dist;  // un frame lento no sobrepasa el destino
         if (yard) {
           beh.x += d * step / dist;
@@ -510,41 +563,53 @@ void drawPetPMD() {
         case ACT_BALL: act = ballStep(now); break;
         case ACT_DOZE: act = PMD_SLEEP; break;
         case ACT_SIT: act = PMD_SIT; break;
+        case ACT_HABIT: act = habitAct(now); break;
         default: act = PMD_IDLE; break;
       }
     }
     if (!pmd.has(act)) act = PMD_IDLE;
+    suyo = beh.activity == ACT_HABIT && yard;
+  }
+  if (!suyo && beh.activity == ACT_HABIT) {  // lo dejo a medias: comer, una caricia, dormir...
+    beh.activity = ACT_IDLE;
+    beh.until = 0;
+    ball.on = false;
   }
 
   // de frio tirita a ratos (1,5 s de cada 4)
-  int tirita = (pet.feelsCold() && !pet.sleeping && now % 4000 < 1500) ? (((now / 70) & 1) ? 2 : -2) : 0;
+  int tirita = (pet.feelsCold() && !duo && !pet.sleeping && now % 4000 < 1500) ? (((now / 70) & 1) ? 2 : -2) : 0;
   bool brinca = (reactAct == REACT_BOUNCE && timeLeft(reactUntil) && m != MOOD_SLEEPING) ||
                 (m == MOOD_HAPPY && !timeLeft(reactUntil) && beh.activity == ACT_HOP && beh.mode == 0) ||
                 (m == MOOD_EATING && eatStyle == 1);
   int salto = brinca ? (int)((m == MOOD_EATING ? 10 : 22) * fabsf(sinf(now * 0.012f))) : 0;
   if (yard) salto /= 2;
+  if (duo) salto = duo->lift;
+  if (suyo) {
+    salto += habitLift(now);
+    habitBack(now);
+  }
   hatDiv = yard ? 2 : 1;
   drawPmdAct(act, (int)beh.x + tirita, petGround() - salto, now - beh.t0, loop || act == PMD_IDLE, false, yard ? yardScale(pmd) : 5);
   if (gHoliday == HOL_CHRISTMAS) drawSantaHat(gPmdTopX, gPmdTopY + 8 / hatDiv);
   else if (gHoliday == HOL_BIRTHDAY) drawPartyHat(gPmdTopX, gPmdTopY + 8 / hatDiv);
   else if (pet.accWorn) drawAccessory(pet.accWorn - 1, gPmdTopX, gPmdTopY + 8 / hatDiv);
   hatDiv = 1;  // en la tienda y los dialogos, a su tamaño
-  if (ball.on && beh.activity == ACT_BALL) {
+  if (suyo) habitFront(now);
+  if (ball.on && (beh.activity == ACT_BALL || suyo)) {
     if (yard) drawYardSprite(YP_BALL, (int)ball.x, petGround() + 2);
     else drawMap(SPR_ICON_PLAY, 16, (int)ball.x - 16, PET_GROUND - 30, 2, false);
   }
   if (m == MOOD_EATING) drawFood((int)beh.x, now);
   if (beh.activity == ACT_DOZE && m == MOOD_HAPPY && beh.mode == 0 && !timeLeft(reactUntil)) showEmote(EMO_ZZZ, 300);
-  drawEmote(gPmdTopX + 40, gPmdTopY - 4, now);
+  if (!duosOn()) drawEmote(gPmdTopX + 40, gPmdTopY - 4, now);
   if (pet.shiny && !pet.sleeping) drawSparkles(gPmdTopX, gPmdTopY, now);
   if (timeLeft(levelUpUntil)) drawLevelUp(gPmdTopX, gPmdTopY, now);
-  drawBubble(gPmdTopX, gPmdTopY);
-  if (dizzy) drawDizzy(gPmdTopX, gPmdTopY, now);
-
   if (pet.showHeart()) {
     if (yard) drawMap(SPR_HEART, 32, (int)beh.x + 32, gPmdTopY - 30, 1, false);
     else drawMap(SPR_HEART, 32, (int)beh.x + 50, PET_GROUND - 190, 2, false);
   }
+  drawBubble(gPmdTopX, gPmdTopY);  // encima del corazon: las frases son largas y las tapaba
+  if (dizzy) drawDizzy(gPmdTopX, gPmdTopY, now);
 }
 
 // sprite animado desde la SD: zoom entero por pixel, frames a su ritmo
@@ -596,7 +661,8 @@ void overlayMouth(const Species &sp, int x, int y, int s, bool open) {
 
 void drawPoops() {
   for (int i = 0; i < pet.poops; i++) {
-    if (yardOn()) drawMap(SPR_POOP, 32, 136 + i * 42, 304, 1, false);  // por delante de donde anda
+    int x, y;
+    if (yardOn()) { eggsPoop(i, x, y); drawMap(SPR_POOP, 32, x, y, 1, false); }  // por delante de donde anda
     else drawMap(SPR_POOP, 32, 36 + i * 46, 244, 2, false);
   }
 }

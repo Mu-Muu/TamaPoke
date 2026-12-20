@@ -81,7 +81,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_ITEM_CANDY, S_ITEM_MEDICINE, S_ITEM_POTION_STR, S_ITEM_POTION_SPD, S_ITEM_SHINY_CHARM,
   S_ITEM_EGG_COMMON, S_ITEM_EGG_RARE, S_ITEM_EGG_LEGEND,
   S_BOUGHT, S_NO_POINTS, S_NONE_LEFT, S_USED, S_MAXED, S_NOT_SICK, S_CHARM_AUTO,
-  S_EGG_NEED_EMPTY, S_NO_PARTNER, S_PICK_EGG, S_GO_SHOP,
+  S_NO_PARTNER, S_PICK_EGG, S_GO_SHOP,
   // resumen del ajedrez (lo que gano ayer)
   S_REPORT_FMT, S_REPORT_PTS_FMT, S_REPORT_BEST,
   // wi-fi y sincronizacion
@@ -119,7 +119,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   // vida propia: comer, jugar, desperezarse, medicina por su cuenta
   S_SAY_YUM, S_SAY_FUN, S_SAY_STRETCH, S_SAY_SELFMED,
   // pocion de evolucion (tienda y mochila)
-  S_ITEM_POTION_EVO, S_CANT_USE,
+  S_ITEM_POTION_HATCH, S_CANT_USE,
   // regiones que se abren en orden (pokedex)
   S_REGION_LOCKED, S_UNLOCK_HINT, S_REGION_UNLOCK,
   // capacidades: lo que hace cada una (pagina de la ficha)
@@ -243,6 +243,17 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_GS_BEDS, S_GS_BRICKS,
   S_COOP_GIFT_FMT, S_COOP_GIFT_DONE, S_COOP_HAD,
   S_VIEW_SCENE, S_VIEW_YARD,  // ajustes: la principal con el paisaje o con el patio (yard.ino)
+  S_REL_STRANGER, S_REL_KNOWN, S_REL_FRIEND, S_REL_CLOSE,  // lo amigos que son dos de casa, en el orden de RL_* (duos.ino)
+  // huevos en el nido (pet.h)
+  S_NEST_PUT, S_NEST_DAYS_FMT, S_NEST_READY, S_NEST_FULL, S_NEST_LOCKED, S_NEST_FOUND, S_NEST_POTION, S_NEST_TODAY,
+  S_NEST_TAP, S_NEST_NONE, S_NEST_WHICH, S_NEST_WAKE, S_NEST_LAST, S_NEST_OPEN, S_NEST_NONEW, S_NEST_GIFT, S_NEST_BAG, S_NEST_ROW,
+  S_HATCH_NEW, S_RAR_COMMON, S_RAR_RARE, S_RAR_LEGEND, S_HATCH_FARM, S_HATCH_WHY_FMT,
+  // el viaje (K1-K3): volver a casa, salir, los mapas, la tarjeta de llegada
+  S_TRIP_HOME_Q, S_TRIP_DAY, S_TRIP_TMRW, S_TRIP_TODAY, S_TRIP_HOME, S_TRIP_STAY, S_TRIP_GOING, S_TRIP_KEEP,
+  S_TRIP_GO_Q, S_TRIP_GO_HINT, S_TRIP_NO_MAPS, S_TRIP_OLD_MAPS, S_TRIP_HERE, S_TRIP_BACK,
+  S_SKY_CLEAR, S_SKY_CLOUDY, S_SKY_FOG, S_SKY_RAIN, S_SKY_SNOW, S_SKY_STORM,  // en el orden de WX_* (weather.h)
+  S_SKY_DAY, S_SKY_DUSK, S_SKY_NIGHT, S_SKY_DAWN,  // en el de PH_*; DAWN: PH_TWILIGHT antes del mediodia
+  S_STAMP_NEW, S_STAMP_HAD,  // el sello del sitio (K7)
   STR_COUNT
 };
 

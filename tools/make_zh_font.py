@@ -6,7 +6,8 @@ asi les falta algun caracter de los nombres oficiales (椪, de Ogerpon). Este
 script saca de las WenQuanYi bitmap (las mismas BDF de las que U8g2 genera las
 wqy: wenquanyi_12pt -> 16 px, wenquanyi_9pt -> 12 px; traen tambien kana y
 hangul) solo los caracteres que se pintan: los textos chinos, japoneses y
-coreanos de i18n.cpp y sus nombres de dex_names.py, mas el ASCII. Escribe
+coreanos de i18n.cpp, sus nombres de dex_names.py, los de los sitios del viaje
+(places_data.h) y lo que dicen los compañeros (persona_text.py), mas el ASCII. Escribe
 zhfont.h (u8g2_font_tp_zh16 y u8g2_font_tp_zh12) y tools/zh_font_chars.txt
 (lo que lleva, para el test).
 
@@ -319,6 +320,12 @@ def decode_font(font, code):
 
 
 # ---------------------------------------------------------------- caracteres usados
+def place_names():
+    """Los nombres chinos de los sitios del viaje."""
+    with open(os.path.join(ROOT, 'places_data.h'), encoding='utf-8') as fh:
+        return re.findall(r'^  \{ "\w+", "([^"]+)"', fh.read(), re.M)
+
+
 def used_chars(langs=('ZH', 'JA', 'KO')):
     """Caracteres no ASCII que pintan esos idiomas (por defecto, los tres CJK)."""
     import test_i18n_formats as fmt
@@ -340,6 +347,11 @@ def used_chars(langs=('ZH', 'JA', 'KO')):
             m = re.search(r'\bGYM_NAMES_' + lang + r'\b[^{]*\{(.*?)\n\};', src, re.S)
             if m:
                 textos += re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))
+    if 'ZH' in langs:  # lo que dicen los compañeros (solo chino e ingles)
+        import persona_text as pt
+        textos += [f for t in (pt.SAY_ZH, pt.LIKE_ZH) for lineas in t.values() for f in lineas]
+        textos += [f for frases in pt.OWN.values() for f in frases[:2]]
+        textos += place_names()
     return sorted({ord(c) for t in textos for c in t if ord(c) > 126})
 
 

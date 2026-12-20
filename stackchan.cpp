@@ -30,7 +30,7 @@ static const char *const TOOL_DESC[T_COUNT] = {
   "现在的积分和最好等级分；pokedex 宝可梦图鉴进度（共 1025 只，各地区、异色）；farm 农场里收藏的宝可梦。"
   "Chess points, Pokedex progress or the farm.",
   "用积分在商店买东西放进背包。只能买：candy 糖果(2分)、medicine 药(3分)、strength_potion 力量药剂(5分，"
-  "喝了精力掉得慢)、speed_potion 速度药剂(5分，喝了心情掉得慢)；蛋、异色护符和进化药水要在板子上买。"
+  "喝了精力掉得慢)、speed_potion 速度药剂(5分，喝了心情掉得慢)；蛋、异色护符和孵蛋药水要在板子上买。"
   "Buy cheap items with points.",
 };
 static const char *const CARE_ID[8] = { "feed", "play", "bath", "pet", "sleep", "wake", "candy", "medicine" };
@@ -43,7 +43,7 @@ static const uint8_t BUY_ITEM[4] = { ITEM_CANDY, ITEM_MEDICINE, ITEM_POTION_STR,
 // un nombre por objeto, en el orden de ITEM_*: un hueco era un puntero nulo en el "%s" de la mochila
 // (la placa se reiniciaba en cuanto Stack-chan preguntaba con una megapiedra o una fruta en la mochila)
 static const char *const ITEM_ZH[] = { "糖果", "药", "力量药剂", "速度药剂", "异色护符",
-                                       "普通蛋", "稀有蛋", "传说蛋", "进化药水", "Mega石",
+                                       "普通蛋", "稀有蛋", "传说蛋", "孵蛋药水", "Mega石",
                                        "力量果", "耐力果", "速度果", "金果", "鱼", "珍珠", "Mega石碎片",
                                        "水属性蛋", "化石蛋", "耐力药剂", "薄荷", "闪光糖" };
 static_assert(sizeof(ITEM_ZH) / sizeof(ITEM_ZH[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
