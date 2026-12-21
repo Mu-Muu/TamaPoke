@@ -55,19 +55,38 @@ void drawFavHeart(int cx, int cy, int r, bool on) {
   if (!on) heartFill(cx, cy, r, 3, UI_BG_DAY);
 }
 
-// las listas de elegir de la granja (gimnasios, ocio): en order (sitio para PET_DEX_MAX) sus
-// indices en la granja, los favoritos primero; devuelve cuantos (0: sin memoria)
-int farmFavOrder(int *order) {
+// toda la granja (incluidos los que estan de visita): favoritos primero y luego el resto
+static int farmAllFavOrder(int *order) {
   static int16_t *dex = nullptr;  // en PSRAM, como la granja
   if (!dex) dex = (int16_t *)ps_malloc(PET_DEX_MAX * sizeof(int16_t));
   if (!dex) return 0;
   int n = farmCount();
-  for (int i = 0; i < n; i++) dex[i] = farmAt(i).speciesId;
-  n = favFirst(pet, dex, n, order);
+  return n > 0 ? farmOrder(pet, &farmAt(0), n, dex, order) : 0;
+}
+
+// las listas de elegir de la granja (gimnasios, ocio): en order (sitio para PET_DEX_MAX) sus
+// indices en la granja, los favoritos primero; devuelve cuantos (0: sin memoria)
+int farmFavOrder(int *order) {
+  int n = farmAllFavOrder(order);
   int home = 0;
   for (int k = 0; k < n; k++)
-    if (!guestAbroad(dex[order[k]])) order[home++] = order[k];
+    if (!guestAbroad(farmAt(order[k]).speciesId)) order[home++] = order[k];
   return home;
+}
+
+static int *farmOrderBuf = nullptr;  // orden de la rejilla de la granja: favoritos primero (PSRAM)
+static int farmOrderN = 0;
+
+static void farmGridRefresh() {
+  if (!farmOrderBuf) farmOrderBuf = (int *)ps_malloc(PET_DEX_MAX * sizeof(int));
+  farmOrderN = farmOrderBuf ? farmAllFavOrder(farmOrderBuf) : 0;
+}
+
+// posicion en la rejilla -> indice en la granja (-1: vacia)
+static int farmGridAt(int pos) {
+  if (pos < 0) return -1;
+  if (!farmOrderBuf || farmOrderN == 0) return pos < farmCount() ? pos : -1;
+  return pos < farmOrderN && farmOrderBuf[pos] < farmCount() ? farmOrderBuf[pos] : -1;
 }
 
 // uno por especie (issue #20): farmPut pisaria al que ya vive alli. Si es el mismo (la copia que dejo un
@@ -203,6 +222,15 @@ void openFarm() {
   farmOpen = true;
   farmPage = 0;
   farmDetail = -1;
+  farmGridRefresh();
+  farmDirty = true;
+}
+
+// volver de la ficha a la rejilla: aqui se refresca el orden (en la ficha no salta al tocar el corazon)
+static void closeFarmDetail() {
+  farmDetail = -1;
+  galleryPmd.unload();
+  farmGridRefresh();
   farmDirty = true;
 }
 
@@ -273,9 +301,7 @@ void farmSwipe(int dir) {
     return;
   }
   if (farmDetail >= 0) {  // en detalle: volver a la rejilla
-    farmDetail = -1;
-    galleryPmd.unload();
-    farmDirty = true;
+    closeFarmDetail();
     return;
   }
   int np = farmPage - dir;  // deslizar a la izquierda avanza pagina
@@ -365,17 +391,15 @@ void farmTap(int16_t x, int16_t y) {
       sfxPlay(SFX_TAP);
       return;
     }
-    farmDetail = -1;  // fuera del boton: volver a la rejilla
-    galleryPmd.unload();
-    farmDirty = true;
+    closeFarmDetail();  // fuera del boton: volver a la rejilla
     return;
   }
   if (y < FARM_Y0) { closeFarm(); return; }  // tocar la cabecera = salir
   if (x < FARM_X0) return;
   int c = (x - FARM_X0) / FARM_CELL, r = (y - FARM_Y0) / FARM_CELL;
   if (c >= FARM_COLS || r >= FARM_COLS) return;
-  int idx = farmPage * FARM_PER_PAGE + r * FARM_COLS + c;
-  if (idx >= farmCount()) return;
+  int idx = farmGridAt(farmPage * FARM_PER_PAGE + r * FARM_COLS + c);
+  if (idx < 0) return;
   farmDetail = idx;
   tapGuard(700);  // la ficha sale bajo el dedo: un doble toque en la rejilla pulsaba "换" (cambiaba el compañero)
   const FarmEntry &e = farmAt(idx);
@@ -467,6 +491,8 @@ void renderFarm() {
   bool avisando = toastMsg && timeLeft(toastUntil);
   if (!farmDirty && !avisando) return;
   farmDirty = avisando;  // repinta una vez mas al apagarse el aviso
+  farmGridRefresh();  // la granja pudo cambiar (cambio de compañero, regalos): el orden, al dia en cada repintado
+  if (farmPage >= farmPages()) farmPage = farmPages() - 1;
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
   char head[24];
@@ -482,8 +508,8 @@ void renderFarm() {
     printT(m);
   }
   for (int i = 0; i < FARM_PER_PAGE; i++) {
-    int idx = farmPage * FARM_PER_PAGE + i;
-    if (idx >= farmCount()) break;
+    int idx = farmGridAt(farmPage * FARM_PER_PAGE + i);
+    if (idx < 0) break;
     const FarmEntry &e = farmAt(idx);
     int x = FARM_X0 + (i % FARM_COLS) * FARM_CELL, y = FARM_Y0 + (i / FARM_COLS) * FARM_CELL;
     const uint8_t *t = thumbs.get(e.speciesId);

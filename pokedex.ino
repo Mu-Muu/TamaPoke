@@ -152,12 +152,12 @@ void renderGallery() {
   gfx->flush();
 }
 
-// nueve puntos abajo: en que region se esta (relleno), las abiertas en tinta,
-// las cerradas en gris
+// nueve puntos abajo: de derecha (Kanto) a izquierda (Paldea), igual que al deslizar;
+// en que region se esta (relleno), las abiertas en tinta, las cerradas en gris
 void drawRegionDots() {
   uint8_t abiertas = pet.unlockedRegions();
   for (int r = 0; r < REGION_COUNT; r++) {
-    int x = CX - (REGION_COUNT - 1) * 8 + r * 16;
+    int x = CX + (REGION_COUNT - 1) * 8 - r * 16;
     uint16_t c = r < abiertas ? UI_INK : UI_TRACK;
     if (r == galleryRegion) gfx->fillCircle(x, 444, 5, c);
     else gfx->drawCircle(x, 444, 4, c);

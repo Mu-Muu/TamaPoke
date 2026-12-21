@@ -714,13 +714,16 @@ void drawBar(int x, int y, const char *label, uint8_t val) {
 // durmiendo solo LUZ; enfermo no juega
 bool buttonOff(int i) { return (pet.sleeping && i != 2) || (pet.sick && i == 1); }
 
+static void drawMapCol(const char *const *map, int n, int x, int y, int s, bool silhouette, uint16_t silCol);
+
 void drawButtons() {
   for (int i = 0; i < 4; i++) {
     bool off = buttonOff(i);
     int bx = buttons[i].cx - BTN_HALF, by = buttons[i].cy - BTN_HALF;
-    if (!pet.sleeping) gfx->fillRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, UI_WHITE);
+    if (!pet.sleeping) gfx->fillRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, off ? UI_TRACK : UI_WHITE);
     gfx->drawRoundRect(bx, by, 2 * BTN_HALF, 2 * BTN_HALF, 14, inkColor());
-    if (!off) drawMap(buttons[i].icon, 16, buttons[i].cx - 16, buttons[i].cy - 16, 2, false);
+    // durmiendo el boton es oscuro: silueta en gris para que siga viendose
+    drawMapCol(buttons[i].icon, 16, buttons[i].cx - 16, buttons[i].cy - 16, 2, off, pet.sleeping ? UI_HINT : INK_K);
   }
 }
 
@@ -767,11 +770,15 @@ const char *statusMsg() {
   return T(S_HAPPY);
 }
 
-// dibuja un mapa de n x n pixeles escalado; silhouette=true lo pinta en tinta
-void drawMap(const char *const *map, int n, int x, int y, int s, bool silhouette) {
+// dibuja un mapa de n x n pixeles escalado; silhouette=true lo pinta de un solo color
+static void drawMapCol(const char *const *map, int n, int x, int y, int s, bool silhouette, uint16_t silCol) {
   for (int r = 0; r < n; r++) {
     const char *row = map[r];
     forRuns(n, [&](int c) { return charKey(row[c], silhouette); },
-            [&](int c0, int len, int k) { gfx->fillRect(x + c0 * s, y + r * s, len * s, s, silhouette ? INK_K : spriteColor((char)k)); });
+            [&](int c0, int len, int k) { gfx->fillRect(x + c0 * s, y + r * s, len * s, s, silhouette ? silCol : spriteColor((char)k)); });
   }
+}
+
+void drawMap(const char *const *map, int n, int x, int y, int s, bool silhouette) {
+  drawMapCol(map, n, x, y, s, silhouette, INK_K);
 }

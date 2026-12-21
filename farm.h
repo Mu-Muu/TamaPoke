@@ -20,6 +20,11 @@ struct FarmEntry {
 static inline uint16_t farmLevel(const FarmEntry &e, uint32_t now) {
   return levelOf(e.speciesId, e.evoCount, farmAge(e.speciesId, e.evoCount, e.ageMinutes, e.farmEpoch, now));
 }
+// orden para mostrar la granja: favoritos primero y luego el resto (cada grupo en orden de Pokedex)
+static inline int farmOrder(const Pet &p, const FarmEntry *entries, int n, int16_t *dex, int *order) {
+  for (int i = 0; i < n; i++) dex[i] = entries[i].speciesId;
+  return favFirst(p, dex, n, order);
+}
 
 bool farmLoad(Pet &p);                 // lee el indice de la SD y rellena p.farmReg
 bool farmReady();                      // hay SD (y por tanto granja)

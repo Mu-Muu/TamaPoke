@@ -250,7 +250,7 @@ void drawYardButtons() {
     gfx->fillCircle(cx, cy, 28, UI_TRACK);
     if (val[i]) gfx->fillArc(cx, cy, 28, 22, -90, -90 + 3.6f * val[i], barColor(val[i]));
     gfx->fillCircle(cx, cy, 22, off ? UI_TRACK : UI_WHITE);
-    if (!off) drawMap(buttons[i].icon, 16, cx - 16, cy - 16, 2, false);
+    drawMap(buttons[i].icon, 16, cx - 16, cy - 16, 2, off);
   }
 }
 

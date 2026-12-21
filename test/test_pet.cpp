@@ -5,6 +5,7 @@
 #include "../dex.h"
 #include "../regions.h"
 #include "../fun.h"
+#include "../farm.h"
 #include <string.h>
 #include <set>
 
@@ -1716,6 +1717,30 @@ TEST(farm, sin_favoritos_el_orden_no_cambia) {
   CHECK_EQ(favFirst(p, dex, 5, order), 5);
   for (int i = 0; i < 5; i++) CHECK_EQ(order[i], i);
   CHECK_EQ(favFirst(p, dex, 0, order), 0);
+}
+
+TEST(farm, pagina_granja_favoritos_primero_en_orden_pokedex) {
+  Pet p;
+  makePet(p, 4);
+  // 11 entradas en orden de Pokedex (mas de una pagina de 9)
+  const int16_t ids[11] = { 1, 4, 7, 25, 39, 52, 94, 133, 143, 149, 150 };
+  FarmEntry entries[11] = {};
+  for (int i = 0; i < 11; i++) entries[i].speciesId = ids[i];
+  p.setFav(150, true);
+  p.setFav(25, true);
+  p.setFav(143, true);
+  int16_t dex[11];
+  int order[11];
+  CHECK_EQ(farmOrder(p, entries, 11, dex, order), 11);
+  // favoritos primero en orden de Pokedex (25, 143, 150), luego el resto en orden de Pokedex
+  const int16_t want[11] = { 25, 143, 150, 1, 4, 7, 39, 52, 94, 133, 149 };
+  for (int i = 0; i < 11; i++) CHECK_EQ(entries[order[i]].speciesId, want[i]);
+  // quitar un favorito y volver a ordenar lo devuelve a su sitio en Pokedex
+  p.setFav(143, false);
+  CHECK_EQ(farmOrder(p, entries, 11, dex, order), 11);
+  const int16_t want2[11] = { 25, 150, 1, 4, 7, 39, 52, 94, 133, 143, 149 };
+  for (int i = 0; i < 11; i++) CHECK_EQ(entries[order[i]].speciesId, want2[i]);
+  CHECK_EQ(farmOrder(p, entries, 0, dex, order), 0);
 }
 
 TEST(egg, con_compañero_no_se_abren_huevos) {
