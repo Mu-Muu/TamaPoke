@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { REGIONS } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useSite, useT, useTx } from "@/lib/state";
 import Sprite from "./Sprite";
 
 const WALK_MS = 1300;
@@ -27,7 +27,8 @@ function Padlock() {
 
 export default function Journey() {
   const t = useT();
-  const { lang, starter } = useSite();
+  const { starter } = useSite();
+  const tx = useTx();
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(0); // the last region opened so far
   const [walking, setWalking] = useState<0 | 1 | -1>(0); // 1 forwards, -1 back
@@ -97,7 +98,7 @@ export default function Journey() {
                   <div className="flex items-baseline justify-between gap-3 px-4 py-2.5">
                     <span className="text-lg font-bold">
                       <span className="font-pixel mr-2 text-sm text-hint">{String(i + 1).padStart(2, "0")}</span>
-                      {r[lang]}
+                      {tx(r)}
                     </span>
                     <span className="text-sm text-ink2">{t("regions_species", { n: r.b - r.a + 1 })}</span>
                   </div>
@@ -137,7 +138,7 @@ export default function Journey() {
                 type="button"
                 onClick={() => go(i)}
                 disabled={i > open || !!walking}
-                aria-label={r[lang]}
+                aria-label={tx(r)}
                 aria-current={i === at}
                 className={`font-pixel h-8 w-8 shrink-0 rounded-full border-2 border-ink text-xs ${i === at ? "bg-ink text-cream" : i <= open ? "bg-paper" : "bg-paper/40 text-ink/40"}`}
               >
@@ -154,7 +155,7 @@ export default function Journey() {
           </button>
           {next ? (
             <button type="button" className="btn btn-green" disabled={!!walking} onClick={() => go(at + 1)}>
-              {t("regions_go", { r: next[lang] })}
+              {t("regions_go", { r: tx(next) })}
             </button>
           ) : (
             <span className="font-bold">{t("regions_done")}</span>
@@ -163,9 +164,9 @@ export default function Journey() {
 
         <div className="mx-auto mt-5 min-h-[4.5rem] max-w-2xl text-center" aria-live="polite">
           <p className="text-ink2">
-            <b className="text-ink">{cur[lang]}</b> · {t("regions_range", { a: cur.a, b: cur.b })} · {t("regions_species", { n: cur.b - cur.a + 1 })} · {t("regions_gyms")}
+            <b className="text-ink">{tx(cur)}</b> · {t("regions_range", { a: cur.a, b: cur.b })} · {t("regions_species", { n: cur.b - cur.a + 1 })} · {t("regions_gyms")}
           </p>
-          {next && at === open && <p className="mt-1 text-sm text-ink2">{t("regions_rule", { cur: cur[lang], next: next[lang] })}</p>}
+          {next && at === open && <p className="mt-1 text-sm text-ink2">{t("regions_rule", { cur: tx(cur), next: tx(next) })}</p>}
         </div>
       </div>
     </section>

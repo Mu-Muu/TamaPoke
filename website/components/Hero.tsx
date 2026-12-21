@@ -5,7 +5,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { asset } from "@/lib/asset";
 import { STARTERS, type StarterId } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useSite, useT, useTx } from "@/lib/state";
 import WatchClip from "./WatchClip";
 import Sprite from "./Sprite";
 
@@ -13,7 +13,8 @@ gsap.registerPlugin(useGSAP);
 
 function HatchEgg() {
   const t = useT();
-  const { lang, hatch } = useSite();
+  const { hatch } = useSite();
+  const tx = useTx();
   const [taps, setTaps] = useState(0);
   const [shake, setShake] = useState(0);
   const [baby, setBaby] = useState<StarterId | null>(null);
@@ -70,10 +71,10 @@ function HatchEgg() {
           {s && (
             <>
               <p className="absolute left-1/2 top-[13%] -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-ink bg-white px-3 py-1 text-sm font-bold anim-pop">
-                {t("hatch_hi", { n: s[lang] })}
+                {t("hatch_hi", { n: tx(s) })}
               </p>
               <div className="absolute inset-x-0 top-[36%] flex h-[36%] items-end justify-center anim-pop">
-                <Sprite id={s.id} anim="idle" scale={5} label={s[lang]} />
+                <Sprite id={s.id} anim="idle" scale={5} label={tx(s)} />
               </div>
             </>
           )}
@@ -128,6 +129,7 @@ export default function Hero() {
             <WatchClip className="btn">{t("hero_watch")}</WatchClip>
           </div>
           <p className="hero-line mt-5 text-sm text-hint">{t("hero_facts")}</p>
+          <p className="mt-2 text-sm font-bold text-ink">{t("hero_rule")}</p>
         </div>
         <HatchEgg />
       </div>

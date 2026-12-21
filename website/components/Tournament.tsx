@@ -20,7 +20,7 @@ import {
   type Mon,
 } from "@/lib/sport";
 import { STARTERS } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useSite, useT, useTx } from "@/lib/state";
 import Sprite from "./Sprite";
 
 type Phase = "ready" | "racing" | "done";
@@ -91,7 +91,8 @@ function Venue({ id }: { id: EventId }) {
 
 export default function Tournament() {
   const t = useT();
-  const { lang, starter, hatch } = useSite();
+  const { starter, hatch } = useSite();
+  const tx = useTx();
   const [evId, setEvId] = useState<EventId>("sprint");
   const [rivals, setRivals] = useState<[Mon, Mon] | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -182,9 +183,9 @@ export default function Tournament() {
               <button
                 key={s.id}
                 type="button"
-                aria-label={s[lang]}
+                aria-label={tx(s)}
                 aria-pressed={starter === s.id}
-                title={s[lang]}
+                title={tx(s)}
                 disabled={phase === "racing"}
                 onClick={() => hatch(s.id)}
                 className={`flex h-16 w-16 items-end justify-center overflow-hidden rounded-2xl border-2 border-ink pb-1 ${starter === s.id ? "bg-paper shadow-[0_3px_0_var(--color-ink)]" : "bg-paper/40"}`}
@@ -206,8 +207,8 @@ export default function Tournament() {
                   onClick={() => setEvId(e.id)}
                   className={`block-card relative px-4 py-3 text-left transition-transform ${evId === e.id ? "-translate-y-0.5" : "bg-paper/50 shadow-none"}`}
                 >
-                  <span className="block font-bold">{e[lang]}</span>
-                  <span className="block text-sm text-ink2">{e.hint[lang]}</span>
+                  <span className="block font-bold">{tx(e)}</span>
+                  <span className="block text-sm text-ink2">{tx(e.hint)}</span>
                   {b !== 1 && (
                     <span className={`font-pixel absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs text-white ${b > 1 ? "bg-ok" : "bg-bad"}`}>
                       {b > 1 ? "+" : "−"}
@@ -221,7 +222,7 @@ export default function Tournament() {
 
           <div className="mt-5 min-h-[7.5rem] max-w-xl" aria-live="polite">
             <p className="text-ink2">
-              {bonus === 1 ? t("tour_neutral", { n: me[lang] }) : t("tour_bonus", { n: me[lang], t: TYPE_NAMES[me.type][lang], p: pct })}
+              {bonus === 1 ? t("tour_neutral", { n: tx(me) }) : t("tour_bonus", { n: tx(me), t: tx(TYPE_NAMES[me.type]), p: pct })}
             </p>
             {phase === "done" && marks && (
               <>
@@ -231,7 +232,7 @@ export default function Tournament() {
                       <span className="font-pixel flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink text-xs" style={{ background: MEDAL[k] }}>
                         {k + 1}
                       </span>
-                      {lane[i][lang]}
+                      {tx(lane[i])}
                       <span className="text-ink2">{mark(marks[i])}</span>
                     </li>
                   ))}
@@ -266,13 +267,13 @@ export default function Tournament() {
                   style={{ left: `${START}%`, bottom: `${LANE_BOTTOM[i]}%`, zIndex: i + 1 }}
                 >
                   <div style={evId === "swim" ? { clipPath: "inset(0 0 34% 0)", translate: "0 30%" } : undefined}>
-                    <Sprite id={m.id} anim={phase === "racing" && !arrived[i] ? "walk_r" : "idle"} scale={2} label={m[lang]} />
+                    <Sprite id={m.id} anim={phase === "racing" && !arrived[i] ? "walk_r" : "idle"} scale={2} label={tx(m)} />
                   </div>
                 </div>
               ))}
               {phase !== "done" && rivals && (
                 <p className="absolute inset-x-0 bottom-[5%] text-center text-xs font-semibold">
-                  <span className="rounded-full bg-paper/90 px-2.5 py-0.5">{t("tour_vs", { a: rivals[0][lang], b: rivals[1][lang] })}</span>
+                  <span className="rounded-full bg-paper/90 px-2.5 py-0.5">{t("tour_vs", { a: tx(rivals[0]), b: tx(rivals[1]) })}</span>
                 </p>
               )}
 
@@ -285,7 +286,7 @@ export default function Tournament() {
                       return (
                         <div key={k} className="flex w-[84px] flex-col items-center">
                           {i === 1 && <span className="mb-0.5 rounded bg-ink px-1.5 text-[10px] font-bold leading-4 text-cream">{t("tour_you")}</span>}
-                          <Sprite id={lane[i].id} anim="idle" scale={2} label={lane[i][lang]} />
+                          <Sprite id={lane[i].id} anim="idle" scale={2} label={tx(lane[i])} />
                           <div className="font-pixel flex w-full items-start justify-center rounded-t-lg border-2 border-ink pt-1 text-lg" style={{ height: [70, 48, 32][k], background: MEDAL[k] }}>
                             {k + 1}
                           </div>

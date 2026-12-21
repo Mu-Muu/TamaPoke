@@ -8,13 +8,13 @@ A gentle Pokémon pet that lives on real **chess.com** games.<br>
 Play chess, earn points, and spend them on candy, eggs and potions for a companion that grows up over days<br>
 in a little pixel yard, with friends from its farm, eggs that hatch in their own time and a new place to visit every morning.
 
-[![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-fork)
+[![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-project)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
 [![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#whats-different-from-upstream)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
 
-**[chess.com points](#why-this-fork)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
+**[chess.com points](#why-this-project)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -27,19 +27,21 @@ in a little pixel yard, with friends from its farm, eggs that hatch in their own
 **[Install it from your browser](https://mu-muu.github.io/TamaPoke/web/)** (Chrome or Edge on a computer, no Arduino needed).
 
 A Pokémon virtual pet for the **Waveshare ESP32-S3-Touch-AMOLED-1.75** (round
-466×466 AMOLED with touch). This is a fork of
-[socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 that turns it
-into a slower, gentler life sim: all **1025** species, a UI in **eleven
+466×466 AMOLED with touch). It started from
+[socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 and has been
+developed on its own since, as a slower, gentler life sim: all **1025** species, a UI in **eleven
 languages**, no battles, and a pet that grows up over days in a yard of its
 own, where friends from its farm come to play, eggs hatch and trips start.
 
-> **Personal, non-commercial fan project.** The code is CC BY-NC-SA 4.0 (no
-> selling it or devices that run it). The sprites come
+> [!IMPORTANT]
+> **Personal use only.** You may build it and play with it yourself. Selling
+> it, selling boards or kits that run it, charging to install it, and sharing
+> changed versions are not allowed. The code is CC BY-NC-ND 4.0; the sprites come
 > from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; this project isn't affiliated with or
 > endorsed by them. See [Credits](#credits) and [License](#license).
 
-## Why this fork
+## Why this project
 
 I made this for my daughter. She loves chess, but like any kid she sometimes
 loses the drive to practise. So this pet lives on chess: the games she plays on
@@ -69,7 +71,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 
 ## What's different from upstream
 
-| | Upstream v1.18 | This fork |
+| | Upstream v1.18 | TamaPoke with Chess |
 |---|---|---|
 | Species | Gen 1 (151) | Gen 1-9 (1025), one Pokédex page per region |
 | Languages | 8 | 11: English, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Japanese, Korean, with the official Pokémon, gym leader and badge names of each, plus Russian and Dutch (with the English names) |
@@ -107,7 +109,7 @@ a remix of [“Pokeball” by yoyothechicken](https://makerworld.com/es/models/8
 The board sits in the red top half with the screen tilted toward you; the
 optional battery and speaker go in the white bottom half. The print files and
 print settings are on the MakerWorld page. Its firmware steps are for the
-original project: for this fork, use the [web installer](#web-installer).
+original project: for this one, use the [web installer](#web-installer).
 
 Besides the printed parts (two halves, a hinge ring, the power-button cover, the
 button and the 4 alignment pins), you need:
@@ -794,15 +796,17 @@ python3 tools/test_i18n_formats.py
 - Libraries: Arduino_GFX (moononournation), SensorLib and XPowersLib (Lewis
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
-- Region landscapes: AI-generated for this fork.
+- Region landscapes: AI-generated for this project.
 
 ## License
 
-- Code: CC BY-NC-SA 4.0, see [LICENSE](LICENSE), the same license the original
-  project uses since its v1.22: you may share and change it and build your own
-  boards, but not sell it or devices that run it, and changed versions keep
-  this license. Earlier releases of this fork were MIT and stay MIT, and so do
-  the parts that came from the MIT-licensed upstream v1.18.
+- Code: CC BY-NC-ND 4.0 from 21 December 2026, see [LICENSE](LICENSE).
+  Personal use only: you may build it, play with it and give unchanged copies
+  away for free, but not sell it, sell boards or kits that run it, charge to
+  install it, or share changed versions. Copies published earlier keep their
+  license (MIT up to 28 November 2026, CC BY-NC-SA 4.0 up to version
+  2026.12.20), and the lines still from the MIT-licensed upstream v1.18 stay
+  MIT.
 - Sprites (`tools/sdcard/mons`): CC BY-NC 4.0, from PMD SpriteCollab. Don't
   use them commercially.
 - Upstream's 3D case on MakerWorld: CC BY-NC-SA. The 3D model on the website

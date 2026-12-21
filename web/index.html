@@ -11,9 +11,8 @@
          background:var(--bg); color:var(--ink); line-height:1.6; }
   .wrap { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
   .lang { text-align:right; }
-  .lang button { font: inherit; font-size:.85rem; padding:.2rem .7rem; border-radius:8px; border:1px solid var(--track);
+  .lang select { font: inherit; font-size:.85rem; padding:.2rem .5rem; border-radius:8px; border:1px solid var(--ink);
                  background:#fff; color:var(--ink); cursor:pointer; }
-  .lang button[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
   h1 { font-size: 2rem; margin: .5rem 0 .25rem; }
   h2 { font-size: 1.2rem; margin: 2.25rem 0 .5rem; }
   .sub { color:var(--muted); margin: 0 0 1.25rem; }
@@ -36,16 +35,24 @@
 <body data-lang="en">
 <div class="wrap">
   <div class="lang">
-    <button type="button" data-set="en" aria-pressed="true">English</button>
-    <button type="button" data-set="zh" aria-pressed="false">中文</button>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="zh">中文</option><option value="es">Español</option>
+      <option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option>
+      <option value="pt">Português</option><option value="ja">日本語</option><option value="ko">한국어</option>
+      <option value="ru">Русский</option><option value="nl">Nederlands</option>
+    </select>
   </div>
 
   <h1>TamaPoke</h1>
   <p class="sub" data-l="en">A gentle Pokémon life-sim pet for the <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>:
      all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser,
      with no Arduino and no drivers.</p>
+  <p class="warn" data-l="en"><b>Personal use only.</b> Build it and play with it yourself. Selling it, selling boards
+     or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).</p>
   <p class="sub" data-l="zh">运行在 <b>微雪 ESP32-S3-Touch-AMOLED-1.75</b> 圆屏开发板上的宝可梦养成小宠物：
      全部 1025 种宝可梦，11 种语言界面，有天气、农场和相册。在浏览器里就能安装，不用装 Arduino，也不用装驱动。</p>
+  <p class="warn" data-l="zh"><b>仅限个人使用。</b>可以自己做、自己玩。不许出售程序、出售装好程序的板子或套件、收费帮人安装，
+     也不许发布修改后的版本（CC BY-NC-ND 4.0）。</p>
 
   <p class="unsupported" id="unsupported">
     <span data-l="en">Your browser can't talk to USB devices. Use <b>Chrome</b> or <b>Edge</b> on a computer.</span>
@@ -114,10 +121,10 @@
     <p data-l="zh">玩法、手势和其他说明见<a href="https://github.com/Mu-Muu/TamaPoke/blob/mods/README.zh-CN.md">仓库</a>。</p>
   </div>
 
-  <p class="note" data-l="en">A fork of <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a>. Personal,
-     non-commercial fan project. Sprites from <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a>
+  <p class="note" data-l="en">Started from <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a> v1.18 and developed
+     on its own since. Personal, non-commercial fan project. Sprites from <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a>
      (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.</p>
-  <p class="note" data-l="zh">基于 <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a> 修改。个人非商业粉丝项目。
+  <p class="note" data-l="zh">以 <a href="https://github.com/socquique/TamaPoke">socquique/TamaPoke</a> v1.18 为起点，之后独立开发。个人非商业粉丝项目。
      图片来自 <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a>（CC BY-NC 4.0）。
      宝可梦版权归任天堂 / Creatures / GAME FREAK / The Pokémon Company 所有，本项目与他们无关，也未获他们认可。</p>
   <p class="note" data-l="en">Visits are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
@@ -134,17 +141,45 @@
         integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"
         src="https://gc.zgo.at/count.v4.js"></script>
 <script>
-function setLang(l) {
-  document.body.dataset.lang = l;
-  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
-  document.title = l === 'zh' ? 'TamaPoke · 网页安装' : 'TamaPoke · Web installer';
-  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
-  try { localStorage.setItem('lang', l); } catch (e) {}
+// The board's eleven languages. English and Chinese are written in this page; for the others
+// the English blocks take their text from l10n.json. A block whose English has changed since
+// it was translated stays in English.
+const LANGS = [...document.querySelectorAll('#lang option')].map(o => o.value);
+const sel = document.getElementById('lang');
+const blocks = [...document.querySelectorAll('[data-l="en"]')];
+const orig = blocks.map(b => b.innerHTML);
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+let l10n = null;
+async function setLang(l) {
+  if (l !== 'en' && l !== 'zh' && !l10n) {
+    try { l10n = await (await fetch('l10n.json')).json(); } catch (e) { l10n = {}; }
+  }
+  const tr = l !== 'en' && l !== 'zh' && l10n ? l10n[l] : null;
+  blocks.forEach((b, i) => {
+    const t = tr && tr.blocks[i];
+    b.innerHTML = t && t[0] === plain(orig[i]) ? t[1] : orig[i];
+  });
+  document.body.dataset.lang = l === 'zh' ? 'zh' : 'en';
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : l;
+  document.title = 'TamaPoke · ' + (l === 'zh' ? '网页安装' : tr ? tr.title : 'Web installer');
+  sel.value = l;
+  try { localStorage.setItem('tp-lang', l); } catch (e) {}
 }
-document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
-let saved = null;
-try { saved = localStorage.getItem('lang'); } catch (e) {}
-setLang(saved || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'));
+sel.addEventListener('change', () => setLang(sel.value));
+// the address (?lang=fr), then the language picked before (here or on the site), then the browser's
+function detectLang() {
+  const q = /[?&]lang=([a-z]{2})\b/.exec(location.search);
+  if (q && LANGS.includes(q[1])) return q[1];
+  let saved = null;
+  try { saved = localStorage.getItem('tp-lang') || localStorage.getItem('lang'); } catch (e) {}
+  if (saved && LANGS.includes(saved)) return saved;
+  for (const n of navigator.languages || [navigator.language || '']) {
+    const l = n.slice(0, 2).toLowerCase();
+    if (LANGS.includes(l)) return l;
+  }
+  return 'en';
+}
+setLang(detectLang());
 if (!('serial' in navigator)) document.getElementById('unsupported').style.display = 'block';
 </script>
 </body>

@@ -1,7 +1,7 @@
 "use client";
 
 // La principal: el patio (con los amigos, los huevos y los viajes), con capturas de la placa
-import { asset } from "@/lib/asset";
+import { asset, shotDir } from "@/lib/asset";
 import type { Key } from "@/lib/dict";
 import { useSite, useT } from "@/lib/state";
 
@@ -24,7 +24,7 @@ export default function NewYard() {
               <div className="case aspect-square w-[min(76vw,280px)]">
                 <div className="screen">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={asset(`/shots/${lang}/${name}.webp`)} alt={t(`new_${name}` as Key)} className="h-full w-full" loading="lazy" />
+                  <img src={asset(`/shots/${shotDir(lang)}/${name}.webp`)} alt={t(`new_${name}` as Key)} className="h-full w-full" loading="lazy" />
                 </div>
               </div>
               <figcaption className="mt-4 font-bold">{t(`new_${name}` as Key)}</figcaption>

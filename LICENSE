@@ -1,36 +1,41 @@
-TamaPoke (Life sim fork) — Creative Commons Attribution-NonCommercial-ShareAlike
-4.0 International (CC BY-NC-SA 4.0)
+TamaPoke with Chess: license
 
-Copyright (c) 2026 Quique Tortosa, the TamaPoke contributors, and Mu-Muu
+Copyright (c) 2026 Mu-Muu
 
-The source code of this repository (firmware, tools and website), from the
-commit that introduced this file onwards, is licensed under CC BY-NC-SA 4.0:
-https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
-
-This is the same license the original project uses since its v1.22.
+From 21 December 2026 onwards, this project (the firmware, tools and website
+source code, and its own pictures, videos and texts) is licensed under
+Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+(CC BY-NC-ND 4.0), except for the parts listed under "Not covered" below:
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
 
 In short (the legal code above is what applies):
 
-  * You may copy, modify, fork and share it, and build your own devices
-    with it.
-  * Attribution: credit TamaPoke and this fork, and link to
-    https://github.com/socquique/TamaPoke and
-    https://github.com/Mu-Muu/TamaPoke.
-  * NonCommercial: you may NOT sell it, sell devices or kits that run it,
-    or use it for any other commercial purpose.
-  * ShareAlike: forks and modified versions must use this same license.
+  * Personal use only. You may download it, install it on your own board,
+    play with it, and give unchanged copies to others for free, crediting
+    TamaPoke with Chess and linking to https://github.com/Mu-Muu/TamaPoke.
+  * NonCommercial: you may NOT sell it, sell boards or kits that run it,
+    charge to install it, or use it for any other commercial purpose.
+  * NoDerivatives: you may NOT publish or share changed versions. Changing
+    it for your own use on your own board is fine.
 
 ---
 
-Earlier versions
+Where it comes from
 
-Versions of this fork published before this change were released under the
-MIT License, and those copies keep that license.
+TamaPoke with Chess started from socquique/TamaPoke v1.18 by Quique Tortosa
+and the TamaPoke contributors, released under the MIT License, and has been
+developed on its own since. Thank you to them for the start.
 
-This fork is based on socquique/TamaPoke v1.18, which was released under the
-MIT License, and the step detection in steps.h is adapted from
-ShadowEnemyx/TamaPoke (MIT). Those parts remain available under the MIT
-License from their authors; the MIT notice is kept for them:
+---
+
+Not covered by CC BY-NC-ND 4.0
+
+  * The lines that still come from socquique/TamaPoke v1.18, and the step
+    detection in steps.h adapted from ShadowEnemyx/TamaPoke, stay under the
+    MIT License from their authors. They are in TamaPoke.ino, pet.cpp,
+    pet.h, species.h, sdmon.cpp, sdmon.h, audio.cpp, audio.h, rtcbat.cpp,
+    rtcbat.h, power.h, batcurve.h, i18n.cpp, i18n.h, pin_config.h, blit.h,
+    regions.h and steps.h; git blame shows which lines. Their MIT notice:
 
   Copyright (c) 2026 Quique Tortosa and the TamaPoke contributors
 
@@ -52,16 +57,21 @@ License from their authors; the MIT notice is kept for them:
   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
   IN THE SOFTWARE.
 
+  * Pokémon sprites and names: © Nintendo / Game Freak / The Pokémon
+    Company. Pixel art from PMD SpriteCollab (CC BY-NC 4.0). Included here
+    for personal, NON-COMMERCIAL use only.
+
+  * The 3D-printed case: a remix of "Pokeball" by yoyothechicken
+    (https://makerworld.com/es/models/839922-pokeball), licensed CC BY-NC-SA,
+    and therefore shared under the same CC BY-NC-SA terms.
+
+  * Third-party libraries keep their own licenses (see README and
+    CREDITS.md).
+
 ---
 
-This license does NOT cover:
+Earlier versions
 
-  * Pokémon sprites and names — © Nintendo / Game Freak / The Pokémon Company.
-    Pixel art from PMD SpriteCollab (CC BY-NC 4.0).
-    Included here for personal, NON-COMMERCIAL use only.
-
-  * The 3D-printed case — a remix of "Pokeball" by yoyothechicken
-    (https://makerworld.com/es/models/839922-pokeball), licensed
-    CC BY-NC-SA, and therefore shared under the same CC BY-NC-SA terms.
-
-See README and CREDITS.md for details.
+Copies published before this change keep the license they were published
+under: up to 28 November 2026, the MIT License; from 29 November to
+20 December 2026 (up to version 2026.12.20), CC BY-NC-SA 4.0.

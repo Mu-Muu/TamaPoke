@@ -1,5 +1,12 @@
 // Every piece of text on the site, in English and Simplified Chinese.
-export type Lang = "en" | "zh";
+export type Lang = "en" | "zh" | "es" | "fr" | "de" | "it" | "pt" | "ja" | "ko" | "ru" | "nl";
+// the board's eleven languages, in its order, each in its own name. English and Chinese are
+// written here; the others are in lib/l10n/<lang>.json, loaded when picked.
+export const LANGS: [Lang, string][] = [
+  ["en", "English"], ["zh", "中文"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"],
+  ["pt", "Português"], ["ja", "日本語"], ["ko", "한국어"], ["ru", "Русский"], ["nl", "Nederlands"],
+];
+export const isLang = (s: string): s is Lang => LANGS.some(([l]) => l === s);
 
 const en = {
   nav_meet: "Meet",
@@ -15,7 +22,7 @@ const en = {
   nav_guide: "Guide",
   nav_guide_long: "Player's guide: how to play",
 
-  hero_kicker: "TamaPoke with Chess · open-source virtual pet",
+  hero_kicker: "TamaPoke with Chess · a free virtual pet for personal use",
   hero_title_1: "A little friend.",
   hero_title_2: "A whole world.",
   hero_lead: "Real chess.com games earn the points. Your Pokémon friend lives in a little pixel yard on a round screen that fits in your hand, and spends them on treats, eggs and trips.",
@@ -23,6 +30,7 @@ const en = {
   hero_watch: "Watch the real board · 24 s",
   clip_close: "Close",
   hero_facts: "1,025 Pokémon · no battles · 11 languages",
+  hero_rule: "Personal use only: build it and play with it yourself. Not for sale, not for paid installs, no changed versions.",
 
   hatch_tap: "Tap the egg",
   hatch_moved: "It moved!",
@@ -137,8 +145,8 @@ const en = {
   build_s3_txt: "On the settings page tap Wi-Fi, join the TamaPoke network with a phone and open 192.168.4.1. Add your Wi-Fi and, if you like, a chess.com username. The clock takes your phone's time zone, and the board finds where it is for the weather.",
   build_github: "Source code on GitHub",
 
-  foot_fan: "TamaPoke with Chess is a non-commercial fan project, forked from socquique/TamaPoke. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and characters belong to their owners.",
-  foot_credits: "Sprites: PMD SpriteCollab (CC BY-NC 4.0) · Data: PokéAPI · Weather: Open-Meteo · Case and 3D model: original project on MakerWorld, remix of “Pokeball” by yoyothechicken (CC BY-NC-SA) · Code: CC BY-NC-SA 4.0",
+  foot_fan: "TamaPoke with Chess is a personal, non-commercial fan project. It started from socquique/TamaPoke v1.18 by Quique Tortosa and has been developed on its own since. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and characters belong to their owners.",
+  foot_credits: "Sprites: PMD SpriteCollab (CC BY-NC 4.0) · Data: PokéAPI · Weather: Open-Meteo · Case and 3D model: original project on MakerWorld, remix of “Pokeball” by yoyothechicken (CC BY-NC-SA) · Code: CC BY-NC-ND 4.0 (personal use only: no selling, no paid installs, no changed versions)",
   foot_visits: "Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
 };
 
@@ -156,7 +164,7 @@ const zh: typeof en = {
   nav_guide: "教程",
   nav_guide_long: "玩法教程：怎么玩",
 
-  hero_kicker: "TamaPoke with Chess · 开源电子宠物",
+  hero_kicker: "TamaPoke with Chess · 免费的个人电子宠物",
   hero_title_1: "小小的伙伴，",
   hero_title_2: "大大的世界。",
   hero_lead: "在 chess.com 下真正的棋赚积分。你的宝可梦伙伴住在掌心圆屏里的像素小院子，用积分换零食、蛋和旅行。",
@@ -164,6 +172,7 @@ const zh: typeof en = {
   hero_watch: "看真机实拍 · 24 秒",
   clip_close: "关闭",
   hero_facts: "1025 种宝可梦 · 没有对战 · 11 种语言",
+  hero_rule: "仅限个人使用：自己做、自己玩。不许出售、不许收费安装、不许发布修改版。",
 
   hatch_tap: "点一下蛋",
   hatch_moved: "动了！",
@@ -278,13 +287,13 @@ const zh: typeof en = {
   build_s3_txt: "在设置页点 Wi-Fi，用手机连上名叫 TamaPoke 的热点，打开 192.168.4.1，填上家里的 Wi-Fi，想要的话再填 chess.com 用户名。时钟按手机的时区走，板子会自动定位来取天气。",
   build_github: "GitHub 上的源代码",
 
-  foot_fan: "TamaPoke with Chess 是非商业的同人项目，分叉自 socquique/TamaPoke。与任天堂、Game Freak、Creatures 和宝可梦公司无关，也未获得其认可。宝可梦的名字和角色归其所有者。",
-  foot_credits: "精灵图：PMD SpriteCollab（CC BY-NC 4.0）· 数据：PokéAPI · 天气：Open-Meteo · 外壳和 3D 模型：原项目 MakerWorld 模型，改编自 yoyothechicken 的「Pokeball」（CC BY-NC-SA）· 代码：CC BY-NC-SA 4.0",
+  foot_fan: "TamaPoke with Chess 是个人非商业的同人项目，以 Quique Tortosa 的 socquique/TamaPoke v1.18 为起点，之后独立开发。与任天堂、Game Freak、Creatures 和宝可梦公司无关，也未获得其认可。宝可梦的名字和角色归其所有者。",
+  foot_credits: "精灵图：PMD SpriteCollab（CC BY-NC 4.0）· 数据：PokéAPI · 天气：Open-Meteo · 外壳和 3D 模型：原项目 MakerWorld 模型，改编自 yoyothechicken 的「Pokeball」（CC BY-NC-SA）· 代码：CC BY-NC-ND 4.0（仅限个人使用：不许出售、不许收费安装、不许发布修改版）",
   foot_visits: "访问次数用 GoatCounter 匿名统计：不用 cookie，也不收集任何个人信息。",
 };
 
 export type Key = keyof typeof en;
-export const dict: Record<Lang, Record<Key, string>> = { en, zh };
+export const dict: Record<"en" | "zh", Record<Key, string>> = { en, zh };
 
 export const STARTERS = [
   { id: "bulbasaur", en: "Bulbasaur", zh: "妙蛙种子" },

@@ -5,7 +5,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { STARTERS } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useSite, useT, useTx } from "@/lib/state";
 import Sprite from "./Sprite";
 
 type Pet = {
@@ -76,7 +76,8 @@ const barColor = (v: number) => (v >= 50 ? "var(--color-ok)" : v >= 25 ? "var(--
 
 export default function Companion() {
   const t = useT();
-  const { lang, starter, candy, setCandy } = useSite();
+  const { starter, candy, setCandy } = useSite();
+  const tx = useTx();
   const [pet, dispatch] = useReducer(reduce, START);
   const [anim, setAnim] = useState<string | null>(null);
   const [fx, setFx] = useState<{ id: number; kind: Act["type"] } | null>(null); // what floats up after an action
@@ -175,7 +176,7 @@ export default function Companion() {
               <div className="absolute inset-0 transition-colors duration-700" style={{ background: pet.sleeping ? "rgba(14,18,40,.62)" : "transparent" }} />
               <div className="absolute inset-x-0 top-[7%] text-center">
                 <p className="font-pixel text-[clamp(14px,4.4vw,20px)] text-white" style={{ textShadow: "0 0 3px #2a2a36, 0 2px 0 #2a2a36" }}>
-                  {s[lang].toUpperCase()} {t("live_level")}
+                  {tx(s).toUpperCase()} {t("live_level")}
                   {level}
                 </p>
                 <p className="mt-1 text-sm font-bold text-white" style={{ textShadow: "0 0 3px #2a2a36, 0 1px 0 #2a2a36" }}>
@@ -183,7 +184,7 @@ export default function Companion() {
                 </p>
               </div>
               <div className="absolute inset-x-0 bottom-[36%] flex items-end justify-center">
-                <Sprite id={starter} anim={spriteAnim} scale={4} label={s[lang]} />
+                <Sprite id={starter} anim={spriteAnim} scale={4} label={tx(s)} />
               </div>
               {fx && (
                 <div key={fx.id} className="pointer-events-none absolute inset-x-0 bottom-[60%] flex justify-center gap-2">

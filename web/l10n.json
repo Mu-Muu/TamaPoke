@@ -1,0 +1,875 @@
+{
+"es": {
+"title": "Instalador web",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Una tierna mascota Pokémon de simulación de vida para la <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: las 1025 especies, once idiomas, el tiempo, una granja y un álbum. Instálala desde el navegador, sin Arduino y sin drivers."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Solo para uso personal.</b> Móntalo y juega con él tú mismo. No está permitido venderlo, vender placas o kits que lo lleven, cobrar por instalarlo ni compartir versiones modificadas (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Tu navegador no puede comunicarse con dispositivos USB. Usa <b>Chrome</b> o <b>Edge</b> en un ordenador."
+],
+[
+"Flash the firmware",
+"Graba el firmware"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Conecta la placa al ordenador con un cable USB-C, pulsa el botón y elige el puerto de la placa. Tarda más o menos un minuto."
+],
+[
+"Install TamaPoke",
+"Instalar TamaPoke"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Navegador no compatible (usa Chrome o Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Esta página debe abrirse por HTTPS."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>¿Vas a actualizar?</b> Deja <b>\"Erase device\"</b> sin marcar. El instalador solo escribe el programa, así que tu mascota, tus puntos y el Wi-Fi se conservan. Si lo marcas, se borra la placa, y tu mascota con ella. Márcalo solo en una placa nueva o en una que tenía otro firmware."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Novedades de 2026.12.20:</b> el patio de píxeles es ahora la pantalla principal, y la placa empieza allí al actualizar, salvo que hubieras elegido otra cosa en Ajustes. Tu compañero vive en el patio, tres amigos de la granja vienen de visita y puedes poner huevos con tiempo (común 1 día, raro 3 días, legendario 7 días). Toca el cartel para viajar: cada mañana a las 07:00 tu compañero llega a otro de 76 lugares originales. Si solo quieres cuidar a un Pokémon, elige VISTA en Ajustes. Si se va la luz mientras guarda, ahora la placa lo repara al arrancar. Para actualizar, deja <b>Erase device</b> sin marcar: tu mascota, tus puntos y el Wi-Fi se conservan, y los mapas de viaje se escriben a la vez."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"¿No aparece ningún puerto? Prueba otro cable (algunos solo cargan) o mantén pulsado <b>BOOT</b> al conectarla."
+],
+[
+"Prepare the microSD card",
+"Prepara la tarjeta microSD"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"Las imágenes (sprites, sprites shiny, miniaturas de la Pokédex y paisajes de las regiones) van en una tarjeta microSD FAT32."
+],
+[
+"Download the SD files",
+"Descargar los archivos de la SD"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Descomprímelo y copia la carpeta <code>mons</code> en la <b>raíz</b> de la tarjeta (los archivos quedan en <code>/mons/</code>).</li> <li>Pon la tarjeta en la placa y reiníciala.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"La tarjeta debe ser FAT32. Si la placa no puede leerla, sigue sin la tarjeta y no la toca: formatéala como FAT32 en un ordenador y vuelve a copiar los archivos."
+],
+[
+"Connect to Wi-Fi",
+"Conéctate al Wi-Fi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Desliza hacia abajo hasta la página de ajustes y toca <b>Wi-Fi</b>. En el móvil, conéctate a la red <code>TamaPoke</code> y abre <code>192.168.4.1</code> para poner tu Wi-Fi. La placa lo usa para el reloj y el tiempo."
+],
+[
+"Good to know",
+"Conviene saber"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"El reloj usa la zona horaria (con horario de verano) del móvil con el que configuraste el Wi-Fi y, una vez conectada, la placa averigua dónde está por su conexión a internet para darte el tiempo. Si el lugar no es correcto, por ejemplo con una VPN, escribe tu ciudad en la página Wi-Fi; si el nombre se repite, añade la provincia o el país tras una coma (<code>Springfield, IL</code>). Para los puntos de chess.com, escribe tu nombre de usuario en la misma página."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Cómo se juega, gestos y todo lo demás: <a href=\"https://github.com/Mu-Muu/TamaPoke\">el repositorio</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Nació de <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 y desde entonces se desarrolla por su cuenta. Proyecto fan personal y sin ánimo de lucro. Sprites de <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon es © Nintendo / Creatures / GAME FREAK / The Pokémon Company; este proyecto no está afiliado a ellos ni cuenta con su aprobación."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Las visitas se cuentan de forma anónima con GoatCounter: sin cookies, nada personal."
+]
+]
+},
+"fr": {
+"title": "Installateur web",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Un doux animal Pokémon à élever sur la <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b> : les 1025 espèces, onze langues, la météo, une ferme et un album. Installe-le depuis ton navigateur, sans Arduino et sans pilotes."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Usage personnel uniquement.</b> Fabrique-le et joue avec toi-même. Il est interdit de le vendre, de vendre des cartes ou des kits qui le font tourner, de faire payer son installation et de partager des versions modifiées (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Ton navigateur ne peut pas communiquer avec les appareils USB. Utilise <b>Chrome</b> ou <b>Edge</b> sur un ordinateur."
+],
+[
+"Flash the firmware",
+"Flasher le firmware"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Branche la carte sur l'ordinateur avec un câble USB-C, appuie sur le bouton et choisis le port de la carte. Cela prend environ une minute."
+],
+[
+"Install TamaPoke",
+"Installer TamaPoke"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Navigateur non pris en charge (utilise Chrome ou Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Cette page doit être ouverte en HTTPS."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Une mise à jour ?</b> Laisse <b>\"Erase device\"</b> décoché. L'installateur n'écrit que le programme : ton animal, tes points et ton Wi-Fi restent. Le cocher efface la carte, et ton animal avec. Coche-le seulement sur une carte neuve ou qui avait un autre firmware."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Nouveau dans 2026.12.20 :</b> le jardin en pixels est maintenant l'écran principal, et le TamaPoke y démarre après la mise à jour, sauf si tu avais choisi autre chose dans les Réglages. Ton compagnon vit dans le jardin, trois amis de la ferme lui rendent visite, et tu poses des œufs à durée fixe (commun 1 jour, rare 3 jours, légendaire 7 jours). Touche le panneau pour voyager : chaque matin à 07:00, ton compagnon arrive dans un autre des 76 lieux originaux. Si tu veux t'occuper d'un seul Pokémon, choisis VUE dans les Réglages. Si le courant est coupé pendant une sauvegarde, le TamaPoke la répare maintenant au démarrage suivant. Pour mettre à jour, laisse <b>Erase device</b> décoché : ton animal, tes points et ton Wi-Fi restent, et les cartes de voyage sont écrites en même temps."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Aucun port n'apparaît ? Essaie un autre câble (certains ne font que charger), ou maintiens <b>BOOT</b> en branchant."
+],
+[
+"Prepare the microSD card",
+"Prépare la carte microSD"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"Les images (sprites, sprites shiny, vignettes du Pokédex et paysages des régions) sont sur une carte microSD en FAT32."
+],
+[
+"Download the SD files",
+"Télécharger les fichiers SD"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Décompresse-le et copie le dossier <code>mons</code> à la <b>racine</b> de la carte (les fichiers se retrouvent dans <code>/mons/</code>).</li> <li>Mets la carte dans le TamaPoke et redémarre-le.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"La carte doit être en FAT32. Si le TamaPoke ne peut pas la lire, il continue sans elle et n'y touche pas : formate-la en FAT32 sur un ordinateur et copie à nouveau les fichiers."
+],
+[
+"Connect to Wi-Fi",
+"Se connecter au Wi-Fi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Glisse vers le bas jusqu'à la page des réglages et touche <b>Wi-Fi</b>. Sur ton téléphone, rejoins le réseau <code>TamaPoke</code> et ouvre <code>192.168.4.1</code> pour entrer ton Wi-Fi. Le TamaPoke s'en sert pour l'horloge et la météo."
+],
+[
+"Good to know",
+"Bon à savoir"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"L'horloge prend le fuseau horaire (avec l'heure d'été) du téléphone qui a servi à régler le Wi-Fi. Une fois en ligne, le TamaPoke trouve où il est grâce à sa connexion Internet, pour la météo. Si le lieu est faux, par exemple avec un VPN, entre ta ville sur la page Wi-Fi ; ajoute l'État ou le pays après une virgule si le nom existe ailleurs (<code>Springfield, IL</code>). Pour les points chess.com, entre ton pseudo sur la même page."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Comment jouer, les gestes et tout le reste : <a href=\"https://github.com/Mu-Muu/TamaPoke\">le dépôt</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Parti de <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 et développé indépendamment depuis. Projet de fan personnel et non commercial. Sprites de <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon est © Nintendo / Creatures / GAME FREAK / The Pokémon Company ; projet ni affilié à eux, ni approuvé par eux."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Les visites sont comptées de façon anonyme avec GoatCounter : pas de cookies, rien de personnel."
+]
+]
+},
+"de": {
+"title": "Web-Installer",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Ein sanftes Pokémon-Haustier zum Großziehen für das <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: alle 1025 Arten, elf Sprachen, Wetter, eine Farm und ein Album. Installiere es im Browser, ohne Arduino und ohne Treiber."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Nur für den privaten Gebrauch.</b> Bau es selbst und spiel selbst damit. Nicht erlaubt: es zu verkaufen, Geräte oder Bausätze damit zu verkaufen, Geld fürs Installieren zu nehmen und veränderte Versionen weiterzugeben (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Dein Browser kann nicht mit USB-Geräten sprechen. Nimm <b>Chrome</b> oder <b>Edge</b> auf einem Computer."
+],
+[
+"Flash the firmware",
+"Firmware flashen"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Schließ das Gerät mit einem USB-C-Kabel an den Computer an, drück den Knopf und wähle den Anschluss des Geräts. Das dauert etwa eine Minute."
+],
+[
+"Install TamaPoke",
+"TamaPoke installieren"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Browser nicht unterstützt (nimm Chrome oder Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Diese Seite muss über HTTPS geöffnet werden."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Update?</b> Lass <b>\"Erase device\"</b> ohne Häkchen. Der Installer schreibt nur das Programm, also bleiben dein Haustier, deine Punkte und dein Wi-Fi erhalten. Mit Häkchen wird das Gerät gelöscht, und dein Haustier mit. Setz es nur bei einem neuen Gerät oder bei einem, auf dem andere Firmware lief."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Neu in 2026.12.20:</b> Der Pixelgarten ist jetzt der Hauptbildschirm. Nach dem Update startet das Gerät dort, außer du hattest in den Optionen etwas anderes gewählt. Dein Begleiter lebt im Garten, drei Freunde von der Farm kommen zu Besuch, und du legst Eier hin, die nach einer festen Zeit schlüpfen (häufige 1 Tag, seltene 3 Tage, legendäre 7 Tage). Tippe auf den Wegweiser, um zu reisen: Jeden Morgen um 07:00 erreicht dein Begleiter einen weiteren von 76 eigenen Orten. Willst du dich nur um ein Pokémon kümmern, wähle NATUR in den Optionen. Fällt beim Speichern der Strom aus, repariert das Gerät das jetzt beim nächsten Start. Lass für das Update <b>Erase device</b> ohne Häkchen: Dein Haustier, deine Punkte und dein Wi-Fi bleiben, und die Reisekarten werden gleich mit geschrieben."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Kein Anschluss zu sehen? Probier ein anderes Kabel (manche laden nur) oder halte <b>BOOT</b> gedrückt, während du es einsteckst."
+],
+[
+"Prepare the microSD card",
+"microSD-Karte vorbereiten"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"Die Bilder (Sprites, Shiny-Sprites, Pokédex-Vorschaubilder und Regionslandschaften) liegen auf einer FAT32-microSD-Karte."
+],
+[
+"Download the SD files",
+"SD-Dateien herunterladen"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Entpacke die Datei und kopiere den Ordner <code>mons</code> ins <b>Hauptverzeichnis</b> der Karte (die Dateien landen in <code>/mons/</code>).</li> <li>Steck die Karte ins Gerät und starte es neu.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"Die Karte muss FAT32 sein. Kann das Gerät sie nicht lesen, läuft es ohne Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32 und kopiere die Dateien noch einmal."
+],
+[
+"Connect to Wi-Fi",
+"Mit Wi-Fi verbinden"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Wische nach unten zu den Optionen und tippe auf <b>Wi-Fi</b>. Verbinde dein Handy mit dem Netzwerk <code>TamaPoke</code> und öffne <code>192.168.4.1</code>, um dein WLAN einzutragen. Das Gerät nutzt es für die Uhr und das Wetter."
+],
+[
+"Good to know",
+"Gut zu wissen"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"Die Uhr übernimmt die Zeitzone (mit Sommerzeit) des Handys, mit dem du Wi-Fi eingerichtet hast. Sobald das Gerät online ist, findet es über seine Internetverbindung heraus, wo es ist, für das Wetter. Stimmt der Ort nicht, zum Beispiel wegen eines VPN, trag deine Stadt auf der Wi-Fi-Seite ein. Gibt es den Namen mehrmals, schreib Bundesland oder Land nach einem Komma dazu (<code>Springfield, IL</code>). Für chess.com-Punkte trag deinen Benutzernamen auf derselben Seite ein."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Spielanleitung, Gesten und alles andere: <a href=\"https://github.com/Mu-Muu/TamaPoke\">das Repository</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Entstanden aus <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 und seitdem eigenständig weiterentwickelt. Privates, nicht kommerzielles Fanprojekt. Sprites von <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon ist © Nintendo / Creatures / GAME FREAK / The Pokémon Company; keine Verbindung zu ihnen und nicht von ihnen unterstützt."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Besuche werden anonym mit GoatCounter gezählt: keine Cookies, nichts Persönliches."
+]
+]
+},
+"it": {
+"title": "Installer web",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Un dolce animaletto Pokémon da allevare sulla <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: tutte le 1025 specie, undici lingue, meteo, un ranch e un album. Si installa dal browser, senza Arduino e senza driver."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Solo per uso personale.</b> Costruiscilo e giocaci tu. Non è permesso venderlo, vendere schede o kit che lo fanno funzionare, farsi pagare per installarlo o condividere versioni modificate (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Il tuo browser non può comunicare con i dispositivi USB. Usa <b>Chrome</b> o <b>Edge</b> su un computer."
+],
+[
+"Flash the firmware",
+"Installa il firmware"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Collega la scheda al computer con un cavo USB-C, premi il pulsante e scegli la porta della scheda. Ci vuole circa un minuto."
+],
+[
+"Install TamaPoke",
+"Installa TamaPoke"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Browser non supportato (usa Chrome o Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Questa pagina va aperta tramite HTTPS."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Aggiorni?</b> Lascia <b>\"Erase device\"</b> senza spunta. L'installer scrive solo il programma, quindi il tuo animaletto, i punti e il Wi-Fi restano. Se lo spunti, la scheda viene cancellata, e con lei il tuo animaletto. Spuntalo solo su una scheda nuova o che aveva un altro firmware."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Novità della 2026.12.20:</b> il prato a pixel ora è la schermata principale, e dopo l'aggiornamento la scheda parte da lì, a meno che tu non avessi scelto altro nelle Opzioni. Il tuo compagno vive nel prato, tre amici del ranch vengono a trovarlo e puoi posare uova a tempo (comune 1 giorno, raro 3 giorni, leggendario 7 giorni). Tocca il cartello per viaggiare: ogni mattina alle 07:00 il tuo compagno arriva in un altro dei 76 posti originali. Se vuoi curare un solo Pokémon, scegli VISTA nelle Opzioni. Se la corrente salta durante un salvataggio, ora la scheda lo ripara all'avvio successivo. Per aggiornare, lascia <b>Erase device</b> senza spunta: animaletto, punti e Wi-Fi restano, e le mappe dei viaggi vengono scritte insieme."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Non compare nessuna porta? Prova un altro cavo (alcuni servono solo a caricare), o tieni premuto <b>BOOT</b> mentre lo colleghi."
+],
+[
+"Prepare the microSD card",
+"Prepara la scheda microSD"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"Le immagini (sprite, sprite shiny, miniature del Pokédex e paesaggi delle regioni) stanno su una microSD in FAT32."
+],
+[
+"Download the SD files",
+"Scarica i file per la SD"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Estrai il file e copia la cartella <code>mons</code> nella <b>cartella principale</b> della microSD (i file finiscono in <code>/mons/</code>).</li> <li>Inserisci la microSD nella scheda e riavviala.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"La microSD deve essere in FAT32. Se la scheda non riesce a leggerla, va avanti senza e non la tocca: formattala in FAT32 su un computer e ricopia i file."
+],
+[
+"Connect to Wi-Fi",
+"Connettiti al Wi-Fi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Scorri in giù fino alla pagina delle opzioni e tocca <b>Wi-Fi</b>. Sul telefono, collegati alla rete <code>TamaPoke</code> e apri <code>192.168.4.1</code> per inserire il tuo Wi-Fi. La scheda lo usa per l'orologio e il meteo."
+],
+[
+"Good to know",
+"Buono a sapersi"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"L'orologio prende il fuso orario (con l'ora legale) del telefono con cui hai impostato il Wi-Fi, e una volta online la scheda capisce dove si trova dalla connessione internet, per il meteo. Se il posto è sbagliato, per esempio con una VPN, inserisci la tua città nella pagina Wi-Fi; se il nome è condiviso, aggiungi la regione o il paese dopo una virgola (<code>Springfield, IL</code>). Per i punti di chess.com, inserisci il tuo nome utente nella stessa pagina."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Come si gioca, i gesti e tutto il resto: <a href=\"https://github.com/Mu-Muu/TamaPoke\">il repository</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Partito da <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 e da allora sviluppato in modo indipendente. Progetto amatoriale personale e non commerciale. Sprite da <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon è © Nintendo / Creatures / GAME FREAK / The Pokémon Company; non affiliato né approvato da loro."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Le visite sono contate in forma anonima con GoatCounter: niente cookie, niente dati personali."
+]
+]
+},
+"pt": {
+"title": "Instalador web",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Um bichinho Pokémon tranquilo, para cuidar no dia a dia, na <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: as 1025 espécies, onze idiomas, tempo, fazenda e álbum. Instale pelo navegador, sem Arduino e sem drivers."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Só para uso pessoal.</b> Monte e jogue você mesmo. Não é permitido vendê-lo, vender placas ou kits que o tragam instalado, cobrar para instalá-lo nem distribuir versões modificadas (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Seu navegador não consegue falar com dispositivos USB. Use o <b>Chrome</b> ou o <b>Edge</b> num computador."
+],
+[
+"Flash the firmware",
+"Gravar o firmware"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Ligue a placa ao computador com um cabo USB-C, clique no botão e escolha a porta da placa. Demora cerca de um minuto."
+],
+[
+"Install TamaPoke",
+"Instalar TamaPoke"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Navegador não compatível (use Chrome ou Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Abra esta página por HTTPS."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Vai atualizar?</b> Deixe <b>\"Erase device\"</b> desmarcado. O instalador só grava o programa, então seu bichinho, pontos e Wi-Fi ficam. Marcar apaga a placa, e o bichinho junto. Marque só numa placa nova ou numa que tinha outro firmware."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Novo na 2026.12.20:</b> o pátio de pixels agora é a tela principal, e a placa começa nele depois de atualizar, a não ser que você tenha escolhido outra coisa em Ajustes. Seu companheiro vive no pátio, três amigos da fazenda vêm visitar, e você coloca ovos com tempo (comum 1 dia, raro 3 dias, lendário 7 dias). Toque no letreiro para viajar: cada manhã às 07:00 seu companheiro chega a outro dos 76 lugares originais. Se quiser cuidar de um só Pokémon, escolha VISTA em Ajustes. Se a energia cair enquanto salva, a placa agora corrige isso ao ligar de novo. Para atualizar, deixe <b>Erase device</b> desmarcado: seu bichinho, pontos e Wi-Fi ficam, e os mapas de viagem são gravados ao mesmo tempo."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Nenhuma porta aparece? Tente outro cabo (alguns só carregam) ou segure <b>BOOT</b> enquanto liga o cabo."
+],
+[
+"Prepare the microSD card",
+"Prepare o cartão microSD"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"As imagens (sprites, sprites shiny, miniaturas da Pokédex e paisagens das regiões) ficam num cartão microSD FAT32."
+],
+[
+"Download the SD files",
+"Baixar os arquivos do SD"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Descompacte e copie a pasta <code>mons</code> para a <b>raiz</b> do cartão (os arquivos ficam em <code>/mons/</code>).</li> <li>Coloque o cartão na placa e reinicie-a.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"O cartão tem de ser FAT32. Se a placa não conseguir lê-lo, continua sem o cartão e não mexe nele: formate-o como FAT32 num computador e copie os arquivos de novo."
+],
+[
+"Connect to Wi-Fi",
+"Conectar ao Wi-Fi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Deslize para baixo até a página de ajustes e toque em <b>Wi-Fi</b>. No telefone, entre na rede <code>TamaPoke</code> e abra <code>192.168.4.1</code> para digitar seu Wi-Fi. A placa usa-o para o relógio e o tempo."
+],
+[
+"Good to know",
+"Bom saber"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"O relógio usa o fuso horário (com horário de verão) do telefone com que você configurou o Wi-Fi e, já online, a placa descobre onde está pela conexão à internet, para mostrar o tempo. Se o lugar estiver errado, por exemplo com VPN, digite sua cidade na página Wi-Fi; junte o estado ou o país depois de uma vírgula se o nome se repetir (<code>Springfield, IL</code>). Para ganhar pontos com o chess.com, digite seu nome do chess.com na mesma página."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Como jogar, gestos e tudo o resto: <a href=\"https://github.com/Mu-Muu/TamaPoke\">o repositório</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Começou a partir de <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 e desde então segue por conta própria. Projeto de fã pessoal e sem fins comerciais. Sprites de <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon é © Nintendo / Creatures / GAME FREAK / The Pokémon Company; sem ligação com eles nem apoio deles."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"As visitas são contadas com GoatCounter, sem identificar ninguém: sem cookies, nada pessoal."
+]
+]
+},
+"ja": {
+"title": "ウェブインストーラー",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"<b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b> で うごく、やさしい ポケモンの そだてペットです: 1025しゅ ぜんぶ、11の ことば、てんき、まきば、アルバム。ブラウザから インストールでき、Arduino も ドライバーも いりません。"
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>じぶんで あそぶ ためだけ。</b> じぶんで つくって、じぶんで あそんでね。うること、これが うごく ボードや キットを うること、おかねを もらって インストールすること、かえた バージョンを くばることは できません (CC BY-NC-ND 4.0)。"
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"この ブラウザは USB きかいと つながれません。パソコンで <b>Chrome</b> か <b>Edge</b> を つかってください。"
+],
+[
+"Flash the firmware",
+"ファームウェアを かきこむ"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"USB-C ケーブルで ボードを パソコンに つなぎ、ボタンを おして、ボードの ポートを えらびます。1ぷんくらい かかります。"
+],
+[
+"Install TamaPoke",
+"TamaPoke を インストール"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"この ブラウザは つかえません (Chrome か Edge を つかってね)。"
+],
+[
+"This page must be opened over HTTPS.",
+"この ページは HTTPS で ひらいてください。"
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>アップデートの とき</b>は、<b>\"Erase device\"</b> に チェックを いれないでね。インストーラーは プログラムだけを かきこむので、ペット、ポイント、Wi-Fi は のこります。チェックを いれると ボードが ぜんぶ けされ、ペットも いなくなります。あたらしい ボードか、ほかの ファームウェアを いれていた ボードの ときだけ チェックしてね。"
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>2026.12.20 の あたらしいこと:</b> ドットの にわが メインがめんに なりました。アップデートの あとは、せっていで ほかを えらんでいなければ、にわから はじまります。あいぼうは にわに すみ、まきばの ともだち 3びきが あそびに きます。じかんで かえる たまごも おけます (ふつう 1にち、レア 3にち、でんせつ 7にち)。かんばんを タッチすると たびに でます: まいあさ 07:00に、あいぼうは 76の オリジナルの ばしょの どれかに つきます。1ぴきだけ おせわしたい ときは、せっていで「けしき」を えらんでね。セーブの とちゅうで でんきが きれても、つぎに うごかす ときに ボードが なおします。アップデートの ときは <b>Erase device</b> に チェックを いれないでね: ペット、ポイント、Wi-Fi は のこり、たびの ちずも いっしょに かきこまれます。"
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"ポートが でてこない？ ほかの ケーブルを ためしてね (じゅうでん だけの ケーブルも あります)。または <b>BOOT</b> を おしたまま さしこんでね。"
+],
+[
+"Prepare the microSD card",
+"microSDカードを じゅんびする"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"え (スプライト、いろちがいの スプライト、ずかんの ちいさな え、ちほうの けしき) は FAT32 の microSDカードに はいっています。"
+],
+[
+"Download the SD files",
+"SDの ファイルを ダウンロード"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>かいとうして、<code>mons</code> フォルダを カードの <b>いちばん うえ (ルート)</b> に コピーします (ファイルは <code>/mons/</code> に はいります)。</li> <li>カードを ボードに いれて、さいきどう します。</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"カードは FAT32 で ないと いけません。ボードが よめない ときは、カードなしで うごきつづけ、カードには さわりません。パソコンで FAT32 に フォーマットして、もういちど ファイルを コピーしてね。"
+],
+[
+"Connect to Wi-Fi",
+"Wi-Fi に つなぐ"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"したへ スワイプして せっていページを ひらき、<b>Wi-Fi</b> を タッチします。スマホで <code>TamaPoke</code> の ネットワークに つなぎ、<code>192.168.4.1</code> を ひらいて おうちの Wi-Fi を いれます。ボードは それを とけいと てんきに つかいます。"
+],
+[
+"Good to know",
+"しっておくと いいこと"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"とけいは、Wi-Fi の せっていに つかった スマホの じかんたい (サマータイムも) に あわせます。ネットに つながると、ボードは てんきの ために インターネットから いまの ばしょを みつけます。ばしょが ちがう とき (たとえば VPN の とき) は、Wi-Fi ページで まちの なまえを いれてね。おなじ なまえの まちが ある ときは、コンマの あとに しゅうや くにを つけます (<code>Springfield, IL</code>)。chess.com の ポイントが ほしい ときは、おなじ ページに ユーザーめいを いれます。"
+],
+[
+"How to play, gestures and everything else: the repository.",
+"あそびかた、ジェスチャー、そのほか ぜんぶ: <a href=\"https://github.com/Mu-Muu/TamaPoke\">リポジトリ</a>。"
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"<a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 から はじまり、そのあと どくじに かいはつ されています。こじんの ひえいりの ファンプロジェクトです。スプライトは <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0) から。ポケモンは © Nintendo / Creatures / GAME FREAK / The Pokémon Company です。これらの かいしゃとは かんけいなく、みとめられた ものでも ありません。"
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"ほうもんすうは GoatCounter で だれか わからないように かぞえています。クッキーは つかわず、こじんの じょうほうも あつめません。"
+]
+]
+},
+"ko": {
+"title": "웹 설치 도구",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"<b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>에서 돌아가는 다정한 포켓몬 키우기 펫이에요. 포켓몬 1025마리 전부, 11개 언어, 날씨, 농장, 앨범이 있어요. Arduino도 드라이버도 없이 브라우저에서 바로 설치해요."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>개인용으로만 써요.</b> 직접 만들고 직접 놀아요. 프로그램 판매, 이 프로그램이 든 기기나 키트 판매, 돈 받고 설치해 주기, 바꾼 버전 공유하기는 안 돼요 (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"이 브라우저는 USB 기기와 연결할 수 없어요. 컴퓨터에서 <b>Chrome</b>이나 <b>Edge</b>를 써 주세요."
+],
+[
+"Flash the firmware",
+"펌웨어 설치하기"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"USB-C 케이블로 기기를 컴퓨터에 연결하고, 버튼을 누른 다음 기기의 포트를 골라요. 1분쯤 걸려요."
+],
+[
+"Install TamaPoke",
+"TamaPoke 설치"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"지원하지 않는 브라우저예요 (Chrome이나 Edge를 써 주세요)."
+],
+[
+"This page must be opened over HTTPS.",
+"이 페이지는 HTTPS로 열어야 해요."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>업데이트하나요?</b> <b>\"Erase device\"</b>(기기 지우기)는 체크하지 마세요. 설치 프로그램은 프로그램만 써서, 펫과 포인트와 Wi-Fi는 그대로 남아요. 체크하면 기기가 모두 지워지고 펫도 사라져요. 새 기기나 다른 펌웨어를 쓰던 기기에서만 체크하세요."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>2026.12.20 새 기능:</b> 이제 픽셀 마당이 메인 화면이에요. 업데이트하면 기기가 마당에서 시작해요. 설정에서 다른 화면을 골랐다면 그대로예요. 파트너는 마당에 살고, 농장 친구 세 마리가 놀러 와요. 시간이 정해진 알도 내려놓을 수 있어요 (보통 1일, 희귀 3일, 전설 7일). 표지판을 탭하면 여행을 떠나요: 매일 아침 07:00에 파트너가 76곳의 오리지널 장소 중 또 다른 곳에 도착해요. 포켓몬 한 마리만 돌보고 싶으면 설정에서 풍경을 고르세요. 저장하는 동안 전원이 꺼져도, 이제 다음에 켤 때 기기가 고쳐 줘요. 업데이트할 때는 <b>Erase device</b>를 체크하지 마세요: 펫, 포인트, Wi-Fi는 그대로 남고, 여행 지도도 함께 써져요."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"포트가 안 보이나요? 다른 케이블을 써 보세요 (충전만 되는 케이블도 있어요). 아니면 <b>BOOT</b> 버튼을 누른 채로 꽂아 보세요."
+],
+[
+"Prepare the microSD card",
+"microSD 카드 준비하기"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"그림들(스프라이트, 이로치 스프라이트, 도감 작은 그림, 지역 풍경)은 FAT32 microSD 카드에 들어가요."
+],
+[
+"Download the SD files",
+"SD 파일 내려받기"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>압축을 풀고 <code>mons</code> 폴더를 카드의 <b>루트</b>(맨 위)에 복사해요 (파일은 <code>/mons/</code>에 들어가요).</li> <li>카드를 기기에 넣고 다시 켜요.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"카드는 FAT32여야 해요. 기기가 카드를 못 읽으면 카드 없이 계속 작동하고 카드는 건드리지 않아요. 컴퓨터에서 FAT32로 포맷하고 파일을 다시 복사해 주세요."
+],
+[
+"Connect to Wi-Fi",
+"Wi-Fi 연결하기"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"아래로 밀어 설정 페이지로 가서 <b>Wi-Fi</b>를 탭해요. 휴대폰으로 <code>TamaPoke</code> 네트워크에 접속하고 <code>192.168.4.1</code>을 열어 Wi-Fi를 입력해요. 기기는 이걸로 시계와 날씨를 맞춰요."
+],
+[
+"Good to know",
+"알아 두면 좋아요"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"시계는 Wi-Fi를 설정한 휴대폰의 시간대(서머타임 포함)를 따라요. 인터넷에 연결되면 기기가 인터넷 연결로 위치를 찾아 날씨를 가져와요. 위치가 틀리면(예를 들어 VPN을 쓸 때) Wi-Fi 페이지에 도시 이름을 넣어요. 같은 이름의 도시가 있으면 쉼표 뒤에 주나 나라를 붙여요 (<code>Springfield, IL</code>). chess.com 포인트를 받으려면 같은 페이지에 사용자 이름을 넣어요."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"노는 방법, 손동작, 그 밖의 모든 것: <a href=\"https://github.com/Mu-Muu/TamaPoke\">저장소</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"<a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18에서 시작해서 그 뒤로 따로 개발했어요. 개인적인 비상업 팬 프로젝트예요. 스프라이트는 <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0)에서 가져왔어요. Pokémon © Nintendo / Creatures / GAME FREAK / The Pokémon Company. 이 프로젝트는 이 회사들과 관계가 없고, 승인을 받지도 않았어요."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"방문 수는 GoatCounter로 익명으로 세요. 쿠키도 없고, 개인 정보도 모으지 않아요."
+]
+]
+},
+"ru": {
+"title": "Веб-установщик",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Добрый питомец-покемон, симулятор жизни для <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: все 1025 видов, одиннадцать языков, погода, ферма и альбом. Устанавливается из браузера, без Arduino и без драйверов."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Только для личного использования.</b> Собери и играй сам. Нельзя продавать программу, продавать платы или наборы с ней, брать деньги за установку и распространять изменённые версии (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Твой браузер не умеет работать с USB-устройствами. Открой страницу в <b>Chrome</b> или <b>Edge</b> на компьютере."
+],
+[
+"Flash the firmware",
+"Запиши прошивку"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Подключи плату к компьютеру кабелем USB-C, нажми кнопку и выбери порт платы. Это займёт около минуты."
+],
+[
+"Install TamaPoke",
+"Установить TamaPoke"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Браузер не поддерживается (используй Chrome или Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Эту страницу нужно открыть по HTTPS."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Обновляешь?</b> Не ставь галочку <b>\"Erase device\"</b>. Установщик записывает только программу, поэтому питомец, очки и Wi-Fi сохранятся. С галочкой плата будет полностью стёрта, а вместе с ней и питомец. Ставь её только на новой плате или на плате с другой прошивкой."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Новое в 2026.12.20:</b> пиксельный двор теперь главный экран. После обновления плата запускается в нём, если ты не выбрал другое в настройках. Твой друг живёт во дворе, в гости приходят три друга с фермы, а ещё можно класть яйца с таймером (обычное 1 день, редкое 3 дня, легендарное 7 дней). Нажми на указатель, чтобы отправиться в путешествие: каждое утро в 07:00 твой друг приходит в одно из 76 оригинальных мест. Если хочешь заботиться только об одном покемоне, выбери ВИД в настройках. Если питание пропадёт во время сохранения, плата теперь исправит это при следующем запуске. Чтобы обновиться, не ставь галочку <b>Erase device</b>: питомец, очки и Wi-Fi сохранятся, а карты путешествий запишутся заодно."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Порт не появляется? Попробуй другой кабель (некоторые только заряжают) или держи <b>BOOT</b>, пока подключаешь плату."
+],
+[
+"Prepare the microSD card",
+"Подготовь карту microSD"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"Картинки (спрайты, шайни-спрайты, миниатюры Покедекса и пейзажи регионов) хранятся на карте microSD в FAT32."
+],
+[
+"Download the SD files",
+"Скачать файлы для SD"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Распакуй архив и скопируй папку <code>mons</code> в <b>корень</b> карты (файлы окажутся в <code>/mons/</code>).</li> <li>Вставь карту в плату и перезапусти её.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"Карта должна быть в FAT32. Если плата не может её прочитать, она работает без карты и не трогает её. Отформатируй карту в FAT32 на компьютере и скопируй файлы заново."
+],
+[
+"Connect to Wi-Fi",
+"Подключение к Wi-Fi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Свайпни вниз до страницы настроек и нажми <b>WI-FI</b>. На телефоне подключись к сети <code>TamaPoke</code> и открой <code>192.168.4.1</code>, чтобы ввести свой Wi-Fi. Плата использует его для часов и погоды."
+],
+[
+"Good to know",
+"Полезно знать"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"Часы берут часовой пояс (с переходом на летнее время) телефона, с которого ты настраивал Wi-Fi. После подключения к интернету плата сама определяет по нему, где находится, чтобы показывать погоду. Если место определилось неверно, например из-за VPN, введи свой город на странице Wi-Fi. Если такое название есть у нескольких городов, добавь штат или страну через запятую (<code>Springfield, IL</code>). Для очков за chess.com введи на той же странице своё имя пользователя."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Как играть, жесты и всё остальное: <a href=\"https://github.com/Mu-Muu/TamaPoke\">репозиторий</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Начат с <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 и с тех пор развивается самостоятельно. Личный некоммерческий фан-проект. Спрайты из <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon © Nintendo / Creatures / GAME FREAK / The Pokémon Company; проект с ними не связан и ими не одобрен."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Посещения считаются анонимно через GoatCounter: без cookie, ничего личного."
+]
+]
+},
+"nl": {
+"title": "Webinstaller",
+"blocks": [
+[
+"A gentle Pokémon life-sim pet for the Waveshare ESP32-S3-Touch-AMOLED-1.75: all 1025 species, eleven languages, weather, a farm and an album. Install it from your browser, with no Arduino and no drivers.",
+"Een lief Pokémon-huisdier om voor te zorgen, voor de <b>Waveshare ESP32-S3-Touch-AMOLED-1.75</b>: alle 1025 soorten, elf talen, weer, een wei en een album. Installeer het vanuit je browser, zonder Arduino en zonder drivers."
+],
+[
+"Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
+"<b>Alleen voor eigen gebruik.</b> Bouw het zelf en speel er zelf mee. Het is niet toegestaan om het te verkopen, bordjes of kits te verkopen waar het op draait, geld te vragen voor de installatie of aangepaste versies te delen (CC BY-NC-ND 4.0)."
+],
+[
+"Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+"Je browser kan niet met USB-apparaten praten. Gebruik <b>Chrome</b> of <b>Edge</b> op een computer."
+],
+[
+"Flash the firmware",
+"Flash de firmware"
+],
+[
+"Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
+"Sluit het bordje met een USB-C-kabel aan op de computer, druk op de knop en kies de poort van het bordje. Het duurt ongeveer een minuut."
+],
+[
+"Install TamaPoke",
+"TamaPoke installeren"
+],
+[
+"Browser not supported (use Chrome or Edge).",
+"Browser niet ondersteund (gebruik Chrome of Edge)."
+],
+[
+"This page must be opened over HTTPS.",
+"Deze pagina moet via HTTPS geopend worden."
+],
+[
+"Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
+"<b>Bijwerken?</b> Laat <b>\"Erase device\"</b> uitgevinkt. De installer schrijft alleen het programma, dus je huisdier, punten en wifi blijven bewaard. Vink je het aan, dan wordt het bordje gewist, en je huisdier ook. Vink het alleen aan bij een nieuw bordje of een bordje met andere firmware."
+],
+[
+"New in 2026.12.20: the pixel yard is now the main screen, and the board starts there after updating unless you had chosen something else in Settings. Your companion lives in the yard, three farm friends visit, and you put down timed eggs (common 1 day, rare 3 days, legendary 7 days). Tap the signpost to travel: each morning at 07:00 your companion reaches another of 76 original places. If you only want to look after one Pokémon, choose SCENE in Settings. If power is cut during a save, the board now repairs it at the next start. To update, leave Erase device unticked: your pet, points and Wi-Fi stay, and the travel maps are written at the same time.",
+"<b>Nieuw in 2026.12.20:</b> de pixeltuin is nu het hoofdscherm. Na het bijwerken start het bordje daar, tenzij je in Opties iets anders had gekozen. Je maatje woont in de tuin, drie vrienden uit de wei komen op bezoek en je legt eieren neer met een timer (gewoon 1 dag, zeldzaam 3 dagen, legendarisch 7 dagen). Tik op de wegwijzer om te reizen: elke ochtend om 07:00 komt je maatje aan op weer een andere van 76 eigen plekken. Wil je maar voor één Pokémon zorgen? Kies dan ZICHT in Opties. Valt de stroom weg tijdens het opslaan, dan herstelt het bordje dat nu bij de volgende start. Laat bij het bijwerken <b>Erase device</b> uitgevinkt: je huisdier, punten en wifi blijven bewaard, en de reiskaarten worden meteen meegeschreven."
+],
+[
+"No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
+"Zie je geen poort? Probeer een andere kabel (sommige kabels laden alleen op), of houd <b>BOOT</b> ingedrukt terwijl je de kabel insteekt."
+],
+[
+"Prepare the microSD card",
+"De microSD-kaart klaarmaken"
+],
+[
+"The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
+"De plaatjes (sprites, shiny sprites, Pokédex-miniaturen en regiolandschappen) staan op een FAT32-microSD-kaart."
+],
+[
+"Download the SD files",
+"Download de SD-bestanden"
+],
+[
+"Unzip it and copy the mons folder to the root of the card (files end up in /mons/). Put the card in the board and restart it.",
+"<li>Pak het uit en kopieer de map <code>mons</code> naar de <b>hoofdmap</b> van de kaart (de bestanden komen in <code>/mons/</code>).</li> <li>Stop de kaart in het bordje en start het opnieuw.</li>"
+],
+[
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
+"De kaart moet FAT32 zijn. Kan het bordje de kaart niet lezen, dan werkt het zonder kaart verder en laat het de kaart met rust. Formatteer hem dan als FAT32 op een computer en kopieer de bestanden opnieuw."
+],
+[
+"Connect to Wi-Fi",
+"Verbinden met wifi"
+],
+[
+"Swipe down to the settings page and tap Wi-Fi. On your phone, join the network TamaPoke and open 192.168.4.1 to enter your Wi-Fi. The board uses it for the clock and the weather.",
+"Veeg omlaag naar de optiespagina en tik op <b>Wifi</b>. Maak met je telefoon verbinding met het netwerk <code>TamaPoke</code> en open <code>192.168.4.1</code> om je wifi in te vullen. Het bordje gebruikt die voor de klok en het weer."
+],
+[
+"Good to know",
+"Goed om te weten"
+],
+[
+"The clock takes the time zone (with daylight saving) of the phone you set up Wi-Fi with, and once online the board finds where it is from its internet connection for the weather. If the place is wrong, for example on a VPN, enter your city on the Wi-Fi page; add the state or country after a comma if the name is shared (Springfield, IL). For chess.com points, enter your username on the same page.",
+"De klok neemt de tijdzone (met zomertijd) over van de telefoon waarmee je de wifi instelt. Zodra het bordje online is, zoekt het via de internetverbinding uit waar het is, voor het weer. Klopt de plek niet, bijvoorbeeld door een VPN? Vul dan je stad in op de wifi-pagina. Bestaat de naam vaker, zet dan de staat of het land erachter na een komma (<code>Springfield, IL</code>). Voor chess.com-punten vul je op dezelfde pagina je gebruikersnaam in."
+],
+[
+"How to play, gestures and everything else: the repository.",
+"Hoe je speelt, gebaren en al het andere: <a href=\"https://github.com/Mu-Muu/TamaPoke\">de repository</a>."
+],
+[
+"Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
+"Begonnen met <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 en sindsdien zelfstandig ontwikkeld. Persoonlijk fanproject zonder winstoogmerk. Sprites van <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; niet verbonden aan of goedgekeurd door hen."
+],
+[
+"Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
+"Bezoeken worden anoniem geteld met GoatCounter: geen cookies, niets persoonlijks."
+]
+]
+}
+}

@@ -6,9 +6,9 @@
 // to night.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { asset } from "@/lib/asset";
+import { asset, shotDir } from "@/lib/asset";
 import { SHOT_CAPS, STORY } from "@/lib/dict";
-import { useSite, useT } from "@/lib/state";
+import { useSite, useT, useTx } from "@/lib/state";
 import WatchClip from "./WatchClip";
 import type { Pose } from "./Board3D";
 
@@ -38,6 +38,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export default function Story() {
   const t = useT();
   const { lang } = useSite();
+  const tx = useTx();
   const [active, setActive] = useState(0);
   const [shotIdx, setShotIdx] = useState(0);
   const [near, setNear] = useState(false); // close enough to load the 3D code
@@ -136,7 +137,7 @@ export default function Story() {
   // ahead (not at page load, when the language may still change and nobody has scrolled)
   useEffect(() => {
     if (!near) return;
-    for (const s of [...STORY[active].shots, STORY[Math.min(N - 1, active + 1)].shots[0]]) new Image().src = asset(`/shots/${lang}/${s}.webp`);
+    for (const s of [...STORY[active].shots, STORY[Math.min(N - 1, active + 1)].shots[0]]) new Image().src = asset(`/shots/${shotDir(lang)}/${s}.webp`);
   }, [active, lang, near]);
 
   const chapter = STORY[active];
@@ -170,16 +171,16 @@ export default function Story() {
               <button type="button" onClick={nextShot} aria-label={t("story_tap")} className="case absolute inset-[20%]">
                 <span className="screen block">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {near && <img src={asset(`/shots/${lang}/${shot}.webp`)} alt="" className="h-full w-full" />}
+                  {near && <img src={asset(`/shots/${shotDir(lang)}/${shot}.webp`)} alt="" className="h-full w-full" />}
                 </span>
               </button>
             )}
             <div className="absolute inset-0">
-              {near && <Board3D shot={asset(`/shots/${lang}/${shot}.webp`)} pos={pos} poses={POSES} onTap={nextShot} onReady={onReady} active={visible} />}
+              {near && <Board3D shot={asset(`/shots/${shotDir(lang)}/${shot}.webp`)} pos={pos} poses={POSES} onTap={nextShot} onReady={onReady} active={visible} />}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-3 text-sm">
-            <span className="font-semibold">{SHOT_CAPS[shot][lang]}</span>
+            <span className="font-semibold">{tx(SHOT_CAPS[shot])}</span>
             <span className="flex gap-1.5" aria-hidden>
               {chapter.shots.map((s, i) => (
                 <span key={s} className={`h-2 w-2 rounded-full border-2 border-ink ${i === shotIdx % chapter.shots.length ? "bg-ink" : ""}`} />
@@ -211,11 +212,11 @@ export default function Story() {
                 <p className="font-pixel mb-4 self-start rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm shadow-[0_3px_0_var(--color-ink)]">{c.time}</p>
               )}
               {i === 0 ? (
-                <h2 className="text-balance text-4xl font-extrabold tracking-tight md:text-5xl">{c[lang].title}</h2>
+                <h2 className="text-balance text-4xl font-extrabold tracking-tight md:text-5xl">{tx({ en: c.en.title, zh: c.zh.title })}</h2>
               ) : (
-                <h3 className="text-balance text-3xl font-extrabold tracking-tight md:text-5xl">{c[lang].title}</h3>
+                <h3 className="text-balance text-3xl font-extrabold tracking-tight md:text-5xl">{tx({ en: c.en.title, zh: c.zh.title })}</h3>
               )}
-              <p className="mt-4 max-w-lg text-lg text-ink2">{c[lang].text}</p>
+              <p className="mt-4 max-w-lg text-lg text-ink2">{tx({ en: c.en.text, zh: c.zh.text })}</p>
               {i === 0 && <p className="mt-4 text-sm text-hint">{t("meet_specs")}</p>}
             </article>
           ))}

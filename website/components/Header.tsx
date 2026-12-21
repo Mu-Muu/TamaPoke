@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { asset } from "@/lib/asset";
-import type { Key } from "@/lib/dict";
+import { LANGS, type Key, type Lang } from "@/lib/dict";
 import { useSite, useT } from "@/lib/state";
 
 // the sections, in page order
@@ -21,7 +21,7 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
   const { lang, setLang } = useSite();
   const t = useT();
   // a language that came with ?lang= is not remembered: carry it to the other page
-  const q = lang === "zh" ? "?lang=zh" : "";
+  const q = lang === "en" ? "" : `?lang=${lang}`;
   const to = (hash: string) => (page === "home" ? hash : asset("/") + q + hash);
   const guide = asset("/guide/") + q;
   const [menu, setMenu] = useState(false); // the sections menu of narrow screens
@@ -44,7 +44,7 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
           TamaPoke
           <span className="hidden text-sm lowercase text-ink2 sm:inline">with Chess</span>
         </a>
-        <nav className="ml-auto hidden gap-5 text-sm font-semibold lg:flex">
+        <nav className="ml-auto hidden gap-5 text-sm font-semibold xl:flex">
           {LINKS.map(([href, k]) => (
             <a key={href} href={to(href)} className="hover:underline">
               {t(k)}
@@ -54,29 +54,28 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
             {t("nav_guide")}
           </a>
         </nav>
-        <a href={asset("/web/")} className="btn btn-green btn-sm ml-auto hidden shrink-0 whitespace-nowrap sm:inline-flex lg:ml-0">
+        <a href={asset("/web/") + q} className="btn btn-green btn-sm ml-auto hidden shrink-0 whitespace-nowrap sm:inline-flex xl:ml-0">
           {t("nav_install")}
         </a>
-        <div className="ml-auto flex shrink-0 overflow-hidden whitespace-nowrap rounded-full border-2 border-ink text-xs font-semibold sm:ml-0" role="group" aria-label="Language">
-          {(["en", "zh"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-              className={`px-3 py-1.5 ${lang === l ? "bg-ink text-cream" : ""}`}
-            >
-              {l === "en" ? "EN" : "中文"}
-            </button>
+        <select
+          aria-label="Language"
+          value={lang}
+          onChange={(e) => setLang(e.target.value as Lang)}
+          className="ml-auto shrink-0 cursor-pointer rounded-full border-2 border-ink bg-cream px-2 py-1.5 text-xs font-semibold sm:ml-0"
+        >
+          {LANGS.map(([l, name]) => (
+            <option key={l} value={l}>
+              {name}
+            </option>
           ))}
-        </div>
+        </select>
         <button
           type="button"
           aria-label={t("nav_menu")}
           aria-expanded={menu}
           aria-controls="sections-menu"
           onClick={() => setMenu((m) => !m)}
-          className="flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full border-2 border-ink lg:hidden"
+          className="flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full border-2 border-ink xl:hidden"
         >
           <span className={`h-[2px] w-4 bg-ink transition-transform ${menu ? "translate-y-[7px] rotate-45" : ""}`} />
           <span className={`h-[2px] w-4 bg-ink ${menu ? "opacity-0" : ""}`} />
@@ -84,7 +83,7 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
         </button>
       </div>
       {menu && (
-        <nav id="sections-menu" className="absolute inset-x-0 top-full grid grid-cols-2 gap-x-4 border-b-2 border-ink bg-cream px-4 py-2 lg:hidden">
+        <nav id="sections-menu" className="absolute inset-x-0 top-full grid grid-cols-2 gap-x-4 border-b-2 border-ink bg-cream px-4 py-2 xl:hidden">
           {LINKS.map(([href, k]) => (
             <a key={href} href={to(href)} onClick={() => setMenu(false)} className="border-b border-ink/10 py-3 text-base font-semibold">
               {t(k)}
@@ -93,7 +92,7 @@ export default function Header({ page = "home" }: { page?: "home" | "guide" }) {
           <a href={guide} onClick={() => setMenu(false)} className="col-span-2 border-b border-ink/10 py-3 text-base font-semibold">
             {t("nav_guide_long")}
           </a>
-          <a href={asset("/web/")} className="btn btn-green btn-sm col-span-2 my-3 sm:hidden">
+          <a href={asset("/web/") + q} className="btn btn-green btn-sm col-span-2 my-3 sm:hidden">
             {t("nav_install_long")}
           </a>
         </nav>

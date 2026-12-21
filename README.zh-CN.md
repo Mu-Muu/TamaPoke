@@ -27,18 +27,20 @@
 **[在浏览器里一键安装](https://mu-muu.github.io/TamaPoke/web/)**（电脑上用 Chrome 或 Edge，不用装 Arduino）。
 
 一个宝可梦电子宠物，运行在 **Waveshare ESP32-S3-Touch-AMOLED-1.75**（466×466 圆形
-AMOLED 触摸屏）上。本项目分叉自
-[socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18，改成了节奏更慢、
+AMOLED 触摸屏）上。本项目以
+[socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18 为起点，之后独立开发，做成了节奏更慢、
 更温和的养成玩法：收录全部 **1025** 种宝可梦，界面支持**十一种语言**，没有对战，
 宠物按天慢慢长大，住在自己的院子里：农场的朋友来串门、蛋在院子里孵化、旅行也从这里出发。
 
-> **个人非商业同人项目。** 代码采用 CC BY-NC-SA 4.0 许可（不可出售代码或运行它的设备）；精灵图来自 PMD SpriteCollab
+> [!IMPORTANT]
+> **仅限个人使用：可以自己做、自己玩。** 不许出售程序、出售装好程序的板子或套件、收费帮人安装，也不许发布修改后的版本。
+> 代码采用 CC BY-NC-ND 4.0 许可；精灵图来自 PMD SpriteCollab
 > （CC BY-NC 4.0）。宝可梦的版权属于任天堂 / Creatures / GAME FREAK / The Pokémon
 > Company，本项目与这些公司无关，也未获得其认可。详见[致谢](#致谢)和[许可](#许可)。
 
 ## 初衷
 
-这个分叉是为我女儿做的。她很喜欢国际象棋，但和所有孩子一样，有时也会懈怠、不想练。
+这个项目是为我女儿做的。她很喜欢国际象棋，但和所有孩子一样，有时也会懈怠、不想练。
 所以我让这只宠物靠下棋"过日子"：她在 chess.com 上下的棋会变成积分，积分可以给她的伙伴买
 糖果、药剂、蛋和装饰品。
 
@@ -58,7 +60,7 @@ AMOLED 触摸屏）上。本项目分叉自
 
 ## 和原项目的区别
 
-| | 原项目 v1.18 | 本分叉 |
+| | 原项目 v1.18 | TamaPoke with Chess |
 |---|---|---|
 | 宝可梦 | 第 1 代（151 种） | 第 1-9 代（1025 种），图鉴每个地区一页 |
 | 语言 | 8 种 | 11 种：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语，宝可梦、道馆馆主和徽章都用各语言的官方译名；还有俄语和荷兰语（名字用英文） |
@@ -91,7 +93,7 @@ AMOLED 触摸屏）上。本项目分叉自
 [MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)
 上的精灵球，改自 [yoyothechicken 的“Pokeball”](https://makerworld.com/es/models/839922-pokeball)。
 板子装在红色的上半球里，屏幕斜着朝向你；可选的电池和喇叭放在白色的下半球。打印文件和打印参数见
-MakerWorld 页面。那个页面里的刷机步骤是原项目的，本分叉请用下面的[网页安装](#网页安装)。
+MakerWorld 页面。那个页面里的刷机步骤是原项目的，本项目请用下面的[网页安装](#网页安装)。
 
 除了打印件（两个半球、合页环、电源键盖、按钮和 4 根定位销），还要准备：
 
@@ -624,13 +626,14 @@ python3 tools/test_i18n_formats.py
 - 象棋数据来自 [chess.com 公开数据 API](https://www.chess.com/news/view/published-data-api)。
 - 库：Arduino_GFX（moononournation）、SensorLib 和 XPowersLib（Lewis He）、U8g2（olikraus）、
   ArduinoJson（Benoît Blanchon）、WebSockets（Markus Sattler）。
-- 地区风景图：为本分叉用 AI 生成。
+- 地区风景图：为本项目用 AI 生成。
 
 ## 许可
 
-- 代码：CC BY-NC-SA 4.0，见 [LICENSE](LICENSE)，和原项目 v1.22 起用的许可相同：可以分享、修改、
-  自己做板子，但不能出售代码或运行它的设备，修改后的版本也要用这个许可。本分叉以前发布的版本是 MIT，
-  仍然是 MIT；来自原项目 v1.18（MIT）的部分也一样。
+- 代码：2026 年 12 月 21 日起采用 CC BY-NC-ND 4.0，见 [LICENSE](LICENSE)。仅限个人使用：可以自己做、
+  自己玩，也可以把没改过的原样免费送给别人；不许出售程序、出售装好程序的板子或套件、收费帮人安装，
+  也不许发布修改后的版本。之前发布的版本保留原来的许可（2026 年 11 月 28 日前是 MIT，到 2026.12.20
+  版为止是 CC BY-NC-SA 4.0）；仍来自原项目 v1.18（MIT）的代码行继续是 MIT。
 - 精灵图（`tools/sdcard/mons`）：CC BY-NC 4.0，来自 PMD SpriteCollab，不可商用。
 - 原项目在 MakerWorld 上的 3D 外壳：CC BY-NC-SA。网站上的 3D 模型
   （`website/public/models/tamapoke_case.glb`）由它制作，采用同样的许可，见
