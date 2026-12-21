@@ -326,7 +326,7 @@ void drawSight(uint8_t id, uint32_t ms) {
 #define STAMP_R 42     // radio del sello puesto
 
 // la marca, centrada: un borde para cada clase de sitio (PLK_*) y su dibujo dentro
-static void stampMark(int cx, int cy, uint8_t kind) {
+void stampMark(int cx, int cy, uint8_t kind) {
   static const uint16_t TINTA[3] = { C565(0x4c, 0x58, 0xa8), C565(0x2e, 0x84, 0x50), C565(0xb8, 0x5c, 0x20) };
   static const char *const DIB[3][11] = {  // dos tejados, una montaña con su arbol, una torre con estrella
     { ".....w.......", "....www......", "...wwwww.....", "..wwwwwww.w..", ".wwwwwwwwwww.", "..w.w.w.wwwww", "..wwwww..w.w.",

@@ -10,6 +10,18 @@ static uint32_t yardInfoUntil = 0;
 static bool yardLive = true;       // el agua que se mueve y la casa encendida (false: el patio quieto de antes)
 static uint8_t yardWet[YARD_POND];  // del estanque, lo que se ve de agua (yardShore)
 
+bool yardHasBuf() { return yardPx != nullptr; }
+uint16_t *yardShareBuf() {  // comparte el bufer con otras pantallas (mapbook): al volver se repinta el patio
+  if (!yardPx) yardPx = (uint16_t *)ps_malloc(YARD_N * YARD_N * 2);
+  yardKey = 0xFFFFFFFF;
+  return yardPx;
+}
+void yardFreeBuf() {
+  free(yardPx);
+  yardPx = nullptr;
+  yardKey = 0xFFFFFFFF;
+}
+
 // el huevo, la evolucion y las despedidas siguen con el paisaje
 // (con huevos puestos, siempre el patio: eggsHome; de viaje, siempre el mapa de alli)
 bool yardOn() {
@@ -130,6 +142,16 @@ static void yardWaterTick(uint32_t now, bool ya) {
     if (yardWet[i]) yardPx[(YARD_POND_Y + i / w) * YARD_N + YARD_POND_X + i % w] = tono[yardWater(i % w, i / w, yardWet[i], yardLight, lluvia, yardSeason == SEASON_WINTER, now)];
 }
 
+void yardBlit2x(const uint16_t *px) {
+  static uint16_t line[2 * 2 * YARD_N];
+  for (int y = 0; y < YARD_N; y++) {
+    const uint16_t *p = px + y * YARD_N;
+    for (int x = 0; x < YARD_N; x++) line[2 * x] = line[2 * x + 1] = p[x];
+    memcpy(line + 2 * YARD_N, line, 2 * YARD_N * 2);
+    gfx->draw16bitRGBBitmap(0, 2 * y, line, 2 * YARD_N, 2);
+  }
+}
+
 void drawYard() {
   yardLight = gNight ? (uint8_t)PH_NIGHT : gPhase;
   yardSeason = gWxView.valid && gWxView.kind == WX_SNOW ? (uint8_t)SEASON_WINTER : todaySeason();  // si nieva, cuaja
@@ -147,13 +169,7 @@ void drawYard() {
     yardCompose();
   }
   if (yardLive && !tripOn()) yardWaterTick(millis(), nuevo);
-  static uint16_t line[2 * 2 * YARD_N];
-  for (int y = 0; y < YARD_N; y++) {
-    const uint16_t *p = yardPx + y * YARD_N;
-    for (int x = 0; x < YARD_N; x++) line[2 * x] = line[2 * x + 1] = p[x];
-    memcpy(line + 2 * YARD_N, line, 2 * YARD_N * 2);
-    gfx->draw16bitRGBBitmap(0, 2 * y, line, 2 * YARD_N, 2);
-  }
+  yardBlit2x(yardPx);
 }
 
 uint16_t yardAt(int x, int y) { return yardPx[y * YARD_N + x]; }  // el color del suelo, ya con su luz

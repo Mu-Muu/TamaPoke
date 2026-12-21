@@ -308,7 +308,7 @@ void renderStandby() {
 
 // la pantalla principal esta libre (sin otras pantallas ni dialogos encima)
 static bool mainScreenUncovered() {
-  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
+  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
          !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !tripAsking() && !pet.awaitingStarter() && !eggsAsking() && !hatchOn();
 }
 
@@ -317,7 +317,7 @@ bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
 // la principal se esta dibujando, aunque este atenuada o con un menu o un dialogo encima: el
 // invitado sigue en ella (no se va ni vuelve a entrar por abrir la comida)
 bool guestMainDrawn() {
-  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
+  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
          !pet.awaitingStarter() && !hatchOn() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
 }
 

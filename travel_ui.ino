@@ -23,8 +23,20 @@ bool tripAway() { return trip.mode != TRIP_HOME && tripOn(); }  // de viaje de v
 bool tripAsking() { return tripAsk; }
 bool tripSeeing() { return tripSight != SCN_NONE; }
 int16_t tripMap() { return tripOn() ? tripNow : TRAVEL_HOME; }  // de que sitio es el mapa que hay
+const TravelBook &tripBookRef() { return tripBook; }
 
 static bool tripArt(int16_t i) { return !travelBit(tripBad, i) && placesHas(travelPlace(i)->id); }
+
+// donde esta de viaje hoy (sin depender de que placeMap siga cargado)
+int16_t tripToday() {
+  return trip.mode != TRIP_HOME && tripTest < 0 && trip.place >= 0 && tripArt(trip.place) ? trip.place : TRAVEL_HOME;
+}
+
+// otra pantalla (mapbook) uso placeMap: al volver se recarga el de ahora
+void tripDropMap() {
+  tripNow = TRAVEL_HOME;
+  tripKey = 0xFFFFFFFF;
+}
 
 static TravelEnv tripEnv() {
   TravelEnv e;
@@ -101,7 +113,7 @@ void tripTick(uint32_t now) {
     if (ev) tripSave(ev == TV_PLACE);
     if (ev == TV_HOME) tripBackSay = true;
   }
-  tripLoad();
+  if (!mapbookOpen) tripLoad();
   if (tripStampAt && (int32_t)(now - tripStampAt) > 2600) {
     tripStampAt = 0;
     toast(tripStampSay);
@@ -405,6 +417,6 @@ void tripShow(int n) {  // TRIPTEST [n]: ese mapa en pantalla, sin guardar nada;
     Serial.printf("no hay mapa de %s\n", travelPlace(n)->id);
     tripTest = TRAVEL_HOME;
   }
-  tripLoad();
+  if (!mapbookOpen) tripLoad();
   Serial.printf("mapa %d %s\n", tripNow, tripNow < 0 ? "(casa)" : travelPlace(tripNow)->id);
 }

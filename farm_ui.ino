@@ -120,14 +120,17 @@ void collectCurrent() {
 }
 
 // ---------- actividades: la pagina a la izquierda de la principal ----------
-// cinco filas: granja, torneo, gimnasios, ocio y "见面" (la quinta acaba en y=384, aun dentro
-// del circulo: alli se puede dibujar de x=54 a 412)
+// seis filas en actividades (mas juntas, como el menu del amigo en friend_play.ino);
+// HUB_ROW_* lo sigue usando mail_ui.ino (5 filas)
 #define HUB_ROW_X 63
 #define HUB_ROW_W 340
 #define HUB_ROW_H 56
 #define HUB_ROW_Y0 80
 #define HUB_ROW_STEP 62
-enum { HUB_FARM, HUB_SPORTS, HUB_GYMS, HUB_FUN, HUB_LINK, HUB_ROWS };
+#define HUB6_Y0 76
+#define HUB6_STEP 53
+#define HUB6_H 49
+enum { HUB_FARM, HUB_SPORTS, HUB_GYMS, HUB_FUN, HUB_LINK, HUB_MAPBOOK, HUB_ROWS };
 
 void openHub() {
   if (pet.ceremony) return;
@@ -164,35 +167,42 @@ static void hubRow(int row, uint16_t fill, const char *const *icon, bool on, con
   hubRowAt(HUB_ROW_Y0 + row * HUB_ROW_STEP, HUB_ROW_H, fill, icon, on, title, sub);
 }
 
+static void hubRow6(int row, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
+  hubRowAt(HUB6_Y0 + row * HUB6_STEP, HUB6_H, fill, icon, on, title, sub);
+}
+
 void renderHub() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
   gfx->setTextColor(UI_INK);
   setSize(3);
-  setCur(centerX(T(S_HUB_TITLE), 3), 50);
+  setCur(centerX(T(S_HUB_TITLE), 3), 46);
   printT(T(S_HUB_TITLE));
   char n[24];
   snprintf(n, sizeof(n), T(S_FARM_SUB_FMT), (unsigned)farmCount());
-  hubRow(HUB_FARM, 0xB6F2, SPR_ICON_FARM, true, T(S_HUB_FARM), farmReady() ? n : T(S_NEED_SD));
+  hubRow6(HUB_FARM, 0xB6F2, SPR_ICON_FARM, true, T(S_HUB_FARM), farmReady() ? n : T(S_NEED_SD));
   const char *why = sportsBlocked();
-  hubRow(HUB_SPORTS, 0xFF2E, SPR_ICON_TROPHY, !why, T(S_HUB_SPORTS), why ? why : T(S_HUB_SPORTS_HINT));
+  hubRow6(HUB_SPORTS, 0xFF2E, SPR_ICON_TROPHY, !why, T(S_HUB_SPORTS), why ? why : T(S_HUB_SPORTS_HINT));
   char b[32];
   snprintf(b, sizeof(b), T(S_BADGES_TOTAL_FMT), (unsigned)pet.totalBadges());
-  hubRow(HUB_GYMS, 0xAEFF, SPR_ICON_GYM, true, T(S_GYMS), b);  // la lista sirve tambien de vitrina
-  hubRow(HUB_FUN, C565(0xf8, 0xd0, 0xc8), SPR_ICON_FUN, true, T(S_HUB_FUN), T(S_HUB_FUN_HINT));
-  hubRow(HUB_LINK, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_HUB_LINK), T(S_HUB_FRIENDS_SUB));
+  hubRow6(HUB_GYMS, 0xAEFF, SPR_ICON_GYM, true, T(S_GYMS), b);  // la lista sirve tambien de vitrina
+  hubRow6(HUB_FUN, C565(0xf8, 0xd0, 0xc8), SPR_ICON_FUN, true, T(S_HUB_FUN), T(S_HUB_FUN_HINT));
+  hubRow6(HUB_LINK, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_HUB_LINK), T(S_HUB_FRIENDS_SUB));
+  char st[32];
+  snprintf(st, sizeof(st), T(S_STAMPS_TOTAL_FMT), (unsigned)mapbookTotalStamps(tripBookRef()));
+  hubRow6(HUB_MAPBOOK, C565(0xf4, 0xe4, 0xb8), mapbookIcon(), true, T(S_HUB_MAPBOOK), st);
   gfx->setTextColor(UI_HINT);
   setSize(2);
-  setCur(centerX(T(S_SWIPE_R_BACK), 2), 392);
+  setCur(centerX(T(S_SWIPE_R_BACK), 2), 398);
   printT(T(S_SWIPE_R_BACK));
   drawToast();
   gfx->flush();
 }
 
 void hubTap(int16_t x, int16_t y) {
-  if (x < HUB_ROW_X || x >= HUB_ROW_X + HUB_ROW_W || y < HUB_ROW_Y0) return;
-  int row = (y - HUB_ROW_Y0) / HUB_ROW_STEP;
-  if (row >= HUB_ROWS || y - HUB_ROW_Y0 - row * HUB_ROW_STEP > HUB_ROW_H) return;  // entre filas
+  if (x < HUB_ROW_X || x >= HUB_ROW_X + HUB_ROW_W || y < HUB6_Y0) return;
+  int row = (y - HUB6_Y0) / HUB6_STEP;
+  if (row >= HUB_ROWS || y - HUB6_Y0 - row * HUB6_STEP > HUB6_H) return;  // entre filas
   if (row == HUB_FARM) {
     sfxPlay(SFX_TAP);
     openFarm();
@@ -207,9 +217,12 @@ void hubTap(int16_t x, int16_t y) {
   } else if (row == HUB_FUN) {
     sfxPlay(SFX_TAP);
     openFun();
-  } else {
+  } else if (row == HUB_LINK) {
     sfxPlay(SFX_TAP);
     openFriends();  // "好友": "见面" con los de al lado y el correo con los de lejos (mail_ui.ino)
+  } else {
+    sfxPlay(SFX_TAP);
+    openMapbook();
   }
 }
 

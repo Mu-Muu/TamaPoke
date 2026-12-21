@@ -290,6 +290,90 @@ class TestGeneratedFiles(unittest.TestCase):
                 self.assertEqual(a.read(), b.read(), 'places_data.h no coincide con tools/places.csv '
                                  '(vuelve a generarlo en vez de editarlo a mano)')
 
+    def test_make_mapbook_reproduce_mapbook_data_h(self):
+        with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+            os.mkdir(os.path.join(tmp, 'tools'))
+            shutil.copy(os.path.join(TOOLS, 'make_mapbook.py'), os.path.join(tmp, 'tools'))
+            shutil.copy(os.path.join(ROOT, 'places_data.h'), tmp)
+            script = os.path.join(tmp, 'tools', 'make_mapbook.py')
+            r1 = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(r1.returncode, 0, f'make_mapbook.py fallo:\n{r1.stderr}')
+            with open(os.path.join(tmp, 'mapbook_data.h'), encoding='utf-8') as fh:
+                gen1 = fh.read()
+            r2 = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(r2.returncode, 0, f'make_mapbook.py (2a vez) fallo:\n{r2.stderr}')
+            with open(os.path.join(tmp, 'mapbook_data.h'), encoding='utf-8') as fh:
+                gen2 = fh.read()
+            self.assertEqual(gen1, gen2, 'make_mapbook.py no es estable entre ejecuciones')
+            self.assertTrue(gen1.splitlines()[0].startswith('// GENERADO - no editar'))
+            with open(os.path.join(ROOT, 'mapbook_data.h'), encoding='utf-8') as fh:
+                self.assertEqual(gen1, fh.read(), 'mapbook_data.h no coincide con tools/make_mapbook.py '
+                                 '(vuelve a generarlo en vez de editarlo a mano)')
+
+    def test_mapbook_reglas_de_contorno_y_puntos(self):
+        import math
+        import make_mapbook as mb
+
+        places = mb.parse_places(os.path.join(ROOT, 'places_data.h'))
+        by_idx = {idx: (zone, region, ground) for idx, _id, zone, region, ground in places}
+        with open(os.path.join(ROOT, 'mapbook_data.h'), encoding='utf-8') as fh:
+            src = fh.read()
+
+        # parsea zonas y puntos directamente del fichero generado
+        z_blocks = re.findall(r'\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*\{(.*?)\}\s*\},', src, re.S)
+        dots_m = re.search(r'MAPBOOK_DOTS\[[^\]]+\]\s*=\s*\{(.*?)\};', src, re.S)
+        self.assertIsNotNone(dots_m, 'no se encontro MAPBOOK_DOTS en mapbook_data.h')
+        dots = [(int(p), int(x), int(y)) for p, x, y in re.findall(r'\{\s*(\d+),\s*(\d+),\s*(\d+)\s*\}', dots_m.group(1))]
+        self.assertEqual(len(dots), len(places), 'cada sitio de places_data debe tener un punto')
+        self.assertEqual(sorted(p for p, _x, _y in dots), list(range(len(places))))
+
+        for z_s, reg_s, first_s, count_s, poly_s in z_blocks:
+            z, reg, first, count = int(z_s), int(reg_s), int(first_s), int(count_s)
+            poly = [(int(x), int(y)) for x, y in re.findall(r'\{\s*(\d+),\s*(\d+)\s*\}', poly_s)]
+            self.assertEqual(len(poly), mb.VERTS)
+            zdots = dots[first:first + count]
+            self.assertEqual(len(zdots), count)
+            by_band = {0: [], 1: [], 2: []}
+            for p_idx, x, y in zdots:
+                pz, preg, pgr = by_idx[p_idx]
+                self.assertEqual((pz, preg), (z, reg), f'sitio {p_idx} en zona equivocada')
+                self.assertTrue(mb.point_in_poly(x, y, poly), f'zona {z} sitio {p_idx} fuera del contorno')
+                self.assertLessEqual(math.hypot(x - mb.SCREEN_CX, y - mb.SCREEN_CY), mb.DOT_R_MAX,
+                                     f'zona {z} sitio {p_idx} demasiado cerca del borde de la pantalla')
+                self.assertTrue(mb.DOT_Y_MIN <= y <= mb.DOT_Y_MAX,
+                                f'zona {z} sitio {p_idx} pisa el titulo o el pie (y={y})')
+                th = math.atan2(y - mb.MAP_CY, x - mb.MAP_CX)
+                u = math.hypot(x - mb.MAP_CX, y - mb.MAP_CY) / mb.ray_radius(th, poly)
+                by_band[mb.band_of(pgr)].append(u)
+            for i in range(len(zdots)):
+                for j in range(i + 1, len(zdots)):
+                    d2 = (zdots[i][1] - zdots[j][1]) ** 2 + (zdots[i][2] - zdots[j][2]) ** 2
+                    self.assertGreaterEqual(d2, mb.MIN_DIST ** 2,
+                                            f'zona {z}: sitios {zdots[i][0]} y {zdots[j][0]} a menos de {mb.MIN_DIST} px')
+            if by_band[0] and by_band[1]:
+                self.assertLess(sum(by_band[0]) / len(by_band[0]), sum(by_band[1]) / len(by_band[1]),
+                                f'zona {z}: montaña/nieve/cueva deberian ir mas al centro')
+            if by_band[1] and by_band[2]:
+                self.assertLess(sum(by_band[1]) / len(by_band[1]), sum(by_band[2]) / len(by_band[2]),
+                                f'zona {z}: costa/mar deberian ir mas al borde')
+
+    def test_mapbook_aguanta_135_sitios_en_una_zona(self):
+        import math
+        import make_mapbook as mb
+
+        synth = [(i, 'GR_SHORE' if i < 40 else 'GR_MOUNTAIN' if i < 80 else 'GR_MEADOW') for i in range(135)]
+        poly = mb.make_outline(1)
+        dots = mb.layout_zone(1, synth, poly)
+        self.assertEqual(len(dots), 135)
+        for _p, x, y in dots:
+            self.assertTrue(mb.point_in_poly(x, y, poly))
+            self.assertLessEqual(math.hypot(x - mb.SCREEN_CX, y - mb.SCREEN_CY), mb.DOT_R_MAX)
+            self.assertTrue(mb.DOT_Y_MIN <= y <= mb.DOT_Y_MAX)
+        for i in range(len(dots)):
+            for j in range(i + 1, len(dots)):
+                d2 = (dots[i][1] - dots[j][1]) ** 2 + (dots[i][2] - dots[j][2]) ** 2
+                self.assertGreaterEqual(d2, mb.MIN_DIST ** 2)
+
     def test_gen_mega_list_reproduce_megas_ts(self):
         archivo = 'website/lib/megas.ts'
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
@@ -367,8 +451,8 @@ class TestGeneratedFiles(unittest.TestCase):
                                             f'{lang} {lit}: lleva bytes que no son letras de CP437')
 
     def test_los_ficheros_generados_avisan_de_que_lo_son(self):
-        for name in ('dex.h', 'species.h', 'zhfont.h', 'cyrfont.h', 'website/lib/megas.ts',
-                     'website/lib/eventRanks.ts'):
+        for name in ('dex.h', 'species.h', 'zhfont.h', 'cyrfont.h', 'mapbook_data.h',
+                     'website/lib/megas.ts', 'website/lib/eventRanks.ts'):
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 head = fh.read(400)
             self.assertIn('GENERADO', head, f'{name} deberia decir que esta generado')

@@ -7,7 +7,7 @@ bool render() {
   if (!pet.awaitingStarter() && !wifiPortalActive() && standbyClock(powerCtx(millis()))) {
     screenKeyValid = false;
     // sus rejillas solo se repintan si estan sucias: al despertar seguia el reloj y el toque caia a ciegas
-    farmDirty = shopDirty = galleryDirty = true;
+    farmDirty = shopDirty = galleryDirty = mapbookDirty = true;
     renderStandby();
     return true;
   }
@@ -41,6 +41,10 @@ bool render() {
   }
   if (gymsOpen) {
     renderGyms();
+    return true;
+  }
+  if (mapbookOpen) {
+    renderMapbook();
     return true;
   }
   if (funOpen) {

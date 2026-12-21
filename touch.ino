@@ -26,6 +26,7 @@ static uint32_t tapLayers() {
          (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19 |  // ajustes: bajo, idioma y Wi-Fi
          (uint32_t)friendOverlay() << 20 |  // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
          (uint32_t)eggsAsking() << 22 | (uint32_t)hatchOn() << 23 | (uint32_t)tripAsking() << 24 |
+         (uint32_t)mapbookOpen << 25 |
          (uint32_t)friendScreenOpen() << 21;  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
 }
 
@@ -50,7 +51,7 @@ bool inPetZone(int16_t x, int16_t y) {
 // no debe accionar botones, pero sostenerlo 3 s sobre el bicho es a proposito
 // (antes se tragaba y "la pulsacion larga no hacia nada" al volver a la placa).
 bool holdOnPet() {
-  return !guestSceneOn() && !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
+  return !guestSceneOn() && !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
          !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !touchOnGuest && !touchInScene && !touchOnMail &&
          !guestCompanionAbroad() &&  // de visita en casa de un amigo: no se suelta ni se recoge
@@ -253,7 +254,7 @@ void onSwipeV(int dir) {
     gallerySwipeV(dir);
     return;
   }
-  if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
+  if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || mapbookOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; return; }
   if (cardOpen) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha
@@ -289,6 +290,10 @@ void onSwipe(int dir) {
   }
   if (gymsOpen) {
     gymsSwipe(dir);
+    return;
+  }
+  if (mapbookOpen) {
+    mapbookSwipe(dir);
     return;
   }
   if (funOpen) {
@@ -431,6 +436,10 @@ static void onTapRoute(int16_t x, int16_t y) {
   }
   if (gymsOpen) {
     gymsTap(x, y);
+    return;
+  }
+  if (mapbookOpen) {
+    mapbookTap(x, y);
     return;
   }
   if (funOpen) {

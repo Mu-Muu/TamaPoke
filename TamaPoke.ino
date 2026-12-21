@@ -43,6 +43,7 @@
 #include "persona.h"  // como es cada especie (habit.ino)
 #include "travel.h"   // los viajes (travel_ui.ino)
 #include "places.h"   // y sus mapas
+#include "mapbook.h"  // mapa de viajes (mapbook_ui.ino)
 #include "rel.h"      // el cariño entre los de casa...
 #include "duo.h"      // ...y sus escenas de dos (duos.ino)
 #include "chess.h"
@@ -348,6 +349,8 @@ bool farmOpen = false;
 bool hubOpen = false;    // a la izquierda de la principal: granja y pruebas deportivas
 bool chOpen = false;     // torneo y pruebas de los gimnasios (sports.ino)
 bool gymsOpen = false;   // gimnasios (gyms.ino)
+bool mapbookOpen = false; // mapa de viajes (mapbook_ui.ino)
+bool mapbookDirty = false;
 bool funOpen = false;    // ocio: huerto, pesca, mina, expedicion (fun.ino)
 bool linkOpen = false;   // "见面": otra placa cerca (link_ui.ino)
 bool friendsOpen = false; // "好友": amigos (ver "见面" y el correo de lejos, mail_ui.ino)
@@ -749,7 +752,7 @@ void loop() {
     static bool promptVisto = false;
     // tapada aun no se ve: lo que render() dibuja antes que la pagina (una carrera a la que se fue desde la
     // lista, la tienda...), la pagina de un amigo o una pregunta suya encima
-    bool tapada = shopOpen || farmOpen || chOpen || gymsOpen || funOpen || wifiPortalActive() || friendScreenOpen() ||
+    bool tapada = shopOpen || farmOpen || chOpen || gymsOpen || funOpen || mapbookOpen || wifiPortalActive() || friendScreenOpen() ||
                   friendOverlay();
     bool prompt = linkOpen && !tapada && st == LP_PROMPT;
     if (prompt && !promptVisto) tapGuard(600);

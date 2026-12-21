@@ -254,6 +254,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_SKY_CLEAR, S_SKY_CLOUDY, S_SKY_FOG, S_SKY_RAIN, S_SKY_SNOW, S_SKY_STORM,  // en el orden de WX_* (weather.h)
   S_SKY_DAY, S_SKY_DUSK, S_SKY_NIGHT, S_SKY_DAWN,  // en el de PH_*; DAWN: PH_TWILIGHT antes del mediodia
   S_STAMP_NEW, S_STAMP_HAD,  // el sello del sitio (K7)
+  // mapa de viajes (mapbook_ui.ino)
+  S_HUB_MAPBOOK, S_STAMPS_TOTAL_FMT, S_MAP_STAMPS_FMT, S_MAP_LOCKED, S_MAP_NO_CARDS, S_MAP_HINT, S_MAP_ZONE5,
   STR_COUNT
 };
 

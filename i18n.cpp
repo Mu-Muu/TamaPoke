@@ -267,6 +267,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Dawn",  // S_SKY_DAWN
     "New stamp!",  // S_STAMP_NEW
     "Stamped already",  // S_STAMP_HAD
+    "MAP BOOK",  // S_HUB_MAPBOOK
+    "Stamps %u",  // S_STAMPS_TOTAL_FMT
+    "Stamps %u/%u",  // S_MAP_STAMPS_FMT
+    "Not open yet",  // S_MAP_LOCKED
+    "No postcards yet",  // S_MAP_NO_CARDS
+    "tap: postcards",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -570,6 +577,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "清晨",  // S_SKY_DAWN
     "盖上邮戳啦！",  // S_STAMP_NEW
     "这里盖过邮戳啦",  // S_STAMP_HAD
+    "地图本",  // S_HUB_MAPBOOK
+    "邮戳 %u",  // S_STAMPS_TOTAL_FMT
+    "邮戳 %u/%u",  // S_MAP_STAMPS_FMT
+    "还未开放",  // S_MAP_LOCKED
+    "还没有明信片",  // S_MAP_NO_CARDS
+    "点地图：明信片",  // S_MAP_HINT
+    "洗翠",  // S_MAP_ZONE5
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1215,6 +1229,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Amanecer",  // S_SKY_DAWN
     "\255Sello nuevo!",  // S_STAMP_NEW
     "Ya tienes este sello",  // S_STAMP_HAD
+    "MAPAS",  // S_HUB_MAPBOOK
+    "Sellos %u",  // S_STAMPS_TOTAL_FMT
+    "Sellos %u/%u",  // S_MAP_STAMPS_FMT
+    "A\243n no abierta",  // S_MAP_LOCKED
+    "A\243n sin postales",  // S_MAP_NO_CARDS
+    "toca: postales",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- FR ----------------
   {
@@ -1857,6 +1878,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Aube",  // S_SKY_DAWN
     "Nouveau tampon!",  // S_STAMP_NEW
     "Tampon d\202j\205 obtenu",  // S_STAMP_HAD
+    "ATLAS",  // S_HUB_MAPBOOK
+    "Tampons %u",  // S_STAMPS_TOTAL_FMT
+    "Tampons %u/%u",  // S_MAP_STAMPS_FMT
+    "Pas encore ouvert",  // S_MAP_LOCKED
+    "Aucune carte",  // S_MAP_NO_CARDS
+    "tape: cartes",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- DE ----------------
   {
@@ -2499,6 +2527,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Morgen",  // S_SKY_DAWN
     "Neuer Stempel!",  // S_STAMP_NEW
     "Diesen Stempel hast du",  // S_STAMP_HAD
+    "KARTENBUCH",  // S_HUB_MAPBOOK
+    "Stempel %u",  // S_STAMPS_TOTAL_FMT
+    "Stempel %u/%u",  // S_MAP_STAMPS_FMT
+    "Noch nicht offen",  // S_MAP_LOCKED
+    "Keine Postkarten",  // S_MAP_NO_CARDS
+    "tipp: Postkarten",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- IT ----------------
   {
@@ -3141,6 +3176,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Alba",  // S_SKY_DAWN
     "Nuovo timbro!",  // S_STAMP_NEW
     "Timbro gi\205 preso",  // S_STAMP_HAD
+    "ATLANTE",  // S_HUB_MAPBOOK
+    "Timbri %u",  // S_STAMPS_TOTAL_FMT
+    "Timbri %u/%u",  // S_MAP_STAMPS_FMT
+    "Non ancora aperta",  // S_MAP_LOCKED
+    "Nessuna cartolina",  // S_MAP_NO_CARDS
+    "tocca: cartoline",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- PT ----------------
   {
@@ -3783,6 +3825,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Amanhecer",  // S_SKY_DAWN
     "Carimbo novo!",  // S_STAMP_NEW
     "J\240 tem este carimbo",  // S_STAMP_HAD
+    "MAPA",  // S_HUB_MAPBOOK
+    "Carimbos %u",  // S_STAMPS_TOTAL_FMT
+    "Carimbos %u/%u",  // S_MAP_STAMPS_FMT
+    "Ainda fechada",  // S_MAP_LOCKED
+    "Sem postais ainda",  // S_MAP_NO_CARDS
+    "toque: postais",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
   // ---------------- JA ----------------
   {
@@ -4425,6 +4474,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "あさ",  // S_SKY_DAWN
     "スタンプ ゲット！",  // S_STAMP_NEW
     "スタンプは もう あるよ",  // S_STAMP_HAD
+    "ちずちょう",  // S_HUB_MAPBOOK
+    "スタンプ %u",  // S_STAMPS_TOTAL_FMT
+    "スタンプ %u/%u",  // S_MAP_STAMPS_FMT
+    "まだ ひらいてない",  // S_MAP_LOCKED
+    "はがきは まだ",  // S_MAP_NO_CARDS
+    "タッチ: はがき",  // S_MAP_HINT
+    "ヒスイ",  // S_MAP_ZONE5
   },
   // ---------------- KO ----------------
   {
@@ -5067,6 +5123,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "아침",  // S_SKY_DAWN
     "새 스탬프!",  // S_STAMP_NEW
     "이미 스탬프가 있어요",  // S_STAMP_HAD
+    "지도집",  // S_HUB_MAPBOOK
+    "스탬프 %u",  // S_STAMPS_TOTAL_FMT
+    "스탬프 %u/%u",  // S_MAP_STAMPS_FMT
+    "아직 안 열림",  // S_MAP_LOCKED
+    "엽서가 없어요",  // S_MAP_NO_CARDS
+    "탭: 엽서",  // S_MAP_HINT
+    "히스이",  // S_MAP_ZONE5
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5712,6 +5775,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Утро",  // S_SKY_DAWN
     "Новый штамп!",  // S_STAMP_NEW
     "Штамп уже есть",  // S_STAMP_HAD
+    "АТЛАС",  // S_HUB_MAPBOOK
+    "Штампы %u",  // S_STAMPS_TOTAL_FMT
+    "Штампы %u/%u",  // S_MAP_STAMPS_FMT
+    "Ещё не открыто",  // S_MAP_LOCKED
+    "Пока нет открыток",  // S_MAP_NO_CARDS
+    "нажми: открытки",  // S_MAP_HINT
+    "ХИСУИ",  // S_MAP_ZONE5
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6357,6 +6427,13 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ochtend",  // S_SKY_DAWN
     "Nieuwe stempel!",  // S_STAMP_NEW
     "Deze stempel heb je al",  // S_STAMP_HAD
+    "KAARTBOEK",  // S_HUB_MAPBOOK
+    "Stempels %u",  // S_STAMPS_TOTAL_FMT
+    "Stempels %u/%u",  // S_MAP_STAMPS_FMT
+    "Nog niet open",  // S_MAP_LOCKED
+    "Nog geen kaarten",  // S_MAP_NO_CARDS
+    "Tik: kaarten",  // S_MAP_HINT
+    "HISUI",  // S_MAP_ZONE5
   },
 };
 
