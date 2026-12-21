@@ -16,9 +16,9 @@ in a little pixel yard, with friends from its farm, eggs that hatch in their own
 
 **[chess.com points](#why-this-project)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
-<a href="https://mu-muu.github.io/TamaPoke/#build"><img src="docs/demo.gif" alt="The real board in its case: turned in the hand, then a tap wakes it and the pet walks around" width="360"></a>
+<a href="https://mu-muu.github.io/TamaPoke/#build"><img src="docs/demo.gif" alt="The real board in its case on a desk: a snowy Christmas evening in the yard, and the pet gets a snack" width="360"></a>
 
 </div>
 

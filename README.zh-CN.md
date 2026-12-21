@@ -16,9 +16,9 @@
 
 **[chess.com 联动](#初衷)** · **[和原项目的区别](#和原项目的区别)** · **[硬件](#硬件)** · **[外壳](#3d-打印外壳)** · **[编译和刷机](#编译和刷机)** · **[怎么玩](#怎么玩)**
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
-<a href="https://mu-muu.github.io/TamaPoke/?lang=zh#build"><img src="docs/demo.gif" alt="真机实拍：装在外壳里的板子拿在手里转一圈，点一下唤醒，宠物四处走动" width="360"></a>
+<a href="https://mu-muu.github.io/TamaPoke/?lang=zh#build"><img src="docs/demo.gif" alt="真机实拍：放在桌上的板子，下雪的圣诞夜，院子里的宠物吃到了点心" width="360"></a>
 
 </div>
 
