@@ -100,6 +100,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   con 3 tornillos M2×4 mm y 4 imanes de disco (6×2 mm). Ver
   [Carcasa impresa en 3D](#carcasa-impresa-en-3d).
+
 ### Carcasa impresa en 3D
 
 La carcasa es la Poké Ball del proyecto original en
@@ -233,6 +234,7 @@ también puede enviarlos por USB, pero es lento para el conjunto completo.
 **La tarjeta debe estar en FAT32.** Si la placa no puede leerla, sigue funcionando sin la
 tarjeta y no la toca: formatéala en FAT32 en un ordenador, vuelve a copiar los archivos
 y reinicia.
+
 ### Wi-Fi
 
 En la página de ajustes toca **Wi-Fi**. La placa abre un punto de acceso llamado
@@ -332,6 +334,7 @@ si la pones boca abajo, se duerme, y si la agitas fuerte, se marea.
   favorito da más.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Dando de comer"><br>Dando de comer</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Baño"><br>Baño</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Caricia en la cabeza"><br>Caricia en la cabeza</td></tr></table>
+
 ### Crecer
 
 - La evolución va por **edad**, igual para todas las líneas: la primera a los 3 días, la
@@ -445,6 +448,7 @@ Los mapas son pixel art original y viven en la flash de la propia placa, no en l
 todo lo demás funciona.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Llegando a un sitio nuevo"><br>Llegando a un sitio nuevo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Un mapa de viaje y su monumento"><br>Un mapa de viaje y su monumento</td></tr></table>
+
 ### Pokédex, granja y álbum
 
 - Las 9 regiones se abren en orden: la siguiente se abre cuando has registrado
@@ -542,6 +546,7 @@ pruebas que mejor van con su tipo, y es una competición de equipos 3 contra 3.
 La lista de gimnasios también es el estuche de medallas: desliza a izquierda/derecha para cambiar de región.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Gimnasios y medallas"><br>Gimnasios y medallas</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Un gimnasio"><br>Un gimnasio</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Equipo"><br>Equipo</td></tr></table>
+
 ### Juegos
 
 Desliza a la izquierda en la pantalla principal y toca **Juegos**. Hay cuatro actividades y
@@ -571,6 +576,7 @@ actividad; si has ganado, los hallazgos raros salen el doble de veces.
   con los minutos que faltan.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Juegos"><br>Juegos</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Huerto"><br>Huerto</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Pesca"><br>Pesca</td></tr></table>
+
 ### Amigos: quedar y correo
 
 Cuando un amigo también tiene un TamaPoke, los dos pueden hacerse amigos. Desliza a la izquierda en la pantalla principal y toca **AMIGOS**: **QUEDAR** está
@@ -652,6 +658,7 @@ partida a otra placa, tus amigos la siguen reconociendo.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Amigos"><br>Amigos</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Quedar"><br>Quedar</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Un amigo cerca"><br>Un amigo cerca</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Jugar juntos"><br>Jugar juntos</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Llega un mensajero"><br>Llega un mensajero</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Postal"><br>Postal</td></tr></table>
+
 ### Megaevolución
 
 Usa una **Megapiedra** de la bolsa: las 41 especies que tienen sprites Mega en PMD
@@ -790,6 +797,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Paisajes de las regiones: generados con IA para este proyecto.
+
 ## Licencia
 
 - Código: CC BY-NC-ND 4.0 desde el 21 de diciembre de 2026, ver [LICENSE](LICENSE).

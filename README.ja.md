@@ -100,6 +100,7 @@ chess.com で さした対局が ポイントになり、そのポイントで �
   （[MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)）、
   M2×4 mm ネジ 3本、まるい マグネット 4こ（6×2 mm）。くわしくは
   [3D プリントケース](#3dプリントケース) をごらんください。
+
 ### 3Dプリントケース
 
 ケースは、もとのプロジェクトが
@@ -232,6 +233,7 @@ Wi-Fi ページからだけ）。
 **カードは FAT32 にしてください。** ボードが読めないときは、カードなしでうごき、
 カードにはさわりません: パソコンで FAT32 にフォーマットして、もう一度ファイルを
 コピーし、再起動してください。
+
 ### Wi-Fi
 
 せってい画面で **Wi-Fi** をタッチします。ボードが
@@ -330,6 +332,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
   おせわをすると多くふえます。
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="ごはん"><br>ごはん</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="おふろ"><br>おふろ</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="あたまをなでる"><br>あたまをなでる</td></tr></table>
+
 ### せいちょう
 
 - 進化は **年齢** で決まり、どの系統も同じです。1回目は3日、
@@ -443,6 +446,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 ほかはぜんぶうごきます。
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="あたらしい場所にとうちゃく"><br>あたらしい場所にとうちゃく</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="たびのちずと目じるし"><br>たびのちずと目じるし</td></tr></table>
+
 ### ずかん・まきば・アルバム
 
 - 9つの地方は順番にひらきます。前の地方の「ふつう」と「レア」の
@@ -540,6 +544,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 ジムの一覧はバッジケースにもなっています。左右にスワイプすると地方がかわります。
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="ジムとバッジ"><br>ジムとバッジ</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="ジム"><br>ジム</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="チーム"><br>チーム</td></tr></table>
+
 ### あそび
 
 メイン画面で左にスワイプして **あそび** をタッチします。あそびは4つあり、
@@ -569,6 +574,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
   のこりの時間（ふん）がかかれた かんばんがでます。
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="あそび"><br>あそび</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="はたけ"><br>はたけ</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="つり"><br>つり</td></tr></table>
+
 ### ともだち: あう・おてがみ
 
 ともだちもボードを持っていれば、2台はともだちになれます。メイン画面で左にスワイプして **ともだち** をタッチします。**あう** は
@@ -650,6 +656,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="ともだち"><br>ともだち</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="あう"><br>あう</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="ともだちが近くにいる"><br>ともだちが近くにいる</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="いっしょにあそぶ"><br>いっしょにあそぶ</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="とどけるポケモンがきた"><br>とどけるポケモンがきた</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="はがき"><br>はがき</td></tr></table>
+
 ### メガシンカ
 
 バッグの**メガストーン**を使います。PMD SpriteCollabにメガシンカのスプライトがある
@@ -787,6 +794,7 @@ python3 tools/test_i18n_formats.py
   He）、U8g2（olikraus）、ArduinoJson（Benoît Blanchon）、WebSockets（Markus
   Sattler）。
 - ちほうの風景：このプロジェクトのためにAIで生成しました。
+
 ## ライセンス
 
 - コード: 2026年12月21日から CC BY-NC-ND 4.0 です。くわしくは [LICENSE](LICENSE) を見てください。

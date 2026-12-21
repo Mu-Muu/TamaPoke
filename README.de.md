@@ -100,6 +100,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   mit 3 M2×4-mm-Schrauben und 4 Scheibenmagneten (6×2 mm). Siehe
   [3D-gedrucktes Gehäuse](#3d-gedrucktes-gehäuse).
+
 ### 3D-gedrucktes Gehäuse
 
 Das Gehäuse ist der Poké Ball des Originalprojekts auf
@@ -233,6 +234,7 @@ kann sie auch per USB schicken, für alle Dateien ist das aber langsam.
 **Die Karte muss FAT32 sein.** Kann das Board sie nicht lesen, läuft es ohne die
 Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32, kopiere die Dateien
 erneut und starte neu.
+
 ### Wi-Fi
 
 Tippe in den Optionen auf **WI-FI**. Das Gerät öffnet einen Zugangspunkt namens
@@ -332,6 +334,7 @@ mit dem Bildschirm nach unten schläft es ein, und starkes Schütteln macht es s
   Pflege bringt mehr.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Füttern"><br>Füttern</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Baden"><br>Baden</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Kopf streicheln"><br>Kopf streicheln</td></tr></table>
+
 ### Großwerden
 
 - Die Entwicklung richtet sich nach dem **Alter**, für jede Linie gleich: die erste mit 3 Tagen, die
@@ -445,6 +448,7 @@ Die Karten sind eigene Pixelkunst und liegen im Flash des Geräts selbst, nicht 
 alles andere funktioniert.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ankunft an einem neuen Ort"><br>Ankunft an einem neuen Ort</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Eine Reisekarte und ihr Wahrzeichen"><br>Eine Reisekarte und ihr Wahrzeichen</td></tr></table>
+
 ### Pokédex, Farm und Album
 
 - Die 9 Regionen öffnen sich der Reihe nach: Die nächste öffnet sich, sobald alle häufigen
@@ -542,6 +546,7 @@ Disziplinen, die am besten zu ihrem Typ passen, und es ist ein Teamwettkampf 3 g
 Die Arenaliste ist auch die Ordensbox: Wische nach links/rechts, um die Region zu wechseln.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Arenen und Orden"><br>Arenen und Orden</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Eine Arena"><br>Eine Arena</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Team"><br>Team</td></tr></table>
+
 ### Spaß
 
 Wische auf dem Hauptbildschirm nach links und tippe auf **SPASS**. Es gibt vier Aktivitäten,
@@ -571,6 +576,7 @@ Sache mehr. Wenn du gewonnen hast, sind seltene Funde doppelt so wahrscheinlich.
   mit den restlichen Minuten.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="SPASS"><br>SPASS</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="OBSTGARTEN"><br>OBSTGARTEN</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="ANGELN"><br>ANGELN</td></tr></table>
+
 ### Freunde: Treffen und Post
 
 Wenn ein Freund auch ein Gerät hat, können die beiden Freunde werden. Wische auf dem Hauptbildschirm nach links und tippe auf **FREUNDE**: **TREFFEN** steht
@@ -652,6 +658,7 @@ Spielstand auf ein anderes Gerät, kennen deine Freunde ihn weiterhin.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Freunde"><br>Freunde</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Treffen"><br>Treffen</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Ein Freund in der Nähe"><br>Ein Freund in der Nähe</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Zusammen spielen"><br>Zusammen spielen</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Ein Bote kommt"><br>Ein Bote kommt</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Postkarte"><br>Postkarte</td></tr></table>
+
 ### Mega-Entwicklung
 
 Nutze einen **Mega-Stein** aus dem Beutel: Die 41 Arten mit Mega-Sprites in PMD
@@ -789,6 +796,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Regionslandschaften: für dieses Projekt mit KI erstellt.
+
 ## Lizenz
 
 - Code: CC BY-NC-ND 4.0 ab dem 21. Dezember 2026, siehe [LICENSE](LICENSE).

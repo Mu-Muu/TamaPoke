@@ -100,6 +100,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   met 3 M2×4 mm-schroeven en 4 schijfmagneten (6×2 mm). Zie
   [3D-geprinte behuizing](#3d-geprinte-behuizing).
+
 ### 3D-geprinte behuizing
 
 De behuizing is de Poké Ball van het originele project op
@@ -233,6 +234,7 @@ kun je ze ook via USB versturen, maar voor de hele set gaat dat traag.
 **De kaart moet FAT32 zijn.** Kan het bordje de kaart niet lezen, dan werkt het verder zonder
 kaart en blijft de kaart onaangeroerd: formatteer hem op een computer als FAT32, kopieer de bestanden
 opnieuw en start het bordje opnieuw op.
+
 ### Wifi
 
 Tik in **OPTIES** op **Wifi**. Het bord opent een toegangspunt met de naam
@@ -332,6 +334,7 @@ leg je het met het scherm omlaag, dan gaat hij slapen, en flink schudden maakt h
   verzorging levert meer op.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Eten geven"><br>Eten geven</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="In bad"><br>In bad</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Over de kop aaien"><br>Over de kop aaien</td></tr></table>
+
 ### Opgroeien
 
 - Evolutie gaat op **leeftijd**, voor elke lijn hetzelfde: de eerste na 3 dagen, de
@@ -445,6 +448,7 @@ De kaarten zijn originele pixelart en staan in het eigen flashgeheugen van het b
 werkt al het andere gewoon.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ergens nieuw aankomen"><br>Ergens nieuw aankomen</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Een reiskaart met zijn bezienswaardigheid"><br>Een reiskaart met zijn bezienswaardigheid</td></tr></table>
+
 ### Pokédex, wei en album
 
 - De 9 regio's gaan op volgorde open: de volgende opent zodra je elke gewone en zeldzame
@@ -542,6 +546,7 @@ onderdelen die het best bij zijn type passen, en het is een teamwedstrijd van 3 
 De gymlijst is ook je badgekoffer: veeg naar links of rechts voor een andere regio.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Gyms en badges"><br>Gyms en badges</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Een gym"><br>Een gym</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Team"><br>Team</td></tr></table>
+
 ### Spelen
 
 Veeg op het hoofdscherm naar links en tik op **Spelen**. Er zijn vier activiteiten en
@@ -571,6 +576,7 @@ Heb je gewonnen, dan is de kans op zeldzame vondsten twee keer zo groot.
   met de minuten die nog over zijn.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Spelen"><br>Spelen</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Boomgaard"><br>Boomgaard</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Vissen"><br>Vissen</td></tr></table>
+
 ### Maatjes: bezoek en post
 
 Heeft een vriend ook zo'n bord, dan kunnen jullie vrienden worden. Veeg op het hoofdscherm naar links en tik op **MAATJES**: **ONTMOET** staat
@@ -652,6 +658,7 @@ spelopslag op een ander bord en je vrienden kennen hem nog steeds.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Maatjes"><br>Maatjes</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Ontmoet"><br>Ontmoet</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Een vriend vlakbij"><br>Een vriend vlakbij</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Samen spelen"><br>Samen spelen</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="De postbode komt"><br>De postbode komt</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Postkaart"><br>Postkaart</td></tr></table>
+
 ### Mega-evolutie
 
 Gebruik een **Mega-steen** uit de tas: de 41 soorten met Mega-sprites in PMD
@@ -790,6 +797,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Regiolandschappen: met AI gemaakt voor dit project.
+
 ## Licentie
 
 - Code: CC BY-NC-ND 4.0 vanaf 21 december 2026, zie [LICENSE](LICENSE).

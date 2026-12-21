@@ -100,6 +100,7 @@ pozioni → la mattina dopo il Pokémon festeggia le partite del giorno prima.**
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   con 3 viti M2×4 mm e 4 magneti a disco (6×2 mm). Vedi
   [Custodia stampata in 3D](#custodia-stampata-in-3d).
+
 ### Custodia stampata in 3D
 
 La custodia è la Poké Ball del progetto originale su
@@ -233,6 +234,7 @@ può anche inviarli via USB, ma è lento per il set completo.
 **La scheda deve essere FAT32.** Se il TamaPoke non riesce a leggerla, va avanti senza la
 scheda e non la tocca: formattala in FAT32 su un computer, copia di nuovo i file
 e riavvia.
+
 ### Wi-Fi
 
 Nella pagina delle **OPZIONI** tocca **Wi-Fi**. La scheda apre un punto di accesso chiamato
@@ -329,6 +331,7 @@ appoggiandola a faccia in giù si addormenta, e uno scossone forte gli fa girare
   preferita rende di più.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="La pappa"><br>La pappa</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Bagno"><br>Bagno</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Carezza sulla testa"><br>Carezza sulla testa</td></tr></table>
+
 ### Crescita
 
 - L'evoluzione dipende dall'**età**, uguale per ogni linea: la prima a 3 giorni, la
@@ -442,6 +445,7 @@ Le mappe sono pixel art originale e stanno nella memoria flash della scheda, non
 tutto il resto funziona.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivo in un posto nuovo"><br>Arrivo in un posto nuovo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Una mappa di viaggio e il suo luogo simbolo"><br>Una mappa di viaggio e il suo luogo simbolo</td></tr></table>
+
 ### Pokédex, ranch e album
 
 - Le 9 regioni si aprono in ordine: la successiva si apre quando ogni
@@ -540,6 +544,7 @@ prove più adatte al suo tipo, ed è una gara a squadre 3 contro 3.
 La lista delle palestre è anche il portamedaglie: scorri a sinistra/destra per cambiare regione.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Palestre e medaglie"><br>Palestre e medaglie</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Una palestra"><br>Una palestra</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Squadra"><br>Squadra</td></tr></table>
+
 ### Giochi
 
 Dalla schermata principale scorri a sinistra e tocca **Giochi**. Ci sono quattro attività e
@@ -569,6 +574,7 @@ attività; se hai vinto, le scoperte rare sono due volte più probabili.
   con i minuti che mancano.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Giochi"><br>Giochi</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Frutteto"><br>Frutteto</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Pesca"><br>Pesca</td></tr></table>
+
 ### Amici: incontri e posta
 
 Quando anche un amico ha un TamaPoke, i due possono fare amicizia. Scorri a sinistra nella schermata principale e tocca **AMICI**: **VICINI** è in
@@ -650,6 +656,7 @@ salvataggio su un altro dispositivo e i tuoi amici lo riconoscono ancora.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Amici"><br>Amici</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Vicini"><br>Vicini</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Un amico vicino"><br>Un amico vicino</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Giocare insieme"><br>Giocare insieme</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Arriva un postino"><br>Arriva un postino</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Cartolina"><br>Cartolina</td></tr></table>
+
 ### Megaevoluzione
 
 Usa una **Megapietra** dallo zaino: le 41 specie che hanno sprite Mega in PMD
@@ -788,6 +795,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Paesaggi delle regioni: generati con l'IA per questo progetto.
+
 ## Licenza
 
 - Codice: CC BY-NC-ND 4.0 dal 21 dicembre 2026, vedi [LICENSE](LICENSE).

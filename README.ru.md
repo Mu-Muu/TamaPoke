@@ -100,6 +100,7 @@ chess.com, превращаются в очки, а на очки можно к�
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   с 3 винтами M2×4 мм и 4 дисковыми магнитами (6×2 мм). См.
   [Корпус на 3D-принтере](#корпус-на-3d-принтере).
+
 ### Корпус на 3D-принтере
 
 Корпус — это Poké Ball из исходного проекта на
@@ -233,6 +234,7 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.b
 **Карта должна быть в FAT32.** Если плата не может её прочитать, она работает без
 карты и ничего на ней не меняет: отформатируйте карту в FAT32 на компьютере, снова
 скопируйте файлы и перезапустите плату.
+
 ### Wi-Fi
 
 На экране настроек нажмите **Wi-Fi**. Плата создаст точку доступа
@@ -330,6 +332,7 @@ VPN или с некоторыми точками доступа телефон�
   уход даёт больше.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Кормление"><br>Кормление</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Купание"><br>Купание</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Поглаживание по голове"><br>Поглаживание по голове</td></tr></table>
+
 ### Взросление
 
 - Эволюция идёт по **возрасту**, одинаково для всех линий: первая в 3 дня,
@@ -443,6 +446,7 @@ VPN или с некоторыми точками доступа телефон�
 всё остальное работает.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Прибытие в новое место"><br>Прибытие в новое место</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Карта путешествия и её достопримечательность"><br>Карта путешествия и её достопримечательность</td></tr></table>
+
 ### Покедекс, ферма и альбом
 
 - 9 регионов открываются по порядку: следующий открывается, когда в Покедекс
@@ -540,6 +544,7 @@ VPN или с некоторыми точками доступа телефон�
 Список арен — это ещё и футляр для значков: свайпай влево/вправо, чтобы сменить регион.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Арены и значки"><br>Арены и значки</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Арена"><br>Арена</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Состав"><br>Состав</td></tr></table>
+
 ### Игры
 
 Свайпни влево с главного экрана и нажми **Игры**. Здесь четыре занятия, и
@@ -569,6 +574,7 @@ VPN или с некоторыми точками доступа телефон�
   с оставшимися минутами.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Игры"><br>Игры</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Сад"><br>Сад</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Рыбалка"><br>Рыбалка</td></tr></table>
+
 ### Друзья: встречи и почта
 
 Если у друга тоже есть такая плата, их можно подружить. Сделайте свайп влево на главном экране и нажмите **ДРУЗЬЯ**: **ВСТРЕЧА**
@@ -650,6 +656,7 @@ VPN или с некоторыми точками доступа телефон�
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Друзья"><br>Друзья</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Встреча"><br>Встреча</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Друг рядом"><br>Друг рядом</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Играем вместе"><br>Играем вместе</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Пришёл посыльный"><br>Пришёл посыльный</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Открытка"><br>Открытка</td></tr></table>
+
 ### Мега-эволюция
 
 Используй **Мега-камень** из сумки: 41 вид, для которых есть Мега-спрайты в PMD
@@ -788,6 +795,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Пейзажи регионов: созданы ИИ для этого проекта.
+
 ## Лицензия
 
 - Код: CC BY-NC-ND 4.0 с 21 декабря 2026 года, см. [LICENSE](LICENSE).

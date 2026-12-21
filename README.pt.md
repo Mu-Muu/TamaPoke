@@ -100,6 +100,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   com 3 parafusos M2×4 mm e 4 ímãs de disco (6×2 mm). Veja
   [Caixa impressa em 3D](#caixa-impressa-em-3d).
+
 ### Caixa impressa em 3D
 
 A caixa é a Poké Ball do projeto original no
@@ -233,6 +234,7 @@ também pode enviá-los por USB, mas é lento para o conjunto completo.
 **O cartão deve ser FAT32.** Se a placa não conseguir lê-lo, continua sem o
 cartão e não mexe nele: formate-o em FAT32 num computador, copie os arquivos
 de novo e reinicie.
+
 ### Wi-Fi
 
 Nos ajustes, toque em **Wi-Fi**. O aparelho abre um ponto de acesso chamado
@@ -332,6 +334,7 @@ com a tela virada para baixo, ele dorme; e com uma sacudida forte fica tonto.
   preferido rende mais.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Dar de comer"><br>Dar de comer</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Banho"><br>Banho</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Carinho na cabeça"><br>Carinho na cabeça</td></tr></table>
+
 ### Crescimento
 
 - A evolução é por **idade**, igual para todas as linhas evolutivas: a primeira aos 3 dias, a
@@ -445,6 +448,7 @@ Os mapas são pixel art original e ficam na própria memória flash do aparelho,
 todo o resto funciona.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Chegada a um lugar novo"><br>Chegada a um lugar novo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Um mapa de viagem e o seu marco"><br>Um mapa de viagem e o seu marco</td></tr></table>
+
 ### Pokédex, fazenda e álbum
 
 - As 9 regiões abrem em ordem: a seguinte abre quando todas as espécies comuns
@@ -542,6 +546,7 @@ provas que mais combinam com o seu tipo, e é uma disputa de equipes de 3 contra
 A lista de ginásios também é o estojo de insígnias: deslize para a esquerda/direita para mudar de região.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Ginásios e insígnias"><br>Ginásios e insígnias</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Um ginásio"><br>Um ginásio</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Equipe"><br>Equipe</td></tr></table>
+
 ### Lazer
 
 Deslize para a esquerda na tela principal e toque em **Lazer**. Há quatro atividades e
@@ -571,6 +576,7 @@ atividade; se venceu, os achados raros ficam duas vezes mais prováveis.
   com os minutos que faltam.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Lazer"><br>Lazer</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Pomar"><br>Pomar</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Pesca"><br>Pesca</td></tr></table>
+
 ### Amigos: juntos e cartas
 
 Quando um amigo também tem um aparelho, os dois podem ficar amigos. Deslize para a esquerda na tela principal e toque em **AMIGOS**: **JUNTOS** fica no
@@ -652,6 +658,7 @@ jogo salvo para outro aparelho e seus amigos continuam a reconhecê-lo.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Amigos"><br>Amigos</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Juntos"><br>Juntos</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Um amigo por perto"><br>Um amigo por perto</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Brincar juntos"><br>Brincar juntos</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Chega um mensageiro"><br>Chega um mensageiro</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Carta"><br>Carta</td></tr></table>
+
 ### Megaevolução
 
 Use uma **Megapedra** da bolsa: as 41 espécies que têm sprites Mega no PMD
@@ -790,6 +797,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Paisagens das regiões: geradas por IA para este projeto.
+
 ## Licença
 
 - Código: CC BY-NC-ND 4.0 a partir de 21 de dezembro de 2026, ver [LICENSE](LICENSE).

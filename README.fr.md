@@ -100,6 +100,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   avec 3 vis M2×4 mm et 4 aimants disques (6×2 mm). Voir
   [Boîtier imprimé en 3D](#boîtier-imprimé-en-3d).
+
 ### Boîtier imprimé en 3D
 
 Le boîtier est la Poké Ball du projet d'origine sur
@@ -233,6 +234,7 @@ peut aussi les envoyer par USB, mais c'est lent pour l'ensemble complet.
 **La carte doit être en FAT32.** Si la carte ESP32 ne peut pas la lire, elle continue sans la
 carte et n'y touche pas : formatez-la en FAT32 sur un ordinateur, recopiez les fichiers
 et redémarrez.
+
 ### Wi-Fi
 
 Sur la page des réglages, touchez **Wi-Fi**. La carte ouvre un point d'accès nommé
@@ -332,6 +334,7 @@ la poser face cachée l'endort, et une forte secousse lui donne le tournis.
   préféré rapporte plus.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="Repas"><br>Repas</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="Bain"><br>Bain</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="Caresse sur la tête"><br>Caresse sur la tête</td></tr></table>
+
 ### Grandir
 
 - L'évolution dépend de l'**âge**, pareil pour toutes les lignées : la première à 3 jours, la
@@ -445,6 +448,7 @@ Les cartes sont du pixel art original et se trouvent dans la mémoire flash du T
 tout le reste fonctionne.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivée dans un nouveau lieu"><br>Arrivée dans un nouveau lieu</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Une carte de voyage et son monument"><br>Une carte de voyage et son monument</td></tr></table>
+
 ### Pokédex, ferme et album
 
 - Les 9 régions s'ouvrent dans l'ordre : la suivante s'ouvre dès que toutes les espèces
@@ -542,6 +546,7 @@ utilisait dans l'anime. Ça reste du sport, pas des combats : chaque arène choi
 La liste des arènes sert aussi de boîte à badges : glissez à gauche/droite pour changer de région.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="Arènes et badges"><br>Arènes et badges</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="Une arène"><br>Une arène</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="Équipe"><br>Équipe</td></tr></table>
+
 ### Jeux
 
 Depuis l'écran principal, glissez vers la gauche et touchez **Jeux**. Il y a quatre activités et
@@ -571,6 +576,7 @@ activité ; si vous avez gagné, les trouvailles rares sont deux fois plus proba
   avec les minutes restantes.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="Jeux"><br>Jeux</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="Verger"><br>Verger</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="Pêche"><br>Pêche</td></tr></table>
+
 ### Amis : se voir, écrire
 
 Quand un ami a aussi un TamaPoke, les deux peuvent devenir amis. Glissez vers la gauche sur l'écran principal et touchez **AMIS** : **SE VOIR** est en
@@ -652,6 +658,7 @@ sauvegarde sur un autre appareil et vos amis la reconnaissent toujours.
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="Amis"><br>Amis</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="Se voir"><br>Se voir</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="Un ami à côté"><br>Un ami à côté</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="Jouer ensemble"><br>Jouer ensemble</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="Un messager arrive"><br>Un messager arrive</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="Carte"><br>Carte</td></tr></table>
+
 ### Méga-Évolution
 
 Utilisez une **Méga-Gemme** du **SAC** : les 41 espèces qui ont des sprites Méga dans PMD
@@ -790,6 +797,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - Paysages des régions : générés par IA pour ce projet.
+
 ## Licence
 
 - Code : CC BY-NC-ND 4.0 à partir du 21 décembre 2026, voir [LICENSE](LICENSE).

@@ -100,6 +100,7 @@ chess.com에서 둔 게임이 포인트가 되고, 그 포인트로 파트너에
   ([MakerWorld](https://makerworld.com/es/models/2937822-tamapoke-a-pokemon-pokeball-tamagotchi)),
   M2×4 mm 나사 3개와 원판 자석 4개(6×2 mm)가 필요해요. 자세한 건
   [3D 프린트 케이스](#3d-프린팅-케이스)를 보세요.
+
 ### 3D 프린팅 케이스
 
 케이스는 원본 프로젝트의 몬스터볼로,
@@ -232,6 +233,7 @@ USB를 통해 보낼 수도 있지만, 전체를 보내기엔 느려요.
 **카드는 꼭 FAT32여야 해요.** 보드가 카드를 읽지 못하면 카드 없이 계속
 작동하고 카드는 건드리지 않아요. 컴퓨터에서 FAT32로 포맷하고 파일을 다시
 복사한 뒤 다시 켜 주세요.
+
 ### Wi-Fi
 
 설정 화면에서 **Wi-Fi**를 탭해요. 그러면 보드가
@@ -331,6 +333,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
   돌보기를 해 주면 효과가 더 커요.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/care_feed.png" width="220" alt="먹이 주기"><br>먹이 주기</td><td align="center"><img src="docs/screenshots/en/care_bath.png" width="220" alt="목욕"><br>목욕</td><td align="center"><img src="docs/screenshots/en/care_pat.png" width="220" alt="머리 쓰다듬기"><br>머리 쓰다듬기</td></tr></table>
+
 ### 성장
 
 - 진화는 **나이**로 정해지고, 모든 계열이 똑같아요: 첫 진화는 3일째,
@@ -444,6 +447,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 나머지는 모두 잘 돼요.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="새로운 곳에 도착"><br>새로운 곳에 도착</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="여행 지도와 명소"><br>여행 지도와 명소</td></tr></table>
+
 ### 도감, 농장, 앨범
 
 - 9개 지역은 차례로 열려요: 앞 지역의 보통·희귀 포켓몬을 모두
@@ -541,6 +545,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 체육관 목록은 배지 케이스이기도 해요: 왼쪽/오른쪽으로 밀어 지역을 바꿔요.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/gyms_list.png" width="220" alt="체육관과 배지"><br>체육관과 배지</td><td align="center"><img src="docs/screenshots/en/gyms_detail.png" width="220" alt="체육관 화면"><br>체육관 화면</td><td align="center"><img src="docs/screenshots/en/gyms_lineup.png" width="220" alt="출전 순서"><br>출전 순서</td></tr></table>
+
 ### 놀이
 
 메인 화면에서 왼쪽으로 밀고 **놀이**를 탭하세요. 활동은 네 가지이고
@@ -570,6 +575,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
   적힌 표지판이 보여요.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/fun_list.png" width="220" alt="놀이"><br>놀이</td><td align="center"><img src="docs/screenshots/en/fun_orchard.png" width="220" alt="과수원"><br>과수원</td><td align="center"><img src="docs/screenshots/en/fun_fishing.png" width="220" alt="낚시"><br>낚시</td></tr></table>
+
 ### 친구: 만나기와 편지
 
 친구도 보드를 가지고 있다면 둘이 친구가 될 수 있어요. 메인 화면에서 왼쪽으로 밀고 **친구**를 탭하세요. 맨 위에
@@ -650,6 +656,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 <table><tr><td align="center"><img src="docs/screenshots/en/friends.png" width="220" alt="친구"><br>친구</td><td align="center"><img src="docs/screenshots/en/friends_meet.png" width="220" alt="만나기"><br>만나기</td><td align="center"><img src="docs/screenshots/en/friends_menu.png" width="220" alt="가까이 있는 친구"><br>가까이 있는 친구</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/friends_play.png" width="220" alt="함께 놀기"><br>함께 놀기</td><td align="center"><img src="docs/screenshots/en/friends_mail.png" width="220" alt="배달부가 왔어요"><br>배달부가 왔어요</td><td align="center"><img src="docs/screenshots/en/friends_card.png" width="220" alt="엽서"><br>엽서</td></tr></table>
+
 ### 메가진화
 
 가방에서 **메가스톤**을 쓰세요. PMD SpriteCollab에 메가 스프라이트가 있는 41종
@@ -788,6 +795,7 @@ python3 tools/test_i18n_formats.py
   He), U8g2 (olikraus), ArduinoJson (Benoît Blanchon), WebSockets (Markus
   Sattler).
 - 지역 풍경: 이 프로젝트를 위해 AI로 만들었어요.
+
 ## 라이선스
 
 - 코드: 2026년 12월 21일부터 CC BY-NC-ND 4.0이에요. [LICENSE](LICENSE)를 확인하세요.
