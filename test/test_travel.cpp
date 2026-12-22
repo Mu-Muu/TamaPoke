@@ -5,7 +5,9 @@
 #include "../places_data.h"
 #include "../regions.h"
 #include "../travel.h"
+#include "../tripsave.h"
 #include "../weather.h"
+#include "shim/Preferences.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -59,7 +61,7 @@ struct Viaje {
   bool sigue() { return guarda(travelKeepGoing(s)); }
   bool sella() { return guarda(travelStamp(s, b, e)); }
   void vista(uint8_t sc) { travelSceneDone(s, sc); guarda(true); }
-  void reinicia() { travelLoad(s, b, rs, sizeof rs, rb, sizeof rb); }  // apagar y encender
+  void reinicia() { travelLoad(s, b, rs, sizeof rs, rb, sizeof rb, travelPlaces()); }  // apagar y encender
   int zona() const { return PLACES[s.place].zone; }
 };
 
@@ -904,7 +906,7 @@ TEST(travel, lo_guardado_roto_empieza_en_casa) {
   Viaje v;
   v.sale();
   v.sella();
-  uint8_t rs[64] = {}, rb[400] = {};
+  uint8_t rs[64] = {}, rb[500] = {};
   memcpy(rs, &v.s, sizeof v.s);
   memcpy(rb, &v.b, sizeof v.b);
   TravelState s;
@@ -912,7 +914,7 @@ TEST(travel, lo_guardado_roto_empieza_en_casa) {
   auto carga = [&](size_t ns, size_t nb) {
     memset((void *)&s, 0xEE, sizeof s);
     memset((void *)&b, 0xEE, sizeof b);
-    travelLoad(s, b, ns ? rs : nullptr, ns, nb ? rb : nullptr, nb);
+    travelLoad(s, b, ns ? rs : nullptr, ns, nb ? rb : nullptr, nb, travelPlaces());
   };
   auto enCasa = [&] { return s.ver == TRAVEL_VER && s.mode == TRIP_HOME && s.place == TRAVEL_HOME && !s.day && !s.last && !s.card && s.seen[0] == SCN_NONE && s.seen[1] == SCN_NONE; };
   for (size_t n = 0; n < sizeof v.s; n++) {
@@ -974,4 +976,123 @@ TEST(travel, sin_dibujos_se_queda_en_casa) {
     v.e.art = nullptr;
     CHECK_EQ(v.tick(LUNES + 2 * DIA), (uint8_t)TV_HOME);
   }
+}
+
+// ---------- la tabla de sitios, corta (no se pudo leer): la de aqui tiene 76, y lo guardado es del 300 ----------
+static std::vector<uint8_t> bloque(const char *k) {
+  Preferences p;
+  p.begin("tamapoke", true);
+  std::vector<uint8_t> v(p.getBytesLength(k));
+  if (!v.empty()) p.getBytes(k, v.data(), v.size());
+  return v;
+}
+
+struct Corta {  // de viaje, con sellos en el 7 y en el 300
+  TravelState s;
+  TravelBook b;
+  std::vector<uint8_t> trip, uno, dos;
+  Corta(uint8_t mode, int16_t place) {
+    mockNvsReset();
+    mockNvsCutAt(0);
+    mockNvsFailOnce(nullptr);
+    s.mode = mode, s.place = place, s.day = s.last = travelDayOf(LUNES), s.card = 1, s.inked = 1;
+    trip.assign((uint8_t *)&s, (uint8_t *)&s + sizeof s);
+    uno.assign(97, 0), dos.assign(319, 0);
+    uno[0] = dos[0] = TRAVEL_VER;
+    for (int g = 0; g < 3; g++) uno[1 + g * 32] = 1 << 7, dos[1 + g * 106 + (300 - 256) / 8] = 1 << (300 & 7);
+    Preferences p;
+    p.begin("tamapoke");
+    p.putBytes("trip", trip.data(), trip.size());
+    p.putBytes("tripbook", uno.data(), uno.size());
+    p.putBytes("tripbook2", dos.data(), dos.size());
+    mockNvsCutAt(0);
+    tripFetch(s, b);
+  }
+  bool igual() const { return trip.size() == sizeof s && !memcmp(trip.data(), &s, sizeof s); }
+  bool libros() const { return bloque("tripbook") == uno && bloque("tripbook2") == dos; }
+  bool intacto() const { return !mockNvsWrites() && bloque("trip") == trip && libros(); }
+  bool sellos() const { return travelBit(b.stamp, 7) && travelBit(b.stamp, 300); }
+};
+
+TEST(travel, sin_la_tabla_de_sitios_el_viaje_ni_cambia_ni_se_guarda) {
+  Viaje v(9);  // su entorno: todas las regiones abiertas y con dibujos
+  for (int16_t sitio : { (int16_t)PLACES_N, (int16_t)300, (int16_t)(TRAVEL_MAX - 1) })
+    for (uint8_t mode : { TRIP_HOME, TRIP_AWAY, TRIP_BACK }) {
+      Corta c(mode, sitio);
+      CHECK(c.igual() && !travelKnown(c.s) && c.sellos());
+      CHECK_EQ(travelAt(c.s, v.e), (int16_t)TRAVEL_HOME);  // en pantalla, como si faltara su mapa
+      CHECK(!travelStamp(c.s, c.b, v.e));
+      CHECK_EQ(travelScene(c.s, v.e, PH_DAY), (uint8_t)SCN_NONE);
+      tripStore(c.s, c.b, true);
+      CHECK(c.intacto());
+      if (mode == TRIP_BACK) continue;
+      for (int d = -2; d <= 9; d++) {  // pasan las mañanas, y tampoco
+        v.e.local = LUNES + d * DIA + 60;
+        CHECK_EQ(travelTick(c.s, c.b, v.e), (uint8_t)TV_NONE);
+        tripStore(c.s, c.b, true);
+      }
+      CHECK(c.igual() && c.intacto() && c.sellos());
+    }
+  // lo que no cabe en el libro no vale nunca
+  for (int sitio : { TRAVEL_MAX, 30000 }) {
+    Corta c(TRIP_AWAY, sitio);
+    CHECK(c.s.mode == TRIP_HOME && c.s.place == TRAVEL_HOME && c.sellos());
+  }
+}
+
+// si la tabla no vuelve, se puede volver a casa (y se guarda) y salir otra vez; los sellos del otro lado siguen ahi
+TEST(travel, sin_la_tabla_se_puede_volver_a_casa) {
+  Viaje v(9);
+  Corta c(TRIP_AWAY, 300);
+  auto guardado = [&](uint8_t mode) {  // el estado si, con el mismo sitio; los libros, ni un byte
+    CHECK(tripStore(c.s, c.b, true) && c.libros());
+    tripFetch(c.s, c.b);
+    CHECK(c.s.mode == mode && c.s.place == 300 && c.sellos());
+  };
+  CHECK(travelGoHome(c.s, LUNES + 3600));
+  guardado(TRIP_BACK);
+  v.e.local = LUNES + DIA;
+  CHECK_EQ(travelTick(c.s, c.b, v.e), (uint8_t)TV_HOME);
+  guardado(TRIP_HOME);
+  CHECK(travelDepart(c.s, c.b, v.e) && travelKnown(c.s));
+  tripStore(c.s, c.b, true);
+  tripFetch(c.s, c.b);
+  CHECK(c.s.mode == TRIP_AWAY && travelKnown(c.s) && c.sellos());
+}
+
+// como en "lo guardado roto", pero con el limite del arranque: un sitio fuera de la tabla no lee fuera
+TEST(travel, basura_con_el_limite_del_arranque) {
+  std::mt19937 g(9);
+  int fuera = 0;
+  for (int k = 0; k < 20000; k++) {
+    Viaje w(9);
+    uint8_t rs[sizeof(TravelState)];
+    for (uint8_t &x : rs) x = g();
+    rs[0] = 1, rs[1] %= 3, rs[3] %= 6;
+    travelLoad(w.s, w.b, rs, sizeof rs, nullptr, 0, TRAVEL_MAX);
+    CHECK(w.s.mode <= TRIP_BACK && w.s.place >= TRAVEL_HOME && w.s.place < TRAVEL_MAX && (w.s.mode == TRIP_HOME || w.s.place >= 0));
+    fuera += !travelKnown(w.s);
+    for (int d = 0; d <= 2; d++) w.tick(LUNES + d * DIA);
+    travelScene(w.s, w.e, PH_DAY);
+    w.sella();
+    CHECK(travelAt(w.s, w.e) < PLACES_N);
+    if (w.s.mode == TRIP_HOME) CHECK(w.sale() && travelKnown(w.s));
+  }
+  CHECK(fuera > 5000);
+}
+
+// otra vuelta con la tabla corta: de los que no estan en ella no se sabe si quedaban, y siguen como estaban
+TEST(travel, otra_vuelta_no_toca_los_que_no_estan_en_la_tabla) {
+  Viaje v(9);
+  CHECK(v.sale());
+  auto marca = [](uint8_t *bits, int i) { bits[i >> 3] |= 1 << (i & 7); };
+  for (int i = 0; i < PLACES_N; i++) marca(v.b.been, i), marca(v.b.lap, i);
+  for (int i : { PLACES_N, PLACES_N + 1, 255, 256, 300, TRAVEL_MAX - 1 }) marca(v.b.been, i), marca(v.b.lap, i), marca(v.b.stamp, i);
+  const TravelBook b0 = v.b;
+  const int de = v.s.place;
+  CHECK_EQ(v.tick(LUNES + DIA), (uint8_t)TV_PLACE);
+  CHECK(v.s.place != de);
+  for (int i = 0; i < TRAVEL_MAX; i++)
+    CHECK(travelBit(v.b.lap, i) == (i < PLACES_N ? i == de || i == v.s.place : travelBit(b0.lap, i)));
+  CHECK(!memcmp(v.b.been, b0.been, sizeof b0.been) && !memcmp(v.b.stamp, b0.stamp, sizeof b0.stamp));
 }

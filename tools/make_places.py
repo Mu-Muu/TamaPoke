@@ -3,6 +3,7 @@
 
     python3 tools/make_places.py [lista.csv]
 
+A la placa solo van los primeros BOARD, y esa tabla ya no cambia; los demas viajan en la SD (make_trips.py).
 El numero de un sitio es su fila, y es lo que guardan los sellos y los huevos: no puede cambiar. Los sitios
 nuevos van al final de la lista; si alguno de los de antes cambia de numero, falla y no escribe nada (para
 empezar de cero, mientras no haya placas con ella: borrar places_data.h).
@@ -15,8 +16,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, 'tools', 'places.csv')
 OUT = os.path.join(ROOT, 'places_data.h')
-MAX = 256                # TRAVEL_MAX
+with open(os.path.join(ROOT, 'travel.h'), encoding='utf-8') as fh:
+    MAX = int(re.search(r'^#define TRAVEL_MAX (\d+)', fh.read(), re.M).group(1))  # los que caben en el libro
 FIRST = 'sail_village'   # la primera parada
+BOARD = 76               # los que lleva la placa
 
 # zona -> region de la Pokedex que la abre (desde 0): la 5 va con la 4
 REGION = {1: 0, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8}
@@ -43,9 +46,16 @@ def row(n, r):
         WATER[r['水']], {'是': 1, '否': 0}[r['有喷泉']], ', '.join(types), n)
 
 
+def generate(rows):
+    """El texto de places_data.h."""
+    return ''.join(['// Generado por tools/make_places.py: no editar a mano.\n#pragma once\n#include "sport.h"  // TY_*\n#include "travel.h"\n\n',
+                    '#define PLACES_N %d\n#define PLACE_FIRST %d  // la primera parada\n' % (len(rows), [r['编号'] for r in rows].index(FIRST)),
+                    'static const TravelPlace PLACES[PLACES_N] = {\n'] + [row(n, r) for n, r in enumerate(rows)] + ['};\n'])
+
+
 def main():
     with open(sys.argv[1] if len(sys.argv) > 1 else CSV, encoding='utf-8-sig', newline='') as fh:
-        rows = list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))[:BOARD]
     ids = [r['编号'] for r in rows]
     assert len(set(ids)) == len(ids) <= MAX, 'numeros repetidos o demasiados sitios'
     if os.path.exists(OUT):
@@ -54,11 +64,9 @@ def main():
         for n, ident in enumerate(old):
             if ids[n:n + 1] != [ident]:
                 sys.exit('%s era el sitio %d y ya no lo es: los nuevos van al final' % (ident, n))
-    text = ['// Generado por tools/make_places.py: no editar a mano.\n#pragma once\n#include "sport.h"  // TY_*\n#include "travel.h"\n\n',
-            '#define PLACES_N %d\n#define PLACE_FIRST %d  // la primera parada\n' % (len(rows), ids.index(FIRST)),
-            'static const TravelPlace PLACES[PLACES_N] = {\n'] + [row(n, r) for n, r in enumerate(rows)] + ['};\n']
+    text = generate(rows)
     with open(OUT, 'w', encoding='utf-8') as fh:
-        fh.write(''.join(text))
+        fh.write(text)
     print('%d sitios' % len(rows))
 
 

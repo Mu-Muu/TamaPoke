@@ -28,7 +28,7 @@ const char *const *mapbookIcon() { return SPR_ICON_MAPBOOK; }
 enum : uint8_t { MB_MAP = 0, MB_CARD };
 static uint8_t mbStage = MB_MAP;
 static int mbZone = 0;
-static int16_t mbCards[TRAVEL_MAX];
+static int16_t *mbCards = nullptr;  // los visitados de la zona: TRAVEL_MAX, en PSRAM, desde la primera vez
 static int mbCardN = 0, mbCard = 0;
 static int16_t mbLoaded = TRAVEL_HOME;
 static bool mbHasArt = false;
@@ -67,15 +67,19 @@ static void closeMapbook() {
 // ---------- pagina 1: mapa de la zona ----------
 
 static uint16_t mapZoneLand(uint8_t zone) {
-  static const uint16_t LAND[6] = {
+  static const uint16_t LAND[TRIP_ZONES_MAX] = {
     C565(0xd4, 0xe8, 0xc4),  // costa
     C565(0xc8, 0xe4, 0xb4),  // colinas
     C565(0xc0, 0xe0, 0xc8),  // valle
     C565(0xe8, 0xd4, 0xb4),  // montañas
     C565(0xdc, 0xec, 0xf8),  // nieve
     C565(0xf0, 0xdc, 0xb0),  // arena
+    C565(0xa8, 0xd4, 0xb0),  // bosque de lluvia
+    C565(0xdc, 0xd8, 0xf0),  // meseta de nubes
+    C565(0xc4, 0xe8, 0xdc),  // islas
+    C565(0xf4, 0xe8, 0xa8),  // llanura de luces
   };
-  return zone >= 1 && zone <= 6 ? LAND[zone - 1] : LAND[0];
+  return zone >= 1 && zone <= TRIP_ZONES_MAX ? LAND[zone - 1] : LAND[0];
 }
 
 static void drawIsland(const MapZone &z, uint16_t fill, uint16_t edge) {
@@ -175,24 +179,26 @@ static uint16_t *mbLoadCardArt(int16_t placeIdx) {
   if (mbLoaded == placeIdx) return mbHasArt ? yardShareBuf() : nullptr;
   mbLoaded = placeIdx;
   mbHasArt = false;
-  const TravelPlace *p = travelPlace(placeIdx);
-  if (!p || !placesHas(p->id)) return nullptr;
+  if (!tripHas(placeIdx)) return nullptr;
   if (!yardHasBuf()) mbOwnBuf = true;
   uint16_t *px = yardShareBuf();
   if (!px) return nullptr;
+  tripRepaint();
   uint8_t look = placeLook(false, false, PH_DAY, WX_CLEAR);
   if (tripOn() && tripMap() == placeIdx) {
     placeBase(look, px);
     mbHasArt = true;
     return px;
   }
-  if (placeLoad(p->id)) {
-    placeBase(look, px);
-    placeUnload();
-    tripDropMap();  // al cerrar, travel_ui vuelve a cargar el sitio actual
+  PlaceMap *m = nullptr;  // aparte: el del sitio actual no se toca
+  const PlaceGet r = tripMapLoad(placeIdx, &m);
+  if (r == PLG_OK) {
+    placeBase(look, px, m);
+    free(m);  // ya pintado, sobra
     mbHasArt = true;
     return px;
   }
+  if (r == PLG_READ) tripLost();
   return nullptr;
 }
 
@@ -210,7 +216,8 @@ static void renderPostcard() {
     return;
   }
   const uint16_t *px = mbLoadCardArt(placeIdx);
-  const char *nm = gLang == LANG_ZH ? p->zh : p->en;
+  const TripName tn = tripName(placeIdx, gLang);
+  const char *nm = tn.s;
   bool stamped = travelBit(tripBookRef().stamp, placeIdx);
   char pg[16];
   snprintf(pg, sizeof(pg), "%d/%d", mbCard + 1, mbCardN);
@@ -219,6 +226,7 @@ static void renderPostcard() {
     yardBlit2x(px);
     setSize(2);
     printOutlined(pg, centerX(pg, 2), 26, UI_WHITE, UI_INK, 2);
+    nameFont(&tn);
     int ts = textW(nm, 3) <= 280 ? 3 : 2;
     int pw = min(max((int)textW(nm, ts) + 40, 200), 320);
     gfx->fillRoundRect(CX - pw / 2, 342, pw, 50, 14, UI_WHITE);
@@ -227,6 +235,7 @@ static void renderPostcard() {
     setSize(ts);
     setCur(centerX(nm, ts), ts == 3 ? 355 : 359);
     printT(nm);
+    nameFont(nullptr);
     if (stamped) stampMark(350, 304, p->kind);
   } else {
     gfx->fillScreen(RGB565_BLACK);
@@ -239,11 +248,13 @@ static void renderPostcard() {
     gfx->drawRoundRect(74, 118, 318, 224, 16, UI_INK);
     gfx->drawFastHLine(104, 272, 258, UI_TRACK);
     gfx->drawFastHLine(104, 300, 200, UI_TRACK);
+    nameFont(&tn);
     int ts = textW(nm, 3) <= 276 ? 3 : 2;
     gfx->setTextColor(UI_INK);
     setSize(ts);
     setCur(centerX(nm, ts), 204);
     printT(nm);
+    nameFont(nullptr);
     if (stamped) stampMark(332, 174, p->kind);
     gfx->setTextColor(UI_HINT);
     setSize(2);
@@ -279,6 +290,7 @@ void mapbookTap(int16_t x, int16_t y) {
     sfxPlay(SFX_DENY);
     return;
   }
+  if (!mbCards) mbCards = (int16_t *)ps_malloc(TRAVEL_MAX * sizeof(*mbCards));
   mbCardN = mapbookPostcards(mbZone, tripBookRef(), mbCards, TRAVEL_MAX);
   if (!mbCardN) {
     toast(T(S_MAP_NO_CARDS));

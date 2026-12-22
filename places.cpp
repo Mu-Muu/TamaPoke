@@ -7,14 +7,12 @@
 #include <esp_rom_crc.h>
 #include <miniz.h>
 #define crcOf(c, p, n) esp_rom_crc32_le(c, (const uint8_t *)(p), n)
-#define bigAlloc ps_malloc
 #else  // los tests
 #include <zlib.h>
 #define crcOf(c, p, n) (uint32_t) crc32(c, (const Bytef *)(p), n)
-#define bigAlloc malloc
 #endif
 
-#define MAX_PLACE_SIZE 1000000  // descomprimido
+#define MAX_PLACE_SIZE 1000000  // comprimido o no
 #define RUNS_AT offsetof(PlaceMap, run)
 
 struct PackHead {
@@ -28,20 +26,42 @@ const PlaceSpan *placeFront = nullptr;
 int placeFronts = 0, placeRings = 0;
 uint16_t placeRing[2 * PLACE_RINGS];
 bool placeSnowy = false;
+uint32_t placeCrc = 0;
 static PlaceRead rd = nullptr;
 static PlaceEntry *dir = nullptr;
-static int dirN = 0;
+static uint16_t dirN = 0;
 
-static bool dirOk(const PackHead &h) {
+static bool dirOk(const PackHead &h, const PlaceEntry *dir) {
   uint32_t first = sizeof(h) + h.count * sizeof(PlaceEntry);
   if (crcOf(crcOf(0, &h, offsetof(PackHead, crc)), dir, h.count * sizeof(PlaceEntry)) != h.crc) return false;
   for (int i = 0; i < h.count; i++) {
     const PlaceEntry &e = dir[i];
     if (!e.id[0] || e.id[sizeof(e.id) - 1]) return false;
     if (e.off < first || e.off > h.size || e.zsize > h.size - e.off) return false;
+    if (!e.zsize || e.zsize > MAX_PLACE_SIZE) return false;
     if (e.size < RUNS_AT || e.size > MAX_PLACE_SIZE) return false;
   }
   return true;
+}
+
+PlaceGet placesDir(PlaceRead read, uint32_t size, bool exact, PlaceEntry *&out, uint16_t &count) {
+  PackHead h;
+  if (size < sizeof(h)) return PLG_BAD;
+  if (!read(0, &h, sizeof(h))) return PLG_READ;
+  if (memcmp(h.magic, "TPMP", 4) || h.version != PLACES_VERSION || !h.count || h.count > PLACES_MAX) return PLG_BAD;
+  uint32_t n = h.count * sizeof(PlaceEntry);
+  if (exact ? h.size != size : h.size > size) return PLG_BAD;
+  if (sizeof(h) + n > h.size) return PLG_BAD;
+  PlaceEntry *dir = (PlaceEntry *)ps_malloc(n);
+  if (!dir) return PLG_MEM;
+  PlaceGet r = !read(sizeof(h), dir, n) ? PLG_READ : dirOk(h, dir) ? PLG_OK : PLG_BAD;
+  if (r != PLG_OK) {
+    free(dir);
+    return r;
+  }
+  out = dir;
+  count = h.count;
+  return PLG_OK;
 }
 
 bool placesOpen(PlaceRead read, uint32_t size) {
@@ -49,18 +69,8 @@ bool placesOpen(PlaceRead read, uint32_t size) {
   free(dir);
   dir = nullptr;
   dirN = 0;
-  PackHead h;
-  if (!read(0, &h, sizeof(h)) || memcmp(h.magic, "TPMP", 4) || h.version != PLACES_VERSION) return false;
-  uint32_t n = h.count * sizeof(PlaceEntry);
-  if (!n || h.size > size) return false;
-  dir = (PlaceEntry *)bigAlloc(n);
-  if (!dir || !read(sizeof(h), dir, n) || !dirOk(h)) {
-    free(dir);
-    dir = nullptr;
-    return false;
-  }
+  if (placesDir(read, size, false, dir, dirN) != PLG_OK) return false;
   rd = read;
-  dirN = h.count;
   return true;
 }
 
@@ -73,27 +83,30 @@ bool placesBegin() {
 }
 #endif
 
-static const PlaceEntry *find(const char *id) {
+int placesFind(const char *id) {
   for (int i = 0; i < dirN; i++)
-    if (!strcmp(dir[i].id, id)) return &dir[i];
-  return nullptr;
+    if (!strcmp(dir[i].id, id)) return i;
+  return -1;
 }
 
-bool placesHas(const char *id) { return find(id); }
+bool placesHas(const char *id) { return placesFind(id) >= 0; }
 
-static bool inflateTo(const uint8_t *z, uint32_t zn, uint8_t *out, uint32_t n) {
+static PlaceGet inflateTo(const uint8_t *z, uint32_t zn, uint8_t *out, uint32_t n) {
 #ifdef ESP_PLATFORM
   // el de la ROM. Sus 11 KB, en PSRAM: en la pila de loop() (8 KB) no caben
   tinfl_decompressor *t = (tinfl_decompressor *)ps_malloc(sizeof(*t));
-  if (!t) return false;
+  if (!t) return PLG_MEM;
   tinfl_init(t);
   size_t in = zn, got = n;
   tinfl_status st = tinfl_decompress(t, z, &in, out, out, &got, TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
   free(t);
-  return st == TINFL_STATUS_DONE && got == n;
+  return st == TINFL_STATUS_DONE && got == n ? PLG_OK : PLG_BAD;
 #else
+  void *t = ps_malloc(11000);  // no se usa: es para probar que falte
+  if (!t) return PLG_MEM;
+  free(t);
   uLongf got = n;
-  return uncompress(out, &got, z, zn) == Z_OK && got == n;
+  return uncompress(out, &got, z, zn) == Z_OK && got == n ? PLG_OK : PLG_BAD;
 #endif
 }
 
@@ -114,12 +127,11 @@ static bool placeOk(const PlaceMap *p, uint32_t size) {
   return size == RUNS_AT + p->runs * sizeof(p->run[0]) + cells * PLACE_FRAMES * (1 + p->nights);
 }
 
-// lo de delante, por tramos, y donde caen los aros de la lluvia: asi no hay que recorrer el mapa en cada fotograma
-static void prepare(const PlaceMap *p) {
-  placeSnowy = memcmp(p->pal[LOOK_WINTER], p->pal[LOOK_DAY], sizeof(p->pal[0]));
-  PlaceSpan *out = nullptr;
+// lo de delante, por tramos: asi no hay que recorrer el mapa en cada fotograma. false: sin memoria
+static bool fronts(const PlaceMap *p, PlaceSpan *&out, int &n) {
+  out = nullptr;
   for (int pass = 0; pass < 2; pass++) {  // primero se cuentan
-    int n = 0;
+    n = 0;
     for (int i = 0; i < PLACE_CELLS; i++) {
       uint8_t b = p->occ[i], x = i % PLACE_N;
       if (b <= p->lane) continue;
@@ -127,10 +139,13 @@ static void prepare(const PlaceMap *p) {
       else if (out) out[n++] = { x, (uint8_t)(i / PLACE_N), 1, b };
       else n++;
     }
-    if (pass) placeFronts = n;
-    else if (!n || !(out = (PlaceSpan *)bigAlloc(n * sizeof(*out)))) break;
+    if (!n) break;
+    if (!pass && !(out = (PlaceSpan *)ps_malloc(n * sizeof(*out)))) return false;
   }
-  placeFront = out;
+  return true;
+}
+
+static void rings(const PlaceMap *p) {  // y donde caen los aros de la lluvia
   uint32_t water = 0, seen = 0;
   for (uint8_t f : p->flags) water += (f & PLF_RINGS) != 0;
   placeRings = !water ? 0 : water < 600 ? 3 : water < PLACE_RINGS * 200 ? water / 200 : PLACE_RINGS;
@@ -148,18 +163,41 @@ uint8_t placeLook(bool snowy, bool winter, uint8_t light, uint8_t wx) {
   return white ? LOOK_WINTER : wx == WX_RAIN || wx == WX_STORM ? LOOK_RAIN : LOOK_DAY;
 }
 
+PlaceGet placeTake(PlaceRead read, const PlaceEntry &e, PlaceMap **out) {
+  uint8_t *z = (uint8_t *)ps_malloc(e.zsize);
+  if (!z) return PLG_MEM;
+  PlaceMap *p = nullptr;
+  PlaceSpan *front = nullptr;
+  int n = 0;
+  PlaceGet r = !read(e.off, z, e.zsize) ? PLG_READ : crcOf(0, z, e.zsize) != e.crc ? PLG_BAD : PLG_OK;
+  if (r == PLG_OK && !(p = (PlaceMap *)ps_malloc(e.size))) r = PLG_MEM;
+  if (r == PLG_OK) r = inflateTo(z, e.zsize, (uint8_t *)p, e.size);
+  free(z);
+  if (r == PLG_OK && !placeOk(p, e.size)) r = PLG_BAD;
+  if (r == PLG_OK && !out && !fronts(p, front, n)) r = PLG_MEM;
+  if (r != PLG_OK) {
+    free(p);
+    return r;
+  }
+  if (out) {
+    *out = p;
+    return PLG_OK;
+  }
+  placeUnload();  // ahora si
+  placeMap = p;
+  placeFront = front;
+  placeFronts = n;
+  placeSnowy = memcmp(p->pal[LOOK_WINTER], p->pal[LOOK_DAY], sizeof(p->pal[0]));
+  placeCrc = e.crc;
+  rings(p);
+  return PLG_OK;
+}
+
+PlaceGet placesTake(int i, PlaceMap **out) { return i >= 0 && i < dirN ? placeTake(rd, dir[i], out) : PLG_BAD; }
+
 bool placeLoad(const char *id) {
   placeUnload();
-  const PlaceEntry *e = find(id);
-  if (!e) return false;
-  uint8_t *z = (uint8_t *)bigAlloc(e->zsize);
-  PlaceMap *p = (PlaceMap *)bigAlloc(e->size);
-  bool ok = z && p && rd(e->off, z, e->zsize) && crcOf(0, z, e->zsize) == e->crc &&
-            inflateTo(z, e->zsize, (uint8_t *)p, e->size) && placeOk(p, e->size);
-  free(z);
-  if (ok) prepare(placeMap = p);
-  else free(p);
-  return ok;
+  return placesTake(placesFind(id)) == PLG_OK;
 }
 
 void placeUnload() {
@@ -168,11 +206,12 @@ void placeUnload() {
   placeMap = nullptr;
   placeFront = nullptr;
   placeFronts = placeRings = 0;
+  placeCrc = 0;
 }
 
-void placeBase(uint8_t look, uint16_t *px) {
-  const uint16_t *pal = placeMap->pal[look];
-  for (int i = 0; i < PLACE_CELLS; i++) px[i] = pal[placeMap->idx[i]];
+void placeBase(uint8_t look, uint16_t *px, const PlaceMap *p) {
+  const uint16_t *pal = p->pal[look];
+  for (int i = 0; i < PLACE_CELLS; i++) px[i] = pal[p->idx[i]];
 }
 
 void placeFrame(uint8_t look, int n, uint16_t *px) {

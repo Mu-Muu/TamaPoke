@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// ---- los sitios (places_data.h, generado) ----
-#define TRAVEL_MAX 256   // sitios que caben en el libro. La NVS esta casi llena: para mas, TRAVEL_VER 2 y convertir
+// ---- los sitios (places_data.h, generado; o los de la tarjeta, tripdata.h) ----
+#define TRAVEL_MAX 1104  // sitios que caben en el libro (como se guarda: tripsave.h)
 #define TRAVEL_HOME -1   // en casa: no es ningun sitio
 enum : uint8_t { PLK_TOWN, PLK_NATURE, PLK_LANDMARK };
 enum : uint8_t { GR_MEADOW, GR_TOWN, GR_SHORE, GR_MOUNTAIN, GR_CAVE, GR_FOREST, GR_CITY, GR_RUINS, GR_INDOOR, GR_SEA, GR_SNOW, GR_FARM,
@@ -20,8 +20,10 @@ struct TravelPlace {
 };
 int travelPlaces();                          // cuantos hay
 const TravelPlace *travelPlace(int16_t i);   // nullptr si no existe
+const TravelPlace *travelBoard(int &n);      // los de la placa, haya o no otra tabla
+void travelUse(const TravelPlace *t, int n);  // otra tabla (tripdata.h), que sigue siendo de quien llama; nullptr: la de la placa
 
-// ---- lo guardado: dos bloques, tal cual. Los campos nuevos, siempre detras ----
+// ---- lo guardado: el estado, tal cual (los campos nuevos, siempre detras), y el libro (tripsave.h) ----
 #define TRAVEL_VER 1
 enum : uint8_t { TRIP_HOME, TRIP_AWAY, TRIP_BACK };  // en casa; de viaje; de viaje, y a las 7 en casa
 struct TravelState {
@@ -41,10 +43,13 @@ struct TravelBook {
   uint8_t stamp[(TRAVEL_MAX + 7) / 8] = {};  // los que tienen sello
   uint8_t lap[(TRAVEL_MAX + 7) / 8] = {};    // y los de esta vuelta: no se repite hasta pasar por todos
 };
-static_assert(sizeof(TravelBook) == 97, "TravelBook va tal cual a la NVS");
 // rs y rb: lo leido (nullptr o 0 bytes si no hay). Lo que no vale empieza de cero: en casa y sin sellos.
 // Al guardar, el estado antes que el libro: si se corta en medio, aqui se arregla.
-void travelLoad(TravelState &s, TravelBook &b, const void *rs, size_t ns, const void *rb, size_t nb);
+// top: el primer numero de sitio que ya no vale. Al arrancar, TRAVEL_MAX: la tabla puede estar corta (sin leer)
+// true: el toque de hoy (inked) estaba guardado y su sello no: ya esta puesto en b, y hay que guardarlo
+bool travelLoad(TravelState &s, TravelBook &b, const void *rs, size_t ns, const void *rb, size_t nb, int top);
+// false: su sitio no esta en la tabla (sin leer). No se mueve solo, y su libro no se guarda (tripStore)
+static inline bool travelKnown(const TravelState &s) { return s.place < travelPlaces(); }
 static inline bool travelBit(const uint8_t *bits, int i) { return bits[i >> 3] >> (i & 7) & 1; }
 
 // ---- el viaje ----

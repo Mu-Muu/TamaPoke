@@ -209,6 +209,7 @@ bool backupPetRec(PetRec &r, uint32_t now) {
 static const char *const MAIL_KEEP[] = { "cur", "seen", "in", "inN", "out", "gk", "gst" };
 
 static bool mailKeepKey(const char *k) {
+  if (*k == '~') k++;  // su copia a medio guardar (blobsafe.h): al arrancar pasaria a ser la clave
   for (const char *m : MAIL_KEEP)
     if (!strcmp(k, m)) return true;
   return false;
@@ -274,6 +275,11 @@ bool backupRestore() {
           for (nvs_type_t tt : TIPOS) {  // cada clave tiene su tipo fijo: el que la lea
             n = readValue(h, k, tt, buf, sizeof(buf));
             if (n) { t = tt; break; }
+          }
+          if (!n) {  // un corte la dejo solo en su copia: vale igual, y vuelve con su nombre
+            char copia[16];
+            snprintf(copia, sizeof(copia), "~%s", k);
+            n = readValue(h, copia, t = NVS_TYPE_BLOB, buf, sizeof(buf));
           }
           if (!n || keepN >= KEEP_CAP || usado + n > KEEP_DATA) continue;  // no estaba: tampoco la de la copia
           Ent &e = keep[keepN++];

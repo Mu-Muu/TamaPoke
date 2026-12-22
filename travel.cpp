@@ -11,8 +11,19 @@
 static_assert(PLACES_N <= TRAVEL_MAX, "no caben en el libro");
 #define B(x) (1u << (x))
 
-int travelPlaces() { return PLACES_N; }
-const TravelPlace *travelPlace(int16_t i) { return i >= 0 && i < PLACES_N ? &PLACES[i] : nullptr; }
+static const TravelPlace *sitios = PLACES;  // la tabla que vale ahora
+static int nSitios = PLACES_N;
+
+int travelPlaces() { return nSitios; }
+const TravelPlace *travelPlace(int16_t i) { return i >= 0 && i < nSitios ? &sitios[i] : nullptr; }
+const TravelPlace *travelBoard(int &n) {
+  n = PLACES_N;
+  return PLACES;
+}
+void travelUse(const TravelPlace *t, int n) {
+  sitios = t ? t : PLACES;
+  nSitios = t ? n : PLACES_N;
+}
 
 static uint32_t mezcla(uint32_t x) {  // revuelve los bits (murmur3)
   x = (x ^ x >> 16) * 0x85EBCA6Bu;
@@ -77,23 +88,27 @@ static void apunta(TravelBook &b, int16_t i) {
   b.lap[i >> 3] |= 1 << (i & 7);
 }
 
-void travelLoad(TravelState &s, TravelBook &b, const void *rs, size_t ns, const void *rb, size_t nb) {
+bool travelLoad(TravelState &s, TravelBook &b, const void *rs, size_t ns, const void *rb, size_t nb, int top) {
   s = TravelState();
   b = TravelBook();
   if (rs && ns >= sizeof(s) && *(const uint8_t *)rs) memcpy(&s, rs, sizeof(s));
   if (rb && nb >= sizeof(b) && *(const uint8_t *)rb) memcpy(&b, rb, sizeof(b));
   s.ver = b.ver = TRAVEL_VER;
-  if (s.mode > TRIP_BACK || s.place < (s.mode == TRIP_HOME ? TRAVEL_HOME : 0) || s.place >= PLACES_N) s = TravelState();
-  if (s.place >= 0) apunta(b, s.place);
+  if (s.mode > TRIP_BACK || s.place < (s.mode == TRIP_HOME ? TRAVEL_HOME : 0) || s.place >= top) s = TravelState();
+  if (s.place < 0) return false;
+  apunta(b, s.place);
+  if (!s.inked || travelBit(b.stamp, s.place)) return false;
+  b.stamp[s.place >> 3] |= 1 << (s.place & 7);
+  return true;
 }
 
 // ---------- el viaje ----------
-static bool vale(int16_t i, const TravelEnv &e) { return i >= 0 && PLACES[i].region < e.open && e.art && e.art(i); }
+static bool vale(int16_t i, const TravelEnv &e) { return travelPlace(i) && sitios[i].region < e.open && e.art && e.art(i); }
 
 // uno de los que cumplen, o TRAVEL_HOME
 template <class F> static int16_t saca(uint32_t h, F puede) {
   int n = 0;
-  for (int16_t i = 0; i < PLACES_N; i++) n += puede(i);
+  for (int16_t i = 0; i < nSitios; i++) n += puede(i);
   if (!n) return TRAVEL_HOME;
   n = h % n;
   for (int16_t i = 0;; i++)
@@ -105,14 +120,14 @@ static int16_t elige(const TravelState &s, TravelBook &b, const TravelEnv &e, ui
   for (uint8_t x : b.been) estreno &= !x;
   if (estreno && vale(PLACE_FIRST, e)) return PLACE_FIRST;
   uint8_t ultima = 0;  // la ultima region abierta que tiene dibujos
-  for (int16_t i = 0; i < PLACES_N; i++) {
+  for (int16_t i = 0; i < nSitios; i++) {
     if (!vale(i, e)) continue;
-    if (PLACES[i].region > ultima) ultima = PLACES[i].region;
+    if (sitios[i].region > ultima) ultima = sitios[i].region;
     nuevos |= !travelBit(b.been, i);
     quedan |= !travelBit(b.lap, i);
   }
   if (!quedan) {  // empieza otra vuelta
-    memset(b.lap, 0, sizeof(b.lap));
+    for (int i = 0; i < nSitios; i++) b.lap[i >> 3] &= ~(1 << (i & 7));  // los de fuera de la tabla no se han mirado
     if (s.place >= 0) apunta(b, s.place);
   }
   // mientras quede alguno sin conocer, solo esos; luego, los que faltan de esta vuelta
@@ -123,12 +138,12 @@ static int16_t elige(const TravelState &s, TravelBook &b, const TravelEnv &e, ui
   uint8_t fiesta = holidayOn(tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, e.bdayM, e.bdayD);
   int16_t r = TRAVEL_HOME;
   for (const auto &f : FIESTAS)
-    if (r < 0 && f.hol == fiesta) r = saca(h, [&](int16_t i) { return puede(i) && pega(f.b, PLACES[i]); });
+    if (r < 0 && f.hol == fiesta) r = saca(h, [&](int16_t i) { return puede(i) && pega(f.b, sitios[i]); });
   for (const auto &f : FIESTAS)  // conocidos todos, una fiesta vale una repeticion
-    if (r < 0 && !nuevos && f.hol == fiesta) r = saca(h, [&](int16_t i) { return otro(i) && pega(f.b, PLACES[i]); });
+    if (r < 0 && !nuevos && f.hol == fiesta) r = saca(h, [&](int16_t i) { return otro(i) && pega(f.b, sitios[i]); });
   if (r < 0 && nuevos) {  // un dia de cada dos, a lo ultimo que se abrio
     bool nueva = azar(e.seed, hoy, 1) & 1;
-    r = saca(h, [&](int16_t i) { return puede(i) && (PLACES[i].region == ultima) == nueva; });
+    r = saca(h, [&](int16_t i) { return puede(i) && (sitios[i].region == ultima) == nueva; });
   }
   if (r < 0) r = saca(h, puede);
   return r < 0 && vale(s.place, e) ? s.place : r;  // no hay mas que ese
@@ -146,6 +161,7 @@ static void llega(TravelState &s, TravelBook &b, int16_t i, uint16_t hoy, bool c
 
 uint8_t travelTick(TravelState &s, TravelBook &b, const TravelEnv &e) {
   if (!e.local || s.mode == TRIP_HOME) return TV_NONE;
+  if (s.mode == TRIP_AWAY && !travelKnown(s)) return TV_NONE;  // sin su tabla, espera donde esta
   uint16_t hoy = travelDayOf(e.local);
   if (hoy == s.day) return TV_NONE;
   if (hoy < s.day || hoy == s.last) {  // el reloj se fue atras, o ya esta otra vez en su sitio
@@ -185,7 +201,9 @@ bool travelKeepGoing(TravelState &s) {
   return true;
 }
 
-int16_t travelAt(const TravelState &s, const TravelEnv &e) { return s.mode != TRIP_HOME && e.art && e.art(s.place) ? s.place : TRAVEL_HOME; }
+int16_t travelAt(const TravelState &s, const TravelEnv &e) {
+  return s.mode != TRIP_HOME && travelPlace(s.place) && e.art && e.art(s.place) ? s.place : TRAVEL_HOME;
+}
 
 bool travelStamp(const TravelState &s, TravelBook &b, const TravelEnv &e) {
   int16_t i = travelAt(s, e);
@@ -218,7 +236,7 @@ static int tramoDe(uint32_t local) {
 static uint8_t estacion(uint16_t day) { return seasonOf(fecha(day).tm_mon + 1); }
 
 static uint8_t tiempo(int16_t i, uint16_t day, int tramo) {
-  const uint8_t *pct = CIELO[PLACES[i].climate][estacion(day)];
+  const uint8_t *pct = CIELO[sitios[i].climate][estacion(day)];
   uint8_t w = WX_UNKNOWN;
   for (int k = 0; k <= tramo; k++) {
     uint32_t h = azar(0x7E3A0000u + i, day, k);
@@ -226,7 +244,7 @@ static uint8_t tiempo(int16_t i, uint16_t day, int tramo) {
     int r = h / 100 % 100;
     for (w = WX_CLEAR; w < WX_STORM && r >= pct[w - 1]; w++) r -= pct[w - 1];
   }
-  return w == WX_SNOW && PLACES[i].ground == GR_DESERT ? (uint8_t)WX_CLOUDY : w;  // en la arena no cuaja
+  return w == WX_SNOW && sitios[i].ground == GR_DESERT ? (uint8_t)WX_CLOUDY : w;  // en la arena no cuaja
 }
 
 uint8_t travelWeather(int16_t place, uint32_t local) {
@@ -264,7 +282,7 @@ uint8_t travelSceneSecs(uint8_t sc) { return sc < SCN_COUNT ? COSAS[sc].secs : 0
 static bool lunaLlena(uint16_t day) { return fabs(fmod(day + 1 - 10962.76, 29.530588) - 14.765) < 1.25; }
 
 static bool cumple(const Cosa &c, int16_t i, uint16_t day, int tramo) {
-  return pega(c.b, PLACES[i]) && (!c.seasons || c.seasons & B(estacion(day))) && (!c.moon || lunaLlena(day)) &&
+  return pega(c.b, sitios[i]) && (!c.seasons || c.seasons & B(estacion(day))) && (!c.moon || lunaLlena(day)) &&
          (!c.now || c.now & B(tiempo(i, day, tramo))) && (!c.before || (tramo && c.before & B(tiempo(i, day, tramo - 1))));
 }
 

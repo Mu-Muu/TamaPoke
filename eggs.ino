@@ -76,6 +76,7 @@ static int eggMoons(int cx, int y, int n, int r, uint16_t fondo) {
 
 static EggMap *eggMap = nullptr;  // PSRAM: se monta al llegar a cada sitio
 static int16_t eggMapOf = -2;       // de que sitio es (TRAVEL_HOME: el patio)
+static uint32_t eggMapCrc = 0;      // y de que mapa: al recibir otro paquete puede ser el mismo sitio con otro
 static EggSpot eggAt[NEST_MAX], eggLast;
 static uint32_t eggKey[NEST_MAX] = {};  // de que huevo es eggAt (0: hueco libre)
 static uint32_t eggDrop[NEST_MAX] = {}, eggTapped[NEST_MAX] = {};  // cuando cayo y cuando lo tocaron
@@ -90,7 +91,8 @@ static void eggForget() {
 // el mapa de donde esta ahora. En otro, cada huevo tiene otro sitio (K11)
 static bool eggMapHere() {
   int16_t sitio = tripMap();
-  if (sitio == eggMapOf) return true;
+  const uint32_t crc = sitio == TRAVEL_HOME ? 0 : placeCrc;
+  if (sitio == eggMapOf && crc == eggMapCrc) return true;
   if (!eggMap) eggMap = (EggMap *)ps_malloc(sizeof(EggMap));
   if (!eggMap) return false;
   eggMapHome(*eggMap);  // tambien de viaje: los botones son los mismos
@@ -104,6 +106,7 @@ static bool eggMapHere() {
   }
   eggMapJoin(*eggMap);
   eggMapOf = sitio;
+  eggMapCrc = crc;
   eggLast = EggSpot();
   eggForget();
   return true;

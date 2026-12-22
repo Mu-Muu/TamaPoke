@@ -34,15 +34,18 @@ static const Show SHOWS[] = {
   { DS_BALL, 0, "ball" }, { DS_NAP, 0, "nap" }, { DS_SKY, 0, "sky_day" }, { DS_SKY, 1, "sky_night" }, { DS_SKY, 2, "sky_snow" },
   { DS_SNOWMAN, 0, "snowman0" }, { DS_SNOWMAN, 1, "snowman1" }, { DS_SNOWMAN, 2, "snowman2" }, { DS_SNOWMAN, 3, "snowman3" }, { DS_LEAF, 0, "leaf" },
   { DS_PUDDLE, 0, "puddle" }, { DS_PUDDLE, 1, "puddle_fire" }, { DS_HUDDLE, 0, "huddle" }, { DS_HUDDLE, 1, "huddle_storm" }, { DS_HUDDLE, 2, "huddle_ice" }, { DS_STROLL, 0, "stroll" },
+  { DS_SHY, 0, "shy" }, { DS_ALONE, 0, "alone" }, { DS_MAIL, 0, "mail" }, { DS_PETALS, 0, "petals" }, { DS_INCH, 0, "inch" },
+  { DS_REUNION, 0, "reunion" }, { DS_SNATCH, 0, "snatch" }, { DS_JEALOUS, 0, "jealous" }, { DS_TIDY, 0, "tidy" },
 };
-static bool daily(const Show &s) { return s.scene >= DS_BALL; }  // las de cada dia: salen con los cuatro niveles y con su toque
-static DuoCast castOf(const Show &s, const DuoBody &a, const DuoBody &b, int v) {  // v: 0-3, o 0-7 en las de cada dia
+static bool daily(const Show &s) { return duoDaily(s.scene); }  // las de cada dia: salen con los cuatro niveles y con su toque
+static bool touched(const Show &s) { return daily(s) || s.scene == DS_JEALOUS; }  // las que tienen un toque
+static DuoCast castOf(const Show &s, const DuoBody &a, const DuoBody &b, int v) {  // v: 0-3, o 0-7 en las que tienen un toque
   DuoCast c;
   c.a = a; c.b = b;
   c.step = s.step;
-  c.level = daily(s) ? v & 3 : v & 1 ? 3 : 0;
+  c.level = touched(s) ? v & 3 : v & 1 ? 3 : 0;
   c.match = v & 1 ? 4 : -2;
-  c.late = (daily(s) ? v + (v >> 2) : v >> 1) & 1 ? 600 : 0;
+  c.late = (touched(s) ? v + (v >> 2) : v >> 1) & 1 ? 600 : 0;
   c.trait = v & 4;
   return c;
 }
@@ -61,7 +64,7 @@ static void everyCast(const std::function<void(const Show &, const DuoCast &)> &
     for (const DuoBody &a : BODIES)
       for (const DuoBody &b : BODIES)
         for (const auto &acts : ACTS)
-          for (int v = 0; v < (daily(s) ? 8 : 4); v++) {
+          for (int v = 0; v < (touched(s) ? 8 : 4); v++) {
             DuoCast c = castOf(s, a, b, v);
             c.a.acts = acts[0]; c.b.acts = acts[1];
             c.a.tail = c.b.tail = v & 2 ? 51 : 0;  // la cola mas larga que hay, o sin ella
@@ -70,6 +73,68 @@ static void everyCast(const std::function<void(const Show &, const DuoCast &)> &
 }
 
 static int touching(const DuoCast &c) { return (c.a.w + c.b.w) / 2 - 6; }
+
+TEST(duo, estan_todas) {  // cada escena nueva tiene que estar en SHOWS: asi pasa por todo lo de abajo
+  for (int id = 0; id < DS_COUNT; id++)
+    CHECK_MSG(std::any_of(std::begin(SHOWS), std::end(SHOWS), [&](const Show &s) { return s.scene == id; }), "falta la " + std::to_string(id));
+}
+
+// ---------- las que ya estaban ----------
+// Cada fotograma de cada escena, en un numero: lo que se añade para las nuevas no puede moverlas ni un pixel.
+// Si se retoca una a proposito, aqui va el numero que dice el fallo. Los de ahora salen del duo.cpp de antes de lo nuevo
+static uint32_t frameSum(uint32_t h, const DuoFrame &f) {
+  auto mix = [&](int32_t v) { for (int i = 0; i < 4; i++) h = (h ^ (uint8_t)(v >> i * 8)) * 16777619u; };
+  for (const DuoActor &o : f.a) { mix(o.x); mix(o.y); mix(o.act); mix(o.ms); mix(o.face); mix(o.lift); mix(o.lean); mix(o.sink); mix(o.emote); }
+  mix(f.n);
+  for (int i = 0; i < f.n; i++) { const DuoProp &p = f.p[i]; mix(p.id); mix(p.frame); mix(p.x); mix(p.y); mix(p.flip); mix(p.front); }
+  return h;
+}
+TEST(duo, c0_las_de_antes_no_cambian) {
+  static const std::map<std::string, uint32_t> SUM = {
+    { "baby", 0xcf8eabb1 }, { "baby_short", 0xa6cceb9d }, { "ball", 0xe23626fd }, { "berry", 0x0d02f3ed },
+    { "butt", 0xd700bab5 }, { "chase", 0xe5b27b71 }, { "egg", 0xe961b0ad }, { "first", 0x1cc10f55 },
+    { "garden0", 0xeb88783d }, { "garden1", 0x1b3e06b5 }, { "garden2", 0x4ea6857d }, { "garden3", 0xb60be67d },
+    { "huddle", 0xbbcc820e }, { "huddle_ice", 0x7e9f70d6 }, { "huddle_storm", 0x5a7eb46d }, { "leaf", 0x120053d9 },
+    { "nap", 0x9f1e66cd }, { "overnight", 0x1156230d }, { "puddle", 0x4dc82011 }, { "puddle_fire", 0xe0a10135 },
+    { "quarrel", 0x063bcfa5 }, { "sky_day", 0x74e62b51 }, { "sky_night", 0x685534dd }, { "sky_snow", 0x6fc84002 },
+    { "snowman0", 0x08d8f025 }, { "snowman1", 0xe12131fd }, { "snowman2", 0x0aa78a0d }, { "snowman3", 0x10fb0355 },
+    { "soothe", 0x0169e1bd }, { "sorry", 0x8981d18d }, { "stroll", 0x8c444f55 }, { "sulk", 0x423f1805 },
+    { "baby+", 0xcf8eabb1 }, { "baby_short+", 0xa6cceb9d }, { "ball+", 0xe23626fd }, { "berry+", 0x0d02f3ed },
+    { "butt+", 0xd700bab5 }, { "chase+", 0xe5b27b71 }, { "egg+", 0xe961b0ad }, { "first+", 0x1cc10f55 },
+    { "garden0+", 0xeb88783d }, { "garden1+", 0x1b3e06b5 }, { "garden2+", 0x4ea6857d }, { "garden3+", 0xb60be67d },
+    { "huddle+", 0xbbcc820e }, { "huddle_ice+", 0x7e9f70d6 }, { "huddle_storm+", 0x5a7eb46d }, { "leaf+", 0x120053d9 },
+    { "nap+", 0x48e0e973 }, { "overnight+", 0x1156230d }, { "puddle+", 0x4dc82011 }, { "puddle_fire+", 0xe0a10135 },
+    { "quarrel+", 0x063bcfa5 }, { "sky_day+", 0x74e62b51 }, { "sky_night+", 0x685534dd }, { "sky_snow+", 0x6fc84002 },
+    { "snowman0+", 0x08d8f025 }, { "snowman1+", 0xe12131fd }, { "snowman2+", 0x0aa78a0d }, { "snowman3+", 0x10fb0355 },
+    { "soothe+", 0x971358cd }, { "sorry+", 0x8981d18d }, { "stroll+", 0x8c444f55 }, { "sulk+", 0x423f1805 },
+  };
+  std::map<std::string, uint32_t> got;
+  for (bool other : { false, true }) everyCast([&](const Show &s, const DuoCast &cast) {  // "+": dormidos sobresalen, y el dedo no da en medio
+    if (s.scene > DS_STROLL) return;  // las que ya estaban
+    uint32_t &h = got.emplace(std::string(s.name) + (other ? "+" : ""), 2166136261u).first->second;
+    DuoCast c = cast;
+    if (other) {
+      c.a.nap[0] = 52; c.a.nap[1] = 14; c.b.nap[0] = 8; c.b.nap[1] = 41;
+      c.tapX = 170; c.tapY = 352;
+    }
+    for (bool mirror : { false, true }) {
+      c.mirror = mirror;
+      for (uint32_t t = 0; t <= duoMs(s.scene, s.step) + 50; t += 50) {
+        DuoFrame f;
+        duoAt(c, s.scene, t, f);
+        h = frameSum(h, f);
+      }
+    }
+  });
+  for (const auto &k : got) {
+    const auto was = SUM.find(k.first);
+    char m[80];
+    snprintf(m, sizeof m, "{ \"%s\", 0x%08x },", k.first.c_str(), (unsigned)k.second);
+    CHECK_MSG(was != SUM.end() && was->second == k.second, m);
+  }
+  CHECK_EQ(got.size(), SUM.size());  // ni falta ninguna
+  CHECK(got["nap"] != got["nap+"] && got["soothe"] != got["soothe+"]);  // y la segunda vuelta se nota
+}
 
 // ---------- C1 ----------
 TEST(duo, c1_cada_escena_dura_lo_suyo) {
@@ -84,7 +149,7 @@ TEST(duo, c1_cada_escena_dura_lo_suyo) {
 TEST(duo, c1_no_salen_ni_saltan_ni_se_montan) {
   everyCast([](const Show &s, const DuoCast &c) {
     const uint32_t end = duoMs(s.scene, s.step), DT = 20;
-    const int top = s.scene == DS_CHASE || s.scene == DS_LEAF || s.scene == DS_PUDDLE || s.scene == DS_HUDDLE ? 80 : 48;
+    const int top = s.scene == DS_CHASE || s.scene == DS_LEAF || s.scene == DS_PUDDLE || s.scene == DS_HUDDLE || s.scene == DS_REUNION || s.scene == DS_SNATCH ? 80 : 48;
     std::vector<int> x[2];
     for (uint32_t t = 0; t <= end; t += DT) {
       DuoFrame f;
@@ -223,10 +288,14 @@ TEST(duo, c2_se_miran) {
       away += (f.a[0].face == -1) + (f.a[1].face == 1);
     }
     const bool turns = s.scene == DS_CHASE || s.scene == DS_SULK || s.scene == DS_QUARREL || s.scene == DS_SORRY || s.scene == DS_SOOTHE ||
-                       s.scene == DS_OVERNIGHT || s.scene == DS_BABY || s.scene == DS_STROLL;  // huyen, se enfadan, disimulan, se van o pasean
+                       s.scene == DS_OVERNIGHT || s.scene == DS_BABY || s.scene == DS_STROLL ||
+                       s.scene == DS_SHY || s.scene == DS_ALONE || s.scene == DS_MAIL || s.scene == DS_INCH ||
+                       s.scene == DS_REUNION || s.scene == DS_SNATCH || s.scene == DS_JEALOUS || s.scene == DS_TIDY;  // huyen, se enfadan, disimulan, dan vueltas, se van o pasean
     if (!turns) CHECK_MSG(away == 0, say(s, c, 0));
     if (s.scene == DS_SULK) CHECK(away > in * 3);
+    else if (s.scene == DS_ALONE || s.scene == DS_INCH) CHECK_MSG(in > 0 && away > 0, say(s, c, in));  // a_cada_uno_a_lo_suyo, a_poquito_a_poco
     else if (s.scene == DS_NAP) CHECK_MSG(in * 3 > n, say(s, c, in));  // duermen la mitad del rato
+    else if (s.scene == DS_JEALOUS) CHECK_MSG(in * 3 > n * 2, say(s, c, in));  // A, hacia el niño que lo acaricia; y luego B, de espaldas
     else CHECK_MSG(in > n, say(s, c, in));  // de media, mas de la mitad del tiempo mirando hacia el otro
   }
 }
@@ -308,6 +377,10 @@ TEST(duo, c4_cada_cosa_en_su_escena) {
     { DS_SNOWMAN, 1ull << DP_SNOWBALL | 1ull << DP_SNOWMAN | 1ull << DP_HAT | 1ull << DP_TWIG | 1ull << DP_HUFF }, { DS_LEAF, 1ull << DP_FROND | 1ull << DP_DROP },
     { DS_PUDDLE, 1ull << DP_PUDDLE | 1ull << DP_SPLASH | 1ull << DP_DROP | 1ull << DP_PEBBLE | 1ull << DP_RAINBOW },
     { DS_HUDDLE, 1ull << DP_HUFF | 1ull << DP_GLOW | 1ull << DP_BOLT | 1ull << DP_CLOUD }, { DS_STROLL, 1ull << DP_STEP | 1ull << DP_SPROUT | 1ull << DP_NOTE },
+    { DS_SHY, 1ull << DP_ASK | 1ull << DP_TUNE | 1ull << DP_DROP }, { DS_ALONE, 1ull << DP_NOTE }, { DS_MAIL, 1ull << DP_LETTER | 1ull << DP_SHEET | 1ull << DP_ASK | 1ull << DP_HOLLOW },
+    { DS_PETALS, 1ull << DP_FLOWER | 1ull << DP_PETAL | 1ull << DP_THINK | 1ull << DP_HUFF }, { DS_INCH, 1ull << DP_CLOUD | 1ull << DP_THAW },
+    { DS_REUNION, 0 }, { DS_SNATCH, 1ull << DP_BERRY | 1ull << DP_HALF | 1ull << DP_CRUMB | 1ull << DP_ANGRY | 1ull << DP_THINK | 1ull << DP_HUFF },
+    { DS_JEALOUS, 1ull << DP_THINK | 1ull << DP_CLOUD | 1ull << DP_HUFF }, { DS_TIDY, 1ull << DP_WOOL | 1ull << DP_STRAND | 1ull << DP_CLOUD },
   };
   std::map<int, uint64_t> seen;
   everyCast([&](const Show &s, const DuoCast &c) {
@@ -355,6 +428,7 @@ TEST(duo, c4_lo_que_llevan_va_en_la_boca) {
     { DS_BERRY, 0, 0, DP_BERRY, 0, 2900 }, { DS_BERRY, 0, 0, DP_HALF, 4500, 6300 }, { DS_BERRY, 0, 1, DP_HALF, 6000, 6700 }, { DS_SORRY, 0, 0, DP_BERRY, 2200, 3700 },
     { DS_SORRY, 0, 1, DP_HALF, 9500, 10600 }, { DS_GARDEN, 0, 1, DP_SEED, 3000, 3900 }, { DS_GARDEN, 3, 0, DP_VEG, 5200, 6400 }, { DS_GARDEN, 3, 1, DP_VEG, 7000, 10000 },
     { DS_BABY, 0, 0, DP_BERRY, 15900, 16300 }, { DS_SNOWMAN, 0, 0, DP_TWIG, 5900, 6200 }, { DS_SNOWMAN, 0, 1, DP_HAT, 6400, 6900 }, { DS_SNOWMAN, 3, 1, DP_HAT, 5000, 5400 },
+    { DS_MAIL, 0, 0, DP_LETTER, 0, 2900 },
   };
   for (const auto &k : CARRY)
     for (const DuoBody &b : { SMALL, MEDIUM, LARGE }) {
@@ -464,7 +538,7 @@ TEST(duo, c4_un_solo_estilo) {  // los colores del patio, y un borde oscuro de u
 
 TEST(duo, c4_en_espejo_es_lo_mismo) {  // y lo que se lee y el muñeco de nieve, del derecho
   int asks = 0;
-  auto sign = [](uint8_t id) { return id == DP_ASK || id == DP_ZED || id == DP_NOTE || id == DP_SNOWBALL || id == DP_SNOWMAN || id == DP_HAT; };
+  auto sign = [](uint8_t id) { return id == DP_ASK || id == DP_ZED || id == DP_NOTE || id == DP_TUNE || id == DP_SNOWBALL || id == DP_SNOWMAN || id == DP_HAT; };
   for (const Show &s : SHOWS) {
     DuoCast c;
     c.a = MEDIUM; c.b = SMALL;
@@ -513,7 +587,8 @@ static void draw(Raster &r, const DuoCast &c, const DuoFrame &f, const uint8_t *
   for (auto &row : r.c)
     for (auto &px : row) memcpy(px, ground, 3);
   drawProps(r, f, false);
-  for (int i = 0; i < 2; i++) {
+  for (int k = 0; k < 2; k++) {
+    const int i = k ^ (f.a[1].y < f.a[0].y);  // el de delante, despues
     const DuoBody &b = i ? c.b : c.a;
     const DuoActor &o = f.a[i];
     int h = (b.h - o.sink * 3) / 2, feet = (o.y - o.lift - RY) / 2;
@@ -596,7 +671,8 @@ TEST(duo, c6_de_cada_rina_se_sale_bien) {
 }
 
 TEST(duo, c6_una_empieza_donde_acaba_la_otra) {
-  const uint8_t CHAIN[][2] = { { DS_QUARREL, DS_SULK }, { DS_BUTT, DS_SULK }, { DS_SULK, DS_SORRY }, { DS_SULK, DS_SOOTHE } };
+  const uint8_t CHAIN[][2] = { { DS_QUARREL, DS_SULK }, { DS_BUTT, DS_SULK }, { DS_SULK, DS_SORRY }, { DS_SULK, DS_SOOTHE }, { DS_SULK, DS_INCH },
+                              { DS_SNATCH, DS_SULK }, { DS_SULK, DS_TIDY }, { DS_JEALOUS, DS_SORRY }, { DS_JEALOUS, DS_SOOTHE } };
   for (const auto &k : CHAIN)
     for (const DuoBody &a : { SMALL, MEDIUM, LARGE })
       for (const DuoBody &b : { SMALL, MEDIUM, LARGE }) {
@@ -614,7 +690,7 @@ TEST(duo, c6_una_empieza_donde_acaba_la_otra) {
 }
 
 TEST(duo, c6_acaban_bien) {  // las paces terminan juntos, mirando al niño y con un corazon poco antes
-  for (uint8_t s : { DS_SORRY, DS_SOOTHE, DS_OVERNIGHT }) {
+  for (uint8_t s : { DS_SORRY, DS_SOOTHE, DS_OVERNIGHT, DS_INCH, DS_TIDY }) {
     DuoCast c;
     c.a = c.b = MEDIUM;
     DuoFrame f;
@@ -795,7 +871,7 @@ TEST(duo, l2_el_toque_se_ve) {  // un caracter o un tipo, al menos en una versio
       seen[s.scene] += !same;
     }
   }
-  for (int s = DS_BALL; s < DS_COUNT; s++) CHECK_MSG(seen[s] >= 5, std::to_string(s));
+  for (int s = 0; s < DS_COUNT; s++) if (duoDaily(s)) CHECK_MSG(seen[s] >= 5, std::to_string(s));
 }
 
 TEST(duo, l2_la_hoja_la_lleva_alguien) {  // el rabo, siempre en la cabeza de uno; si no son amigos, se la da a B y se moja A
@@ -1001,7 +1077,7 @@ TEST(duo, l5_lo_que_se_queda_no_estorba) {  // el bancal y el muñeco siguen ahi
   CHECK(bed[0].id == DP_BED && bed[0].y <= 338 && box(bed[0]).y0 >= DUO_GROUND);  // delante de sus pies; en todos los mapas hay suelo hasta ahi
   for (const Show &s : SHOWS) {
     if (s.scene == DS_GARDEN) continue;
-    for (int v = 0; v < (daily(s) ? 8 : 4); v++) {
+    for (int v = 0; v < (touched(s) ? 8 : 4); v++) {
       const DuoCast c = castOf(s, MEDIUM, MEDIUM, v);
       for (uint32_t t = 0; t < duoMs(s.scene, s.step); t += 50) {
         DuoFrame f;
@@ -1061,6 +1137,7 @@ static DuoNow someDay() {  // un dia cualquiera que pueda darse
   n.snow = n.season == SEASON_WINTER && rand() % 2; n.wet = rand() % 3 == 0; n.snowman = rand() % 4;
   n.quarrelOk = rand() % 2; n.egg = rand() % 2; n.fed = rand() % 2;
   n.roof = n.wx <= WX_CLOUDY && rand() % 5 == 0;  // en una cueva
+  n.apart = rand() % 20 ? rand() % 3 : 3 + rand() % 9; n.pets = rand() % 20 ? rand() % 3 : 3; n.petsB = rand() % 2;
   return n;
 }
 
@@ -1125,6 +1202,9 @@ TEST(duo, c8_lo_que_no_toca_no_sale) {  // y L1: cada una con su tiempo
       case DS_CHASE: case DS_BERRY: break;
       case DS_EGG: ok = n.egg; break;
       case DS_QUARREL: case DS_BUTT: ok = n.quarrelOk; break;
+      case DS_SNATCH: ok = n.quarrelOk && n.level < 3; break;
+      case DS_REUNION: ok = n.apart >= 3 && n.level; break;
+      case DS_JEALOUS: ok = n.pets >= 3 && n.level; break;
       case DS_GARDEN: ok = !falls && !n.today[DS_GARDEN]; break;
       case DS_BALL: ok = !falls && !n.wet && !n.snow; break;
       case DS_NAP: ok = !falls; break;
@@ -1134,12 +1214,16 @@ TEST(duo, c8_lo_que_no_toca_no_sale) {  // y L1: cada una con su tiempo
       case DS_PUDDLE: ok = rains || (n.wet && n.wx != WX_SNOW); break;
       case DS_HUDDLE: ok = n.wx >= WX_FOG || n.snow || n.season == SEASON_WINTER; break;
       case DS_STROLL: ok = n.wx != WX_STORM; break;
+      case DS_SHY: { auto shy = [](uint8_t t) { return t == TP_SHY || t == TP_DREAMY || t == TP_CALM; }; ok = n.level < 2 && (shy(n.temperA) || shy(n.temperB)); break; }
+      case DS_ALONE: ok = n.level < 2; break;
+      case DS_MAIL: ok = n.level > 0; break;
+      case DS_PETALS: ok = n.level > 0 && (n.season == SEASON_SPRING || n.ground & DG_FLOWERS); break;
       default: ok = false;
     }
     if (!ok) CHECK_MSG(false, "escena " + std::to_string(s) + " wx " + std::to_string(n.wx));
   }
   for (int s = 0; s < DS_COUNT; s++)
-    if (s != DS_BABY && s != DS_FIRST && s != DS_SULK && s != DS_SORRY && s != DS_SOOTHE && s != DS_OVERNIGHT) CHECK_MSG(got[s] > 1000, std::to_string(s));
+    if (s != DS_BABY && s != DS_FIRST && s != DS_SULK && s != DS_SORRY && s != DS_SOOTHE && s != DS_OVERNIGHT && s != DS_INCH && s != DS_TIDY) CHECK_MSG(got[s] > 1000, std::to_string(s));
   DuoNow n;
   n.met = false;
   for (int i = 0; i < 50; i++) CHECK_EQ(duoPick(n, rand()), (uint8_t)DS_FIRST);
@@ -1176,6 +1260,8 @@ TEST(duo, c8_pesos) {
   const struct { uint8_t scene, wx, temper, type; } LIKES[] = {
     { DS_BALL, WX_CLEAR, TP_NAUGHTY, 0 }, { DS_NAP, WX_CLEAR, TP_LAZY, 0 }, { DS_SNOWMAN, WX_SNOW, TP_CALM, TY_ICE }, { DS_LEAF, WX_RAIN, TP_CALM, TY_GRASS },
     { DS_PUDDLE, WX_RAIN, TP_CALM, TY_WATER }, { DS_HUDDLE, WX_SNOW, TP_CALM, TY_FIRE }, { DS_HUDDLE, WX_STORM, TP_SHY, 0 },
+    { DS_MAIL, WX_CLEAR, TP_EARNEST, 0 }, { DS_MAIL, WX_CLEAR, TP_PROUD, 0 }, { DS_PETALS, WX_CLEAR, TP_GENTLE, 0 }, { DS_PETALS, WX_CLEAR, TP_DREAMY, 0 }, { DS_PETALS, WX_CLEAR, TP_CALM, TY_GRASS },
+    { DS_PETALS, WX_CLEAR, TP_CALM, TY_FAIRY },
   };
   for (const auto &k : LIKES) {
     DuoNow p;

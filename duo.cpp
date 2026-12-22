@@ -2,48 +2,15 @@
 #include <math.h>
 #include <stdlib.h>
 #include "duo_props.h"
+#include "duo_script.h"
 #include "holiday.h"
 #include "persona.h"
 #include "sport.h"
+#include "travel.h"
 #include "weather.h"
+#include "yard.h"
 class String;
 #include "sdmon.h"  // PMD_*
-
-// ---------- el guion: lo que hace cada uno ----------
-// Cada gesto dura hasta el siguiente del mismo. Las distancias son huecos: pixeles entre el y el centro
-// (0: se tocan), asi que valen para cualquier tamaño; nadie sale del escenario ni se monta en el otro.
-enum : uint8_t {
-  AT,      // ahi estaba
-  LOOK,    // de pie: 1 mira al otro, -1 le da la espalda, 0 mira al niño
-  WALK, RUN,       // hasta ese hueco
-  FOLLOW, CATCH,   // andando o corriendo, hasta quedarse a v de la cola del otro, que esta en su orilla (SIDE)
-  STEP, PUSH,      // despacio y sin volverse; PUSH, empujando
-  HOP, CHEER, STOMP,  // v saltitos; CHEER, de alegria (PMD_POSE); STOMP, pisoton
-  BOW, NOD,        // se agacha a mirar; v cabezadas (PMD_NOD)
-  LEAN, SHAKE,     // echado v hacia delante (o hacia atras); y ademas temblando
-  SHRINK, GASP,    // encogido; se lleva un susto
-  DIG, SIT, HUG,   // v veces con las patas en la tierra; sentado, como LOOK; arrimado
-  EAT, SWAY,       // come; v balanceos, para decir adios
-  DOZE, BESIDE,    // dormido; como AT, donde lo dejaria FOLLOW
-};
-// LATE: con c.late. WARM, COLD: solo si se llevan bien, o mal. TRAIT, PLAIN: solo con c.trait, o sin el
-enum : uint8_t { A = 1, B = 2, AB = 3, LATE = 4, WARM = 8, COLD = 16, TRAIT = 32, PLAIN = 64 };
-struct Beat { uint16_t t; uint8_t who, op; int8_t v; };
-
-enum : int8_t { TOUCH = 0, HEADS = 9, SHOVE = 10, NEAR = 14, CHAT = 18, EGGS = 18, BEDS = 22, BACK = 26, POLITE = 30, APART = 44, POUR = 48, SIDE = 71,  // HEADS: se tocan al echarse hacia delante
-                 BOND = 80, LIE = BOND + 3 };  // BOND + n: n, mas lo que se apartan segun el nivel; LIE, para tumbarse
-
-// ---------- el guion: las cosas ----------
-// en el centro; en la boca, delante, a los pies y sobre la cabeza de cada uno; entre las dos cabezas; el dedo; en lo alto;
-// donde el bancal, por delante de los dos (en medio estorbaria a las demas escenas); la hoja que los tapa a los dos
-enum : uint8_t { MID, HA, HB, FA, FB, UA, UB, TA, TB, PAIR, TAP, SKY, SOIL, ROOF };
-// CHAIN: viene de donde estaba la de la linea de antes; ARC: dando un salto; UP: sube poco a poco; ONCE: los fotogramas, una sola vez; FIXED: no sigue a la cabeza si se inclina o se agacha
-enum : uint16_t { CHAIN = 1, ARC = 2, UP = 4, ONCE = 8, BEHIND = 16, FLIP = 32, CLATE = 64, CWARM = 128, CCOLD = 256, FIXED = 512, CTRAIT = 1024, CPLAIN = 2048 };
-enum : uint8_t { FX_SPARKS = 0x80, FX_CLODS, FX_CRUMBS, FX_STRANDS, FX_BRAWL, FX_ZEDS, FX_STARS, FX_SPLASH, FX_DRIPS, FX_GLOW };
-// f, n, per: n fotogramas desde f, per ms cada uno. dx: hacia el otro (en MID, SOIL, PAIR y TAP, a la derecha)
-struct Clip { uint16_t t, end; uint8_t id, at, f = 0, n = 0; uint16_t per = 0; int8_t dx = 0, dy = 0; uint16_t how = 0, tw = 400; };
-
-struct Script { uint8_t scene, step; const Beat *b; const Clip *c; uint8_t nb, nc; uint16_t ms; };
 
 // corazon de a medias: media de cada cabeza, se juntan en medio y sube
 #define JOIN(t, end) \
@@ -479,6 +446,10 @@ static const Clip STROLL_C[] = {
   { 1600, 4200, DP_NOTE, PAIR, 0, 2, 650, 0, -16, UP | CWARM }, { 7300, 9900, DP_NOTE, PAIR, 0, 2, 650, 0, -16, UP | CWARM }, LOVE(11100, 12700, -24),
 };
 
+#include "duo_set_a.h"
+
+#include "duo_set_c.h"
+
 #define SCRIPT(scene, step, b, c, ms) { scene, step, b##_B, c##_C, sizeof(b##_B) / sizeof(Beat), sizeof(c##_C) / sizeof(Clip), ms }
 static const Script SCRIPTS[] = {
   SCRIPT(DS_CHASE, 0, CHASE, CHASE, 10500), SCRIPT(DS_GARDEN, 0, SOW, SOW, 10000), SCRIPT(DS_GARDEN, 1, WATER, WATER, 10000), SCRIPT(DS_GARDEN, 2, SPROUT, SPROUT, 9300),
@@ -491,6 +462,9 @@ static const Script SCRIPTS[] = {
   SCRIPT(DS_SNOWMAN, 2, SNOWMAN, SNOWMAN2, 11200), SCRIPT(DS_SNOWMAN, 3, VISIT, VISIT, 10000), SCRIPT(DS_LEAF, 0, LEAF, LEAF, 11200),
   SCRIPT(DS_PUDDLE, 0, PUDDLE, PUDDLE, 11400), SCRIPT(DS_PUDDLE, 1, PEBBLES, PEBBLES, 10700), SCRIPT(DS_HUDDLE, 0, HUDDLE, HUDDLE, 10500),
   SCRIPT(DS_HUDDLE, 1, STORM, STORM, 10600), SCRIPT(DS_HUDDLE, 2, FROST, FROST, 10500), SCRIPT(DS_STROLL, 0, STROLL, STROLL, 13000),
+  SCRIPT(DS_SHY, 0, SHY, SHY, 9500), SCRIPT(DS_ALONE, 0, ALONE, ALONE, 8800), SCRIPT(DS_MAIL, 0, MAIL, MAIL, 10300), SCRIPT(DS_PETALS, 0, PETALS, PETALS, 9800), SCRIPT(DS_INCH, 0, INCH, INCH, 11000),
+  SCRIPT(DS_REUNION, 0, REUNION, REUNION, 8600), SCRIPT(DS_SNATCH, 0, SNATCH, SNATCH, 8200), SCRIPT(DS_JEALOUS, 0, JEALOUS, JEALOUS, 9400),
+  SCRIPT(DS_TIDY, 0, TIDY, TIDY, 10800),
 };
 static const Script &script(uint8_t scene, uint8_t step) {
   if (scene == DS_GARDEN) step &= 3;
@@ -514,46 +488,53 @@ static int gapOf(const DuoCast &c, int v) {
   static const uint8_t BY[4] = { 30, 16, 6, 0 };
   return v < BOND ? v : v - BOND + BY[min<int>(c.level, 3)];
 }
-static int spot(const DuoCast &c, int who, int v) {
+static int spot(const DuoCast &c, int who, int v, bool right) {
   const DuoBody &me = who ? c.b : c.a;
   int gap = gapOf(c, v);
-  if (v == LIE) gap = max<int>(gap, me.nap[who == c.mirror]);  // que no tape al otro
+  if (v == LIE) gap = max<int>(gap, me.nap[right == c.mirror]);  // que no tape al otro
+  if (v <= BACKS + APART) gap = min<int>(APART, max<int>(v - BACKS, me.tail));
   int d = min((me.w + 1) / 2 - 3 + gap, DUO_REACH);
-  return DUO_CX + (who ? d : -d);
+  return DUO_CX + (right ? d : -d);
 }
 
 struct Pose {
-  int x = 0, dir = 1, side = 1;  // dir: a donde mira (0, al niño); side: de lado, a donde miraba
+  int x = 0, y = DUO_GROUND, dir = 1, side = 1;  // dir: a donde mira (0, al niño); side: de lado, a donde miraba
   int lean = 0, sink = 0, lift = 0;
   int dx = 0, dip = 0;  // tiembla; respira o mastica: es solo suyo, lo que lleva no se mueve
   uint8_t act = PMD_IDLE;
   uint32_t ms = 0;
   bool moving = false;
+  bool right = false;  // su lado del escenario: cambia al cruzar (PASS)
+  uint8_t flash = 0;
 };
+struct Way { int in; bool right; };  // hacia donde tiene al otro, y cual es el lado del otro
+static bool crosses(const Beat &e) { return e.who & PASS && (e.op == AT || e.op == WALK || e.op == RUN || e.op == STEP); }
 
 // el gesto e, dt despues de empezar; p es como estaba al empezarlo
-static Pose gesture(const DuoCast &c, int who, const Pose &p, const Beat &e, uint32_t dt, uint32_t t) {
+static Pose gesture(const DuoCast &c, int who, const Pose &p, const Beat &e, uint32_t dt, uint32_t t, const Way &w) {
   const DuoBody &me = who ? c.b : c.a, &you = who ? c.a : c.b;
-  const int in = who ? -1 : 1;
+  const int in = w.in;
   const bool walks = me.acts >> PMD_WALKL & me.acts >> PMD_WALKR & 1;
   Pose q;
   q.x = p.x;
   q.dir = p.dir;
   q.side = p.side;
+  q.right = p.right != crosses(e);
   int lean = 0, sink = 0, own = -1;  // own: la accion suya que lo hace mejor (y mira al niño)
   bool still = false, raw = false;   // still: de pie, respira; raw: ya se mueve solo, sin suavizar
   switch (e.op) {
-    case AT: q.x = spot(c, who, e.v); q.dir = in; break;
+    case AT: q.x = spot(c, who, e.v, q.right); q.dir = in; break;
     case LOOK: q.dir = e.v * in; still = true; break;
     case SIT: q.dir = e.v * in; sink = 3; still = true; break;
     case HUG: q.dir = in; lean = e.v; sink = 1; still = true; break;
     case DOZE: own = PMD_SLEEP; q.dir = 0; q.ms = dt; sink = 3; still = true; break;
     case WALK: case RUN: case FOLLOW: case CATCH: case STEP: case PUSH: case BESIDE: {
-      int to = spot(c, who, e.v);
+      int to = spot(c, who, e.v, q.right);
       if (e.op == FOLLOW || e.op == CATCH || e.op == BESIDE) {
-        to = spot(c, !who, SIDE) - in * ((me.w + 1) / 2 + (you.w + 1) / 2 - 6 + max(me.tail, you.tail) + gapOf(c, e.v));
+        const int out = w.right ? 1 : -1;  // va detras: hacia la orilla del otro
+        to = spot(c, !who, SIDE, w.right) - out * ((me.w + 1) / 2 + (you.w + 1) / 2 - 6 + max(me.tail, you.tail) + gapOf(c, e.v));
         if (e.op == BESIDE) { q.x = max(DUO_CX - DUO_REACH, min(DUO_CX + DUO_REACH, to)); q.dir = in; break; }
-        if ((to - p.x) * in < 0) to = p.x;  // con mucha cola ya esta a esa distancia
+        if ((to - p.x) * out < 0) to = p.x;  // con mucha cola ya esta a esa distancia
       }
       int d = to - p.x, go = (int)(dt * (e.op == RUN || e.op == CATCH ? 74 : e.op >= STEP ? 26 : 44) / 1000);
       q.moving = go < abs(d);
@@ -564,10 +545,21 @@ static Pose gesture(const DuoCast &c, int who, const Pose &p, const Beat &e, uin
       still = !q.moving && e.op != PUSH;
       break;
     }
-    case HOP: case CHEER: case STOMP: {
-      int k = (int)(dt % HOP_MS);
-      if (dt >= (uint32_t)e.v * HOP_MS) { still = true; break; }
+    case SPIN: {
+      const int k = (int)(dt / SPIN_MS);
+      if (k < e.v * 3) q.dir = (k % 3 - 1) * in;
+      else { q.dir = in; still = true; }
+      break;
+    }
+    case HOP: case CHEER: case STOMP: case STRIKE: {
+      const bool art = e.op == STRIKE && me.acts >> PMD_ATTACK & 1;
+      const uint32_t one = art ? max<int>(me.atk, 1) : HOP_MS;
+      int k = (int)(dt % one);
+      if (e.op == STRIKE) q.dir = 0;
+      if (dt >= e.v * one) { still = true; break; }
       raw = true;
+      if (art) { own = PMD_ATTACK; q.ms = k; break; }
+      if (e.op == STRIKE) q.flash = 1 + k * 99 / HOP_MS;
       if (e.op == CHEER) { own = PMD_POSE; q.ms = k; }
       if (k < 100 || k >= LAND_MS) sink = k < 100 ? 2 : 3;
       else {
@@ -631,8 +623,66 @@ static Pose gesture(const DuoCast &c, int who, const Pose &p, const Beat &e, uin
   return q;
 }
 
+static bool applies(const DuoCast &c, const Beat &b, int who, bool ok) {
+  return b.who & 1 << who && !(b.who & WARM && !ok) && !(b.who & COLD && ok) && !(b.who & TRAIT && !c.trait) && !(b.who & PLAIN && c.trait);
+}
+static uint32_t startOf(const DuoCast &c, const Beat &b) { return b.t + (b.who & LATE ? c.late : 0); }
+
+static bool sideOf(const DuoCast &c, const Script &s, int who, bool ok, uint32_t t) {  // true: el suyo es el derecho
+  bool right = who;
+  for (int k = 0; k < s.nb; k++)
+    if (crosses(s.b[k]) && applies(c, s.b[k], who, ok) && startOf(c, s.b[k]) <= t) right = !right;
+  return right;
+}
+static int walked(const DuoCast &c, const Script &s, int who, bool ok, uint32_t t) {  // solo su x, que no depende de adonde mire
+  Pose p;
+  p.right = who;
+  const Beat *e = nullptr;
+  uint32_t t0 = 0;
+  for (int k = 0; k <= s.nb; k++) {
+    const Beat *next = k < s.nb ? &s.b[k] : nullptr;
+    if (next && (next->op == LANE || !applies(c, *next, who, ok))) continue;
+    const uint32_t t1 = next ? startOf(c, *next) : UINT32_MAX;
+    if (e) p = gesture(c, who, p, *e, min(t, t1) - t0, t, { 1, sideOf(c, s, !who, ok, t0) });
+    if (t1 > t) break;
+    e = next;
+    t0 = t1;
+  }
+  return p.x;
+}
+static Way wayOf(const DuoCast &c, const Script &s, int who, bool ok, bool cross, uint32_t t) {
+  if (!cross) return { who ? -1 : 1, !who };
+  return { walked(c, s, !who, ok, t) > walked(c, s, who, ok, t) ? 1 : -1, sideOf(c, s, !who, ok, t) };
+}
+
+// LANE: cuanto pisa por delante (o por detras) de la linea
+static int laneOf(const DuoCast &c, const Script &s, int who, bool ok, uint32_t t) {
+  int y = 0, to = 0;
+  uint32_t t0 = 0;
+  auto go = [&](uint32_t dt) {
+    const int k = min<int>(abs(to - y), dt * 26 / 1000);
+    y += to > y ? k : -k;
+  };
+  for (int k = 0; k < s.nb; k++) {
+    const Beat &b = s.b[k];
+    if (b.op != LANE || !applies(c, b, who, ok)) continue;
+    const uint32_t t1 = startOf(c, b);
+    if (t1 > t) break;
+    go(t1 - t0);
+    to = max(-LANE_MAX, min<int>(LANE_MAX, b.v));
+    if (!t1) y = to;
+    t0 = t1;
+  }
+  go(t - t0);
+  return y;
+}
+static int laneRoom(int x) {  // lo que cabe por delante de la linea: el patio es una elipse (yardClamp)
+  const float u = (x - YARD_CX) / (float)YARD_RX;
+  return max(0, (int)(YARD_CY + YARD_RY * sqrtf(1 - u * u)) - DUO_GROUND);
+}
+
 // ---------- las cosas, en el instante t ----------
-struct Stage { const DuoCast &c; Pose p[2]; };
+struct Stage { const DuoCast &c; Pose p[2]; bool swap; };  // swap: A esta a la derecha de B
 
 static void place(const Stage &s, const Clip &k, int &x, int &y) {
   int at = k.at, dx = k.dx;
@@ -642,8 +692,9 @@ static void place(const Stage &s, const Clip &k, int &x, int &y) {
   if (at == TAP) { x = (s.c.mirror ? 2 * DUO_CX - s.c.tapX : s.c.tapX) + dx; y = s.c.tapY + dy; return; }
   if (at == SKY) { x = DUO_CX + dx; y = 132 + dy; return; }
   if (at == PAIR) {
-    x = (s.p[0].x + a.w / 2 + s.p[1].x - b.w / 2) / 2 + dx;
-    y = DUO_GROUND - max(a.h, b.h) - 4 + dy;
+    const int in = s.swap ? -1 : 1;
+    x = (s.p[0].x + in * (a.w / 2) + s.p[1].x - in * (b.w / 2)) / 2 + in * dx;
+    y = min(s.p[0].y - a.h, s.p[1].y - b.h) - 4 + dy;
     return;
   }
   if (at == ROOF) {  // la sujeta B, o A si es bastante mas alto; echada hacia el otro
@@ -655,11 +706,11 @@ static void place(const Stage &s, const Clip &k, int &x, int &y) {
   const Pose &p = s.p[who];
   const int lean = k.how & FIXED ? 0 : p.lean * 2, sink = k.how & FIXED ? 0 : p.sink;
   x = p.x;
-  if (at >= TA) { x += lean + (who ? -dx : dx); y = DUO_GROUND - m.h + sink * 3 - 4 + dy; return; }  // sin dar saltos con el
-  if (at >= UA) { x = max(DUO_CX - 40, min(DUO_CX + 40, x + p.side * dx)); y = DUO_GROUND + 2 + dy; return; }  // los grandes solo meten las patas de delante
-  if (at >= FA) { x += p.side * (m.w / 2 + 8 + dx); y = DUO_GROUND + 2 + dy; return; }
+  if (at >= TA) { x += lean + (who != s.swap ? -dx : dx); y = p.y - m.h + sink * 3 - 4 + dy; return; }  // sin dar saltos con el
+  if (at >= UA) { x = max(DUO_CX - 40, min(DUO_CX + 40, x + p.side * dx)); y = p.y + 2 + dy; return; }  // los grandes solo meten las patas de delante
+  if (at >= FA) { x += p.side * (m.w / 2 + 8 + dx); y = p.y + 2 + dy; return; }
   x += p.side * (m.hand + 6 + dx) + lean;
-  y = min(DUO_GROUND + 4, DUO_GROUND - m.h * 42 / 100 + 12 + sink * 3 + dy) - p.lift;
+  y = min(p.y + 4, p.y - m.h * 42 / 100 + 12 + sink * 3 + dy) - p.lift;
 }
 
 static void put(DuoFrame &f, uint8_t id, uint8_t frame, int x, int y, bool flip, bool front) {
@@ -668,8 +719,8 @@ static void put(DuoFrame &f, uint8_t id, uint8_t frame, int x, int y, bool flip,
 }
 
 // polvo de una caida o de una carrera, a un lado (dir) de x
-static void dust(DuoFrame &f, int x, int dir, int dt) {
-  if (dt >= 0 && dt < 500) put(f, DP_DUST, dt < 100 ? 0 : dt < 300 ? 1 : 2, x + dir * dt / 40, DUO_GROUND + 2, false, true);
+static void dust(DuoFrame &f, int x, int y, int dir, int dt) {
+  if (dt >= 0 && dt < 500) put(f, DP_DUST, dt < 100 ? 0 : dt < 300 ? 1 : 2, x + dir * dt / 40, y + 2, false, true);
 }
 
 // lo que vuela: sale de (x, y) a (vx, vy) pixeles por segundo y cae hasta floor
@@ -685,7 +736,7 @@ static void toss(DuoFrame &f, uint8_t id, uint8_t frame, int x, int y, int vx, i
 static void effect(DuoFrame &f, const Stage &s, const Clip &k, int dt) {
   int x, y;
   place(s, k, x, y);
-  const int who = k.at == HB || k.at == FB, d = s.p[who].side;
+  const int who = k.at == HB || k.at == FB, d = s.p[who].side, suelo = k.at >= HA && k.at <= FB ? s.p[who].y : DUO_GROUND;
   switch (k.id) {
     case FX_SPARKS: {
       static const int8_t AT_[5][2] = { { -22, -8 }, { 24, -16 }, { -30, 14 }, { 28, 12 }, { 4, -26 } };
@@ -705,8 +756,8 @@ static void effect(DuoFrame &f, const Stage &s, const Clip &k, int dt) {
       break;
     }
     case FX_CRUMBS:
-      toss(f, DP_CRUMB, 0, x - 4, y + 4, -14, -10, 340, DUO_GROUND, dt, true);
-      toss(f, DP_CRUMB, 1, x + 4, y + 4, 14, -10, 340, DUO_GROUND, dt, true);
+      toss(f, DP_CRUMB, 0, x - 4, y + 4, -14, -10, 340, suelo, dt, true);
+      toss(f, DP_CRUMB, 1, x + 4, y + 4, 14, -10, 340, suelo, dt, true);
       break;
     case FX_STRANDS: {
       static const int8_t V[10][4] = { { -19, -7, -125, -44 }, { -14, -20, -58, -94 }, { -9, -18, -49, -91 }, { -10, -26, 12, -85 }, { 9, -20, 34, -97 },
@@ -763,11 +814,11 @@ static void effect(DuoFrame &f, const Stage &s, const Clip &k, int dt) {
 }
 
 // las pisadas del gesto e, que empezo en t0; al de planta le brota la hierba por donde pasa
-static void tracks(DuoFrame &f, const DuoCast &c, int who, const Pose &p, const Beat &e, uint32_t t0, uint32_t t) {
+static void tracks(DuoFrame &f, const DuoCast &c, int who, const Pose &p, const Beat &e, uint32_t t0, uint32_t t, const Way &w) {
   const bool green = c.trait && !who;
   const int every = green ? 600 : 400, life = green ? 3000 : 1600;
   for (uint32_t b = 200; t0 + b <= t; b += every) {
-    const Pose q = gesture(c, who, p, e, b, t);
+    const Pose q = gesture(c, who, p, e, b, t, w);
     const int age = t - t0 - b;
     if (!q.moving) break;
     if (age >= life) continue;
@@ -776,49 +827,69 @@ static void tracks(DuoFrame &f, const DuoCast &c, int who, const Pose &p, const 
   }
 }
 
-void duoAt(const DuoCast &c, uint8_t scene, uint32_t t, DuoFrame &f) {
-  const Script &s = script(scene, c.step);
+void duoAt(const DuoCast &c, uint8_t scene, uint32_t t, DuoFrame &f) { duoPlay(c, script(scene, c.step), t, f); }
+
+void duoPlay(const DuoCast &c, const Script &s, uint32_t t, DuoFrame &f) {
+  const uint8_t scene = s.scene;
   const bool ok = warm(c, scene);
   t = min<uint32_t>(t, s.ms - 1);
   f.n = 0;
-  Stage st = { c, {} };
+  f.pass = false;
+  Stage st = { c, {}, false };
+  bool cross = false, lanes = false;  // si el guion usa PASS y LANE
+  for (int k = 0; k < s.nb; k++) { cross |= crosses(s.b[k]); lanes |= s.b[k].op == LANE; }
+  int y[2] = { DUO_GROUND, DUO_GROUND };
+  if (lanes) {
+    int over = 0;
+    for (int i = 0; i < 2; i++) {
+      const int v = laneOf(c, s, i, ok, t);
+      y[i] += v;
+      over = max(over, v - laneRoom(walked(c, s, i, ok, t)));
+    }
+    y[0] -= over;  // si uno no cabe, los dos hacia atras: sigue delante el mismo
+    y[1] -= over;
+  }
   int turned[2];  // ms desde que se giro
   for (int i = 0; i < 2; i++) {
     const DuoBody &me = i ? c.b : c.a;
     Pose p;
+    p.right = i;
     const Beat *e = nullptr;
     uint32_t t0 = 0;
     for (int k = 0; k <= s.nb; k++) {  // cada gesto empieza como acabo el anterior
       const Beat *next = k < s.nb ? &s.b[k] : nullptr;
-      if (next && (!(next->who & 1 << i) || (next->who & WARM && !ok) || (next->who & COLD && ok) ||
-                   (next->who & TRAIT && !c.trait) || (next->who & PLAIN && c.trait))) continue;
-      uint32_t t1 = next ? next->t + (next->who & LATE ? c.late : 0) : UINT32_MAX;
+      if (next && (next->op == LANE || !applies(c, *next, i, ok))) continue;
+      uint32_t t1 = next ? startOf(c, *next) : UINT32_MAX;
       if (e) {
+        const Way w = wayOf(c, s, i, ok, cross, t0);
         if ((e->op == HOP || e->op == CHEER) && scene != DS_PUDDLE)  // en el agua, no
-          dust(f, p.x + (i ? 1 : -1) * me.w * 2 / 5, i ? 1 : -1, (int)(t - t0) - (e->v - 1) * HOP_MS - LAND_MS);
-        Pose q = gesture(c, i, p, *e, min(t, t1) - t0, t);
+          dust(f, p.x - w.in * me.w * 2 / 5, y[i], -w.in, (int)(t - t0) - (e->v - 1) * HOP_MS - LAND_MS);
+        Pose q = gesture(c, i, p, *e, min(t, t1) - t0, t, w);
         if (q.moving && q.act != PMD_IDLE && (e->op == RUN || e->op == CATCH))
           for (uint32_t b = (t - t0) % 250; b < 500 && b <= t - t0; b += 250)
-            dust(f, gesture(c, i, p, *e, t - t0 - b, t).x - q.dir * me.w * 2 / 5, -q.dir, b);
-        if (scene == DS_STROLL && (e->op == WALK || e->op == FOLLOW)) tracks(f, c, i, p, *e, t0, t);
+            dust(f, gesture(c, i, p, *e, t - t0 - b, t, w).x - q.dir * me.w * 2 / 5, y[i], -q.dir, b);
+        if (scene == DS_STROLL && (e->op == WALK || e->op == FOLLOW)) tracks(f, c, i, p, *e, t0, t, w);
         p = q;
       }
       if (t1 > t) break;
       e = next;
       t0 = t1;
     }
+    p.y = y[i];
+    f.pass |= (e->who & PASS) != 0;
     st.p[i] = p;
     DuoActor &o = f.a[i];
-    o = { (int16_t)max(DUO_CX - DUO_REACH, min(DUO_CX + DUO_REACH, p.x + p.dx)), DUO_GROUND, p.act, p.ms, (int8_t)p.dir, (uint8_t)p.lift, (int8_t)p.lean, (uint8_t)(p.sink + p.dip), DP_NONE };
+    o = { (int16_t)max(DUO_CX - DUO_REACH, min(DUO_CX + DUO_REACH, p.x + p.dx)), (int16_t)p.y, p.act, p.ms, (int8_t)p.dir, (uint8_t)p.lift, (int8_t)p.lean, (uint8_t)(p.sink + p.dip), DP_NONE, p.flash };
     turned[i] = e->op == LOOK && p.dir && p.act == PMD_IDLE ? t - t0 : 0;
   }
-  const bool close = st.p[1].x - st.p[0].x < (c.a.w + c.b.w) / 2 + 44;
+  st.swap = st.p[0].x > st.p[1].x;
+  const bool close = abs(st.p[1].x - st.p[0].x) < (c.a.w + c.b.w) / 2 + 44;
   for (int i = 0; i < 2; i++) {  // sin dibujo de perfil: salen tres puntitos hacia donde mira (por encima de el, si tiene al otro pegado)
     const Pose &p = st.p[i];
     const DuoBody &me = i ? c.b : c.a;
     for (int k = 0; k < 3 && k * 150 + 150 <= turned[i] && turned[i] < 1050; k++)
-      if (close && p.dir == (i ? -1 : 1)) put(f, DP_TALK, 0, p.x + p.dir * (k * 10 - 10), DUO_GROUND - me.h - 6, false, true);
-      else put(f, DP_TALK, 0, p.x + p.dir * (me.w / 2 + 8 + k * 10), DUO_GROUND - me.h * 3 / 5, false, true);
+      if (close && p.dir == (i != st.swap ? -1 : 1)) put(f, DP_TALK, 0, p.x + p.dir * (k * 10 - 10), p.y - me.h - 6, false, true);
+      else put(f, DP_TALK, 0, p.x + p.dir * (me.w / 2 + 8 + k * 10), p.y - me.h * 3 / 5, false, true);
   }
   for (int i = 0; i < s.nc; i++) {
     const Clip &k = s.c[i];
@@ -837,7 +908,8 @@ void duoAt(const DuoCast &c, uint8_t scene, uint32_t t, DuoFrame &f) {
     }
     if (k.how & UP) y -= min(dt / 150, 10);
     int n = k.per ? dt / k.per : 0;
-    put(f, k.id, k.f + (k.how & ONCE ? min(n, k.n - 1) : k.n ? n % k.n : 0), x, y, k.how & FLIP, !(k.how & BEHIND));
+    const int half = k.id == DP_HALVES && st.swap ? 1 - 2 * k.f : 0;  // cruzados, cada uno pone la otra mitad
+    put(f, k.id, k.f + half + (k.how & ONCE ? min(n, k.n - 1) : k.n ? n % k.n : 0), x, y, k.how & FLIP, !(k.how & BEHIND));
     if (k.at == TA || k.at == TB) f.a[k.at - TA].emote = k.id;
   }
   if (!c.mirror) return;
@@ -851,7 +923,7 @@ void duoAt(const DuoCast &c, uint8_t scene, uint32_t t, DuoFrame &f) {
     f.p[i].x = 2 * DUO_CX - f.p[i].x;
     const uint8_t id = f.p[i].id;
     const bool snow = id >= DP_SNOWBALL && id <= DP_HAT;  // el muñeco se queda luego en el patio, tal cual
-    if (id != DP_ASK && id != DP_ZED && id != DP_NOTE && !snow) f.p[i].flip = !f.p[i].flip;  // al reves no se lee
+    if (id != DP_ASK && id != DP_ZED && id != DP_NOTE && id != DP_TUNE && !snow) f.p[i].flip = !f.p[i].flip;  // al reves no se lee
   }
 }
 
@@ -863,10 +935,44 @@ void duoStop(DuoFrame &f) {
   f.n = 0;
 }
 
-uint8_t duoAfter(uint8_t scene, uint8_t level, bool helped) {
-  if (scene == DS_QUARREL || (scene == DS_BUTT && level < 2)) return DS_SULK;  // entre amigos, empujarse es jugar
-  if (scene == DS_SULK) return helped ? DS_SOOTHE : DS_SORRY;
+bool duoDaily(uint8_t scene) {
+  switch (scene) {  // las nuevas de cada dia, aqui
+    case DS_BALL: case DS_NAP: case DS_SKY: case DS_SNOWMAN: case DS_LEAF: case DS_PUDDLE: case DS_HUDDLE: case DS_STROLL: return true;
+    case DS_SHY: case DS_MAIL: case DS_PETALS: return true;
+    default: return false;
+  }
+}
+bool duoIsQuarrel(uint8_t scene, uint8_t level) {
+  switch (scene) {  // las riñas nuevas, aqui: case DS_...: return true;
+    case DS_QUARREL: case DS_SNATCH: return true;
+    case DS_BUTT: return level < 2;  // entre amigos, empujarse es jugar
+    default: return false;
+  }
+}
+
+uint8_t duoAfter(uint8_t scene, uint8_t level, bool helped, uint8_t peace) {
+  if (duoIsQuarrel(scene, level)) return DS_SULK;
+  if (scene == DS_SULK) return helped ? DS_SOOTHE : peace;
+  if (scene == DS_JEALOUS) return helped ? DS_SOOTHE : DS_SORRY;
   return DS_NONE;
+}
+
+// la escena de cada manera (PEACE_*), en su orden
+static const uint8_t PEACE[PEACE_COUNT] = { DS_INCH, DS_SORRY, DS_TIDY };
+
+uint8_t duoPeaceWay(uint8_t quarrel, uint8_t temperA, uint8_t temperB, uint32_t rnd) {
+  static const uint8_t WAY[TP_COUNT] = { PEACE_PLAY, PEACE_SLOW, PEACE_SLOW, PEACE_GIFT, PEACE_GIFT, PEACE_SLOW, PEACE_PLAY, PEACE_PLAY, PEACE_GIFT, PEACE_PLAY, PEACE_GIFT, PEACE_SLOW };
+  switch (quarrel) {  // las riñas que se arreglan siempre igual, aqui: case DS_...: return PEACE_GIFT;
+    case DS_SNATCH: return PEACE_GIFT;  // una baya por otra
+    default: break;
+  }
+  return WAY[(rnd & 1 ? temperB : temperA) % TP_COUNT];
+}
+uint8_t duoPeace(uint8_t way) { return PEACE[way % PEACE_COUNT]; }
+bool duoIsPeace(uint8_t scene) {
+  for (uint8_t s : PEACE)
+    if (s == scene) return true;
+  return scene == DS_SOOTHE || scene == DS_OVERNIGHT;
 }
 
 uint8_t duoGardenNext(uint8_t step, uint32_t t) { return duoDone(DS_GARDEN, step, t) ? (step + 1) & 3 : step & 3; }
@@ -896,6 +1002,10 @@ int duoSnowman(uint8_t step, DuoProp *p) {
 
 const DuoSprite &duoSprite(uint8_t id, uint8_t frame) {
   if (id >= DP_COUNT) id = 0;
+  if (id >= DP_LETTER && id <= DP_THAW) {
+    const uint8_t *first = DUO_FIRST_A + id - DP_LETTER;
+    return DUO_SPRITES_A[first[0] + min<int>(frame, first[1] - first[0] - 1)];
+  }
   return DUO_SPRITES[DUO_FIRST[id] + min<int>(frame, DUO_FIRST[id + 1] - DUO_FIRST[id] - 1)];
 }
 
@@ -949,16 +1059,68 @@ void duoPlayed(DuoLog &log, uint8_t scene) {
 // a oscuras de verdad: por la luz del patio, y si no se sabe, por la hora
 static bool dark(const DuoNow &n) { return n.phase == 0xFF ? n.hour >= 20 || n.hour < 6 : n.phase == PH_NIGHT; }
 
+uint8_t duoGround(int ground) {
+  switch (ground) {
+    case -1: case GR_FOREST: return DG_TREES;
+    case GR_MEADOW: return DG_FLOWERS;
+    case GR_SWAMP: case GR_FARM: case GR_SHORE: case GR_CAVE: return DG_DIG;
+    default: return 0;
+  }
+}
+bool duoFeast(const DuoNow &n) { return n.holiday != HOL_NONE; }
+bool duoLongTime(const DuoNow &n) { return n.apart >= DUO_APART_DAYS; }
+bool duoAutumn(const DuoNow &n) { return n.season == SEASON_AUTUMN && n.ground & DG_TREES; }
+bool duoJealous(const DuoNow &n) { return n.pets >= DUO_PETS; }
+
+uint8_t duoPets(const DuoPets &p, uint32_t now) { return now - p.at < DUO_PETS_MS ? p.n : 0; }
+void duoPetted(DuoPets &p, uint8_t who, uint32_t now) {
+  const uint8_t n = duoPets(p, now);
+  p = { who, (uint8_t)min((p.who == who ? n : 0) + 1, 255), now, n && p.used };  // al pasar al otro no se adelanta otra vez
+}
+uint32_t duoPetsNext(DuoPets &p, uint32_t now, uint32_t next) {
+  if (p.used || duoPets(p, now) < DUO_PETS) return next;
+  p.used = true;
+  return (int32_t)(next - now) > DUO_PETS_WAIT ? now + DUO_PETS_WAIT : next;
+}
+
+static uint16_t onceMark(int16_t a, int16_t b, uint8_t scene) {  // la pareja (da igual el orden) y la escena, en 16 bits; nunca 0
+  uint32_t h = ((uint32_t)min(a, b) << 16 | (uint16_t)max(a, b)) * 2654435761u ^ scene * 40503u;
+  h = (h ^ h >> 15) * 2246822519u;
+  return max<uint16_t>(h >> 16, 1);
+}
+bool duoOnceDone(const DuoOnce &o, uint16_t day, int16_t a, int16_t b, uint8_t scene) {
+  const uint16_t m = onceMark(a, b, scene);
+  return o.day == day && (o.mark[0] == m || o.mark[1] == m || o.mark[2] == m);
+}
+void duoOnceMark(DuoOnce &o, uint16_t day, int16_t a, int16_t b, uint8_t scene) {
+  if (duoOnceDone(o, day, a, b, scene)) return;
+  if (o.day != day) o = { day, {} };
+  o = { day, { onceMark(a, b, scene), o.mark[0], o.mark[1] } };
+}
+bool duoOnceADay(uint8_t scene) {
+  switch (scene) {  // la que sale una vez al dia con cada pareja, aqui: case DS_...: return true; (solo cabe una: duo.h)
+    default: return false;
+  }
+}
+bool duoReunion(uint8_t scene) {
+  switch (scene) {  // la de cuando hace mucho que no se ven, aqui: case DS_...: return true;
+    case DS_REUNION: return true;
+    default: return false;
+  }
+}
+
 // las ganas que tienen de esa escena, sin mirar lo que ya han hecho hoy; 0: no puede salir
 static int keen(const DuoNow &n, uint8_t scene) {
-  if (n.sulk) return scene == (n.sulk == DK_BEFORE ? DS_OVERNIGHT : n.helped ? DS_SOOTHE : DS_SORRY);  // lo primero, las paces
+  if (n.sulk) return scene == (n.sulk == DK_BEFORE ? DS_OVERNIGHT : n.helped ? DS_SOOTHE : n.peace);  // lo primero, las paces
   if (!n.met) return scene == DS_FIRST;
   static const struct { uint8_t scene, by[4]; } BASE[] = {  // por nivel
     { DS_CHASE, { 1, 4, 4, 3 } }, { DS_GARDEN, { 2, 4, 4, 4 } }, { DS_BERRY, { 2, 3, 4, 5 } }, { DS_EGG, { 2, 3, 4, 5 } },
     { DS_BALL, { 2, 3, 4, 4 } }, { DS_NAP, { 1, 2, 3, 4 } }, { DS_SKY, { 2, 3, 4, 4 } }, { DS_SNOWMAN, { 3, 4, 5, 5 } },
     { DS_LEAF, { 4, 4, 5, 5 } }, { DS_PUDDLE, { 2, 4, 5, 5 } }, { DS_HUDDLE, { 3, 3, 4, 5 } }, { DS_STROLL, { 1, 2, 4, 5 } },
+    { DS_SHY, { 4, 3, 0, 0 } }, { DS_ALONE, { 3, 3, 0, 0 } }, { DS_MAIL, { 0, 3, 4, 4 } }, { DS_PETALS, { 0, 4, 5, 5 } },
   };
   static const uint8_t ROW[][4] = { { 16, 12, 8, 4 }, { 0, 8, 8, 4 } };  // QUARREL, BUTT
+  static const uint8_t SNATCH[4] = { 8, 6, 4, 0 };
   const int lv = min<int>(n.level, 3);
   const bool night = n.hour >= 20 || n.hour < 6, rains = n.wx == WX_RAIN || n.wx == WX_STORM;
   auto any = [&](uint16_t set) { return (set >> n.temperA | set >> n.temperB) & 1; };
@@ -1031,6 +1193,28 @@ static int keen(const DuoNow &n, uint8_t scene) {
     case DS_STROLL:
       if (n.wx == WX_STORM) return 0;
       break;
+    case DS_SHY:
+      if (!any(1 << TP_SHY | 1 << TP_DREAMY | 1 << TP_CALM)) return 0;
+      break;
+    case DS_ALONE:
+      if (n.match <= -2) w *= 2;
+      break;
+    case DS_MAIL:
+      if (any(1 << TP_EARNEST | 1 << TP_PROUD)) w *= 2;
+      break;
+    case DS_PETALS:
+      if (n.season != SEASON_SPRING && !(n.ground & DG_FLOWERS)) return 0;
+      if (any(1 << TP_GENTLE | 1 << TP_DREAMY)) w *= 2;
+      if (type(TY_GRASS) || type(TY_FAIRY)) w *= 2;
+      break;
+    case DS_SNATCH:
+      if (!n.quarrelOk) return 0;
+      w = SNATCH[lv];
+      if (any(1 << TP_FOODIE | 1 << TP_NAUGHTY)) w *= 2;
+      break;
+    // cuando tocan salen seguro (duoPick); entre desconocidos, ni se echan de menos ni tienen celos
+    case DS_REUNION: return lv && duoLongTime(n) ? 50 : 0;
+    case DS_JEALOUS: return lv && duoJealous(n) ? 50 : 0;
     default: return 0;  // las demas no se sortean: van detras de otra o las trae el huevo
   }
   return w;
@@ -1041,7 +1225,7 @@ uint16_t duoWeight(const DuoNow &n, uint8_t scene) {
   const int w = scene < DS_COUNT ? keen(n, scene) : 0;
   if (!w || n.sulk || !n.met) return w;
   auto rests = [&](uint8_t s) { return s == n.log.id[0] || s == n.log.id[1] || s == n.log.id[2] || s == n.log.id[3]; };
-  if (rests(scene)) return 0;
+  if (rests(scene) || n.today[scene] == DUO_DONE) return 0;
   const int times = n.today[scene];
   if (times < DAY_MAX) return w * 4 >> times;  // cada vez menos
   for (int i = 0; i < DS_COUNT; i++)
@@ -1062,12 +1246,19 @@ bool duoSet(const DuoNow &n, uint8_t scene, DuoCast &c) {
       case DS_PUDDLE: return type == TY_WATER;
       case DS_HUDDLE: return storm ? -(temper == TP_SHY) : type == TY_FIRE ? -2 : -(type == TY_ICE);
       case DS_STROLL: return type == TY_GRASS;
+      case DS_SHY: return temper == TP_SHY ? 2 : temper == TP_DREAMY || temper == TP_CALM;
+      case DS_MAIL: return temper == TP_EARNEST;
+      case DS_PETALS: return type == TY_GRASS || type == TY_FAIRY;
       default: return 0;
     }
   };
-  if (scene < DS_BALL) return false;
+  auto quiet = [](uint8_t t) { return t == TP_GENTLE || t == TP_CALM; };
+  auto greedy = [](uint8_t t) { return t == TP_FOODIE || t == TP_NAUGHTY; };
+  if (scene == DS_SNATCH) return greedy(n.temperB) && !greedy(n.temperA);
+  if (scene == DS_JEALOUS) { c.trait = quiet(n.petsB ? n.temperA : n.temperB); return n.petsB; }
+  if (!duoDaily(scene)) return false;
   const int a = suits(n.temperA, n.typeA), b = suits(n.temperB, n.typeB);
-  c.trait = scene == DS_HUDDLE ? min(a, b) == (storm ? -1 : -2) : max(a, b) == (scene == DS_LEAF ? 2 : 1);
+  c.trait = scene == DS_HUDDLE ? min(a, b) == (storm ? -1 : -2) : max(a, b) == (scene == DS_LEAF || scene == DS_SHY ? 2 : 1);
   c.step = scene == DS_SKY ? n.wx == WX_SNOW ? 2 : dark(n)
          : scene == DS_SNOWMAN ? n.snowman & 3
          : scene == DS_PUDDLE ? n.typeA == TY_FIRE || n.typeB == TY_FIRE
@@ -1076,6 +1267,8 @@ bool duoSet(const DuoNow &n, uint8_t scene, DuoCast &c) {
 }
 
 uint8_t duoPick(const DuoNow &n, uint32_t rnd) {
+  for (uint8_t s : { DS_JEALOUS, DS_REUNION })  // lo que acaba de pasar, sin sorteo
+    if (duoWeight(n, s)) return s;
   uint32_t sum = 0;
   for (int i = 0; i < DS_COUNT; i++) sum += duoWeight(n, i);
   if (!sum) return DS_NONE;

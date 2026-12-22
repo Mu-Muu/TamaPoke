@@ -163,6 +163,9 @@ static const ExpectedFmt EXPECTED[] = {
   { S_COOP_GIFT_FMT,   "%s" },
   { S_STAMPS_TOTAL_FMT, "%u" },
   { S_MAP_STAMPS_FMT,  "%u,%u" },
+  { S_TRIP_PACKS,      "%d,%d" },
+  { S_TRIP_MISSING,    "%s" },
+  { S_TRIP_UPDATE,     "%s" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 
@@ -460,6 +463,7 @@ TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
   };
   for (int id = 0; id < STR_COUNT; id++) {
     if (id == S_VIN || id == S_RAR_RARE || id == S_RAR_LEGEND) continue;  // la rareza, al nacer, va sola en su linea
+    if (id == S_TRIP_MISSING) continue;  // va detras de S_TRIP_PACKS: se mide la linea entera, abajo
     size_t tope = latinoMasAncho(id);
     if (id == S_VOL_HIGH || id == S_VOL_MED || id == S_VOL_LOW)
       tope = std::max({ latinoMasAncho(S_VOL_HIGH), latinoMasAncho(S_VOL_MED), latinoMasAncho(S_VOL_LOW) });
@@ -473,6 +477,16 @@ TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
       CHECK_MSG(ancho <= tope, msg);
     }
   }
+  size_t tope = 0;
+  auto linea = [](Lang l) {
+    gLang = l;
+    return (letrasUtf8(T(S_TRIP_PACKS)) + letrasUtf8(T(S_TRIP_MISSING))) * (LANG_IS_CYR(l) ? 5 : 6);
+  };
+  for (Lang l : { LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT, LANG_PT }) {
+    gLang = l;
+    tope = std::max(tope, (strlen(T(S_TRIP_PACKS)) + strlen(T(S_TRIP_MISSING))) * 6);
+  }
+  CHECK(linea(LANG_RU) <= tope && linea(LANG_NL) <= tope);
   gLang = LANG_DEFAULT;
 }
 
@@ -488,6 +502,17 @@ TEST(i18n, los_textos_del_viaje_caben_en_su_cartel) {
       else px = LANG_IS_CYR(l) ? letrasUtf8(t) * 10 : strlen(t) * 12;
       size_t tope = id == S_TRIP_HOME || id == S_TRIP_STAY || id == S_TRIP_KEEP ? 132 : 322;
       CHECK_MSG(px && px <= tope, std::string("[") + LANG_NAME[l] + "] " + t + ": " + std::to_string(px) + " px");
+    }
+  }
+  // los avisos de la tarjeta (drawToast): 32 px mas, y a esa altura el circulo mide 364
+  for (int l = 0; l < LANG_COUNT; l++) {
+    gLang = (Lang)l;
+    for (StrId id : { S_TRIP_CHECK_SD, S_TRIP_RESTART, S_TRIP_OLD_MAPS }) {
+      const char *t = T(id);
+      size_t px = 0;
+      if (LANG_IS_CJK(l)) for (const char *c = t; *c; c++) px += (*c & 0xC0) == 0x80 ? 0 : *c & 0x80 ? 16 : 8;
+      else px = LANG_IS_CYR(l) ? letrasUtf8(t) * 10 : strlen(t) * 12;
+      CHECK_MSG(px && px + 32 <= 364, std::string("[") + LANG_NAME[l] + "] " + t + ": " + std::to_string(px) + " px");
     }
   }
   gLang = LANG_DEFAULT;

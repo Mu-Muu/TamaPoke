@@ -1,13 +1,17 @@
 #include "Arduino.h"
 #include "Preferences.h"
+#include "WiFi.h"
 #include "nvs.h"
 #include "../../audio.h"
+#include <algorithm>
 #include <map>
+#include <set>
 #include <vector>
 #include <stdarg.h>
 
 // ---------------- reloj falso ----------------
 static uint32_t gMillis = 0;
+uint32_t gMockDelay = 0;
 uint32_t millis() { return gMillis; }
 void mockSetMillis(uint32_t ms) { gMillis = ms; }
 void mockAdvanceMillis(uint32_t ms) { gMillis += ms; }
@@ -43,17 +47,78 @@ MockSerial Serial;
 static bool gQuiet = true;
 void mockSerialSilence(bool quiet) { gQuiet = quiet; }
 
+static bool gCapture = false;
+static std::string gOut, gIn;
+static size_t gInPos = 0;
+static uint32_t gTimeout = 1000;
+void mockSerialCapture(bool on) { gCapture = on; gOut.clear(); }
+std::string mockSerialOutput() { return gOut; }
+void mockSerialInput(const std::string &bytes) { gIn = bytes; gInPos = 0; }
+size_t mockSerialPending() { return gIn.size() - gInPos; }
+uint32_t mockSerialTimeout() { return gTimeout; }
+void MockSerial::setTimeout(unsigned long ms) { gTimeout = ms; }
+size_t MockSerial::readBytes(uint8_t *dst, size_t n) {
+  if (n > mockSerialPending()) {
+    n = mockSerialPending();
+    gMillis += gTimeout;
+  }
+  memcpy(dst, gIn.data() + gInPos, n);
+  gInPos += n;
+  return n;
+}
+
+static char gSerialLast[256] = "";
+const char *mockSerialLast() { return gSerialLast; }
 int MockSerial::printf(const char *fmt, ...) {
-  if (gQuiet) return 0;
   va_list ap;
+  if (gCapture) {
+    char line[512];
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    gOut += line;
+  }
+  va_start(ap, fmt);
+  vsnprintf(gSerialLast, sizeof(gSerialLast), fmt, ap);
+  va_end(ap);
+  if (gQuiet) return 0;
   va_start(ap, fmt);
   int n = vprintf(fmt, ap);
   va_end(ap);
   return n;
 }
-void MockSerial::print(const char *s) { if (!gQuiet) fputs(s, stdout); }
-void MockSerial::println(const char *s) { if (!gQuiet) printf("%s\n", s); }
+void MockSerial::print(const char *s) {
+  if (gCapture) gOut += s;
+  if (!gQuiet) fputs(s, stdout);
+}
+void MockSerial::println(const char *s) {
+  print(s);
+  print("\n");
+}
 void MockSerial::begin(unsigned long) {}
+
+// ---------------- memoria ----------------
+MockEsp ESP;
+static int gPsFail = 0;
+void mockPsFailAt(int n) { gPsFail = n; }
+void *ps_malloc(size_t n) { return gPsFail && !--gPsFail ? nullptr : malloc(n); }
+// ---------------- cerrojos ----------------
+int gMockTaken = 0;
+static std::vector<void *> gHeld;                     // los cogidos, en orden
+static std::set<std::pair<void *, void *> > gOrder;  // (a, b): alguna vez se cogio b teniendo a
+SemaphoreHandle_t xSemaphoreCreateMutex() { return new char(0); }
+void xSemaphoreTake(SemaphoreHandle_t m, int) {
+  for (void *h : gHeld) {
+    if (h == m || gOrder.count(std::make_pair(m, h))) abort();
+    gOrder.insert(std::make_pair(h, m));
+  }
+  gHeld.push_back(m);
+  gMockTaken++;
+}
+void xSemaphoreGive(SemaphoreHandle_t m) {
+  gHeld.erase(std::find(gHeld.begin(), gHeld.end(), m));
+  gMockTaken--;
+}
 
 // ---------------- audio (stubs) ----------------
 static bool gAudioOn = true;
@@ -70,15 +135,52 @@ void mockNvsReset() { gStore.clear(); }
 static int gCutAt = 0, gWrites = 0;
 static bool gFull = false;
 void mockNvsFull(bool si) { gFull = si; }
+static int gCap = 0, gPeak = 0, gRefused = 0;
+static int entries(size_t len) { return 2 + (int)((len + 31) / 32); }
+int mockNvsUsed() {
+  int n = 0;
+  for (auto &s : gStore)
+    for (auto &k : s.second) n += entries(k.second.size());
+  return n;
+}
+void mockNvsCap(int n) { gCap = n; gPeak = gRefused = 0; }
+int mockNvsPeak() { return gPeak; }
+int mockNvsRefused() { return gRefused; }
 void mockNvsCutAt(int n) { gCutAt = n; gWrites = 0; }
 int mockNvsWrites() { return gWrites; }
-static bool cutNow() { return ++gWrites == gCutAt; }
+static bool cutNow() {
+  if (++gWrites != gCutAt) return false;
+  gHeld.clear(), gMockTaken = 0;  // al irse la luz se sueltan los cerrojos
+  return true;
+}
+static std::string gFail;
+static int gFailN = 0, gFails = 0;
+static bool gFailLen = false;
+void mockNvsFail(const char *que, int veces, bool largo) { gFail = que ? que : "", gFailN = veces, gFailLen = largo, gFails = 0; }
+void mockNvsFailOnce(const char *que) { mockNvsFail(que, 1); }
+int mockNvsFails() { return gFails; }
+static bool falla(const std::string &que, bool largo = false) {
+  if (gFail.empty()) return false;
+  const bool es = gFail == que || (gFail[0] == '?' && (gFail == "?" + que || "~" + gFail.substr(1) == que));
+  if (!es || gFailLen != largo || gFails >= gFailN) return false;
+  gFails++;
+  return true;
+}
+static void (*gOther)() = nullptr;
+void mockNvsOther(void (*f)()) { gOther = f; }
+static void otra() {
+  void (*f)() = gOther;
+  gOther = nullptr;  // lo que escriba ella no la vuelve a llamar
+  if (f) f();
+  gOther = f;
+}
 size_t mockNvsKeyCount(const char *ns) {
   std::map<std::string, KV>::iterator it = gStore.find(ns);
   return it == gStore.end() ? 0 : it->second.size();
 }
 
 bool Preferences::begin(const char *name, bool readOnly) {
+  if (falla(name)) return false;
   ns_ = name;
   ro_ = readOnly;
   open_ = true;
@@ -97,6 +199,8 @@ bool Preferences::isKey(const char *key) {
 }
 bool Preferences::remove(const char *key) {
   if (!open_ || ro_ || !gStore[ns_].count(key)) return false;
+  otra();
+  if (falla(std::string("-") + key)) return false;
   if (cutNow()) throw MockCut();
   return gStore[ns_].erase(key) > 0;
 }
@@ -104,10 +208,16 @@ bool Preferences::remove(const char *key) {
 static size_t rawPut(std::map<std::string, KV> &store, const std::string &ns, bool open,
                      bool ro, const char *k, const void *v, size_t len, bool blob = false) {
   if (!open || ro) return 0;
+  otra();
   const uint8_t *p = (const uint8_t *)v;
   KV::iterator it = store[ns].find(k);
   if (it != store[ns].end() && it->second == std::vector<uint8_t>(p, p + len)) return len;
   if (blob && gFull) return 0;
+  if (blob && gCap) {
+    int pide = mockNvsUsed() + entries(len);
+    if (pide > gPeak) gPeak = pide;
+    if (pide > gCap) { gRefused++; return 0; }
+  }
   if (cutNow()) {
     if (blob) store[ns].erase(k);  // Page::mLoadEntryTable (ver blobsafe.h)
     throw MockCut();
@@ -159,7 +269,7 @@ uint32_t Preferences::getUInt(const char *k, uint32_t def) { return getScalar(gS
 
 uint64_t Preferences::getULong64(const char *k, uint64_t def) { return getScalar(gStore, ns_, open_, k, def); }
 size_t Preferences::getBytesLength(const char *k) {
-  if (!open_ || !gStore[ns_].count(k)) return 0;
+  if (!open_ || !gStore[ns_].count(k) || falla(k, true)) return 0;  // como la libreria: 0 tambien si falla
   return gStore[ns_][k].size();
 }
 size_t Preferences::getBytes(const char *k, void *buf, size_t maxLen) {
@@ -167,7 +277,9 @@ size_t Preferences::getBytes(const char *k, void *buf, size_t maxLen) {
   KV &kv = gStore[ns_];
   KV::iterator it = kv.find(k);
   if (it == kv.end()) return 0;   // como la NVS real: deja el buffer intacto
-  size_t n = it->second.size() < maxLen ? it->second.size() : maxLen;
+  size_t n = getBytesLength(k);
+  if (!n || !maxLen) return n;
+  if (n > maxLen || falla(k)) return 0;  // como la libreria: si no cabe entero, nada
   memcpy(buf, &it->second[0], n);
   return n;
 }
@@ -184,27 +296,91 @@ size_t Preferences::getString(const char *k, char *buf, size_t maxLen) {
 }
 
 // ---------------- recorrer la NVS (nvs.h) ----------------
-struct nvs_opaque_iterator_t { std::vector<std::pair<std::string, std::string> > all; size_t i; };
+struct nvs_opaque_iterator_t { const char *ns; std::map<std::string, KV>::iterator s; KV::iterator k; };
+// sin copiar nada: hay tests que guardan cientos de miles de partidas. La primera desde k, o la del espacio que siga
+static esp_err_t aqui(nvs_iterator_t *it) {
+  nvs_iterator_t i = *it;
+  while (i->k == i->s->second.end() || (i->ns && i->s->first != i->ns)) {
+    if (++i->s == gStore.end()) {
+      nvs_release_iterator(i);
+      *it = nullptr;
+      return ESP_ERR_NVS_NOT_FOUND;
+    }
+    i->k = i->s->second.begin();
+  }
+  return ESP_OK;
+}
 esp_err_t nvs_entry_find(const char *, const char *ns, nvs_type_t, nvs_iterator_t *out) {  // todas: el tipo no se guarda
-  nvs_iterator_t it = new nvs_opaque_iterator_t();
-  for (auto &s : gStore)
-    if (!ns || s.first == ns)
-      for (auto &k : s.second) it->all.push_back(std::make_pair(s.first, k.first));
-  *out = it;
-  if (!it->all.empty()) return ESP_OK;
-  nvs_release_iterator(it);
   *out = nullptr;
-  return -1;
+  if (falla("nvs_entry_find")) return ESP_FAIL;
+  if (gStore.empty()) return ESP_ERR_NVS_NOT_FOUND;
+  *out = new nvs_opaque_iterator_t{ ns, gStore.begin(), gStore.begin()->second.begin() };
+  return aqui(out);
 }
 esp_err_t nvs_entry_next(nvs_iterator_t *it) {
-  if (++(*it)->i < (*it)->all.size()) return ESP_OK;
-  nvs_release_iterator(*it);
-  *it = nullptr;
-  return -1;
+  if (falla("nvs_entry_next")) {
+    nvs_release_iterator(*it);
+    *it = nullptr;
+    return ESP_FAIL;
+  }
+  ++(*it)->k;
+  return aqui(it);
 }
 esp_err_t nvs_entry_info(nvs_iterator_t it, nvs_entry_info_t *o) {
-  snprintf(o->namespace_name, sizeof(o->namespace_name), "%s", it->all[it->i].first.c_str());
-  snprintf(o->key, sizeof(o->key), "%s", it->all[it->i].second.c_str());
+  strcpy(o->namespace_name, it->s->first.c_str());
+  strcpy(o->key, it->k->first.c_str());
   return ESP_OK;
 }
 void nvs_release_iterator(nvs_iterator_t it) { delete it; }
+
+esp_err_t nvs_get_stats(const char *, nvs_stats_t *o) {
+  *o = nvs_stats_t();
+  o->used_entries = mockNvsUsed();
+  o->available_entries = !gCap ? 1000 : gCap > mockNvsUsed() ? gCap - mockNvsUsed() : 0;
+  return ESP_OK;
+}
+
+// ---------------- leer bloques (nvs.h) ----------------
+static std::vector<std::string> gHandles;  // el numero es su puesto + 1
+esp_err_t nvs_open(const char *ns, nvs_open_mode_t, nvs_handle_t *out) {
+  if (falla(ns)) return ESP_FAIL;
+  gHandles.push_back(ns);
+  *out = gHandles.size();
+  return ESP_OK;
+}
+void nvs_close(nvs_handle_t h) { gHandles.resize(h - 1); }
+esp_err_t nvs_get_blob(nvs_handle_t h, const char *key, void *out, size_t *len) {
+  KV &kv = gStore[gHandles[h - 1]];
+  KV::iterator it = kv.find(key);
+  if (it == kv.end()) return ESP_ERR_NVS_NOT_FOUND;
+  if (falla(key, !out)) return ESP_FAIL;
+  if (out && *len < it->second.size()) return ESP_ERR_NVS_INVALID_LENGTH;
+  *len = it->second.size();
+  if (out) memcpy(out, it->second.data(), *len);
+  return ESP_OK;
+}
+
+// ---------------- lo demas de nvs.h (backup.cpp) ----------------
+static esp_err_t rawSet(nvs_handle_t h, const char *key, const void *v, size_t n, bool blob = false) {
+  return rawPut(gStore, gHandles[h - 1], true, false, key, v, n, blob) == n ? ESP_OK : ESP_FAIL;
+}
+#define MOCK_NVS_NUM(n, T)                                                                      \
+  esp_err_t nvs_get_##n(nvs_handle_t h, const char *key, T *out) {                              \
+    KV &kv = gStore[gHandles[h - 1]];                                                           \
+    KV::iterator it = kv.find(key);                                                             \
+    if (it == kv.end() || it->second.size() != sizeof(T)) return ESP_ERR_NVS_NOT_FOUND;         \
+    memcpy(out, it->second.data(), sizeof(T));                                                  \
+    return ESP_OK;                                                                              \
+  }                                                                                             \
+  esp_err_t nvs_set_##n(nvs_handle_t h, const char *key, T v) { return rawSet(h, key, &v, sizeof(v)); }
+MOCK_NVS_NUM(u8, uint8_t) MOCK_NVS_NUM(i8, int8_t) MOCK_NVS_NUM(u16, uint16_t) MOCK_NVS_NUM(i16, int16_t)
+MOCK_NVS_NUM(u32, uint32_t) MOCK_NVS_NUM(i32, int32_t) MOCK_NVS_NUM(u64, uint64_t) MOCK_NVS_NUM(i64, int64_t)
+esp_err_t nvs_get_str(nvs_handle_t h, const char *key, char *out, size_t *len) { return nvs_get_blob(h, key, out, len); }
+esp_err_t nvs_set_str(nvs_handle_t h, const char *key, const char *v) { return rawSet(h, key, v, strlen(v) + 1); }
+esp_err_t nvs_set_blob(nvs_handle_t h, const char *key, const void *v, size_t len) { return rawSet(h, key, v, len, true); }
+esp_err_t nvs_erase_all(nvs_handle_t h) {
+  gStore[gHandles[h - 1]].clear();
+  return ESP_OK;
+}
+esp_err_t nvs_commit(nvs_handle_t) { return ESP_OK; }
+const char *esp_err_to_name(esp_err_t) { return "error"; }

@@ -43,8 +43,10 @@
 #include "eggspot.h"  // donde caen los huevos (eggs.ino)
 #include "persona.h"  // como es cada especie (habit.ino)
 #include "travel.h"   // los viajes (travel_ui.ino)
+#include "tripsave.h" // y como se guardan
 #include "places.h"   // y sus mapas
 #include "mapbook.h"  // mapa de viajes (mapbook_ui.ino)
+#include "tripdata.h" // lo que hay de los viajes en la tarjeta
 #include "rel.h"      // el cariño entre los de casa...
 #include "duo.h"      // ...y sus escenas de dos (duos.ino)
 #include "chess.h"
@@ -979,9 +981,12 @@ void loop() {
     levelUpUntil = now + 3000;
   }
 
+  // si la tarjeta ha dejado de leerse un rato, lo que hay que mirar o apuntar en ella espera a que vuelva
+  const bool cardNow = farmReady() || gCard.st == CARD_ABSENT;
+
   // cosecha de la granja: por la mañana, la primera vez que se mira la pantalla
   static uint32_t lastHarvestTry = 0;
-  if (now - lastHarvestTry > 20000 && dimStage == 0 && mainScreenFree() && !pet.isEgg()) {
+  if (cardNow && now - lastHarvestTry > 20000 && dimStage == 0 && mainScreenFree() && !pet.isEgg()) {
     lastHarvestTry = now;
     uint8_t hp, hi;
     if (pet.farmHarvest(farmReady() ? farmCount() : 0, hp, hi)) {
@@ -1003,7 +1008,7 @@ void loop() {
 
   // album: cada final se apunta en la SD
   MemRec mem;
-  if (pet.takeMemoir(mem) && !pet.frozen) memoirAdd(mem);
+  if (cardNow && pet.takeMemoir(mem) && !pet.frozen) memoirAdd(mem);
 
   // latido de salud cada 5 min (para el soak test; se descarta si no hay monitor)
   static uint32_t lastHealth = 0;

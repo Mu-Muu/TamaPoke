@@ -48,6 +48,8 @@ static struct {
   // la riña
   uint8_t touched = 0;    // a quien ha tocado el niño (bits)
   bool helped = false;
+  bool jealous = false;   // los celos y las paces que les siguen: no hay riña apuntada (duStart)
+  uint8_t peace = DS_SORRY;  // con cual haran las paces: se decide al empezar la riña. Sin riña, la de siempre
   int16_t tapX = DUO_CX, tapY = 400;
   int16_t owedA = 0, owedB = 0;  // hicieron las paces sin que nadie lo viera: se ve cuando vuelvan a estar juntos. NVS "duowed"
   // los de hoy
@@ -57,6 +59,9 @@ static struct {
   uint32_t trioUs = 0;
   struct { int16_t dex = 0; uint8_t n[DS_COUNT] = {}; } today[4];  // las veces de cada escena, con cada uno
   DuoLog log;
+  uint16_t apart = 0;     // los dias que llevaban sin verse al llegar
+  DuoPets pets;           // las caricias seguidas
+  DuoOnce once;           // las de una vez al dia que ya han salido hoy. NVS "duoonce", 8 bytes
   uint32_t garden = 0;    // dia del ultimo paso * 4 + el paso que toca; 0: aun no hay bancal. NVS "duogard"
   uint32_t man = 0;       // y el muñeco de nieve de hoy: dia * 4 + lo que hay hecho. NVS "duoman"
   bool egg = false;       // la escena del huevo, alrededor del de verdad: cuanto se corre
@@ -101,7 +106,9 @@ static DuoBody duMeasure(const PmdMon &m) {
   if (!q.frames) return DuoBody();
   uint16_t acts = 0;
   for (int i = 0; i < PMD_NACTS; i++) acts |= m.has(i) << i;
-  return duoBody(q.data, q.w, q.h, w.frames ? w.data : nullptr, w.w, w.h, yardScale(m), acts, z.frames ? z.data : nullptr, z.w, z.h);
+  DuoBody b = duoBody(q.data, q.w, q.h, w.frames ? w.data : nullptr, w.w, w.h, yardScale(m), acts, z.frames ? z.data : nullptr, z.w, z.h);
+  if (m.has(PMD_ATTACK)) b.atk = pmdActTotalMs(m.acts[PMD_ATTACK]);
+  return b;
 }
 static bool duStorm() { return duSky() == WX_STORM; }
 
@@ -228,6 +235,8 @@ void duosBegin() {  // despues de farmLoad y de la hora
   if (p.begin("tamapoke", true)) {
     du.garden = p.getUInt("duogard", 0);
     du.man = p.getUInt("duoman", 0);
+    const uint64_t once = p.getULong64("duoonce", 0);
+    memcpy(&du.once, &once, sizeof(du.once));
     const uint32_t v = p.getUInt("duowed", 0);
     du.owedA = v >> 16;
     du.owedB = v & 0xFFFF;
@@ -349,13 +358,22 @@ static DuoNow duNow(uint32_t now) {
   n.egg = n.today[DS_EGG] < 2 && duEggFits();
   n.snowman = duMan();
   n.today[DS_GARDEN] = du.garden && du.garden / 4 == duToday();
+  for (int s = 0; s < DS_COUNT; s++)
+    if (duoOnceADay(s) && duoOnceDone(du.once, duToday(), du.me.dex, du.he.dex, s)) n.today[s] = DUO_DONE;
+  n.holiday = gHoliday;
+  n.apart = du.apart;
+  const TravelPlace *sitio = travelPlace(tripMap());
+  n.ground = duoGround(sitio ? sitio->ground : -1);
+  n.pets = duoPets(du.pets, now);
+  n.petsB = du.pets.who;
+  n.peace = du.peace;
   n.log = du.log;
   return n;
 }
 
-static bool duMood(uint8_t scene) { return scene == DS_SULK || scene == DS_SORRY || scene == DS_SOOTHE || scene == DS_OVERNIGHT; }
-// de la riña a las paces, todo seguido: ni el mensajero ni una caricia lo cortan
-static bool duChain() { return du.mode != DU_FREE && !du.test && rel.quarrelA; }
+static bool duMood(uint8_t scene) { return scene == DS_SULK || duoIsPeace(scene); }
+// de la riña (o de los celos) a las paces, todo seguido: ni el mensajero ni una caricia lo cortan
+static bool duChain() { return du.mode != DU_FREE && !du.test && (rel.quarrelA || du.jealous); }
 
 // ---------- empezar, acabar y cortar ----------
 
@@ -405,7 +423,7 @@ static void duTake() {  // a partir de aqui los lleva la escena
   bubbleUntil = 0;
   du.on[0] = du.on[1] = true;
   du.flip[0] = du.flip[1] = du.gone = du.hello = false;
-  du.counted = false;
+  du.counted = du.jealous = false;  // los celos los pone duStart: un gesto suelto (duMini) no los hereda
   duMeasure();
   du.last = millis();
 }
@@ -416,15 +434,17 @@ static void duStart(uint8_t scene, uint8_t step, bool test) {
   du.test = test;
   du.egg = scene == DS_EGG && duEggFits();
   const RelRec *r = relFind(rel, du.me, du.he);
+  du.jealous = !test && (scene == DS_JEALOUS || (duMood(scene) && duSulk() == DK_OK));
+  if (scene == DS_JEALOUS) { du.touched = 0; du.helped = false; }
   if (scene == DS_BABY) du.petA = false;  // el que se va
-  else if (duMood(scene) && r) du.petA = relBegan(*r) == du.me.dex;
+  else if (duMood(scene) && r) { if (!du.jealous) du.petA = relBegan(*r) == du.me.dex; }  // tras los celos, los mismos papeles
   else du.petA = duoLeads(duTemper(0), pet.speciesId, duTemper(1), yf.dex);
   DuoCast &c = du.cast;
   c.step = step;
   c.trait = false;
-  if (scene >= DS_BALL) {  // las de cada dia: que paso toca y a quien le va cada papel
+  {  // que paso toca y a quien le va cada papel (solo en las que lo miran: duoSet)
     DuoNow n = duNow(millis());
-    if (!du.petA) { std::swap(n.temperA, n.temperB); std::swap(n.typeA, n.typeB); }
+    if (!du.petA) { std::swap(n.temperA, n.temperB); std::swap(n.typeA, n.typeB); n.petsB = !n.petsB; }
     if (duoSet(n, scene, c)) du.petA = !du.petA;
     if (test && step) c.step = step;
   }
@@ -474,16 +494,33 @@ static void duKeep(const char *key, uint32_t &v, uint32_t n) {  // el bancal, un
   p.end();
 }
 
+static void duOnceSave() {
+  if (pet.frozen) return;
+  uint64_t v;
+  memcpy(&v, &du.once, sizeof(v));
+  Preferences p;
+  p.begin("tamapoke", false);
+  p.putULong64("duoonce", v);
+  p.end();
+}
+
 static void duCount() {  // ya han hecho lo bastante para que valga
   du.counted = true;
   if (du.test || du.scene >= DS_COUNT) return;
   uint8_t &n = duTimes()[du.scene];
-  if (n < 255) n++;
+  if (n < DUO_DONE - 1) n++;
   const uint16_t hoy = duToday();
-  if (du.scene == DS_SORRY || du.scene == DS_SOOTHE || du.scene == DS_OVERNIGHT) {
-    relPeace(rel, du.me, du.he, hoy, du.scene == DS_SOOTHE);
+  if (duoOnceADay(du.scene)) {
+    duoOnceMark(du.once, hoy, du.me.dex, du.he.dex, du.scene);
+    duOnceSave();
+  }
+  if (duoReunion(du.scene)) du.apart = 0;
+  if (duoIsPeace(du.scene)) {
+    if (!du.jealous) relPeace(rel, du.me, du.he, hoy, du.scene == DS_SOOTHE);
+    else if (du.scene == DS_SOOTHE) relScene(rel, du.me, du.he, hoy);  // ha acariciado a los dos
     if (duOwed(yf.dex)) duOwe(0, 0);
     du.helped = false;
+    du.peace = DS_SORRY;
   } else if (duoAfter(du.scene, du.level, false) == DS_NONE) {
     relScene(rel, du.me, du.he, hoy);
   }
@@ -507,7 +544,7 @@ static void duEnd(uint32_t now, bool entera) {
     yf.side = yf.x < YARD_CX ? -1 : 1;
     yf.slow = true;
   } else if (entera && !du.test) {
-    uint8_t s = duoAfter(scene, du.level, du.helped);
+    uint8_t s = duoAfter(scene, du.level, du.helped, du.peace);
     if (s != DS_NONE) duStart(s, 0, false);
   }
 }
@@ -531,10 +568,11 @@ static bool duCan() {  // para seguir
          !timeLeft(dizzyUntil);
 }
 
-static bool duReady() {  // y para empezar: con luz, comido, de dia y sin nada a medias
-  return duCan() && !dimStage && pet.fullness >= 40 && !Pet::isNightMinute(duMinute()) && !timeLeft(reactUntil) && !timeLeft(yf.nameUntil) &&
+static bool duAble() {  // y para empezar: con luz, comido y de dia
+  return duCan() && !dimStage && pet.fullness >= 40 && !Pet::isNightMinute(duMinute()) &&
          !bannerOn() && !pet.dayDue(!clockUnsure);  // ni un cartel encima, ni la tarjeta de la mañana por salir
 }
+static bool duReady() { return duAble() && !timeLeft(reactUntil) && !timeLeft(yf.nameUntil); }  // y sin nada a medias
 static bool duCanStart() { return duReady() && !tripSeeing(); }  // ni algo que ver en el viaje
 
 bool duosOn() { return du.mode != DU_FREE; }  // los dos los lleva esto (yard.ino, guest_scene.ino)
@@ -951,6 +989,7 @@ static void duPartner() {
   du.me = relMine();
   du.who = 0;
   for (auto &t : du.today) t = {};
+  du.pets = {};
   du.save = true;
 }
 
@@ -960,6 +999,8 @@ static void duVisitor(uint32_t now) {  // ha llegado otro (o se ha ido)
   du.together = 0;
   du.touched = 0;
   du.helped = false;
+  du.peace = DS_SORRY;
+  du.pets = {};
   if (!yf.dex) return;
   du.he = relOf(farmIdx(yf.dex));
   duMeasure();
@@ -967,6 +1008,7 @@ static void duVisitor(uint32_t now) {  // ha llegado otro (o se ha ido)
   du.hello = du.met;
   du.mini = now;
   if (!du.met) du.next = now + 1500;
+  du.apart = relApart(rel, du.me, du.he, duToday());  // antes de apuntar lo de hoy
   if (du.met) relMeet(rel, du.me, du.he, duToday());  // hoy tambien se han visto (la primera vez la apunta su escena)
 }
 
@@ -1080,8 +1122,8 @@ void duosTick(uint32_t now) {
     if (duChain()) { du.touched |= 1; reactUntil = 0; }
     else if (du.scene != DS_BABY) { duEnd(now, false); return; }
   }
-  if (du.touched == 3 && duChain() && du.scene != DS_SOOTHE && rel.quarrelA) du.helped = true;
-  if (du.helped && rel.quarrelA && du.scene != DS_SOOTHE) {  // el niño ayuda: a consolarse ya
+  if ((du.jealous ? du.touched >> du.petA & 1 : du.touched == 3) && duChain() && du.scene != DS_SOOTHE) du.helped = true;  // con celos, basta el celoso (B)
+  if (du.helped && (rel.quarrelA || du.jealous) && du.scene != DS_SOOTHE) {  // el niño ayuda: a consolarse ya
     du.touched = 0;
     duFree(now);
     duStart(DS_SOOTHE, 0, false);
@@ -1117,8 +1159,9 @@ void duosTick(uint32_t now) {
       return;
     }
     if (!du.test) {
-      if (duoAfter(du.scene, du.level, false) == DS_SULK) {  // una riña de verdad
+      if (duoIsQuarrel(du.scene, du.level)) {
         if (!relQuarrel(rel, du.petA ? du.me : du.he, du.petA ? du.he : du.me, duToday(), duMinute(), now)) { duEnd(now, false); return; }
+        du.peace = duoPeace(duoPeaceWay(du.scene, duTemper(0), duTemper(1), random(2)));
         du.touched = 0;
         du.helped = false;
         duPair();
@@ -1190,27 +1233,24 @@ static const TypeFx TYPE_FX[TY_COUNT] = {
   { FX_ROUND, FSH_STAR, C565(0xff, 0xa0, 0xc8), C565(0xff, 0xe8, 0x90) }, // hada: polvo de estrellas
 };
 
-static void duDrawFx(uint32_t now) {
-  const int dt = du.fx ? now - du.fx : DU_FX_MS;
-  if (dt >= DU_FX_MS) { du.fx = 0; return; }
-  const TypeFx &t = TYPE_FX[du.fxType % TY_COUNT];
-  const float u = dt / (float)DU_FX_MS;
+static void duDrawFx(uint8_t type, int fx, int fy, int fh, float u) {  // u: de 0 a 1
+  const TypeFx &t = TYPE_FX[type % TY_COUNT];
   if (t.shape == FSH_SHADE) {
-    gfx->fillEllipse(du.fxX, du.fxY, 14 + 34 * sinf(u * PI), 5 + 6 * sinf(u * PI), t.c1);
+    gfx->fillEllipse(fx, fy, 14 + 34 * sinf(u * PI), 5 + 6 * sinf(u * PI), t.c1);
     return;
   }
   const int n = t.move == FX_STAY ? (t.shape == FSH_STAR ? 1 : 3) : 6;
   for (int i = 0; i < n; i++) {
     const uint16_t c = i & 1 ? t.c2 : t.c1;
     const int lado = i & 1 ? 1 : -1;
-    int x = du.fxX, y = du.fxY;
+    int x = fx, y = fy;
     switch (t.move) {
       case FX_FEET: x += lado * (14 + (i / 2) * 8 + 26 * u); y -= (6 + i * 3) * sinf(u * PI); break;
-      case FX_UP: x += (i * 37 % 60) - 30; y -= 10 + (du.fxH + 10) * fmodf(u + i / 6.0f, 1); break;
-      case FX_DOWN: x += (i * 37 % 70) - 35 + 5 * sinf(u * 9 + i); y -= (du.fxH + 24) * (1 - fmodf(u + i / 6.0f, 1)); break;
-      case FX_OUT: x += (18 + 34 * u) * cosf(i * PI / 3); y -= du.fxH / 2 + (14 + 28 * u) * sinf(i * PI / 3); break;
-      case FX_ROUND: x += 38 * cosf(u * 2.5f + i * PI / 3); y -= du.fxH / 3 - 14 * sinf(u * 2.5f + i * PI / 3); break;
-      default: if (t.shape == FSH_STAR) { x += 16; y -= du.fxH - 8; } else { x += (i - 1) * 12; y += 2; } break;
+      case FX_UP: x += (i * 37 % 60) - 30; y -= 10 + (fh + 10) * fmodf(u + i / 6.0f, 1); break;
+      case FX_DOWN: x += (i * 37 % 70) - 35 + 5 * sinf(u * 9 + i); y -= (fh + 24) * (1 - fmodf(u + i / 6.0f, 1)); break;
+      case FX_OUT: x += (18 + 34 * u) * cosf(i * PI / 3); y -= fh / 2 + (14 + 28 * u) * sinf(i * PI / 3); break;
+      case FX_ROUND: x += 38 * cosf(u * 2.5f + i * PI / 3); y -= fh / 3 - 14 * sinf(u * 2.5f + i * PI / 3); break;
+      default: if (t.shape == FSH_STAR) { x += 16; y -= fh - 8; } else { x += (i - 1) * 12; y += 2; } break;
     }
     const bool mata = t.move == FX_STAY && t.shape == FSH_LEAF;
     const int r = t.move == FX_STAY ? (int)(16 * min(1.0f, min(u, 1 - u) * 4)) : u > 0.8f ? 3 : 6;
@@ -1295,7 +1335,12 @@ void duosFront(int y0, int y1) {
   if (y1 != LCD_HEIGHT) return;
   if (ratito && du.scene == DM_LEAF) duLeaf();
   if (du.on[1] && pet.sleeping && du.level == RL_CLOSE && fabsf(beh.y - yf.y) <= 12 && fabsf(beh.x - yf.x) < max((float)duTouch(), duosApart(0, 0)) + 25) duBlanket();
-  if (du.fx) duDrawFx(now);
+  if (du.fx && now - du.fx >= DU_FX_MS) du.fx = 0;
+  if (du.fx) duDrawFx(du.fxType, du.fxX, du.fxY, du.fxH, (now - du.fx) / (float)DU_FX_MS);
+  for (int i = 0; i < 2; i++) {  // ataca sin tener el dibujo
+    const DuoActor &o = du.f.a[i];
+    if (du.on[i] && o.flash) duDrawFx(typeOf(i ? yf.dex : pet.speciesId), o.x, o.y, du.body[i].h, o.flash / 100.0f);
+  }
 }
 
 // al tocar al de la granja: quien es, los corazones y como se llevan
@@ -1320,6 +1365,12 @@ void duosTag(const char *name, int cx, int top) {
 
 // ---------- lo que llega de fuera ----------
 
+void duosPetted(int i) {  // una caricia: 0 al compañero, 1 al de la granja
+  const uint32_t now = millis();
+  duoPetted(du.pets, i, now);
+  if (du.mode == DU_FREE && duAble() && !tripSeeing() && duoWeight(duNow(now), DS_JEALOUS)) du.next = duoPetsNext(du.pets, now, du.next);  // con lo que hace al tocarlo aun a medias, vale: duosTick espera
+}
+
 // un toque en la principal. true: era para ellos
 bool duosTap(int16_t x, int16_t y) {
   if (du.mode == DU_FREE) return false;
@@ -1335,7 +1386,7 @@ bool duosTap(int16_t x, int16_t y) {
   for (int i = 0; i < du.f.n; i++) {  // la nube
     const DuoProp &p = du.f.p[i];
     if (p.id != DP_CLOUD || abs(x - p.x) > 34 || y < p.y - 46 || y > p.y + 14) continue;
-    du.helped = rel.quarrelA;
+    du.helped = true;
     sfxPlay(SFX_HEART);
     return true;
   }

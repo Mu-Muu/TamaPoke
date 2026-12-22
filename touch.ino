@@ -82,6 +82,7 @@ void strokeTrack(int16_t x, int16_t y) {
     lastStroke = now;
     strokeFired = true;
     pet.stroke();
+    duosPetted(0);
     if (!pet.sleeping) sfxPlay(SFX_HEART);
     petTouched(TC_STROKE, PMD_NOD, 1600, PS_STROKE, S_SAY_STROKE);
   }
@@ -640,6 +641,7 @@ void petTap(int16_t x, int16_t y) {
     react(PMD_HURT, 1400, petSay(PS_ANNOY, S_SAY_ANNOYED));
     return;
   }
+  duosPetted(0);
   pet.caress();
   sfxPlay(SFX_HEART);
   if (tapsWithin(now, 2000) >= 6 && now - lastTickle > 3000) {  // cosquillas

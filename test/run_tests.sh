@@ -7,6 +7,12 @@ cd "$(dirname "$0")"
 
 fail=0
 
+# los de los viajes tardan: en tres partes, a la vez que lo demas (aqui van todas las clases de test_trips.py)
+mkdir -p build
+python3 test_trips.py TestReales >build/trips_1.log 2>&1 & trips1=$!
+python3 test_trips.py TestLista >build/trips_2.log 2>&1 & trips2=$!
+python3 test_trips.py TestSuelto TestCongelado >build/trips_3.log 2>&1 & trips3=$!
+
 echo "== logica del firmware (pet.cpp / i18n.cpp / dex.h) =="
 make --no-print-directory run || fail=1
 
@@ -20,6 +26,11 @@ echo
 echo "== herramientas y ficheros generados (tools/) =="
 python3 test_tools.py || fail=1
 python3 test_places_pack.py || fail=1
+python3 test_send_sd.py || fail=1
+wait $trips1 || fail=1
+wait $trips2 || fail=1
+wait $trips3 || fail=1
+cat build/trips_1.log build/trips_2.log build/trips_3.log
 
 echo
 if [[ $fail -eq 0 ]]; then

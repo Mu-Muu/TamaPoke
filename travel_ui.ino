@@ -1,13 +1,14 @@
-// De viaje (travel.h las cuentas, places.h los mapas): el mapa de alli en lugar del patio, el boton de ir y volver,
+// De viaje (travel.h las cuentas, tripdata.h los sitios y sus mapas): el mapa de alli en lugar del patio, el boton de ir y volver,
 // la tarjeta de llegada y el sello. Lo demas (comer, bañarse, visitas, correo...) es lo de siempre, pisando ese mapa.
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
 static TravelState trip;
 static TravelBook tripBook;
-static uint8_t tripBad[(TRAVEL_MAX + 7) / 8];  // los mapas que no se dejaron cargar: como si no estuvieran
 static bool tripCan = false;                   // hay algun sitio adonde ir
 static int16_t tripNow = TRAVEL_HOME;          // el del mapa cargado
 static int16_t tripTest = TRAVEL_HOME;         // consola TRIPTEST: solo la imagen
+static bool tripWait = false;                  // el mapa que toca no se pudo leer: otra vez a los 30 s
+static uint32_t tripWaitAt = 0;
 static uint32_t tripKey = 0;                   // con que luz, tiempo y fiesta se monto el mapa
 enum : uint8_t { TA_NONE, TA_GO, TA_HOME, TA_BACK, TA_CARD };  // salir?, a casa?, ya de vuelta, la tarjeta de llegada
 static uint8_t tripAsk = TA_NONE;
@@ -16,8 +17,12 @@ static const char *tripStampSay = nullptr;  // el aviso, cuando el sello ya se h
 static bool tripBackSay = false;      // ya en casa: se dice cuando haya quien lo lea (a las 7 la pantalla suele estar apagada)
 static uint8_t tripSight = SCN_NONE;  // lo que se esta viendo
 static uint32_t tripSightAt = 0;
+static bool tripPend = false;  // algo no se pudo guardar: otra vez cada 30 s y, tras 5, cada 10 min (cada una puede borrar un sector)
+static uint8_t tripTries = 0;  // las que van
+static uint32_t tripTryAt = 0;  // millis() de la ultima
+static bool tripMute = false;  // contestando a un PUT: nada mas por el cable
 
-bool tripOn() { return placeMap; }  // hay mapa de alli que enseñar
+bool tripOn() { return placeMap && travelPlace(tripNow); }  // hay mapa de alli que enseñar
 bool tripView() { return tripOn() && yardOn(); }  // y se ve (el huevo, la evolucion y las despedidas van con el paisaje)
 bool tripAway() { return trip.mode != TRIP_HOME && tripOn(); }  // de viaje de verdad, no TRIPTEST
 bool tripAsking() { return tripAsk; }
@@ -25,17 +30,30 @@ bool tripSeeing() { return tripSight != SCN_NONE; }
 int16_t tripMap() { return tripOn() ? tripNow : TRAVEL_HOME; }  // de que sitio es el mapa que hay
 const TravelBook &tripBookRef() { return tripBook; }
 
-static bool tripArt(int16_t i) { return !travelBit(tripBad, i) && placesHas(travelPlace(i)->id); }
+static bool tripArt(int16_t i) { return tripHas(i); }
 
 // donde esta de viaje hoy (sin depender de que placeMap siga cargado)
 int16_t tripToday() {
   return trip.mode != TRIP_HOME && tripTest < 0 && trip.place >= 0 && tripArt(trip.place) ? trip.place : TRAVEL_HOME;
 }
 
-// otra pantalla (mapbook) uso placeMap: al volver se recarga el de ahora
+// ya no hay mapa cargado: se carga otra vez el de ahora
 void tripDropMap() {
   tripNow = TRAVEL_HOME;
   tripKey = 0xFFFFFFFF;
+  tripWait = false;
+}
+
+// otra pantalla (mapbook) ha pintado en su bufer: el mapa sigue en memoria, y al volver se monta entero
+void tripRepaint() { tripKey = 0xFFFFFFFF; }
+
+// se ha dejado de leer la tarjeta? (tripFail: si ni se toco, no). Se suelta, y a esperar (cardwait.h)
+void tripLost() {
+  const int16_t f = tripFail();
+  if (f == CARD_NOFAIL) return;
+  tripClose();
+  sdReady = sdDirty = false;
+  gCard.lost(millis(), f);
 }
 
 static TravelEnv tripEnv() {
@@ -58,45 +76,141 @@ uint8_t tripWx() {
   return w.valid ? w.kind : (uint8_t)WX_UNKNOWN;
 }
 
-static void tripSave(bool book) {  // el estado antes que el libro (travel.h)
+static void tripPut(bool book) {
   if (pet.frozen) return;
-  Preferences p;
-  p.begin("tamapoke", false);
-  blobPut(p, "trip", &trip, sizeof(trip));
-  if (book) blobPut(p, "tripbook", &tripBook, sizeof(tripBook));
-  p.end();
+  mailLock();  // la tarea de red guarda el correo cuando quiere, y las dos copias de blobPut a la vez no caben
+  const bool habia = tripPend;
+  const uint8_t sin = tripReread(trip, tripBook);  // antes de guardar, lo que no se leyo al arrancar
+  tripPend = !tripStore(trip, tripBook, book || habia) || sin;
+  mailUnlock();
+  if (!tripPend) tripTries = 0;
+  else if (!habia) tripTryAt = millis();
 }
 
-// el mapa que toca, cargado. Mientras, en la pantalla sigue lo de antes. false: estaba roto
-static bool tripLoad() {
+static void tripSave(bool book) {  // un viaje o un sello: si no cabe, la cuenta empieza otra vez
+  tripTries = 0;
+  tripTryAt = millis();
+  tripPut(book);
+}
+
+static bool tripRetry() {  // toca intentarlo otra vez? Solo con millis(): el reloj puede estar parado o cambiar de golpe
+  if (!tripPend || millis() - tripTryAt < (tripTries < 5 ? 30000u : 600000u)) return false;
+  if (tripTries < 5) tripTries++;
+  tripTryAt = millis();
+  return true;
+}
+
+// lo que se va a cambiar (NO_*) no se leyo al arrancar? Se lee otra vez. true: sigue sin leerse, no se guardaria, y se dice
+static bool tripNoLee(uint8_t que) {
+  if (pet.frozen) return false;
+  mailLock();
+  const bool no = tripReread(trip, tripBook) & que;
+  mailUnlock();
+  if (no) {
+    toast(T(S_LINK_FAIL));
+    sfxPlay(SFX_DENY);
+  }
+  return no;
+}
+
+// el mapa que toca, cargado. Si no sale bien, en la pantalla sigue lo de antes. PLG_BAD: estaba roto, y ya no cuenta;
+// PLG_READ, PLG_MEM: ahora no se puede, y no hay que probar con otro
+static PlaceGet tripLoad() {
+  if (!travelPlace(tripTest)) tripTest = TRAVEL_HOME;  // la tabla puede haber cambiado
   int16_t want = tripTest >= 0 ? tripTest : travelAt(trip, tripEnv());
-  if (want == tripNow) return true;
+  tripWait = false;
+  if (want == tripNow) return PLG_OK;
+  PlaceGet r = PLG_OK;
+  if (want < 0) placeUnload();
+  else r = tripMapLoad(want);
+  if (r != PLG_OK) {
+    if (!tripMute) Serial.printf("viaje: el mapa %s %s\n", travelPlace(want)->id, r == PLG_BAD ? "esta roto" : r == PLG_MEM ? "no cabe en memoria" : "no se pudo leer");
+    if (r == PLG_BAD) tripTest = TRAVEL_HOME;
+    tripWait = r != PLG_BAD;
+    tripWaitAt = millis();
+    if (r == PLG_READ) tripLost();
+    return r;
+  }
   tripNow = want;
   tripKey = 0xFFFFFFFF;
   tripSight = SCN_NONE;
   tripStampAt = 0;
   tripAsk = TA_NONE;
   if (beh.activity == ACT_HABIT) beh.activity = ACT_IDLE;  // lo que hacia era con las cosas del otro sitio
-  if (want < 0) { placeUnload(); return true; }
-  if (placeLoad(travelPlace(want)->id)) return true;
-  Serial.printf("viaje: el mapa %s esta roto\n", travelPlace(want)->id);
-  tripBad[want >> 3] |= 1 << (want & 7);
-  tripNow = tripTest = TRAVEL_HOME;
-  return false;
+  return PLG_OK;
+}
+
+// antes de cambiar la tabla, y en este orden: el mapa de viajes, y el mapa que hay en pantalla
+static void tripDrop() {
+  closeMapbook();
+  placeUnload();
+  tripDropMap();
+}
+
+// relee los ficheros. Si se dejan, la tabla nueva y, en esta misma vuelta, el mapa de ahora; si no, todo como estaba
+static void tripSync() {
+  const uint8_t r = tripReload(false, tripDrop);
+  if (r == TF_OK) {
+    gCard.read();
+    tripLoad();
+  } else if (r == TF_MEM) {
+    gCard.noMem(millis());
+  } else {
+    tripLost();
+  }
+}
+static void tripFileIn() {
+  tripMute = true;
+  tripSync();
+  tripMute = false;
+}
+
+// que hay que decir de la tarjeta (-1: nada). Sin ella desde el arranque, solo si hace falta para saber donde esta
+static int tripNotice() {
+  const bool perdido = trip.mode != TRIP_HOME && !travelKnown(trip);
+  switch (gCard.st) {
+    case CARD_WAIT: return S_TRIP_CHECK_SD;
+    case CARD_OTHER: return S_TRIP_RESTART;
+    case CARD_ABSENT: return perdido ? S_TRIP_RESTART : -1;
+    case CARD_OK: if (perdido) return S_TRIP_OLD_MAPS;
+  }
+  return tripFilesOld() ? S_TRIP_OLD_MAPS : -1;
+}
+
+// lo de la tarjeta, en cada vuelta: intentarlo otra vez si toca, y avisar
+static void tripCard() {
+  if (gCard.due(millis(), screenOff || idleSince(millis(), lastInteract) >= 60000)) {
+    if (gCard.st == CARD_WAIT) {
+      const uint32_t t0 = millis();
+      const CardMount r = sdRemount();
+      const uint32_t ms = millis() - t0;
+      Serial.printf("SD: %s, %u ms\n", r == CM_SAME ? "montada otra vez" : r == CM_OTHER ? "es otra tarjeta" : "sigue sin montar", (unsigned)ms);
+      gCard.mounted(millis(), r, ms);
+      if (r == CM_SAME) {
+        sdDirty = true;  // los sprites, tambien
+        tripSync();
+      }
+    } else {
+      tripSync();
+    }
+  }
+  const int di = tripNotice();
+  if (!timeLeft(toastUntil) && gCard.say(millis(), di, !screenOff)) toast(T((StrId)di));  // sin tapar otro aviso
 }
 
 void tripBegin() {
   placesBegin();
-  uint8_t s[sizeof(trip)], b[sizeof(tripBook)];
-  Preferences p;
-  p.begin("tamapoke", true);
-  size_t ns = p.getBytes("trip", s, sizeof(s)), nb = p.getBytes("tripbook", b, sizeof(b));
-  p.end();
-  travelLoad(trip, tripBook, s, ns, b, nb);
+  gCard.boot(sdReady);
+  sdTripsIn = tripFileIn;
+  const uint8_t r = tripReload(true, nullptr);  // lo que no se pudo leer, como si no estuviera, y luego se reintenta
+  if (r == TF_MEM) gCard.noMem(millis());
+  if (r == TF_READ) tripLost();
+  if (tripFetch(trip, tripBook)) tripPut(true);  // el sello que falto, antes de que a las 7 cambie de sitio
 }
 
 // en cada vuelta de loop(): a las 7 se mueve, y la tarjeta sale cuando no hay otra cosa delante
 void tripTick(uint32_t now) {
+  tripCard();
   static uint32_t seen = 0xFFFFFFFF;
   if (pet.lastSeenEpoch != seen) {  // cada 30 s
     TravelEnv e = tripEnv();
@@ -105,15 +219,22 @@ void tripTick(uint32_t now) {
     const TravelState s0 = trip;
     const TravelBook b0 = tripBook;
     uint8_t ev;
-    while ((ev = travelTick(trip, tripBook, e)) == TV_PLACE && tripTest < 0 && !tripLoad()) {  // roto: a otro sitio
+    while ((ev = travelTick(trip, tripBook, e)) == TV_PLACE && tripTest < 0) {
+      const PlaceGet r = tripLoad();
+      if (r == PLG_OK) break;
       trip = s0;
       tripBook = b0;
+      if (r == PLG_BAD) continue;  // roto: a otro sitio
+      ev = TV_NONE;  // no se pudo leer: se queda donde estaba, y otra vez en 30 s
+      break;
     }
     seen = pet.lastSeenEpoch;
-    if (ev) tripSave(ev == TV_PLACE);
+    if (ev == TV_PLACE || ev == TV_HOME) tripSave(ev == TV_PLACE);
+    else if (ev) tripPut(false);
     if (ev == TV_HOME) tripBackSay = true;
   }
-  if (!mapbookOpen) tripLoad();
+  if (tripRetry()) tripPut(false);
+  if (!mapbookOpen && (!tripWait || (int32_t)(now - tripWaitAt) >= 30000)) tripLoad();
   if (tripStampAt && (int32_t)(now - tripStampAt) > 2600) {
     tripStampAt = 0;
     toast(tripStampSay);
@@ -131,7 +252,7 @@ void tripTick(uint32_t now) {
     else if (now - tripSightAt >= travelSceneSecs(tripSight) * 1000u) {
       travelSceneDone(trip, tripSight);
       tripSight = SCN_NONE;
-      tripSave(false);
+      tripPut(false);
     }
   } else if (libre && now - lastSight > 1000 && !bannerOn() && !duosOn() && !duosSoon()) {  // primero acaban lo suyo los dos de casa (duos.ino)
     lastSight = now;
@@ -284,10 +405,12 @@ bool tripMarkTap(int16_t x, int16_t y) {
   if (tripPlace() < 0 || !yardOn()) return false;
   const uint8_t *m = placeMap->landmark;
   if (x < 2 * m[0] || x > 2 * m[2] + 1 || y < 2 * m[1] || y > 2 * m[3] + 1) return false;
+  if (tripNoLee(tripNow < 256 ? NO_UNO : NO_DOS)) return true;
   bool nuevo = travelStamp(trip, tripBook, tripEnv());
   if (!tripStampAt) tripStampSay = T(nuevo ? S_STAMP_NEW : S_STAMP_HAD);  // aun cae el sello: otro toque no cambia su aviso
   sfxPlay(trip.inked ? SFX_TAP : SFX_MEDAL);
   if (trip.inked) {
+    if (nuevo) tripSave(true);  // un corte dejo guardado el toque y no el sello
     if (!tripStampAt) toast(tripStampSay);
     return true;
   }
@@ -315,15 +438,18 @@ static void tripLine(const char *s, int y, uint8_t size) {
 void drawTripAsk() {
   if (!tripAsk || reportPending) return;  // el resumen del ajedrez, primero
   if (tripAsk == TA_GO) { drawAskBox(T(S_TRIP_GO_Q), T(S_TRIP_GO_HINT)); return; }
+  if (tripAsk == TA_CARD && !travelPlace(tripNow)) { tripAsk = TA_NONE; return; }
   gfx->fillRoundRect(64, 136, 338, 184, 16, UI_WHITE);
   gfx->drawRoundRect(64, 136, 338, 184, 16, UI_INK);
   if (tripAsk == TA_CARD) {
-    const TravelPlace *p = travelPlace(tripNow);
+    const TripName nm = tripName(tripNow, gLang);
     uint8_t wx = gWxForce > 0 ? (uint8_t)gWxForce : tripWx();
     const char *w = T((StrId)(S_SKY_CLEAR + wx - WX_CLEAR)),
                *l = T(gPhase == PH_TWILIGHT && sceneHour() < 12 ? S_SKY_DAWN : (StrId)(S_SKY_DAY + gPhase));
     tripLine(T(S_TRIP_HERE), 152, 2);
-    tripLine(gLang == LANG_ZH ? p->zh : p->en, 180, 3);
+    nameFont(&nm);
+    tripLine(nm.s, 180, 3);
+    nameFont(nullptr);
     int tw = max(textW(w, 2), textW(l, 2)), x = CX - (92 + 16 + tw) / 2;
     gfx->fillRoundRect(x, 222, 92, 80, 12, RGB565_BLACK);
     drawWxIcon(wx, gPhase == PH_NIGHT, x + 46, 262);
@@ -353,16 +479,24 @@ void drawTripAsk() {
 }
 
 static void tripDepart() {
+  if (tripNoLee(NO_TRIP)) return;
+  if (trip.mode != TRIP_HOME) {  // ya estaba de viaje, y no se habia leido
+    tripLoad();
+    tripPut(true);
+    return;
+  }
   const TravelState s0 = trip;
   const TravelBook b0 = tripBook;
-  bool rotos = false;
-  while (travelDepart(trip, tripBook, tripEnv())) {
-    if (tripLoad()) { tripSave(true); return; }
-    trip = s0;  // ese mapa esta roto: a otro sitio
+  PlaceGet r = PLG_OK;
+  while ((r == PLG_OK || r == PLG_BAD) && travelDepart(trip, tripBook, tripEnv())) {  // roto: a otro sitio
+    r = tripLoad();
+    if (r == PLG_OK) { tripSave(true); return; }
+    trip = s0;
     tripBook = b0;
-    rotos = true;
   }
-  toast(T(rotos ? S_TRIP_OLD_MAPS : S_TRIP_NO_MAPS));
+  const int di = r == PLG_BAD ? (int)S_TRIP_OLD_MAPS : r == PLG_MEM ? -1 : tripNotice();
+  if (di >= 0) gCard.said(millis(), di);
+  toast(T(di >= 0 ? (StrId)di : S_TRIP_NO_MAPS));
 }
 
 void tripAskTap(int16_t x, int16_t y) {
@@ -371,7 +505,7 @@ void tripAskTap(int16_t x, int16_t y) {
   bool b1 = x >= 84 && x <= 228 && y >= 252 && y <= 304, b2 = x >= 238 && x <= 382 && y >= 252 && y <= 304;
   if (ask == TA_CARD) {
     trip.card = 0;
-    tripSave(false);
+    tripPut(false);
   } else if (ask == TA_GO) {
     if (askTap(x, y)) tripDepart();
   } else if (ask == TA_HOME ? b1 && travelGoHome(trip, tripEnv().local) : b2 && travelKeepGoing(trip)) tripSave(false);
@@ -396,6 +530,53 @@ void drawEggHeads(const int16_t *dex, int n, int cx, int y) {
   }
 }
 
+// ---------- ajustes ----------
+// cuantas zonas tienen su paquete al dia, y el primer fichero que falta o es viejo; si no cabe en max px, solo la cuenta y
+// el nombre. nullptr: nada que decir
+static const char *tripFilesLine(int max) {
+  static char s[96];
+  const uint8_t st = tripFileInfo(0).st;
+  if (!sdReady || st == TF_READ || st == TF_MEM) return nullptr;
+  char f[12] = "trips.bin";
+  char que[48];
+  int zonas = 0, mala = 0;
+  const int bien = tripZonesOk(zonas, mala);
+  if (st == TF_OK && !mala) {
+    snprintf(s, sizeof(s), T(S_TRIP_PACKS), bien, zonas);
+    return s;
+  }
+  if (mala) snprintf(f, sizeof(f), "trip%02d.bin", mala);
+  const bool viejo = mala ? tripFileInfo(mala).st == TF_OK : st == TF_BAD;
+  if (viejo) snprintf(que, sizeof(que), T(S_TRIP_UPDATE), f);
+  else snprintf(que, sizeof(que), T(S_TRIP_MISSING), f);
+  if (st == TF_OK) {
+    snprintf(s, sizeof(s), T(S_TRIP_PACKS), bien, zonas);
+    const size_t n = strlen(s);
+    snprintf(s + n, sizeof(s) - n, ", %s", que);
+  } else {
+    snprintf(s, sizeof(s), "%s", que);
+  }
+  if (textW(s, 1) <= max) return s;
+  if (st == TF_OK) snprintf(s, sizeof(s), "%d/%d %s", bien, zonas, f);
+  else snprintf(s, sizeof(s), "%s", f);
+  return s;
+}
+// debajo de la version, con su letra (sus h px de alto). La pantalla es redonda: cabe lo que mide por abajo
+void drawTripFiles() {
+  const int h = !gCjkFont ? 8 : gLang == LANG_KO ? 16 : 12, y = 423 + h, d = y + h - CY;
+  setSize(1);
+  const char *s = tripFilesLine(2 * (int)sqrtf(231 * 231 - d * d) - 6);
+  if (!s) return;
+  setCur(centerX(s, 1), y);
+  printT(s);
+}
+// cambia si cambia esa linea (screenKey)
+uint32_t tripFilesKey() {
+  int zonas, mala;
+  const int bien = tripZonesOk(zonas, mala);
+  return sdReady | tripFileInfo(0).st << 1 | tripFileInfo(mala).st << 4 | mala << 8 | bien << 12 | zonas << 16;
+}
+
 // ---------- consola ----------
 void tripInfo() {  // TRIP
   static const char *const MODO[3] = { "en casa", "de viaje", "volviendo" };
@@ -409,14 +590,18 @@ void tripInfo() {  // TRIP
                 p ? p->id : "-", trip.day, trip.last, trip.card, trip.inked, trip.seen[0], trip.seen[1]);
   Serial.printf("mapa %d%s, tiempo %u, se puede salir %d, conoce %d, sellos %d\n", tripNow, tripTest >= 0 ? " (prueba)" : "", tripWx(),
                 tripCan, been, stamps);
+  static const char *const ESTA[] = { "bien", "no se lee, se espera", "sin memoria al releer", "es otra", "no habia al arrancar" };
+  Serial.printf("tarjeta: %s, trozos malos %d\n", ESTA[gCard.st], gCard.skips());
+  tripDataInfo();
 }
 
 void tripShow(int n) {  // TRIPTEST [n]: ese mapa en pantalla, sin guardar nada; sin numero, lo de antes
   tripTest = travelPlace(n) ? n : TRAVEL_HOME;
-  if (tripTest >= 0 && !placesHas(travelPlace(n)->id)) {
+  if (tripTest >= 0 && !tripHas(tripTest)) {
     Serial.printf("no hay mapa de %s\n", travelPlace(n)->id);
     tripTest = TRAVEL_HOME;
   }
   if (!mapbookOpen) tripLoad();
-  Serial.printf("mapa %d %s\n", tripNow, tripNow < 0 ? "(casa)" : travelPlace(tripNow)->id);
+  const int16_t hay = tripMap();
+  Serial.printf("mapa %d %s\n", hay, hay < 0 ? "(casa)" : travelPlace(hay)->id);
 }

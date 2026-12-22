@@ -62,6 +62,7 @@ static uint8_t nearN = 0;
 static LinkFriend fr[LINK_FRIENDS];
 static bool frRam[LINK_FRIENDS], frSeen[LINK_FRIENDS];
 static uint8_t frN = 0;
+static bool frPend = false;  // la lista de la RAM no esta (entera) en la NVS: saveFriends no pudo
 static Out outs[LINK_OUTS];
 static LinkPair pair;
 static uint8_t pairMac[6];
@@ -194,7 +195,13 @@ static void dropNear(int i) {
 
 static void frKey(uint8_t i, char *k) { snprintf(k, 4, "f%u", i); }
 
+static void saveFriends();
 static void loadFriends() {
+  if (frPend) saveFriends();
+  if (frPend) {  // sigue sin poder: lo bueno es lo de la RAM
+    memset(frSeen, 0, sizeof(frSeen));
+    return;
+  }
   Preferences p;
   p.begin("link", true);
   frN = 0;
@@ -203,6 +210,7 @@ static void loadFriends() {
     frKey(i, k);
     LinkFriend f;
     if (p.getBytes(k, &f, sizeof(f)) != sizeof(f) || f.ver != LINK_REC_VER || !f.pid) continue;
+    if (friendOf(f.pid) >= 0) continue;  // un guardado a medias lo dejo en dos huecos: el primero es el nuevo
     f.name[LINK_NAME] = 0;
     fr[frN] = f;
     frRam[frN] = frSeen[frN] = false;
@@ -211,23 +219,25 @@ static void loadFriends() {
   p.end();
 }
 
-// reescribe todos (son 4 como mucho): asi un hueco borrado no deja nada atras
+// reescribe todos (son 4 como mucho): asi un hueco borrado no deja nada atras. Si uno no se puede, se para: los de
+// detras pueden ser lo unico que queda de otro amigo. La lista sigue en la RAM y se guarda la proxima vez
 static void saveFriends() {
   Preferences p;
-  p.begin("link", false);
+  frPend = !p.begin("link", false);
   uint8_t k = 0;
-  for (uint8_t i = 0; i < frN; i++) {
+  for (uint8_t i = 0; i < frN && !frPend; i++) {
     if (frRam[i]) continue;
     char key[4];
     frKey(k++, key);
-    blobPut(p, key, &fr[i], sizeof(LinkFriend));
+    frPend = blobPut(p, key, &fr[i], sizeof(LinkFriend)) != sizeof(LinkFriend);
   }
-  for (; k < LINK_FRIENDS; k++) {
+  for (; k < LINK_FRIENDS && !frPend; k++) {
     char key[4];
     frKey(k, key);
     p.remove(key);
   }
   p.end();
+  if (frPend) Serial.println("link: no se pudo guardar la lista de amigos, queda pendiente");
 }
 
 static uint64_t loadSelf() {
@@ -298,7 +308,7 @@ void linkStop() {
   sendMsg(BCAST, LT_BYE, nullptr, 0);
   delay(20);
   // los amigos vistos: su ultima MAC y cuando (una escritura, al salir: la NVS congela ~1 s)
-  bool cambio = false;
+  bool cambio = frPend;
   uint32_t ahora = rtcEpoch();
   for (uint8_t i = 0; i < frN; i++)
     if (frSeen[i] && !frRam[i]) {

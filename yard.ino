@@ -585,6 +585,7 @@ bool yardFarmAt(int16_t x, int16_t y) {
 }
 
 void yardFarmTap() {
+  duosPetted(1);
   static char buf[96];
   yf.say = timeLeft(yf.nameUntil) ? petChat(yf.dex, buf, sizeof(buf)) : nullptr;  // primero quien es; otra vez, habla
   yf.nameUntil = millis() + (yf.say ? 3500 : 2500);

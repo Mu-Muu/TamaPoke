@@ -229,6 +229,7 @@ void renderClock() {
   setSize(1);
   setCur(centerX(ver, 1), 422);
   printT(ver);
+  drawTripFiles();
 
   drawToast();  // "copia guardada" (o que fallo)
   drawBackupDialog(backupAsk, hayCopia ? fecha : nullptr);

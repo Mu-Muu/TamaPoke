@@ -8,11 +8,13 @@
 enum MapDotState : uint8_t { MDOT_UNSEEN = 0, MDOT_BEEN, MDOT_STAMPED };
 
 struct MapZoneCounts {
-  uint16_t total;    // sitios de la zona en places_data
+  uint16_t total;    // sitios de la zona
   uint16_t been;     // visitados
   uint16_t stamped;  // con sello
 };
 
+// otras zonas y puntos (tripdata.h), que siguen siendo de quien llama; nullptr: los de mapbook_data.h
+void mapbookUse(const MapZone *zonas, int n, const MapDot *puntos);
 int mapbookZones();                                              // cuantas zonas hay
 const MapZone *mapbookZone(int page);                            // nullptr si no existe
 const MapDot *mapbookDots(int page, uint16_t &count);            // puntos de la zona

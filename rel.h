@@ -65,6 +65,8 @@ struct RelTable {
 const RelRec *relFind(const RelTable &t, const RelPet &a, const RelPet &b);  // nullptr: aun no se han visto
 // los de ahora: si no se han visto, los que hereda de su vieja; si tampoco, con los que empezarian
 uint8_t relPoints(const RelTable &t, const RelPet &a, const RelPet &b);
+// los dias que llevan sin verse: 1, si se vieron ayer; 0, hoy o nunca. Hay que mirarlo antes de relMeet, que apunta el de hoy
+uint16_t relApart(const RelTable &t, const RelPet &a, const RelPet &b, uint16_t day);
 // hoy estan juntos. nullptr si no hay pareja que apuntar: misma especie, un invitado o la tabla llena de amigos.
 // El puntero vale hasta el siguiente cambio de la tabla
 RelRec *relMeet(RelTable &t, const RelPet &a, const RelPet &b, uint16_t day);

@@ -1,5 +1,7 @@
 #pragma once
 #include <Arduino.h>
+#include <FS.h>
+#include "cardwait.h"
 
 // Sprite animado TPK1 (formato heredado, camino de respaldo). El proyecto usa
 // PMD/TPK2 (PmdMon) para todo; esta ruta queda inactiva si no hay NNN.bin en la SD.
@@ -74,11 +76,16 @@ struct SdBg {
 };
 extern SdBg bg;
 
-bool sdBegin();                 // monta la SD (SDMMC 1-bit), true si hay tarjeta
-bool sdSerialCommand(const String &line);  // PUT/LS por USB; true si la maneja
+bool sdBegin();                 // al arrancar: monta la SD (SDMMC 1-bit), en 3 intentos. true si hay tarjeta
+CardMount sdRemount();          // en marcha: la monta otra vez (uno solo). Solo si es la de antes, sdReady
+bool sdSerialCommand(const String &line);  // PUT/SDCRC/LS por USB; true si la maneja
+// abre para leer un fichero de los viajes (tripfile.h). Si falta o esta mal, el que quedo en .new al cortarse un PUT
+File sdOpenTrip(const char *path);
 void sdBench(int reps);  // consola SDBENCH [n]: mide lo que tarda en leerse /mons/places.bin (solo lee; sdbench.h)
 // la grabacion de un amigo para un mensaje (voice.h), en PSRAM (ps_malloc; voicePlay la libera).
 // nullptr si no hay (clip < 0, sin SD, sin fichero o en otro formato)
 int16_t *sdLoadVoice(uint64_t friendPid, int clip, uint32_t &samples);
 extern bool sdReady;
 extern bool sdDirty;  // true tras recibir archivos: recargar sprite
+// tras recibir un fichero de los viajes (o intentarlo), antes de contestar: que se relean. Lo pone tripBegin()
+extern void (*sdTripsIn)();

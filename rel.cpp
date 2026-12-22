@@ -213,6 +213,11 @@ uint8_t relPoints(const RelTable &t, const RelPet &a, const RelPet &b) {
   return l.r ? l.pts : relStart(a, b);
 }
 
+uint16_t relApart(const RelTable &t, const RelPet &a, const RelPet &b, uint16_t day) {
+  const RelRec *r = relFind(t, a, b);
+  return r && r->days && day > r->day ? day - r->day : 0;
+}
+
 RelRec *relMeet(RelTable &t, const RelPet &a, const RelPet &b, uint16_t day) {
   if (!valen(a, b)) return nullptr;
   Lazo l = lazo(t, a, b);

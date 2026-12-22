@@ -30,6 +30,15 @@
 // Se regeneran con tools/make_zh_font.py al cambiar textos o nombres. El
 // ascenso de cada una se mide en applyLangFont().
 
+// los nombres de los sitios traen sus letras en la tarjeta (tripName): nameFont(&n) antes de medirlo y pintarlo, y
+// nameFont(nullptr) despues. Salen de las mismas que las de la placa: el ascenso es el mismo
+static const uint8_t *gName16 = nullptr, *gName12 = nullptr;
+void nameFont(const TripName *n) {
+  gName16 = n ? n->f16 : nullptr;
+  gName12 = n ? n->f12 : nullptr;
+  if (gCjkFont) setSize(gReqSize);
+}
+
 void setSize(uint8_t n) {
   gReqSize = n;
   if (!gCjkFont) {
@@ -43,12 +52,13 @@ void setSize(uint8_t n) {
   uint8_t escala = 1;
   for (uint8_t k = 1; k <= 4; k++) {
     for (int alto : { 16, 12 }) {  // a igual distancia, la de 16 (se lee mejor)
-      if (alto == 12 && gLang == LANG_KO) continue;  // la de 12 px no trae hangul
+      if (alto == 12 && (gName16 ? !gName12 : gLang == LANG_KO)) continue;  // la de 12 px no trae hangul
       int err = abs(alto * k - objetivo);
       if (err < mejorErr) { mejorErr = err; chica = (alto == 12); escala = k; }
     }
   }
-  gfx->setFont(chica ? CJK_FONT_ZH_S : CJK_FONT_ZH);
+  if (gName16) gfx->setFont(chica ? gName12 : gName16);
+  else gfx->setFont(chica ? CJK_FONT_ZH_S : CJK_FONT_ZH);
   gFontAscent = chica ? gAsc12 : gAsc16;
   // gTextSize guarda la escala REALMENTE aplicada: setCur() multiplica el
   // ascenso por ella y tiene que cuadrar con lo que se pinta
@@ -186,6 +196,7 @@ static uint32_t screenKey() {
     h = mixKey(h, gLang);
     // el menu de la copia: sin esto solo cambiaba al cambiar el minuto
     h = mixKey(h, backupAsk);
+    h = mixKey(h, tripFilesKey());
   } else if (cardOpen) {
     for (uint32_t v : { (uint32_t)pet.speciesId, (uint32_t)pet.shiny, (uint32_t)pet.ageMinutes, (uint32_t)pet.streak,
                         (uint32_t)pet.bestStreak, (uint32_t)pet.bond, (uint32_t)pet.medals, (uint32_t)pet.weight,

@@ -51,4 +51,14 @@ size_t mockNvsKeyCount(const char *ns);
 struct MockCut {};
 void mockNvsCutAt(int n);
 void mockNvsFull(bool si);  // ya no cabe ningun bloque mas
+// lo que ocupa, en entradas de 32 bytes: cada dato, 2 y su contenido. Un bloque se escribe antes de soltar el viejo
+void mockNvsCap(int n);  // no cabe el bloque que pase de n (0: sin limite); pone a cero lo de abajo
+int mockNvsUsed();
+int mockNvsPeak();     // lo mas que ha llegado a ocupar, o que ha pedido
+int mockNvsRefused();  // bloques que no han cabido
+void mockNvsFailOnce(const char *que);  // falla una vez: leer (getBytes) esa clave o, si es un espacio, abrirlo. Con "-" delante: quitarla
+// Tambien "nvs_entry_find" y "nvs_entry_next"; con "?clave", ella y su copia. nullptr: nada
+void mockNvsFail(const char *que, int veces, bool largo = false);  // lo mismo, esas veces. largo: al preguntar cuanto ocupa
+int mockNvsFails();  // las que ha fallado desde entonces
+void mockNvsOther(void (*f)());  // otra tarea: se llama justo antes de cada escritura (nullptr: ninguna)
 int mockNvsWrites();  // escrituras que han cambiado algo desde mockNvsCutAt

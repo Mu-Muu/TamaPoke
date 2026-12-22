@@ -2,10 +2,20 @@
 
 static_assert(MAPBOOK_PLACES <= TRAVEL_MAX, "no caben en el libro");
 
-int mapbookZones() { return MAPBOOK_ZONES; }
+static const MapZone *zonas = MAPBOOK_ZONE;
+static int nZonas = MAPBOOK_ZONES;
+static const MapDot *puntos = MAPBOOK_DOTS;
+
+void mapbookUse(const MapZone *z, int n, const MapDot *p) {
+  zonas = z ? z : MAPBOOK_ZONE;
+  nZonas = z ? n : MAPBOOK_ZONES;
+  puntos = z ? p : MAPBOOK_DOTS;
+}
+
+int mapbookZones() { return nZonas; }
 
 const MapZone *mapbookZone(int page) {
-  return page >= 0 && page < MAPBOOK_ZONES ? &MAPBOOK_ZONE[page] : nullptr;
+  return page >= 0 && page < nZonas ? &zonas[page] : nullptr;
 }
 
 const MapDot *mapbookDots(int page, uint16_t &count) {
@@ -15,7 +25,7 @@ const MapDot *mapbookDots(int page, uint16_t &count) {
     return nullptr;
   }
   count = z->count;
-  return &MAPBOOK_DOTS[z->first];
+  return &puntos[z->first];
 }
 
 bool mapbookZoneOpen(int page, uint8_t unlockedRegions) {
@@ -29,7 +39,7 @@ MapZoneCounts mapbookZoneCounts(int page, const TravelBook &b) {
   if (!z) return c;
   c.total = z->count;
   for (uint16_t k = 0; k < z->count; k++) {
-    int16_t i = MAPBOOK_DOTS[z->first + k].place;
+    int16_t i = puntos[z->first + k].place;
     if (i < 0 || i >= travelPlaces()) continue;
     if (travelBit(b.been, i)) c.been++;
     if (travelBit(b.stamp, i)) c.stamped++;
@@ -49,7 +59,7 @@ int mapbookPostcards(int page, const TravelBook &b, int16_t *out, int cap) {
   if (!z || !out || cap <= 0) return 0;
   int n = 0;
   for (uint16_t k = 0; k < z->count && n < cap; k++) {
-    int16_t i = MAPBOOK_DOTS[z->first + k].place;
+    int16_t i = puntos[z->first + k].place;
     if (i >= 0 && i < travelPlaces() && travelBit(b.been, i)) out[n++] = i;
   }
   return n;
@@ -63,7 +73,7 @@ MapDotState mapbookDotState(int16_t place, const TravelBook &b) {
 }
 
 int mapbookPageOfZone(uint8_t zone) {
-  for (int i = 0; i < MAPBOOK_ZONES; i++)
-    if (MAPBOOK_ZONE[i].zone == zone) return i;
+  for (int i = 0; i < nZonas; i++)
+    if (zonas[i].zone == zone) return i;
   return 0;
 }

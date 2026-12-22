@@ -537,7 +537,7 @@ yc
 .....KKddddKK.....
 .......KKKK.......
 ''']),
-    ('flower', 'la flor', [
+    ('flower', 'la flor, y sin petalos', [
 '''
 ...KKKKK...
 .KKPPKPPKK.
@@ -548,6 +548,19 @@ KPPPKYKPPPK
 KPPPPKPPffK
 .KKPPKPfKK.
 ...KKLKK...
+.KK.KLK.KK.
+KllKKLKKllK
+.KLLKLKLLK.
+..KKLLLKK..
+....KeK....
+....KeK....
+....KKK....
+''',
+'''
+....KKK....
+...KYyYK...
+...KYYYK...
+....KLK....
 .KK.KLK.KK.
 KllKKLKKllK
 .KLLKLKLLK.
@@ -2185,7 +2198,7 @@ def main():
     keys = sorted(PAL)
     s = ['// Dibujos de las escenas de dos. Generado por tools/make_duo_props.py: no editar a mano.\n#pragma once\n#include "duo.h"\n\n',
          'extern const uint8_t DUO_PAL[DUO_COLORS][3] = {\n%s\n};\n' % ',\n'.join('{%d,%d,%d}' % PAL[k] for k in keys),
-         'static_assert(DP_COUNT == %d && DUO_COLORS == %d, "duo.h y tools/make_duo_props.py no cuadran");\n' % (len(ART), len(keys))]
+         'static_assert(DP_COUNT >= %d && DUO_COLORS == %d, "duo.h y tools/make_duo_props.py no cuadran");\n' % (len(ART), len(keys))]
     table, first, n, size = [], [], 0, 0
     for i, (name, what, frames) in enumerate(ART):
         s.append('static_assert(DP_%s == %d, "");  // %s\n' % (name.upper(), i, what))
@@ -2201,7 +2214,7 @@ def main():
         n += len(frames)
     first.append(str(n))
     s.append('static const DuoSprite DUO_SPRITES[%d] = {\n%s\n};\n' % (n, ',\n'.join(table)))
-    s.append('static const uint8_t DUO_FIRST[DP_COUNT + 1] = {%s};  // el primer fotograma de cada cosa\n' % ','.join(first))
+    s.append('static const uint8_t DUO_FIRST[%d] = {%s};  // el primer fotograma de cada cosa\n' % (len(first), ','.join(first)))
     with open(OUT, 'w') as fh:
         fh.write(''.join(s))
     print('duo_props.h: %d cosas, %d fotogramas, %d colores, %d bytes' % (len(ART), n, len(keys), size))

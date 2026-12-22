@@ -276,6 +276,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "SCENE once eggs hatch",  // S_VIEW_EGGS
     "SCENE once back home",  // S_VIEW_TRIP
+    "Check the SD card",  // S_TRIP_CHECK_SD
+    "Insert SD card, restart",  // S_TRIP_RESTART
+    "Travel maps %d/%d",  // S_TRIP_PACKS
+    "missing %s",  // S_TRIP_MISSING
+    "update %s",  // S_TRIP_UPDATE
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -588,6 +593,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "洗翠",  // S_MAP_ZONE5
     "蛋孵好了再换风景",  // S_VIEW_EGGS
     "到家了再换风景",  // S_VIEW_TRIP
+    "请插好SD卡",  // S_TRIP_CHECK_SD
+    "插好SD卡再重启",  // S_TRIP_RESTART
+    "旅行地图 %d/%d",  // S_TRIP_PACKS
+    "缺 %s",  // S_TRIP_MISSING
+    "%s 要更新",  // S_TRIP_UPDATE
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1242,6 +1252,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "VISTA al abrirse el huevo",  // S_VIEW_EGGS
     "VISTA al volver a casa",  // S_VIEW_TRIP
+    "Revisa la tarjeta SD",  // S_TRIP_CHECK_SD
+    "Pon la SD y reinicia",  // S_TRIP_RESTART
+    "Mapas de viaje %d/%d",  // S_TRIP_PACKS
+    "falta %s",  // S_TRIP_MISSING
+    "cambiar %s",  // S_TRIP_UPDATE
   },
   // ---------------- FR ----------------
   {
@@ -1893,6 +1908,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "VUE quand l'oeuf \202clot",  // S_VIEW_EGGS
     "VUE au retour \205 la maison",  // S_VIEW_TRIP
+    "V\202rifie la carte SD",  // S_TRIP_CHECK_SD
+    "Mets la SD et red\202marre",  // S_TRIP_RESTART
+    "Cartes de voyage %d/%d",  // S_TRIP_PACKS
+    "manque %s",  // S_TRIP_MISSING
+    "%s \205 changer",  // S_TRIP_UPDATE
   },
   // ---------------- DE ----------------
   {
@@ -2544,6 +2564,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "NATUR, wenn Eier aufgehen",  // S_VIEW_EGGS
     "Erst heim, dann NATUR",  // S_VIEW_TRIP
+    "Pr\201f die SD-Karte",  // S_TRIP_CHECK_SD
+    "SD-Karte rein, neu starten",  // S_TRIP_RESTART
+    "Reisekarten %d/%d",  // S_TRIP_PACKS
+    "%s fehlt",  // S_TRIP_MISSING
+    "%s ist veraltet",  // S_TRIP_UPDATE
   },
   // ---------------- IT ----------------
   {
@@ -3195,6 +3220,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "VISTA a uova schiuse",  // S_VIEW_EGGS
     "VISTA al ritorno a casa",  // S_VIEW_TRIP
+    "Controlla la scheda SD",  // S_TRIP_CHECK_SD
+    "Inserisci la SD e riavvia",  // S_TRIP_RESTART
+    "Mappe di viaggio %d/%d",  // S_TRIP_PACKS
+    "manca %s",  // S_TRIP_MISSING
+    "aggiorna %s",  // S_TRIP_UPDATE
   },
   // ---------------- PT ----------------
   {
@@ -3846,6 +3876,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "VISTA quando o ovo chocar",  // S_VIEW_EGGS
     "VISTA ao voltar para casa",  // S_VIEW_TRIP
+    "Verifica o cartao SD",  // S_TRIP_CHECK_SD
+    "Coloca o SD e reinicia",  // S_TRIP_RESTART
+    "Mapas de viagem %d/%d",  // S_TRIP_PACKS
+    "falta %s",  // S_TRIP_MISSING
+    "atualizar %s",  // S_TRIP_UPDATE
   },
   // ---------------- JA ----------------
   {
@@ -4497,6 +4532,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ヒスイ",  // S_MAP_ZONE5
     "たまごから うまれたら けしき",  // S_VIEW_EGGS
     "おうちに ついたら けしき",  // S_VIEW_TRIP
+    "SDカードを さしなおしてね",  // S_TRIP_CHECK_SD
+    "SDを いれて つけなおしてね",  // S_TRIP_RESTART
+    "りょこうの ちず %d/%d",  // S_TRIP_PACKS
+    "%s が ない",  // S_TRIP_MISSING
+    "%s が ふるい",  // S_TRIP_UPDATE
   },
   // ---------------- KO ----------------
   {
@@ -5148,6 +5188,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "히스이",  // S_MAP_ZONE5
     "알이 깨어나면 풍경이 보여요",  // S_VIEW_EGGS
     "집에 도착하면 풍경이 보여요",  // S_VIEW_TRIP
+    "SD 카드를 확인해 주세요",  // S_TRIP_CHECK_SD
+    "SD 카드를 넣고 다시 켜 주세요",  // S_TRIP_RESTART
+    "여행 지도 %d/%d",  // S_TRIP_PACKS
+    "%s 없음",  // S_TRIP_MISSING
+    "%s 업데이트 필요",  // S_TRIP_UPDATE
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5802,6 +5847,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ХИСУИ",  // S_MAP_ZONE5
     "ВИД - когда вылупятся яйца",  // S_VIEW_EGGS
     "ВИД - когда будем дома",  // S_VIEW_TRIP
+    "Проверь SD-карту",  // S_TRIP_CHECK_SD
+    "Вставь SD и перезапусти",  // S_TRIP_RESTART
+    "Карты путешествий %d/%d",  // S_TRIP_PACKS
+    "нет %s",  // S_TRIP_MISSING
+    "обновить %s",  // S_TRIP_UPDATE
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6456,6 +6506,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "HISUI",  // S_MAP_ZONE5
     "ZICHT als eieren uitkomen",  // S_VIEW_EGGS
     "ZICHT als we thuis zijn",  // S_VIEW_TRIP
+    "Controleer de SD-kaart",  // S_TRIP_CHECK_SD
+    "SD-kaart erin en herstart",  // S_TRIP_RESTART
+    "Reiskaarten %d/%d",  // S_TRIP_PACKS
+    "%s ontbreekt",  // S_TRIP_MISSING
+    "%s is te oud",  // S_TRIP_UPDATE
   },
 };
 

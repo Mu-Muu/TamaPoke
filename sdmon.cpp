@@ -3,12 +3,19 @@
 #include "voice.h"
 #include "places.h"
 #include "travel.h"
+#include "tripdata.h"
+#include "tripfile.h"
 #include "sdbench.h"
 #include <FS.h>
 #include <SD_MMC.h>
+#include <ff.h>
+#if !FF_USE_LABEL
+#include <diskio.h>
+#endif
 
 bool sdReady = false;
 bool sdDirty = false;
+void (*sdTripsIn)() = nullptr;
 SdThumbs thumbs;
 SdBg bg;
 
@@ -156,11 +163,45 @@ const uint8_t *SdThumbs::get(int16_t dex) const {
   return data + off;
 }
 
-bool sdBegin() {
+static bool sdMount() {
   SD_MMC.setPins(SDMMC_CLK, SDMMC_CMD, SDMMC_DATA);
   // nunca se formatea: un fallo pasajero al montar (un contacto) borraba la copia, la granja y el album.
   // Si no monta, se sigue sin tarjeta y se formatea a FAT32 en el ordenador
-  sdReady = SD_MMC.begin("/sdcard", true /* modo 1-bit */, false /* no formatea si no monta */);
+  return SD_MMC.begin("/sdcard", true /* modo 1-bit */, false /* no formatea si no monta */);
+}
+
+static uint8_t putBuf[2048];
+
+// el numero de serie de la tarjeta montada (se lo da quien la formatea)
+static bool sdSerial(uint32_t &id) {
+#if FF_USE_LABEL
+  DWORD v = 0;
+  const bool ok = f_getlabel("0:", nullptr, &v) == FR_OK;
+  id = v;
+  return ok;
+#else  // una FatFs compilada sin f_getlabel: se mira donde mira ella, en el primer sector
+  FF_DIR d;
+  if (f_opendir(&d, "0:/") != FR_OK) return false;
+  const FATFS *fs = d.obj.fs;
+  const bool ok = disk_read(fs->pdrv, putBuf, fs->volbase, 1) == RES_OK;
+  memcpy(&id, putBuf + (fs->fs_type == FS_FAT32 ? 67 : 39), 4);
+  f_closedir(&d);
+  return ok;
+#endif
+}
+static uint32_t sdId = 0;     // el de la tarjeta que habia al arrancar
+static bool sdIdOk = false;   // y si se pudo leer
+
+bool sdBegin() {
+  sdReady = false;
+  for (int i = 0; i < 3 && !sdReady; i++) {  // un contacto que falla un momento
+    if (i) {
+      SD_MMC.end();
+      delay(300);
+    }
+    sdReady = sdMount();
+  }
+  sdIdOk = sdReady && sdSerial(sdId);
   if (sdReady) {
     Serial.printf("SD montada: %llu MB\n", SD_MMC.cardSize() / (1024ULL * 1024ULL));
     SD_MMC.mkdir("/mons");
@@ -168,6 +209,19 @@ bool sdBegin() {
     Serial.println("SD no detectada (el juego usa los sprites de flash)");
   }
   return sdReady;
+}
+
+// no crea /mons, como sdBegin(): en la de otro no se escribe nada. Si no se sabe si es la misma, es otra
+CardMount sdRemount() {
+  uint32_t id;
+  SD_MMC.end();
+  if (!sdMount() || !sdSerial(id)) return CM_NO;
+  if (sdIdOk && id == sdId) {
+    sdReady = true;
+    return CM_SAME;
+  }
+  SD_MMC.end();
+  return CM_OTHER;
 }
 
 bool SdMon::load(uint16_t dexNum, bool shiny) {
@@ -244,71 +298,224 @@ void SdMon::unload() {
 
 // ---------------------------------------------------------------------------
 // Protocolo de carga por USB (para llenar la SD sin sacarla de la placa):
-//   PUT <ruta> <bytes>\n  + datos crudos   -> "OK" ... "DONE"   (en /mons/ o /voice/)
+//   PUT <ruta> <bytes>[:<crc>]\n + datos crudos -> "OK", "#" por bloque y "DONE", o "ERR" (en /mons/ o /voice/)
+//       <crc>: CRC-32 del fichero, 8 cifras hex. Los de los viajes (tripfile.h) tienen que llevarlo.
+//       Delante pueden salir lineas "! ...": por que fue mal, o "! crc <el de lo que quedo en la tarjeta>"
+//   SDCRC <ruta>\n                         -> "<crc> <bytes>" y "DONE", o "ERR". Solo lee
 //   LS\n                                   -> listado de /mons   (LS /voice/<amigo>: sus grabaciones)
 // Usar con tools/send_sd.py
 // ---------------------------------------------------------------------------
+#define PUT_MAX (8UL * 1024 * 1024)
+#define PUT_TMP "/mons/_put.tmp"  // el mismo para todos: a medias queda, como mucho, un fichero
 
-bool sdSerialCommand(const String &line) {
-  if (line.startsWith("PUT ")) {
-    int sp = line.lastIndexOf(' ');
-    String path = line.substring(4, sp);
-    uint32_t size = line.substring(sp + 1).toInt();
-    if (!sdReady || size == 0 || size > 4 * 1024 * 1024) {
-      Serial.println("ERR");
-      return true;
+// La ruta llega tal cual de la linea serie: solo /mons/ y /voice/ (las grabaciones de los amigos, voice.h).
+// En /mons/, ademas, una sola forma de escribir cada nombre: para la FAT "TRIPS.BIN" o "trips.bin." son trips.bin
+static bool putPathOk(const String &p) {
+  bool mons = p.startsWith("/mons/");
+  if (!(mons || p.startsWith("/voice/")) || p.indexOf("..") >= 0) return false;
+  if (p.endsWith("/") || p.endsWith(".tmp") || p.endsWith(".new")) return false;
+  for (unsigned i = 6; mons && i < p.length(); i++)
+    if (!p[i] || !strchr("abcdefghijklmnopqrstuvwxyz0123456789_.-", p[i])) return false;
+  return !(mons && p.endsWith("."));
+}
+
+static String putPath(const String &p) { return p.startsWith("/") ? p : String("/" + p); }
+
+// lee el fichero entero. false: no esta o no se pudo leer (crc, de lo que se leyo)
+static bool sdCrc(const String &path, uint32_t &size, uint32_t &crc) {
+  size = crc = 0;
+  File f = SD_MMC.open(path, FILE_READ);
+  if (!f || f.isDirectory()) return false;
+  size = f.size();
+  uint32_t got = 0;
+  while (size_t n = f.read(putBuf, sizeof(putBuf))) {
+    crc = tripCrc(crc, putBuf, n);
+    got += n;
+  }
+  f.close();
+  return got == size;
+}
+
+// si vale: los de los viajes, por lo que llevan dentro; los demas, con que se lean enteros. Si falla la lectura, otra vez
+static TripCheck putCheck(const String &path, TripKind kind) {
+  TripCheck t = TRIPF_READ;
+  for (int i = 0; i < 2 && t == TRIPF_READ; i++) {
+    uint32_t size, crc;
+    if (kind == TRIPK_NONE) {
+      if (sdCrc(path, size, crc)) t = size ? TRIPF_OK : TRIPF_BAD;
+      continue;
     }
-    if (!path.startsWith("/")) path = "/" + path;
-    // acota la escritura a /mons/: la ruta llega tal cual de la linea serie, sin
-    // sanear, asi que un PUT manipulado podria escribir en cualquier sitio de la
-    // tarjeta. Los dos clientes reales (tools/send_sd.py y web/index.html) ya
-    // mandan nombres con el prefijo mons/.
-    // y a /voice/ (las grabaciones de los amigos, voice.h), cuyas carpetas se crean al subir la primera
-    bool voz = path.startsWith("/voice/");
-    if (!(path.startsWith("/mons/") || voz) || path.indexOf("..") >= 0) {
-      Serial.println("ERR");
-      return true;
+    File f = SD_MMC.open(path, FILE_READ);
+    if (f) t = tripFileCheck(kind, f);
+    f.close();
+  }
+  return t;
+}
+
+// si un PUT se corto al cambiar el viejo por el nuevo, puede quedar solo <ruta>.new, o los dos y el del nombre mal:
+// si .new es el bueno, se le pone su nombre. false: hacia falta y no se pudo
+static bool putRescue(const String &path, TripKind kind) {
+  String nw = path + ".new";
+  if (!SD_MMC.exists(path)) return !SD_MMC.exists(nw) || SD_MMC.rename(nw, path);
+  if (!SD_MMC.exists(nw)) return true;
+  TripCheck t = putCheck(path, kind);
+  if (t == TRIPF_OK || t == TRIPF_MEM || putCheck(nw, kind) != TRIPF_OK) return true;
+  return SD_MMC.remove(path) && SD_MMC.rename(nw, path);
+}
+
+File sdOpenTrip(const char *path) {
+  String p = path;
+  putRescue(p, tripKind(path));  // diga lo que diga, se mira lo que hay
+  File f = SD_MMC.open(p, FILE_READ);
+  return f ? f : SD_MMC.open(p + ".new", FILE_READ);
+}
+
+static bool putSame(const String &a, const String &b) {
+  File x = SD_MMC.open(a, FILE_READ), y = SD_MMC.open(b, FILE_READ);
+  bool same = x && y && x.size() == y.size();  // casi siempre basta, y leer enteros los grandes tarda segundos
+  x.close();
+  y.close();
+  if (!same) return false;
+  uint32_t na, nb, ca, cb;
+  return sdCrc(a, na, ca) && sdCrc(b, nb, cb) && na == nb && ca == cb;
+}
+
+// Un corte a mitad de renombrar deja dos nombres con los mismos datos: al borrar uno el otro se estropea, y lo
+// siguiente que se escriba puede caer en ese hueco. Si queda un temporal, puede ser uno de los dos: se arregla antes
+// de crear otro. Si no queda, no se suelta nada: <ruta> y .new siguen como estan hasta tener el nuevo (putSwap)
+// El temporal se quita, no se vacia con "w": la FAT escribiria el nuevo en ese mismo hueco, que quiza sea aun de otro .new
+// Limite: si el corte fue con otro fichero, su .new no se mira (habria que recorrer la tarjeta), y con la tarjeta
+// casi llena el nuevo puede caer en ese hueco: tras un corte, primero el que se corto
+static bool putClean(const String &path, TripKind kind) {
+  String nw = path + ".new";
+  if (!SD_MMC.exists(PUT_TMP)) return true;
+  if (!putRescue(path, kind)) return false;
+  // el temporal puede ser <ruta>: que pase a ser su .new, y nadie suelta los datos
+  if (!SD_MMC.exists(nw)) return putSame(path, PUT_TMP) ? SD_MMC.rename(PUT_TMP, nw) : SD_MMC.remove(PUT_TMP);
+  if (!putSame(path, nw)) {
+    // si putRescue no pudo y .new puede ser lo unico bueno, no se toca nada: que lo repitan
+    if (putCheck(path, kind) != TRIPF_OK) {
+      TripCheck t = putCheck(nw, kind);
+      if (t == TRIPF_OK || t == TRIPF_MEM) return false;
     }
-    for (int i = path.indexOf('/', 1); voz && i > 0; i = path.indexOf('/', i + 1)) SD_MMC.mkdir(path.substring(0, i));
-    // FILE_WRITE ANADE al final si el fichero ya existe, asi que reintentar uno
-    // que quedo a medias lo alargaba en vez de reemplazarlo: quedaba un sprite
-    // corrupto y mas grande que el original. Importa mas desde que el instalador
-    // reanuda transferencias cortadas, porque reintenta justo los que fallaron.
-    if (SD_MMC.exists(path)) SD_MMC.remove(path);
-    File f = SD_MMC.open(path, FILE_WRITE);
-    if (!f) {
-      Serial.println("ERR");
-      return true;
-    }
-    Serial.println("OK");
-    static uint8_t buf[2048];
-    uint32_t remaining = size;
-    Serial.setTimeout(5000);
-    while (remaining > 0) {
-      size_t want = remaining > sizeof(buf) ? sizeof(buf) : remaining;
-      size_t n = Serial.readBytes(buf, want);
-      if (n == 0) break;  // timeout
-      // sin mirar el retorno, una tarjeta llena o con fallo de escritura daba
-      // DONE igualmente y dejaba el fichero truncado en la SD: justo la entrada
-      // corrupta contra la que hay que protegerse luego al cargar el sprite
-      if (f.write(buf, n) != n) break;
+    return SD_MMC.remove(nw) && SD_MMC.remove(PUT_TMP);
+  }
+  // <ruta> y .new pueden ser el mismo: .new solo sobra si era el del temporal
+  return SD_MMC.remove(PUT_TMP) && (putSame(path, nw) || SD_MMC.remove(nw));
+}
+
+// el recibido, a su sitio. En todo momento queda entero el viejo o el nuevo, con su nombre o en .new
+// (la FAT no renombra encima de otro)
+static bool putSwap(const String &path, TripKind kind) {
+  String nw = path + ".new";
+  if (!putRescue(path, kind)) return false;  // .new es lo unico que hay: ni tocarlo
+  bool old = SD_MMC.exists(path);
+  if (old && SD_MMC.exists(nw) && !SD_MMC.remove(nw)) return false;
+  if (!SD_MMC.rename(PUT_TMP, nw)) return false;
+  if (old && !SD_MMC.remove(path)) return false;
+  for (int i = 0; i < 3; i++) {  // solo falta el nombre: se insiste
+    if (i) delay(100);
+    if (SD_MMC.rename(nw, path)) return true;
+  }
+  return false;
+}
+
+static bool putFail(const char *why) {
+  if (SD_MMC.exists(PUT_TMP)) SD_MMC.remove(PUT_TMP);
+  Serial.println(why);
+  return false;
+}
+
+// recibe, comprueba y cambia; DONE o ERR lo dice quien llama. want: nullptr si la orden no traia CRC
+static bool putReceive(const String &path, uint32_t size, const uint32_t *want, TripKind kind) {
+  // las carpetas de /voice/ se crean al subir la primera grabacion
+  for (int i = path.indexOf('/', 1); path.startsWith("/voice/") && i > 0; i = path.indexOf('/', i + 1)) SD_MMC.mkdir(path.substring(0, i));
+  // primero a un temporal: si se corta o llega mal, el que habia sigue como estaba
+  if (!putClean(path, kind)) {
+    Serial.println("! rename");  // sin borrar el temporal
+    return false;
+  }
+  File f = SD_MMC.open(PUT_TMP, FILE_WRITE);
+  if (!f) return putFail("! open");
+  Serial.println("OK");
+  const char *why = nullptr;
+  uint32_t remaining = size;
+  Serial.setTimeout(5000);
+  while (remaining > 0 && !why) {
+    size_t n = Serial.readBytes(putBuf, remaining > sizeof(putBuf) ? sizeof(putBuf) : remaining);
+    if (n == 0) why = "! timeout";
+    else if (f.write(putBuf, n) != n) why = "! write";  // tarjeta llena o que falla
+    else {
       remaining -= n;
       Serial.println("#");  // ack: listo para el siguiente bloque
     }
-    f.close();
-    Serial.setTimeout(1000);
-    // a medias no sirve: un sprite o una voz cortados se cargarian igual (una voz sonaria a trozos)
-    if (remaining != 0) SD_MMC.remove(path);
-    sdDirty = (remaining == 0);
-    Serial.println(remaining == 0 ? "DONE" : "ERR");
+  }
+  f.close();
+  Serial.setTimeout(1000);
+  if (why) return putFail(why);
+
+  // lo que cuenta es lo que quedo en la tarjeta: se vuelve a leer
+  uint32_t got, crc;
+  bool ok = sdCrc(PUT_TMP, got, crc) && got == size && (!want || crc == *want);
+  TripCheck t = ok && kind != TRIPK_NONE ? putCheck(PUT_TMP, kind) : TRIPF_OK;
+  char msg[20];
+  snprintf(msg, sizeof(msg), "! verify %08x", (unsigned)crc);
+  if (!ok || t == TRIPF_READ) return putFail(msg);
+  if (t != TRIPF_OK) return putFail(t == TRIPF_MEM ? "! nomem" : "! invalid");
+  Serial.printf("! crc %08x\n", (unsigned)crc);
+  if (putSwap(path, kind)) return true;
+  Serial.println("! rename");  // el temporal se queda: puede compartir los datos con .new, y lo arregla el siguiente PUT
+  return false;
+}
+
+static void putCommand(const String &line) {
+  int sp = line.lastIndexOf(' ');
+  String path = putPath(line.substring(4, sp)), num = line.substring(sp + 1);
+  uint32_t size = num.toInt(), want = 0;  // toInt para en los dos puntos
+  int colon = num.indexOf(':');
+  const char *hex = num.c_str() + colon + 1;
+  if (colon >= 0) want = strtoul(hex, nullptr, 16);
+  TripKind kind = tripKind(path.c_str());
+  const char *why = colon >= 0 && (strlen(hex) != 8 || strspn(hex, "0123456789abcdefABCDEF") != 8) ? "! crcfmt"
+                    : !sdReady                        ? "! nocard"
+                    : size == 0 || size > PUT_MAX     ? "! size"
+                    : !putPathOk(path)                ? "! path"
+                    : kind != TRIPK_NONE && colon < 0 ? "! needcrc"
+                                                      : nullptr;
+  if (why) {
+    Serial.println(why);
+    Serial.println("ERR");
+    return;
+  }
+  if (kind != TRIPK_NONE) tripClose();  // puede ser el que esta abierto
+  bool ok = putReceive(path, size, colon < 0 ? nullptr : &want, kind);
+  if (ok) sdDirty = true;
+  if (kind != TRIPK_NONE) {  // haya ido bien o mal
+    if (ok) gCard.forget();
+    if (sdTripsIn) sdTripsIn();
+  }
+  Serial.println(ok ? "DONE" : "ERR");
+}
+
+bool sdSerialCommand(const String &line) {
+  if (line.startsWith("PUT ")) {
+    putCommand(line);
+    return true;
+  } else if (line.startsWith("SDCRC ")) {
+    String path = putPath(line.substring(6));
+    uint32_t size, crc;
+    bool ok = sdReady && putPathOk(path) && sdCrc(path, size, crc);
+    if (ok) Serial.printf("%08x %u\n", (unsigned)crc, (unsigned)size);
+    Serial.println(ok ? "DONE" : "ERR");
     return true;
   } else if (line == "SDINFO") {  // diagnostico remoto de "no me reconoce la SD"
-    Serial.printf("total=%llu used=%llu\n", SD_MMC.totalBytes(), SD_MMC.usedBytes());
+    Serial.printf("total=%llu used=%llu\n", sdReady ? SD_MMC.totalBytes() : 0ULL, sdReady ? SD_MMC.usedBytes() : 0ULL);
     Serial.println("DONE");
     return true;
   } else if (line == "LS" || (line.startsWith("LS /voice") && line.indexOf("..") < 0)) {
     String d = line == "LS" ? String("/mons") : line.substring(3);
-    File dir = SD_MMC.open(d);
+    File dir;
+    if (sdReady) dir = SD_MMC.open(d);
     if (dir) {
       File e;
       while ((e = dir.openNextFile())) {

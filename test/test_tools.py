@@ -3,6 +3,7 @@
 
   python3 test/test_tools.py
 """
+import csv
 import importlib.util
 import os
 import re
@@ -283,12 +284,31 @@ class TestGeneratedFiles(unittest.TestCase):
             os.mkdir(os.path.join(tmp, 'tools'))
             for f in ('make_places.py', 'places.csv'):
                 shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
+            shutil.copy(os.path.join(ROOT, 'travel.h'), tmp)  # de ahi sale cuantos caben
             shutil.copy(os.path.join(ROOT, 'places_data.h'), tmp)  # comprueba ademas que nadie cambia de numero
             r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'make_places.py')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f'make_places.py fallo:\n{r.stderr}')
             with open(os.path.join(tmp, 'places_data.h')) as a, open(os.path.join(ROOT, 'places_data.h')) as b:
                 self.assertEqual(a.read(), b.read(), 'places_data.h no coincide con tools/places.csv '
                                  '(vuelve a generarlo en vez de editarlo a mano)')
+
+    def test_make_places_usa_el_limite_de_travel_h(self):
+        import make_places
+        with open(os.path.join(ROOT, 'travel.h'), encoding='utf-8') as fh:
+            h = fh.read()
+        n = int(re.search(r'#define TRAVEL_MAX (\d+)', h).group(1))
+        self.assertEqual(make_places.MAX, n, 'tools/make_places.py y travel.h no dicen lo mismo')
+        with open(os.path.join(TOOLS, 'places.csv'), encoding='utf-8-sig', newline='') as fh:
+            sitios = min(len(list(csv.DictReader(fh))), make_places.BOARD)  # solo van los de la placa
+        for caben in (sitios, sitios - 1):  # justo, y uno de menos
+            with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
+                os.mkdir(os.path.join(tmp, 'tools'))
+                for f in ('make_places.py', 'places.csv'):
+                    shutil.copy(os.path.join(TOOLS, f), os.path.join(tmp, 'tools'))
+                with open(os.path.join(tmp, 'travel.h'), 'w', encoding='utf-8') as fh:
+                    fh.write(h.replace(f'#define TRAVEL_MAX {n}', f'#define TRAVEL_MAX {caben}'))
+                r = subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'make_places.py')], capture_output=True, text=True)
+                self.assertEqual(r.returncode == 0, caben == sitios, r.stderr)
 
     def test_make_mapbook_reproduce_mapbook_data_h(self):
         with tempfile.TemporaryDirectory(prefix='tamapoke-gen-') as tmp:
@@ -514,6 +534,12 @@ class TestSketchSanity(unittest.TestCase):
         # sin el idioma en la clave, la pantalla no se repinta al tocarlo
         self.assertIn('if (starter) h = mixKey(h, gLang);', self.ino['text.ino'])
 
+    def test_sin_tarjeta_un_rato_la_cosecha_y_el_album_esperan(self):
+        s = self.ino['TamaPoke.ino']
+        self.assertIn('const bool cardNow = farmReady() || gCard.st == CARD_ABSENT;', s)
+        self.assertIn('if (cardNow && now - lastHarvestTry > 20000', s)
+        self.assertIn('if (cardNow && pet.takeMemoir(mem)', s)
+
     def test_el_porcentaje_de_la_bateria_se_guarda_y_repinta_los_ajustes(self):
         self.assertIn('batAlways = p.getBool("batpc", false);', self.ino['TamaPoke.ino'])
         self.assertIn('p.putBool("batpc", batAlways);', self.ino['screens.ino'])
@@ -706,6 +732,8 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_G_GO_FMT': ('nombre_o_apodo', 'dueño'),
         'S_GS_WELCOME': ('dueño', 'nombre'),
         'S_MEGA_NAME_FMT': ('nombre_o_apodo', 'mega_tag'),  # la ficha de la granja (farm_ui.ino)
+        'S_TRIP_MISSING': ('fichero_viaje',),    # los ajustes (travel_ui.ino)
+        'S_TRIP_UPDATE': ('fichero_viaje',),
     }
     CIFRAS = {'u': 5, 'd': 5, 'lu': 10}
     ESPEC = re.compile(r'%0?\d*(lu|u|d|s)')
@@ -805,6 +833,8 @@ class TestBuffersDeTexto(unittest.TestCase):
                 total += max(self.bytes_literal(self.LIT['S_ITEM_EGG_COMMON'][li]), huevo + 3 + fruta)
             elif arg == 'mega_tag':  # " X" / " Y" (tag[4])
                 total += 3
+            elif arg == 'fichero_viaje':
+                total += len('trip10.bin')
         return total
 
     def test_cada_texto_formateado_cabe_en_su_buffer_en_todos_los_idiomas(self):
