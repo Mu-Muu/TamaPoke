@@ -256,6 +256,7 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_STAMP_NEW, S_STAMP_HAD,  // el sello del sitio (K7)
   // mapa de viajes (mapbook_ui.ino)
   S_HUB_MAPBOOK, S_STAMPS_TOTAL_FMT, S_MAP_STAMPS_FMT, S_MAP_LOCKED, S_MAP_NO_CARDS, S_MAP_HINT, S_MAP_ZONE5,
+  S_VIEW_EGGS, S_VIEW_TRIP,  // ajustes: por que se sigue viendo el patio al elegir el paisaje (hud.h)
   STR_COUNT
 };
 

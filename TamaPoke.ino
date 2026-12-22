@@ -39,6 +39,7 @@
 #include "farm.h"
 #include "regions.h"
 #include "yard.h"     // la principal vista desde arriba (yard.ino)
+#include "hud.h"      // las pildoras de los ajustes y la fila de las monedas
 #include "eggspot.h"  // donde caen los huevos (eggs.ino)
 #include "persona.h"  // como es cada especie (habit.ino)
 #include "travel.h"   // los viajes (travel_ui.ino)
@@ -139,6 +140,7 @@ bool screenOff = false;       // pulsacion corta del boton PWR
 uint8_t userDim = 0;          // nivel de brillo elegido en ajustes (power.h): 0 alto, 1 medio, 2 bajo
 bool tempF = false;           // temperatura en grados F (ajustes; solo lo que se enseña)
 bool yardView = true;         // la principal: true = el patio (lo normal), false = el paisaje (ajustes; yard.ino)
+bool batAlways = false;       // en el patio, siempre el porcentaje de la bateria (ajustes; yard.ino)
 bool clock12 = false;         // relojes en 12 h con AM/PM (ajustes, issue #15; por defecto 24 h)
 bool cardOpen = false;        // ficha del bicho (deslizar vertical)
 bool kbOpen = false;          // teclado para renombrar al bicho
@@ -503,6 +505,7 @@ void setup() {
     tempF = p.getBool("tempf", false);
     clock12 = p.getBool("h12", false);
     yardView = p.getBool("yard", true);
+    batAlways = p.getBool("batpc", false);
     p.end();
   }
   panel->setBrightness((uint8_t)(180 * userBrightPct(userDim) / 100));

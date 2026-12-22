@@ -514,6 +514,13 @@ class TestSketchSanity(unittest.TestCase):
         # sin el idioma en la clave, la pantalla no se repinta al tocarlo
         self.assertIn('if (starter) h = mixKey(h, gLang);', self.ino['text.ino'])
 
+    def test_el_porcentaje_de_la_bateria_se_guarda_y_repinta_los_ajustes(self):
+        self.assertIn('batAlways = p.getBool("batpc", false);', self.ino['TamaPoke.ino'])
+        self.assertIn('p.putBool("batpc", batAlways);', self.ino['screens.ino'])
+        self.assertIn('h = mixKey(h, batAlways);', self.ino['text.ino'])
+        # el toque usa las mismas medidas que prueba test_hud.cpp
+        self.assertIn('pillAt(x, y)', self.ino['screens.ino'])
+
 
 
 class TestChinoEnLaFuente(unittest.TestCase):

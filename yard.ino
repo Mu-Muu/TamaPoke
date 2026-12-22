@@ -236,17 +236,20 @@ void drawYardHud(const char *name, uint16_t nameColor) {
   drawBigText(t, x, y, b, UI_WHITE);
   setSize(2);
   if (*ap) printOutlined(ap, x + w + 6, y + 21, UI_WHITE, UI_INK, 2);
-  // la bateria, solo si se carga o le queda poca (el resto, al tocar al compañero)
+  // la bateria: siempre su numero (batAlways) o solo si se carga o le queda poca (el resto, al tocar al compañero)
   int pc = batPercent();
-  bool bat = pc >= 0 && (batCharging() || pc < 20);
-  char n[12];
+  bool carga = batCharging();
+  char n[12], pct[8];
+  snprintf(pct, sizeof(pct), "%d%%", pc);
   snprintf(n, sizeof(n), "%ld", (long)pet.points);
-  int wp = 18 + textW(n, 2), px = CX - (wp + (bat ? 38 : 0)) / 2, py = 66;
-  if (bat) {
+  int wp = 18 + textW(n, 2), wb = hudBatW(batAlways, pc, carga, textW(pct, 2)), px = hudRowX(wb, wp), py = 66;
+  if (wb && batAlways) {
+    printOutlined(pct, px, py, batPcColor(pc, carga), UI_INK, 2);
+  } else if (wb) {
     gfx->fillRoundRect(px - 2, py - 1, 32, 17, 4, gNight ? UI_INK : UI_WHITE);
     drawBattery(px, py + 2);
-    px += 38;
   }
+  px += wb;
   gfx->fillCircle(px + 7, py + 7, 8, UI_INK);
   gfx->fillCircle(px + 7, py + 7, 6, UI_BAR_WARN);
   printOutlined(n, px + 18, py, UI_WHITE, UI_INK, 2);

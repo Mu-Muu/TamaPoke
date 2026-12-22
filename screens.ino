@@ -58,14 +58,7 @@ void openClock() { clockOpen = true; }
 #define STATS_BTN_X1 276
 #define BRI_BTN_X 198
 #define BRI_BTN_W 70
-// unidad de la temperatura: una pildora pequeña entre el reloj y los botones
-#define TEMP_PILL_X 87   // tres pildoras bajo la hora: grados (C/F), reloj (24 h / 12 h) y la principal (paisaje / patio)
-#define H12_PILL_X 177
-#define VIEW_PILL_X 267
-#define VIEW_PILL_W 112
-#define TEMP_PILL_W 80
-#define TEMP_PILL_Y 155
-#define TEMP_PILL_H 28
+// las cuatro pildoras entre el reloj y los botones: hud.h
 
 // Boton de brillo: un sol y tres barras, encendidas las del nivel de ahora.
 // Sin texto a proposito: cabe en poco sitio y se entiende en los dos idiomas.
@@ -173,6 +166,20 @@ void renderClock() {
     gfx->setTextColor(UI_INK);
     setCur(VIEW_PILL_X + (VIEW_PILL_W - textW(u, 2)) / 2, TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2);
     printT(u);
+  }
+  // el porcentaje de la bateria siempre en el patio: una pila y "%", en verde si esta puesto
+  gfx->fillRoundRect(BAT_PILL_X, TEMP_PILL_Y, BAT_PILL_W, TEMP_PILL_H, 10, batAlways ? UI_BAR_OK : UI_WHITE);
+  gfx->drawRoundRect(BAT_PILL_X, TEMP_PILL_Y, BAT_PILL_W, TEMP_PILL_H, 10, UI_INK);
+  {
+    uint16_t col = batAlways ? UI_BG_DAY : UI_INK;
+    setSize(2);
+    int x0 = BAT_PILL_X + (BAT_PILL_W - textW("%", 2) - 32) / 2, y0 = TEMP_PILL_Y + (TEMP_PILL_H - 14) / 2;
+    gfx->drawRoundRect(x0, y0 + 1, 24, 11, 2, col);  // como drawBattery, que sin bateria no pinta nada
+    gfx->fillRect(x0 + 24, y0 + 4, 3, 5, col);
+    gfx->fillRect(x0 + 2, y0 + 3, 14, 7, col);
+    gfx->setTextColor(col);
+    setCur(x0 + 32, y0);
+    printT("%");
   }
 
   // sonido, wi-fi (verde si ya hay red), idioma, la copia de seguridad (su fecha debajo)
@@ -387,8 +394,8 @@ void clockTap(int16_t x, int16_t y) {
     statsOpen = false;
     return;
   }
-  if (x >= TEMP_PILL_X && x < TEMP_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y - 4 &&
-      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // grados C <-> F (por dentro todo sigue en C)
+  uint8_t pill = pillAt(x, y);
+  if (pill == PILL_TEMP) {  // grados C <-> F (por dentro todo sigue en C)
     tempF = !tempF;
     Preferences p;
     p.begin("tamapoke", false);
@@ -397,8 +404,7 @@ void clockTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     return;
   }
-  if (x >= H12_PILL_X && x < H12_PILL_X + TEMP_PILL_W && y >= TEMP_PILL_Y - 4 &&
-      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // reloj de 24 h <-> 12 h (issue #15)
+  if (pill == PILL_H12) {  // reloj de 24 h <-> 12 h
     clock12 = !clock12;
     Preferences p;
     p.begin("tamapoke", false);
@@ -407,12 +413,24 @@ void clockTap(int16_t x, int16_t y) {
     sfxPlay(SFX_TAP);
     return;
   }
-  if (x >= VIEW_PILL_X && x < VIEW_PILL_X + VIEW_PILL_W && y >= TEMP_PILL_Y - 4 &&
-      y < TEMP_PILL_Y + TEMP_PILL_H + 4) {  // la principal: paisaje <-> patio
+  if (pill == PILL_VIEW) {  // la principal: paisaje <-> patio
     yardView = !yardView;
     Preferences p;
     p.begin("tamapoke", false);
     p.putBool("yard", yardView);
+    p.end();
+    StrId aviso = viewHint(yardView, eggsDown(), tripOn());
+    static const char *dicho = nullptr;  // el aviso puesto, tal cual: el idioma puede cambiar mientras se lee
+    if (aviso != STR_COUNT) toast(dicho = T(aviso));
+    else if (dicho && toastMsg == dicho) toastUntil = 0;  // ya no hace falta
+    sfxPlay(SFX_TAP);
+    return;
+  }
+  if (pill == PILL_BAT) {  // el porcentaje de la bateria siempre en el patio (tambien sin bateria puesta)
+    batAlways = !batAlways;
+    Preferences p;
+    p.begin("tamapoke", false);
+    p.putBool("batpc", batAlways);
     p.end();
     sfxPlay(SFX_TAP);
     return;

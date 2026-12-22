@@ -274,6 +274,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "No postcards yet",  // S_MAP_NO_CARDS
     "tap: postcards",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "SCENE once eggs hatch",  // S_VIEW_EGGS
+    "SCENE once back home",  // S_VIEW_TRIP
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -584,6 +586,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "还没有明信片",  // S_MAP_NO_CARDS
     "点地图：明信片",  // S_MAP_HINT
     "洗翠",  // S_MAP_ZONE5
+    "蛋孵好了再换风景",  // S_VIEW_EGGS
+    "到家了再换风景",  // S_VIEW_TRIP
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1236,6 +1240,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "A\243n sin postales",  // S_MAP_NO_CARDS
     "toca: postales",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "VISTA al abrirse el huevo",  // S_VIEW_EGGS
+    "VISTA al volver a casa",  // S_VIEW_TRIP
   },
   // ---------------- FR ----------------
   {
@@ -1885,6 +1891,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Aucune carte",  // S_MAP_NO_CARDS
     "tape: cartes",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "VUE quand l'oeuf \202clot",  // S_VIEW_EGGS
+    "VUE au retour \205 la maison",  // S_VIEW_TRIP
   },
   // ---------------- DE ----------------
   {
@@ -2534,6 +2542,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Keine Postkarten",  // S_MAP_NO_CARDS
     "tipp: Postkarten",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "NATUR, wenn Eier aufgehen",  // S_VIEW_EGGS
+    "Erst heim, dann NATUR",  // S_VIEW_TRIP
   },
   // ---------------- IT ----------------
   {
@@ -3183,6 +3193,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Nessuna cartolina",  // S_MAP_NO_CARDS
     "tocca: cartoline",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "VISTA a uova schiuse",  // S_VIEW_EGGS
+    "VISTA al ritorno a casa",  // S_VIEW_TRIP
   },
   // ---------------- PT ----------------
   {
@@ -3832,6 +3844,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sem postais ainda",  // S_MAP_NO_CARDS
     "toque: postais",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "VISTA quando o ovo chocar",  // S_VIEW_EGGS
+    "VISTA ao voltar para casa",  // S_VIEW_TRIP
   },
   // ---------------- JA ----------------
   {
@@ -4481,6 +4495,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "はがきは まだ",  // S_MAP_NO_CARDS
     "タッチ: はがき",  // S_MAP_HINT
     "ヒスイ",  // S_MAP_ZONE5
+    "たまごから うまれたら けしき",  // S_VIEW_EGGS
+    "おうちに ついたら けしき",  // S_VIEW_TRIP
   },
   // ---------------- KO ----------------
   {
@@ -5130,6 +5146,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "엽서가 없어요",  // S_MAP_NO_CARDS
     "탭: 엽서",  // S_MAP_HINT
     "히스이",  // S_MAP_ZONE5
+    "알이 깨어나면 풍경이 보여요",  // S_VIEW_EGGS
+    "집에 도착하면 풍경이 보여요",  // S_VIEW_TRIP
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5782,6 +5800,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Пока нет открыток",  // S_MAP_NO_CARDS
     "нажми: открытки",  // S_MAP_HINT
     "ХИСУИ",  // S_MAP_ZONE5
+    "ВИД - когда вылупятся яйца",  // S_VIEW_EGGS
+    "ВИД - когда будем дома",  // S_VIEW_TRIP
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6434,6 +6454,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Nog geen kaarten",  // S_MAP_NO_CARDS
     "Tik: kaarten",  // S_MAP_HINT
     "HISUI",  // S_MAP_ZONE5
+    "ZICHT als eieren uitkomen",  // S_VIEW_EGGS
+    "ZICHT als we thuis zijn",  // S_VIEW_TRIP
   },
 };
 
