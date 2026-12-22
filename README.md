@@ -49,13 +49,13 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **1,025** | Pokémon in the Pokédex, from nine regions. 983 of them are animated and can be raised. |
 | **97,162** | animation frames in 16,098 animations: walking, sleeping, eating, hopping… All drawn by the artists of [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | shiny forms and Mega forms |
-| **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,206 different looks. |
+| **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,275 different looks. |
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
-| **11** | languages, with 646 on-screen texts in each |
-| **746** | automated tests that check the game's rules |
+| **11** | languages, with 653 on-screen texts in each |
+| **956** | automated tests that check the game's rules |
 
-Counted by script from the files of version 2026.12.21. The other 42 Pokémon have no
+Counted by script from the files of version 2026.12.23. The other 42 Pokémon have no
 animated sprites yet: they only have a number and a name in the Pokédex.
 
 ## Why this project
@@ -110,7 +110,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard or -G; upstream notes that the "-B" version comes in a case that
   doesn't fit, and the "1.75C" is a different board).
-- A microSD card (FAT32) for the sprites, farm, album and backups.
+- A microSD card (FAT32) for the sprites, travel maps, farm, album and backups.
 - Optional: a 3.7 V LiPo with an MX1.25 plug (check polarity), and a small
   speaker on the MX1.25 speaker connector.
 - Optional: the 3D-printed Poké Ball case from upstream
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-The travel maps are one more file, [`web/firmware/places.bin`](web/firmware/places.bin), written once to
-the `ffat` partition (a firmware update leaves it there; the web installer writes it too):
+The first 76 travel maps are one more file, [`web/firmware/places.bin`](web/firmware/places.bin), written once to
+the `ffat` partition (a firmware update leaves it there; the web installer writes it too). The maps of all
+201 places are on the [SD card](#sd-card). To write the file:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ only from the Wi-Fi page).
 
 ### SD card
 
-Copy the folder [`tools/sdcard/mons`](tools/sdcard/mons) (also in
-`tamapoke-sd.zip` on the
-[latest release](https://github.com/Mu-Muu/TamaPoke/releases/latest)) to the
-root of the card, so the files end up in `/mons/` (about 290 MB: sprites, shiny sprites,
-Pokédex thumbnails and the 9 region landscapes). `python3 tools/send_sd.py`
-can also send them over USB, but that is slow for the full set.
+Download `tamapoke-sd.zip` from the
+[latest release](https://github.com/Mu-Muu/TamaPoke/releases/latest), unzip it and copy its `mons`
+folder to the root of the card, so the files end up in `/mons/` (about 320 MB: sprites, shiny sprites,
+Pokédex thumbnails, the 9 region landscapes and the travel maps). The folder
+[`tools/sdcard/mons`](tools/sdcard/mons) in this repository has the same pictures, but not the
+7 travel map files. `python3 tools/send_sd.py` can also send files over USB, but that is slow for the full set.
 
 **Already playing? Add the new travel maps** without starting over. Update the program first
 (step 3 above, with "Erase device" unticked). Then pick one way:
@@ -261,8 +262,12 @@ can also send them over USB, but that is slow for the full set.
   folder: the Pokémon pictures are in it. Put the card back and turn the board on.
 
 **The card must be FAT32.** If the board can't read it, it carries on without the
-card and leaves it untouched: format it as FAT32 on a computer, copy the files
-again and restart.
+card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card),
+copy the files again and restart.
+
+**If the screen says Check the SD card while you play,** the board couldn't read the travel maps. Push the
+card in properly: the board tries again by itself and carries on. If it says **Insert SD card, restart**, put
+your card in and restart the board.
 
 ### Wi-Fi
 
@@ -306,7 +311,8 @@ The main screen is the **yard**, seen from above: your companion walks all over 
 things, with the friends from its farm, the eggs you put down and a signpost for [travel](#travel). It
 follows the light, the weather, the seasons and the holidays. If you only want to look after one
 Pokémon, settings switch it to **SCENE**: the old close-up of your companion alone in front of its
-region's landscape. (Hatching, evolving and farewells always use that close-up.)
+region's landscape. While there are eggs in the yard or your companion is travelling, you still see the yard or the travel map,
+and the board tells you when SCENE comes back. (Hatching, evolving and farewells always use that close-up.)
 
 From the main screen:
 
@@ -315,7 +321,7 @@ From the main screen:
 | swipe **right** | Pokédex: one cover per region, swipe on to the next region, tap a cover to open its grid (up/down for pages, tap a Pokémon for details) |
 | swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms, fun, friends and the map book |
 | swipe **up** | the pet's card: profile, abilities, medals (swipe left/right for pages) |
-| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
+| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), battery percentage always in the yard (off at first), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
 | tap the **points** at the top | shop (items, eggs, accessories) |
 | **long press** the pet | send it to the farm, or release it |
 
@@ -325,7 +331,8 @@ button shows its need. While your companion is asleep, Feed, Play and Bath turn 
 
 Tap your companion to see its name, how it feels and the **battery**. In the yard the top line
 only shows the time and your points; the battery appears by itself while charging or below 20%.
-(The SCENE view always shows it.)
+To see the percentage all the time, turn on the battery button (**%**) under the clock in settings.
+(The SCENE view always shows the battery.)
 
 Touching the pet: tap to pet it, stroke back and forth, double tap to make it
 hop, poke the head or belly, tickle it (too much and it gets annoyed), drag it
@@ -483,7 +490,8 @@ visit places in the regions you have opened.
 
 The maps are original pixel art and live on the [SD card](#sd-card). The first 76 are also
 stored on the board itself, so a card without the travel maps still takes you to those.
-The last line of the settings page tells you if the card has them all: **Travel maps 6/6**.
+The last line of the settings page tells you if the card has them all: **Travel maps 6/6**. If one is missing or old, that line names the file:
+add the maps again as explained under [SD card](#sd-card).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arriving somewhere new"><br>Arriving somewhere new</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="A travel map and its landmark"><br>A travel map and its landmark</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Map book"><br>Map book</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="A postcard with its stamp"><br>A postcard with its stamp</td></tr></table>
 
@@ -507,7 +515,8 @@ The last line of the settings page tells you if the card has them all: **Travel 
   take turns to keep your companion company. They are picked every day at 07:00.
   Together they play, share berries and grow vegetables, one step a day. Now and
   then they squabble, but they always make up within a minute, sooner if you tap
-  the rain cloud or pet them both. The more time they share, the better friends they
+  the rain cloud or pet them both. Once they know each other a little, petting the same one three times
+  in a row can make the other jealous: pet that one too. The more time they share, the better friends they
   become: tap the visitor to see its hearts. Good friends stand closer, eat
   together and sleep side by side. Friendships are kept on the SD card.
 - The **album** keeps one page per companion that has left, with dates, level,

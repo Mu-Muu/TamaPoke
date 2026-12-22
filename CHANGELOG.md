@@ -1,9 +1,11 @@
 # Changelog
 
-All notable changes to the firmware. Versions match the number shown at the
-bottom of the clock/settings screen (swipe down) and `web/manifest.json`.
+This file is the history up to v1.18 of [socquique/TamaPoke](https://github.com/socquique/TamaPoke),
+the version TamaPoke with Chess started from. Later versions are described in the
+[releases](https://github.com/Mu-Muu/TamaPoke/releases). The version on your board is shown at the
+bottom of the settings screen (swipe down).
 
-Updating from the [web installer](https://socquique.github.io/TamaPoke/web/)
+Updating from the [web installer](https://mu-muu.github.io/TamaPoke/web/)
 **without** ticking "Erase device" keeps your Pokémon.
 
 ## [1.18] - 2026-10-27

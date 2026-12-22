@@ -49,13 +49,13 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 | **1.025** | Pokémon nel Pokédex, di nove regioni. 983 sono animati e si possono allevare. |
 | **97.162** | fotogrammi di animazione in 16.098 animazioni: camminare, dormire, mangiare, saltellare… Tutti disegnati dagli artisti di [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | forme cromatiche e forme Mega |
-| **201** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.206 aspetti diversi. |
+| **201** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.275 aspetti diversi. |
 | **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
 | **11** | prove sportive, 13 feste e 15 medaglie |
-| **11** | lingue, con 646 testi a schermo in ciascuna |
-| **746** | test automatici che controllano le regole del gioco |
+| **11** | lingue, con 653 testi a schermo in ciascuna |
+| **956** | test automatici che controllano le regole del gioco |
 
-Contati tramite script dai file della versione 2026.12.21. Gli altri 42 Pokémon non hanno
+Contati tramite script dai file della versione 2026.12.23. Gli altri 42 Pokémon non hanno
 ancora sprite animati: hanno solo un numero e un nome nel Pokédex.
 
 ## Perché questo progetto
@@ -110,7 +110,7 @@ pozioni → la mattina dopo il Pokémon festeggia le partite del giorno prima.**
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard o -G; l'originale segnala che la versione "-B" ha una custodia che
   non va bene, e la "1.75C" è un'altra scheda).
-- Una scheda microSD (FAT32) per gli sprite, il ranch, l'album e i backup.
+- Una scheda microSD (FAT32) per gli sprite, le mappe di viaggio, il ranch, l'album e i backup.
 - Opzionale: una batteria LiPo da 3.7 V con connettore MX1.25 (controlla la polarità) e un piccolo
   altoparlante sul connettore MX1.25 per l'altoparlante.
 - Opzionale: la custodia a Poké Ball stampata in 3D dell'originale
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-Le mappe di viaggio sono un file in più, [`web/firmware/places.bin`](web/firmware/places.bin), scritto una volta nella
-partizione `ffat` (un aggiornamento del firmware lo lascia lì; lo scrive anche l'installer web):
+Le prime 76 mappe di viaggio sono un file in più, [`web/firmware/places.bin`](web/firmware/places.bin), scritto una volta nella
+partizione `ffat` (un aggiornamento del firmware lo lascia lì; lo scrive anche l'installer web). Le mappe di tutti i
+201 luoghi sono sulla [scheda SD](#scheda-sd). Per scrivere il file:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ solo dalla pagina Wi-Fi).
 
 ### Scheda SD
 
-Copia la cartella [`tools/sdcard/mons`](tools/sdcard/mons) (presente anche in
-`tamapoke-sd.zip` nell'
-[ultima release](https://github.com/Mu-Muu/TamaPoke/releases/latest)) nella
-radice della scheda, così i file finiscono in `/mons/` (circa 290 MB: sprite, sprite shiny,
-miniature del Pokédex e i 9 paesaggi delle regioni). `python3 tools/send_sd.py`
-può anche inviarli via USB, ma è lento per il set completo.
+Scarica `tamapoke-sd.zip` dall'[ultima release](https://github.com/Mu-Muu/TamaPoke/releases/latest),
+estrailo e copia la sua cartella `mons` nella
+radice della scheda SD, così i file finiscono in `/mons/` (circa 320 MB: sprite, sprite shiny,
+miniature del Pokédex, i 9 paesaggi delle regioni e le mappe di viaggio). La cartella
+[`tools/sdcard/mons`](tools/sdcard/mons) di questo repository contiene le stesse immagini, ma non i
+7 file delle mappe di viaggio. Anche `python3 tools/send_sd.py` può inviare i file via USB, ma è lento per il set completo.
 
 **Giochi già? Aggiungi le nuove mappe di viaggio** senza ricominciare da capo. Prima aggiorna il programma
 (passo 3 qui sopra, senza spuntare "Erase device"). Poi scegli uno dei due modi:
@@ -260,9 +261,13 @@ può anche inviarli via USB, ma è lento per il set completo.
   della scheda SD. Non sostituire la cartella: contiene le immagini dei Pokémon.
   Rimetti a posto la scheda SD e riaccendi la scheda.
 
-**La scheda deve essere FAT32.** Se il TamaPoke non riesce a leggerla, va avanti senza la
-scheda e non la tocca: formattala in FAT32 su un computer, copia di nuovo i file
-e riavvia.
+**La scheda SD deve essere FAT32.** Se il TamaPoke non riesce a leggerla, va avanti senza la
+scheda SD e non la tocca: formatta la scheda SD in FAT32 su un computer (questo cancella tutto il contenuto della scheda SD),
+copia di nuovo i file e riavvia.
+
+**Se lo schermo dice Controlla la scheda SD mentre giochi,** il TamaPoke non è riuscito a leggere le mappe di viaggio. Assicurati che la scheda SD
+sia inserita fino in fondo: il TamaPoke riprova da solo e va avanti. Se dice **Inserisci la SD e riavvia**, inserisci
+la tua scheda SD e riavvia il TamaPoke.
 
 ### Wi-Fi
 
@@ -303,7 +308,8 @@ La schermata principale è il **PRATO**, visto dall'alto: il tuo compagno ci cam
 alle cose, con gli amici del suo ranch, le uova che hai posato e un cartello per i [viaggi](#viaggi). Segue
 la luce, il meteo, le stagioni e le feste. Se vuoi occuparti di un solo
 Pokémon, nelle opzioni puoi passare a **VISTA**: il vecchio primo piano del tuo compagno da solo davanti al paesaggio
-della sua regione. (Schiusa, evoluzione e saluti usano sempre quel primo piano.)
+della sua regione. Finché ci sono uova nel prato o il tuo compagno è in viaggio, vedi comunque il prato o la mappa di viaggio,
+e il TamaPoke ti dice quando torna VISTA. (Schiusa, evoluzione e saluti usano sempre quel primo piano.)
 
 Dalla schermata principale:
 
@@ -312,7 +318,7 @@ Dalla schermata principale:
 | scorri a **destra** | Pokédex: una copertina per regione, continua a scorrere per la regione successiva, tocca una copertina per aprirne la griglia (su/giù per le pagine, tocca un Pokémon per i dettagli) |
 | scorri a **sinistra** | attività: il ranch (pulsante album in basso), il torneo, le sfide, i giochi, gli amici e l'atlante |
 | scorri in **su** | la scheda del Pokémon: profilo, abilità, medaglie (scorri a sinistra/destra per le pagine) |
-| scorri in **giù** | opzioni: orologio (24 ore, o 12 ore con AM/PM), unità di temperatura (°C/°F), schermata principale (**PRATO**, o **VISTA** per il primo piano del tuo compagno da solo), audio (alto, medio, basso o spento), Wi-Fi, lingua, backup (salvane uno ora o ripristinalo), dati, luminosità dello schermo (tre livelli), aggiorna subito gli scacchi |
+| scorri in **giù** | opzioni: orologio (24 ore, o 12 ore con AM/PM), unità di temperatura (°C/°F), schermata principale (**PRATO**, o **VISTA** per il primo piano del tuo compagno da solo), percentuale della batteria sempre visibile nel prato (all'inizio disattivata), audio (alto, medio, basso o spento), Wi-Fi, lingua, backup (salvane uno ora o ripristinalo), dati, luminosità dello schermo (tre livelli), aggiorna subito gli scacchi |
 | tocca i **punti** in alto | negozio (oggetti, uova, accessori) |
 | **tieni premuto** il Pokémon | mandalo al ranch, oppure liberalo |
 
@@ -322,7 +328,8 @@ pulsante mostra il suo bisogno. Mentre il tuo compagno dorme, Cibo, Gioca e Bagn
 
 Tocca il tuo compagno per vedere il suo nome, come si sente e la **batteria**. Nel prato la riga in alto
 mostra solo l'ora e i tuoi punti; la batteria compare da sola mentre è in carica o sotto il 20%.
-(La modalità VISTA la mostra sempre.)
+Per vedere sempre la percentuale, attiva il pulsante della batteria (**%**) sotto l'orologio nelle opzioni.
+(La modalità VISTA mostra sempre la batteria.)
 
 Toccare il Pokémon: tocca per accarezzarlo, strofina avanti e indietro, doppio tocco per farlo
 saltellare, tocca la testa o la pancia, fagli il solletico (troppo e si infastidisce), trascinalo
@@ -480,7 +487,8 @@ luoghi delle regioni che hai aperto.
 
 Le mappe sono pixel art originale e stanno sulla [scheda SD](#scheda-sd). Le prime 76 sono anche
 nella memoria della scheda stessa, quindi puoi visitare quei luoghi anche se sulla scheda SD mancano le mappe di viaggio.
-L'ultima riga della pagina delle opzioni ti dice se sulla scheda SD ci sono tutte: **Mappe di viaggio 6/6**.
+L'ultima riga della pagina delle opzioni ti dice se sulla scheda SD ci sono tutte: **Mappe di viaggio 6/6**. Se un file manca o è vecchio, quella riga ne indica il nome:
+aggiungi di nuovo le mappe come spiegato in [scheda SD](#scheda-sd).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivo in un posto nuovo"><br>Arrivo in un posto nuovo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Una mappa di viaggio e il suo luogo simbolo"><br>Una mappa di viaggio e il suo luogo simbolo</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlante"><br>Atlante</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una cartolina con il suo timbro"><br>Una cartolina con il suo timbro</td></tr></table>
 
@@ -505,7 +513,8 @@ L'ultima riga della pagina delle opzioni ti dice se sulla scheda SD ci sono tutt
   tengono compagnia a turno al tuo compagno. Vengono scelti ogni giorno alle 07:00.
   Insieme giocano, si dividono le bacche e coltivano ortaggi, un passo al giorno. Ogni
   tanto litigano, ma fanno sempre pace entro un minuto, prima se tocchi
-  la nuvola di pioggia o li accarezzi tutti e due. Più tempo passano insieme, più
+  la nuvola di pioggia o li accarezzi tutti e due. Quando si conoscono già un po', se accarezzi lo stesso Pokémon tre volte di fila, l'altro
+  può ingelosirsi: accarezza anche lui. Più tempo passano insieme, più
   diventano amici: tocca l'ospite per vedere i suoi cuori. I buoni amici stanno più vicini, mangiano
   insieme e dormono fianco a fianco. Le amicizie sono salvate sulla scheda SD.
 - L'**album** tiene una pagina per ogni compagno che se n'è andato, con date, livello,

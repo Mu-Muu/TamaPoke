@@ -49,13 +49,13 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **1.025** | Pokémon na Pokédex, de nove regiões. 983 deles são animados e podem ser criados. |
 | **97.162** | quadros de animação em 16.098 animações: andando, dormindo, comendo, pulando… Tudo desenhado pelos artistas do [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formas brilhantes e formas Mega |
-| **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.206 visuais diferentes. |
+| **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.275 visuais diferentes. |
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
-| **11** | idiomas, com 646 textos na tela em cada um |
-| **746** | testes automatizados que verificam as regras do jogo |
+| **11** | idiomas, com 653 textos na tela em cada um |
+| **956** | testes automatizados que verificam as regras do jogo |
 
-Contado por script a partir dos arquivos da versão 2026.12.21. Os outros 42 Pokémon ainda não têm
+Contado por script a partir dos arquivos da versão 2026.12.23. Os outros 42 Pokémon ainda não têm
 sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto
@@ -110,7 +110,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard ou -G; o original avisa que a versão "-B" vem numa caixa que
   não serve, e a "1.75C" é uma placa diferente).
-- Um cartão microSD (FAT32) para os sprites, a fazenda, o álbum e os backups.
+- Um cartão microSD (FAT32) para os sprites, os mapas de viagem, a fazenda, o álbum e os backups.
 - Opcional: uma bateria LiPo de 3.7 V com conector MX1.25 (confira a polaridade), e um pequeno
   alto-falante no conector de alto-falante MX1.25.
 - Opcional: a caixa Poké Ball impressa em 3D do original
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-Os mapas de viagem são mais um arquivo, [`web/firmware/places.bin`](web/firmware/places.bin), gravado uma vez na
-partição `ffat` (uma atualização de firmware mantém-no lá; o instalador web também o grava):
+Os primeiros 76 mapas de viagem são mais um arquivo, [`web/firmware/places.bin`](web/firmware/places.bin), gravado uma vez na
+partição `ffat` (uma atualização de firmware mantém-no lá; o instalador web também o grava). Os mapas de todos os
+201 lugares ficam no [cartão SD](#cartão-sd). Para gravar o arquivo:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ só pela página do Wi-Fi).
 
 ### Cartão SD
 
-Copie a pasta [`tools/sdcard/mons`](tools/sdcard/mons) (também incluída em
-`tamapoke-sd.zip` na
-[versão mais recente](https://github.com/Mu-Muu/TamaPoke/releases/latest)) para a
-raiz do cartão, para os arquivos ficarem em `/mons/` (cerca de 290 MB: sprites, sprites shiny,
-miniaturas da Pokédex e as 9 paisagens das regiões). `python3 tools/send_sd.py`
-também pode enviá-los por USB, mas é lento para o conjunto completo.
+Faça o download de `tamapoke-sd.zip` na
+[versão mais recente](https://github.com/Mu-Muu/TamaPoke/releases/latest), descompacte e copie a pasta `mons`
+para a raiz do cartão, para os arquivos ficarem em `/mons/` (cerca de 320 MB: sprites, sprites shiny,
+miniaturas da Pokédex, as 9 paisagens das regiões e os mapas de viagem). A pasta
+[`tools/sdcard/mons`](tools/sdcard/mons) deste repositório tem as mesmas imagens, mas não os
+7 arquivos dos mapas de viagem. `python3 tools/send_sd.py` também pode enviar arquivos por USB, mas é lento para o conjunto completo.
 
 **Já está jogando? Adicione os novos mapas de viagem** sem começar do zero. Primeiro, atualize o programa
 (passo 3 acima, com "Erase device" desmarcado). Depois escolha um dos dois jeitos:
@@ -261,8 +262,12 @@ também pode enviá-los por USB, mas é lento para o conjunto completo.
   pasta: as imagens dos Pokémon estão nela. Coloque o cartão de volta e ligue o aparelho.
 
 **O cartão deve ser FAT32.** Se a placa não conseguir lê-lo, continua sem o
-cartão e não mexe nele: formate-o em FAT32 num computador, copie os arquivos
+cartão e não mexe nele: formate-o em FAT32 num computador (isso apaga tudo o que está no cartão SD), copie os arquivos
 de novo e reinicie.
+
+**Se a tela mostrar Verifica o cartão SD enquanto você joga,** a placa não conseguiu ler os mapas de viagem. Empurre o cartão
+até o fim no encaixe: a placa tenta de novo sozinha e continua. Se mostrar **Coloca o SD e reinicia**, coloque
+o cartão SD e reinicie a placa.
 
 ### Wi-Fi
 
@@ -306,7 +311,8 @@ A tela principal é o **pátio**, visto de cima: o seu parceiro anda por todo la
 das coisas, com os amigos da fazenda, os ovos que colocou e uma placa para [viajar](#viagens). O pátio
 acompanha a luz, o tempo, as estações e os feriados. Se só quiser cuidar de um
 Pokémon, nos ajustes mude para **VISTA**: a antiga vista de perto do seu parceiro sozinho diante da paisagem
-da sua região. (Chocar, evoluir e as despedidas usam sempre essa vista de perto.)
+da sua região. Enquanto houver ovos no pátio ou o seu parceiro estiver viajando, você continua vendo o pátio ou o mapa de viagem,
+e o aparelho avisa quando a VISTA volta. (Chocar, evoluir e as despedidas usam sempre essa vista de perto.)
 
 Na tela principal:
 
@@ -315,7 +321,7 @@ Na tela principal:
 | deslize para a **direita** | Pokédex: uma capa por região, deslize de novo para a região seguinte, toque numa capa para abrir a grade (para cima/baixo muda a página, toque num Pokémon para ver detalhes) |
 | deslize para a **esquerda** | atividades: a fazenda (botão do álbum embaixo), o torneio, os ginásios, o lazer, os amigos e o mapa |
 | deslize para **cima** | a ficha do bichinho: perfil, habilidades, medalhas (deslize para os lados para mudar de página) |
-| deslize para **baixo** | ajustes: relógio (24 horas, ou 12 horas com AM/PM), unidade de temperatura (°C/°F), tela principal (**PATIO**, ou **VISTA** para a vista de perto do seu parceiro sozinho), som (alto, médio, baixo ou desligado), Wi-Fi, idioma, backup (salvar um agora ou restaurá-lo), números, brilho da tela (três níveis), atualizar o xadrez agora |
+| deslize para **baixo** | ajustes: relógio (24 horas, ou 12 horas com AM/PM), unidade de temperatura (°C/°F), tela principal (**PATIO**, ou **VISTA** para a vista de perto do seu parceiro sozinho), porcentagem da bateria sempre visível no pátio (desligada no início), som (alto, médio, baixo ou desligado), Wi-Fi, idioma, backup (salvar um agora ou restaurá-lo), números, brilho da tela (três níveis), atualizar o xadrez agora |
 | toque nos **pontos** no topo | loja (itens, ovos, acessórios) |
 | **toque longo** no bichinho | mandá-lo para a fazenda, ou soltá-lo |
 
@@ -325,7 +331,8 @@ botão mostra a necessidade. Enquanto o seu parceiro dorme, Comida, Brincar e Ba
 
 Toque no seu parceiro para ver o nome, como se sente e a **bateria**. No pátio, a linha de cima
 só mostra a hora e os seus pontos; a bateria aparece sozinha enquanto carrega ou abaixo de 20%.
-(O modo VISTA sempre a mostra.)
+Para ver a porcentagem o tempo todo, ligue o botão da bateria (**%**) debaixo do relógio nos ajustes.
+(O modo VISTA sempre mostra a bateria.)
 
 Tocar no bichinho: toque para fazer carinho, passe o dedo para lá e para cá, toque duas vezes para ele
 saltar, dê um toque na cabeça ou na barriga, faça cócegas (demais e ele fica irritado), arraste-o
@@ -483,7 +490,8 @@ visitam lugares das regiões já abertas.
 
 Os mapas são pixel art original e ficam no [cartão SD](#cartão-sd). Os primeiros 76 também estão
 guardados no próprio aparelho, então um cartão sem os mapas de viagem ainda leva você a esses lugares.
-A última linha da página de ajustes mostra se o cartão tem todos: **Mapas de viagem 6/6**.
+A última linha da página de ajustes mostra se o cartão tem todos: **Mapas de viagem 6/6**. Se algum faltar ou estiver desatualizado, essa linha diz o nome do arquivo:
+adicione os mapas de novo como explicado em [cartão SD](#cartão-sd).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Chegada a um lugar novo"><br>Chegada a um lugar novo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Um mapa de viagem e o seu marco"><br>Um mapa de viagem e o seu marco</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapa"><br>Mapa</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Um cartão-postal com o seu carimbo"><br>Um cartão-postal com o seu carimbo</td></tr></table>
 
@@ -507,7 +515,8 @@ A última linha da página de ajustes mostra se o cartão tem todos: **Mapas de 
   se revezam para fazer companhia ao seu companheiro. São escolhidos todos os dias às 07:00.
   Juntos brincam, dividem frutas e cultivam legumes, um passo por dia. De vez em
   quando brigam, mas sempre fazem as pazes em menos de um minuto, mais rápido se tocar
-  na nuvem de chuva ou fizer carinho nos dois. Quanto mais tempo passam juntos, mais amigos
+  na nuvem de chuva ou fizer carinho nos dois. Quando já se conhecem um pouco, fazer carinho três vezes seguidas no mesmo
+  pode deixar o outro com ciúmes: faça carinho nele também. Quanto mais tempo passam juntos, mais amigos
   ficam: toque no visitante para ver os corações dele. Bons amigos ficam mais perto, comem
   juntos e dormem lado a lado. As amizades ficam guardadas no cartão SD.
 - O **álbum** guarda uma página para cada companheiro que partiu, com datas, nível,

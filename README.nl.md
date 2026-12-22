@@ -49,13 +49,13 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **1.025** | Pokémon in de Pokédex, uit negen regio's. 983 daarvan zijn geanimeerd en kun je grootbrengen. |
 | **97.162** | animatieframes in 16.098 animaties: lopen, slapen, eten, huppelen… Allemaal getekend door de tekenaars van [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | shiny-vormen en Mega-vormen |
-| **201** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.206 verschillende aanzichten. |
+| **201** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.275 verschillende aanzichten. |
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
-| **11** | talen, met elk 646 teksten op het scherm |
-| **746** | automatische tests die de spelregels controleren |
+| **11** | talen, met elk 653 teksten op het scherm |
+| **956** | automatische tests die de spelregels controleren |
 
-Met een script geteld uit de bestanden van versie 2026.12.21. De overige 42 Pokémon hebben nog
+Met een script geteld uit de bestanden van versie 2026.12.23. De overige 42 Pokémon hebben nog
 geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
 
 ## Waarom dit project
@@ -110,7 +110,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard of -G; upstream meldt dat de "-B"-versie in een behuizing komt die
   niet past, en de "1.75C" is een ander bordje).
-- Een microSD-kaart (FAT32) voor de sprites, de wei, het album en de kopieën.
+- Een microSD-kaart (FAT32) voor de sprites, de reiskaarten, de wei, het album en de kopieën.
 - Optioneel: een 3.7 V LiPo met een MX1.25-stekker (let op de polariteit), en een klein
   luidsprekertje op de MX1.25-luidsprekeraansluiting.
 - Optioneel: de 3D-geprinte Poké Ball-behuizing van upstream
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-De reiskaarten zijn nog een extra bestand, [`web/firmware/places.bin`](web/firmware/places.bin), dat je één keer schrijft naar
-de `ffat`-partitie (een firmware-update laat het staan; de webinstaller schrijft het ook):
+De eerste 76 reiskaarten zijn nog een extra bestand, [`web/firmware/places.bin`](web/firmware/places.bin), dat je één keer schrijft naar
+de `ffat`-partitie (een firmware-update laat het staan; de webinstaller schrijft het ook). De kaarten van alle
+201 plekken staan op de [SD-kaart](#sd-kaart). Zo schrijf je het bestand:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ alleen via de wifipagina).
 
 ### SD-kaart
 
-Kopieer de map [`tools/sdcard/mons`](tools/sdcard/mons) (ook te vinden in
-`tamapoke-sd.zip` bij de
-[nieuwste release](https://github.com/Mu-Muu/TamaPoke/releases/latest)) naar de
-hoofdmap van de kaart, zodat de bestanden in `/mons/` komen (ongeveer 290 MB: sprites, shiny-sprites,
-Pokédex-plaatjes en de 9 regiolandschappen). Met `python3 tools/send_sd.py`
-kun je ze ook via USB versturen, maar voor de hele set gaat dat traag.
+Download `tamapoke-sd.zip` van de
+[nieuwste release](https://github.com/Mu-Muu/TamaPoke/releases/latest), pak het uit en kopieer de map `mons`
+die erin zit naar de hoofdmap van de kaart, zodat de bestanden in `/mons/` komen (ongeveer 320 MB: sprites, shiny-sprites,
+Pokédex-plaatjes, de 9 regiolandschappen en de reiskaarten). In de map
+[`tools/sdcard/mons`](tools/sdcard/mons) in deze repository staan dezelfde plaatjes, maar niet de
+7 bestanden met reiskaarten. Met `python3 tools/send_sd.py` kun je ook bestanden via USB versturen, maar voor de hele set gaat dat traag.
 
 **Speel je al? Zet de nieuwe reiskaarten erbij** zonder opnieuw te beginnen. Werk eerst het programma bij
 (stap 3 hierboven, met "Erase device" uitgevinkt). Kies daarna een van deze manieren:
@@ -261,8 +262,12 @@ kun je ze ook via USB versturen, maar voor de hele set gaat dat traag.
   niet: de plaatjes van de Pokémon zitten erin. Stop de SD-kaart terug en zet het bord aan.
 
 **De kaart moet FAT32 zijn.** Kan het bordje de kaart niet lezen, dan werkt het verder zonder
-kaart en blijft de kaart onaangeroerd: formatteer hem op een computer als FAT32, kopieer de bestanden
+kaart en blijft de kaart onaangeroerd: formatteer hem op een computer als FAT32 (dit wist alles wat op de SD-kaart staat), kopieer de bestanden
 opnieuw en start het bordje opnieuw op.
+
+**Staat er tijdens het spelen Controleer de SD-kaart op het scherm,** dan kon het bordje de reiskaarten niet lezen. Duw de SD-kaart
+helemaal in de gleuf: het bordje probeert het vanzelf opnieuw en gaat verder. Staat er **SD-kaart erin en herstart**, stop
+dan je SD-kaart in het bordje en start het opnieuw op.
 
 ### Wifi
 
@@ -306,7 +311,8 @@ Het hoofdscherm is de **TUIN**, van bovenaf gezien: je maatje loopt er overal ro
 dingen langs, met de vriendjes uit zijn wei, de eieren die je neerlegde en een wegwijzer om te [reizen](#op-reis). De tuin
 volgt het licht, het weer, de seizoenen en de feestdagen. Wil je maar voor één
 Pokémon zorgen, zet dan in de opties **ZICHT** aan: de oude close-up van je maatje alleen voor het
-landschap van zijn regio. (Uitkomen, evolueren en afscheid nemen zie je altijd in die close-up.)
+landschap van zijn regio. Zolang er eieren in de tuin liggen of je maatje op reis is, zie je nog steeds de tuin of de reiskaart,
+en het bordje vertelt je wanneer ZICHT terugkomt. (Uitkomen, evolueren en afscheid nemen zie je altijd in die close-up.)
 
 Vanaf het hoofdscherm:
 
@@ -315,7 +321,7 @@ Vanaf het hoofdscherm:
 | veeg naar **rechts** | Pokédex: één omslag per regio, veeg door naar de volgende regio, tik op een omslag voor het raster (omhoog/omlaag voor pagina's, tik op een Pokémon voor details) |
 | veeg naar **links** | eropuit: de wei (albumknop onderaan), het toernooi, de Gyms, spelen, vrienden en het kaartboek |
 | veeg **omhoog** | de kaart van je Pokémon: profiel, krachten, medailles (veeg naar links/rechts voor pagina's) |
-| veeg **omlaag** | opties: klok (24 uur, of 12 uur met AM/PM), temperatuureenheid (°C/°F), hoofdscherm (**TUIN**, of **ZICHT** voor de close-up van je maatje alleen), geluid (hard, gewoon, zacht of stil), wifi, taal, kopie (nu maken of terugzetten), cijfers, helderheid van het scherm (drie standen), schaakuitslagen nu bijwerken |
+| veeg **omlaag** | opties: klok (24 uur, of 12 uur met AM/PM), temperatuureenheid (°C/°F), hoofdscherm (**TUIN**, of **ZICHT** voor de close-up van je maatje alleen), batterijpercentage altijd zichtbaar in de tuin (staat eerst uit), geluid (hard, gewoon, zacht of stil), wifi, taal, kopie (nu maken of terugzetten), cijfers, helderheid van het scherm (drie standen), schaakuitslagen nu bijwerken |
 | tik op de **punten** bovenaan | winkel (spullen, eieren, verkleedspullen) |
 | **houd** je Pokémon **ingedrukt** | stuur hem naar de wei, of laat hem vrij |
 
@@ -325,7 +331,8 @@ knop toont die behoefte. Als je maatje slaapt, worden Eten, Spelen en Bad grijs.
 
 Tik op je maatje voor zijn naam, hoe hij zich voelt en de **batterij**. In de tuin toont
 de bovenste regel alleen de tijd en je punten; de batterij verschijnt vanzelf tijdens het opladen of onder de 20%.
-(De weergave ZICHT toont hem altijd.)
+Wil je het percentage altijd zien, zet dan in de opties de batterijknop (**%**) onder de klok aan.
+(De weergave ZICHT toont de batterij altijd.)
 
 Je Pokémon aanraken: tik om hem te aaien, strijk heen en weer, tik twee keer om hem te laten
 huppen, por in zijn hoofd of buik, kietel hem (te veel en hij wordt boos), sleep hem
@@ -483,7 +490,8 @@ bezoekt alleen plekken in de regio's die je hebt geopend.
 
 De kaarten zijn originele pixelart en staan op de [SD-kaart](#sd-kaart). De eerste 76 staan ook
 op het bord zelf, dus met een SD-kaart zonder de reiskaarten kun je nog steeds naar die plekken.
-De laatste regel van de optiespagina laat zien of ze allemaal op de SD-kaart staan: **Reiskaarten 6/6**.
+De laatste regel van de optiespagina laat zien of ze allemaal op de SD-kaart staan: **Reiskaarten 6/6**. Ontbreekt er een bestand of is het verouderd, dan staat de naam ervan op die regel:
+zet de reiskaarten opnieuw op de SD-kaart, zoals uitgelegd bij [SD-kaart](#sd-kaart).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ergens nieuw aankomen"><br>Ergens nieuw aankomen</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Een reiskaart met zijn bezienswaardigheid"><br>Een reiskaart met zijn bezienswaardigheid</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kaartboek"><br>Kaartboek</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Een postkaart met stempel"><br>Een postkaart met stempel</td></tr></table>
 
@@ -507,7 +515,8 @@ De laatste regel van de optiespagina laat zien of ze allemaal op de SD-kaart sta
   om de beurt je maatje gezelschap. Ze worden elke dag om 07:00 gekozen.
   Samen spelen ze, delen ze bessen en kweken ze groenten, elke dag een stapje. Af en
   toe kibbelen ze, maar binnen een minuut maken ze het altijd goed, sneller als je
-  op de regenwolk tikt of ze allebei aait. Hoe meer tijd ze samen hebben, hoe beter ze bevriend
+  op de regenwolk tikt of ze allebei aait. Kennen ze elkaar al een beetje en aai je drie keer achter elkaar dezelfde, dan kan de ander
+  jaloers worden: aai die dan ook. Hoe meer tijd ze samen hebben, hoe beter ze bevriend
   raken: tik op de bezoeker om zijn hartjes te zien. Goede vrienden staan dichter bij elkaar, eten
   samen en slapen naast elkaar. Vriendschappen worden op de SD-kaart bewaard.
 - Het **album** bewaart één pagina per maatje dat vertrokken is, met datums, level,

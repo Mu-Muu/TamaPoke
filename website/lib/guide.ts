@@ -83,7 +83,7 @@ export const GUIDE: Chapter[] = [
         k: "list",
         items: [
           t("A **Waveshare ESP32-S3-Touch-AMOLED-1.75** board (standard or -G; the -B comes in its own case and the 1.75C is a different board).", "一块 **Waveshare ESP32-S3-Touch-AMOLED-1.75** 板子（标准版或 -G 版；-B 版自带外壳，1.75C 是另一块板子）。"),
-          t("A **microSD card** formatted as FAT32. It holds the sprites, the farm, the album and the backups.", "一张格式化成 FAT32 的 **microSD 卡**，用来存精灵图、农场、相册和备份。"),
+          t("A **microSD card** formatted as FAT32. It holds the sprites, the travel maps, the farm, the album and the backups.", "一张格式化成 FAT32 的 **microSD 卡**，用来存精灵图、旅行地图、农场、相册和备份。"),
           t("A USB-C cable and a computer with **Chrome or Edge**.", "一根 USB-C 线，一台装了 **Chrome 或 Edge** 的电脑。"),
           t("Optional: a 3.7 V battery (MX1.25 plug, check the polarity first), a small speaker, and the printed Poké Ball case with 3 M2×4 mm screws and 4 magnets (6×2 mm).", "可选：3.7 V 锂电池（MX1.25 插头，先确认正负极）、小喇叭，以及 3D 打印的精灵球外壳（另需 3 颗 M2×4 mm 螺丝和 4 颗 6×2 mm 磁铁）。"),
         ],
@@ -91,7 +91,7 @@ export const GUIDE: Chapter[] = [
       {
         k: "steps",
         items: [
-          t("Download **tamapoke-sd.zip** from the latest release, unzip it and copy the **mons** folder to the root of the SD card (about 290 MB). Put the card in the board.", "从最新发布版本下载 **tamapoke-sd.zip**，解压后把 **mons** 文件夹拷到 SD 卡根目录（约 290 MB），再把卡插进板子。"),
+          t("Download **tamapoke-sd.zip** from the latest release, unzip it and copy the **mons** folder to the root of the SD card (about 320 MB). Put the card in the board.", "从最新发布版本下载 **tamapoke-sd.zip**，解压后把 **mons** 文件夹拷到 SD 卡根目录（约 320 MB），再把卡插进板子。"),
           t("Open the **web installer** on the computer, plug the board in and press Install. No Arduino needed.", "在电脑上打开**网页安装器**，插上板子，点安装。不需要装 Arduino。"),
           t("When it restarts you see the starter screen. Go on to the next chapter.", "板子重启后会出现选初始宝可梦的画面，接着看下一章。"),
         ],
@@ -103,8 +103,8 @@ export const GUIDE: Chapter[] = [
           { t: t("Download the SD files", "下载 SD 卡文件"), href: "https://github.com/Mu-Muu/TamaPoke/releases/latest" },
         ],
       },
-      { k: "warn", t: t("The card must be **FAT32**. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.", "卡要是 **FAT32** 格式。板子读不了这张卡时，会不用卡继续运行，也不会动卡里的东西。请在电脑上把它格式化成 FAT32，再重新放入文件。") },
-      { k: "tip", t: t("Updating later is the same click in the web installer, and it keeps your game: only the program is replaced. Leave **Erase device** unticked.", "以后更新也是在网页安装器里点一下，游戏进度会保留，只替换程序。别勾选 **Erase device**（擦除设备）。") },
+      { k: "warn", t: t("The card must be **FAT32**. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again. If the screen says **Check the SD card** while you play, push the card in properly: the board tries again by itself.", "卡要是 **FAT32** 格式。板子读不了这张卡时，会不用卡继续运行，也不会动卡里的东西。请在电脑上把它格式化成 FAT32（会删掉卡里的所有东西），再重新放入文件。玩的时候屏幕提示**请插好SD卡**，把卡插紧就行，板子会自己重试。") },
+      { k: "tip", t: t("Updating later is the same click in the web installer, and it keeps your game: only the program is replaced. Leave **Erase device** unticked. If there are new travel maps, press **Send the new maps** on the same page afterwards.", "以后更新也是在网页安装器里点一下，游戏进度会保留，只替换程序。别勾选 **Erase device**（擦除设备）。如果有新的旅行地图，更新完再点同一页上的**传新地图**。") },
     ],
   },
   {
@@ -117,7 +117,7 @@ export const GUIDE: Chapter[] = [
         items: [
           t("**Pick a starter**: Bulbasaur, Charmander or Squirtle. This choice only appears in a brand-new game.", "**选初始宝可梦**：妙蛙种子、小火龙或杰尼龟。只有全新的游戏才会出现这个选择。"),
           t("**Hatch the egg**: tap it three times (or give the board a gentle shake). Left alone it hatches by itself after 3 minutes.", "**孵蛋**：点三下蛋（轻轻摇一下板子也行）。不管它的话，3 分钟后会自己孵出来。"),
-          t("**Language**: the installer's firmware starts in English. Tap the button at the bottom of the starter screen, or the language button in settings (swipe down) later on, to go through the eleven languages: English, 简体中文, Español, Français, Deutsch, Italiano, Português, 日本語, 한국어, Русский and Nederlands. The two small buttons under the clock switch between °C and °F and between a 24-hour and a 12-hour (AM/PM) clock.", "**语言**：网页安装器刷的固件默认是英文。点选初始宝可梦画面最下面的按钮，或者以后向下滑打开设置、点语言按钮，依次切换十一种语言：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语、俄语和荷兰语。时钟下面的两个小按钮，可以切换 °C/°F，以及 24 小时制和 12 小时制（AM/PM）。"),
+          t("**Language**: the installer's firmware starts in English. Tap the button at the bottom of the starter screen, or the language button in settings (swipe down) later on, to go through the eleven languages: English, 简体中文, Español, Français, Deutsch, Italiano, Português, 日本語, 한국어, Русский and Nederlands. The first two small buttons under the clock switch between °C and °F and between a 24-hour and a 12-hour (AM/PM) clock.", "**语言**：网页安装器刷的固件默认是英文。点选初始宝可梦画面最下面的按钮，或者以后向下滑打开设置、点语言按钮，依次切换十一种语言：英文、简体中文、西班牙语、法语、德语、意大利语、葡萄牙语、日语、韩语、俄语和荷兰语。时钟下面的前两个小按钮，可以切换 °C/°F，以及 24 小时制和 12 小时制（AM/PM）。"),
           t("**Wi-Fi**: in settings tap Wi-Fi. The board opens a hotspot called **TamaPoke**; join it with a phone and open **192.168.4.1**. Enter up to three networks (2.4 GHz only) and, if you play, your **chess.com username**. The clock takes your phone's time zone, and once online the board finds where it is from the connection for the weather; if the place is wrong, enter your **city** there too (add the state or country after a comma if the name is shared, like Springfield, IL).", "**Wi-Fi**：在设置里点 Wi-Fi，板子会开一个叫 **TamaPoke** 的热点。用手机连上，打开 **192.168.4.1**，最多填三个 Wi-Fi（只支持 2.4 GHz），下棋的话再填上 **chess.com 用户名**。时钟按手机的时区走，联网后板子按网络自动定位，用来取天气；地点不对的话，在这一页填上**城市**（有重名的城市，在逗号后面加上省、州或国家，比如 Springfield, IL）。"),
         ],
       },
@@ -137,7 +137,7 @@ export const GUIDE: Chapter[] = [
     title: t("Finding your way", "认识屏幕"),
     lead: t("Everything starts from the main screen: four swipes, four buttons and the pet itself.", "一切从主屏幕开始：四个方向的滑动、四个按钮，还有宠物本身。"),
     blocks: [
-      { k: "p", t: t("The main screen is the **yard**, seen from above. Your companion walks all over it, with the friends from its farm, the eggs you put down and the signpost for travel. It follows the light, the weather, the seasons and the holidays. If you only want to look after one Pokémon, settings (swipe down) switch it to **SCENE**: the close-up of your companion alone in front of its region's landscape. Hatching, evolving and farewells always use that close-up.", "主屏幕就是俯视的**院子**。伙伴在里面到处走，农场来的朋友、你放下的蛋、去旅行的路牌都在这里。院子会跟着昼夜、天气、季节和节日变化。如果只想单独照顾一只宝可梦，可以在设置（向下滑）里切换成**风景**：伙伴独自站在地区风景前的近景。孵蛋、进化和告别时总是用这个近景。") },
+      { k: "p", t: t("The main screen is the **yard**, seen from above. Your companion walks all over it, with the friends from its farm, the eggs you put down and the signpost for travel. It follows the light, the weather, the seasons and the holidays. If you only want to look after one Pokémon, settings (swipe down) switch it to **SCENE**: the close-up of your companion alone in front of its region's landscape. While there are eggs in the yard or your companion is travelling, you still see the yard or the travel map, and the board tells you when SCENE comes back. Hatching, evolving and farewells always use that close-up.", "主屏幕就是俯视的**院子**。伙伴在里面到处走，农场来的朋友、你放下的蛋、去旅行的路牌都在这里。院子会跟着昼夜、天气、季节和节日变化。如果只想单独照顾一只宝可梦，可以在设置（向下滑）里切换成**风景**：伙伴独自站在地区风景前的近景。院子里放着蛋，或者伙伴正在旅行时，看到的仍是院子或旅行地图，板子会告诉你什么时候能换回风景。孵蛋、进化和告别时总是用这个近景。") },
       { k: "swipes" },
       {
         k: "table",
@@ -153,7 +153,7 @@ export const GUIDE: Chapter[] = [
           [t("Tap your **companion**", "点一下**伙伴**"), t("Its name, how it feels and the battery", "它的名字、心情和电量")],
         ],
       },
-      { k: "p", t: t("In the yard the top line only shows the time and your points. The battery appears by itself while charging or below 20%; at any other time, tap your companion to see it.", "院子顶部平时只显示时间和积分。充电时或电量低于 20% 会自动显示电量；其他时候想看电量，点一下伙伴就行。") },
+      { k: "p", t: t("In the yard the top line only shows the time and your points. The battery appears by itself while charging or below 20%; at any other time, tap your companion to see it. To see the percentage all the time, turn on the battery button (**%**) under the clock in settings.", "院子顶部平时只显示时间和积分。充电时或电量低于 20% 会自动显示电量；其他时候想看电量，点一下伙伴就行。想一直看到百分比，就在设置里打开时钟下面的电量按钮（**%**）。") },
       { k: "h", t: t("Touching the pet", "和宠物互动") },
       { k: "p", t: t("Tap to pet it, stroke back and forth, double tap to make it hop, poke its head or belly, tickle it (too much and it gets annoyed), drag it to walk, or draw a circle to spin it.", "点一下是摸摸它，来回划是抚摸，双击让它跳一下，可以戳头或戳肚子，挠痒痒（挠太多它会烦），拖着它走，画个圈让它转圈。") },
       { k: "h", t: t("Moving the board", "动一动板子") },
@@ -379,7 +379,7 @@ export const GUIDE: Chapter[] = [
           t("Farm Pokémon keep growing slowly (at a third of the speed until they are old enough to evolve, then at a tenth, and without evolving), come back healthy, and sometimes walk across the main screen.", "农场里的宝可梦慢慢继续长大（到能进化的年龄之前是三分之一的速度，之后是十分之一；不会进化），接回来时是健康的，偶尔还会走到主屏幕上串门。"),
           t("You can take one back at any time. You need **two** in the farm to enter the gyms, and different types open more of Fun.", "随时可以把它换回来。道馆要求农场里至少有**两只**；属性越多，趣玩能玩的也越多。"),
           t("Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.", "在农场里点开一只宝可梦，点右边的爱心可以收藏它。收藏的在农场页排在最前面（其余按图鉴顺序），在道馆和趣玩里挑宝可梦时也一样。"),
-          t("**Friends at home:** in the yard, three farm Pokémon, picked every day at 07:00, take turns to keep your companion company. They play, share berries and grow vegetables, one step a day. If they squabble they make up within a minute, sooner if you tap the rain cloud or pet them both. Tap the visitor to see its hearts: good friends stand closer, eat together and sleep side by side.", "**家里的朋友：** 每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。它们一起玩、分果子，还会种菜（一天一步）。闹别扭了，一分钟内一定和好；点一下乌云，或者两只都摸一摸，和好得更快。点一下来串门的那只，就能看到它的爱心：感情好的会站得更近、一起吃、靠着睡。"),
+          t("**Friends at home:** in the yard, three farm Pokémon, picked every day at 07:00, take turns to keep your companion company. They play, share berries and grow vegetables, one step a day. If they squabble they make up within a minute, sooner if you tap the rain cloud or pet them both. Once they know each other a little, petting the same one three times in a row can make the other jealous: pet that one too. Tap the visitor to see its hearts: good friends stand closer, eat together and sleep side by side.", "**家里的朋友：** 每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。它们一起玩、分果子，还会种菜（一天一步）。闹别扭了，一分钟内一定和好；点一下乌云，或者两只都摸一摸，和好得更快。熟一点以后，连着摸同一只 3 下，另一只可能会吃醋，也摸摸它就好了。点一下来串门的那只，就能看到它的爱心：感情好的会站得更近、一起吃、靠着睡。"),
         ],
       },
       { k: "h", t: t("Album and backup", "相册和备份") },
@@ -587,7 +587,7 @@ export const GUIDE: Chapter[] = [
           t("**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.", "**地图本：** 向左滑打开活动，最下面一行就是，每个旅行地区一页。红点是盖过章的地方，白圈是去过的，灰点是还没去过的；小旗子标出伙伴今天在哪儿，还没开放的地区盖着一朵云。点一下地图，就能翻看去过的地方的明信片。章只用来收藏，不加积分。"),
           t("Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.", "每个地方有自己的天气，白天黑夜、季节和节日也会跟着变。蛋、串门的朋友、喂食和信件都跟着一起走。"),
           t("An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.", "蛋会记住是在哪里放下的：适合那个地方的宝可梦更容易孵出来。"),
-          t("The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.", "地图放在 SD 卡里。都齐了的话，设置页最下面一行会显示**旅行地图 6/6**。已经在玩的话，先更新程序，再到网页安装器点**传新地图**，卡不用从板子里拔出来。"),
+          t("The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there; if not, it names the file to add. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.", "地图放在 SD 卡里。都齐了的话，设置页最下面一行会显示**旅行地图 6/6**；不齐的话，会写出缺哪个文件。已经在玩的话，先更新程序，再到网页安装器点**传新地图**，卡不用从板子里拔出来。"),
           t("To go home, tap the **house**. It takes a day: the board asks first, and you are home the next morning at 7.", "想回家就点**小房子**。路上要走一天：会先问一下，确认后第二天早上 7 点到家。"),
         ],
       },

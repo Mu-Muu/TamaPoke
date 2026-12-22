@@ -12,7 +12,7 @@ This project is not affiliated with or endorsed by any of those companies.
 | Resource | Source | Use in the project |
 |---|---|---|
 | **All sprites** (idle, walk, sleep, eat, hurt, attack…) | [PMD Sprite Collaboration (PMDCollab/SpriteCollab)](https://github.com/PMDCollab/SpriteCollab) | Mystery-Dungeon-style animated sprites used everywhere: main screen, stat card, minigame, and the Pokédex grid + detail view |
-| **Gen 1 base stats** | [PokéAPI](https://pokeapi.co) | Real ATK/DEF/SPD/HP for each species |
+| **Base stats** (Gen 1 to 9) | [PokéAPI](https://pokeapi.co) | Real ATK/DEF/SPD/HP for each species |
 
 The **SpriteCollab** sprites are the work of its community of artists under their
 own terms (Creative Commons Attribution-NonCommercial 4.0). Per-species/per-author
@@ -24,8 +24,8 @@ Huge thanks to that whole community for an enormous amount of work.
 > (`tools/sdcard/mons/*.bin`) are derived from the sources above. Don't
 > redistribute them commercially. If you publish the project, the clean approach
 > is to distribute **only the code and scripts**, and have each user download and
-> package the sprites from the original sources with `tools/pack_*.py` (or the web
-> installer).
+> package the sprites from the original sources with `tools/pack_pmd.py`
+> (give it the Pokédex numbers you want; with none it packs only the first 151).
 
 The **yard** drawings (`tools/assets/yard`) were made for this project with an AI image
 generator, then reduced to a small pixel palette.
@@ -42,4 +42,6 @@ generator, then reduced to a small pixel palette.
 | Web installer | [ESP Web Tools](https://esphome.github.io/esp-web-tools/) (Nabu Casa) |
 | Step detection (`steps.h`) | adapted from `imu.cpp` in [ShadowEnemyx/TamaPoke](https://github.com/ShadowEnemyx/TamaPoke/tree/tamapoke-expanded-update) (MIT) |
 
-TamaPoke's own code (firmware and tools) is original work.
+TamaPoke with Chess started from [socquique/TamaPoke](https://github.com/socquique/TamaPoke) v1.18
+(MIT) and some of that code is still in use. Apart from that code and `steps.h` (see the table above), the
+firmware and the tools were written for this project. See [LICENSE](LICENSE).

@@ -49,13 +49,13 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **1.025** | Pokémon im Pokédex, aus neun Regionen. 983 davon sind animiert und können aufgezogen werden. |
 | **97.162** | Animationsbilder in 16.098 Animationen: Laufen, Schlafen, Essen, Hüpfen… Alle gezeichnet von den Künstlern von [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | Shiny-Formen und Mega-Formen |
-| **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.206 verschiedene Ansichten. |
+| **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.275 verschiedene Ansichten. |
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
-| **11** | Sprachen, mit jeweils 646 Bildschirmtexten |
-| **746** | automatisierte Tests, die die Spielregeln prüfen |
+| **11** | Sprachen, mit jeweils 653 Bildschirmtexten |
+| **956** | automatisierte Tests, die die Spielregeln prüfen |
 
-Per Skript aus den Dateien von Version 2026.12.21 gezählt. Die übrigen 42 Pokémon haben noch
+Per Skript aus den Dateien von Version 2026.12.23 gezählt. Die übrigen 42 Pokémon haben noch
 keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.
 
 ## Warum dieses Projekt
@@ -110,7 +110,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard oder -G; laut Original kommt die „-B“-Version in einem Gehäuse, das
   nicht passt, und das „1.75C“ ist ein anderes Board).
-- Eine microSD-Karte (FAT32) für Sprites, Farm, Album und Backups.
+- Eine microSD-Karte (FAT32) für Sprites, Reisekarten, Farm, Album und Backups.
 - Optional: ein 3.7-V-LiPo mit MX1.25-Stecker (Polarität prüfen) und ein kleiner
   Lautsprecher am MX1.25-Lautsprecheranschluss.
 - Optional: das 3D-gedruckte Pokéball-Gehäuse aus dem Original
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-Die Reisekarten sind eine weitere Datei, [`web/firmware/places.bin`](web/firmware/places.bin), die einmal in
-die Partition `ffat` geschrieben wird (ein Firmware-Update lässt sie dort; der Web-Installer schreibt sie auch):
+Die ersten 76 Reisekarten sind eine weitere Datei, [`web/firmware/places.bin`](web/firmware/places.bin), die einmal in
+die Partition `ffat` geschrieben wird (ein Firmware-Update lässt sie dort; der Web-Installer schreibt sie auch). Die Reisekarten aller
+201 Orte liegen auf der [SD-Karte](#sd-karte). So schreibst du die Datei:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ nur von der WI-FI-Seite).
 
 ### SD-Karte
 
-Kopiere den Ordner [`tools/sdcard/mons`](tools/sdcard/mons) (auch in
-`tamapoke-sd.zip` im
-[neuesten Release](https://github.com/Mu-Muu/TamaPoke/releases/latest)) ins
-Hauptverzeichnis der Karte, sodass die Dateien in `/mons/` landen (etwa 290 MB: Sprites, Shiny-Sprites,
-Pokédex-Vorschaubilder und die 9 Regionslandschaften). `python3 tools/send_sd.py`
-kann sie auch per USB schicken, für alle Dateien ist das aber langsam.
+Lade `tamapoke-sd.zip` aus dem
+[neuesten Release](https://github.com/Mu-Muu/TamaPoke/releases/latest) herunter, entpacke die Datei und kopiere den Ordner `mons` ins
+Hauptverzeichnis der SD-Karte, sodass die Dateien in `/mons/` landen (etwa 320 MB: Sprites, Shiny-Sprites,
+Pokédex-Vorschaubilder, die 9 Regionslandschaften und die Reisekarten). Der Ordner
+[`tools/sdcard/mons`](tools/sdcard/mons) in diesem Repository enthält dieselben Bilder, aber nicht die
+7 Dateien mit den Reisekarten. `python3 tools/send_sd.py` kann Dateien auch per USB schicken, für alle Dateien ist das aber langsam.
 
 **Du spielst schon? Dann füge die neuen Reisekarten hinzu**, ohne von vorn anzufangen. Aktualisiere zuerst das Programm
 (Schritt 3 oben, ohne Häkchen bei „Erase device“). Wähle dann einen der beiden Wege:
@@ -261,8 +262,12 @@ kann sie auch per USB schicken, für alle Dateien ist das aber langsam.
   auf keinen Fall: Darin liegen die Pokémon-Bilder. Stecke die SD-Karte wieder ein und schalte das Gerät an.
 
 **Die Karte muss FAT32 sein.** Kann das Board sie nicht lesen, läuft es ohne die
-Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32, kopiere die Dateien
+Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32 (dabei werden alle Daten auf der SD-Karte gelöscht), kopiere die Dateien
 erneut und starte neu.
+
+**Wenn beim Spielen „Prüf die SD-Karte“ auf dem Bildschirm steht,** konnte das Board die Reisekarten nicht lesen. Schieb die SD-Karte
+ganz in ihren Steckplatz, bis sie richtig sitzt: Das Board versucht es von selbst noch einmal und läuft weiter. Steht dort **SD-Karte rein, neu starten**, steck
+deine SD-Karte ein und starte das Board neu.
 
 ### Wi-Fi
 
@@ -306,7 +311,8 @@ Der Hauptbildschirm ist der **Garten**, von oben gesehen: Dein Partner läuft ü
 Dingen, mit den Freunden von seiner Farm, den Eiern, die du hingelegt hast, und einem Wegweiser zum [Reisen](#reisen). Er
 folgt dem Licht, dem Wetter, den Jahreszeiten und den Feiertagen. Wenn du dich nur um ein
 Pokémon kümmern willst, stellst du in den Optionen auf **NATUR** um: die alte Nahansicht deines Partners allein vor der Landschaft
-seiner Region. (Schlüpfen, Entwicklung und Abschied nutzen immer diese Nahansicht.)
+seiner Region. Solange Eier im Garten liegen oder dein Partner auf Reisen ist, siehst du weiterhin den Garten oder die Reisekarte,
+und das Board sagt dir, wann die Ansicht NATUR zurückkommt. (Schlüpfen, Entwicklung und Abschied nutzen immer diese Nahansicht.)
 
 Vom Hauptbildschirm aus:
 
@@ -315,7 +321,7 @@ Vom Hauptbildschirm aus:
 | nach **rechts** wischen | Pokédex: ein Titelbild pro Region, weiterwischen zur nächsten Region, auf ein Titelbild tippen öffnet sein Raster (hoch/runter zum Blättern, auf ein Pokémon tippen für Details) |
 | nach **links** wischen | Abenteuer: die Farm (Album-Knopf unten), das Turnier, die Arenen, Spaß, Freunde und das Kartenbuch |
 | nach **oben** wischen | die Karte deines Pokémon: Profil, Werte, Medaillen (links/rechts wischen zum Blättern) |
-| nach **unten** wischen | Optionen: Uhr (24 Stunden oder 12 Stunden mit AM/PM), Temperatureinheit (°C/°F), Hauptbildschirm (**GARTEN** oder **NATUR** für die Nahansicht deines Partners allein), Ton (laut, mittel, leise oder aus), Wi-Fi, Sprache, Backup (jetzt speichern oder laden), Statistik, Bildschirmhelligkeit (drei Stufen), Schach jetzt syncen |
+| nach **unten** wischen | Optionen: Uhr (24 Stunden oder 12 Stunden mit AM/PM), Temperatureinheit (°C/°F), Hauptbildschirm (**GARTEN** oder **NATUR** für die Nahansicht deines Partners allein), Akkustand in Prozent immer im Garten anzeigen (anfangs aus), Ton (laut, mittel, leise oder aus), Wi-Fi, Sprache, Backup (jetzt speichern oder laden), Statistik, Bildschirmhelligkeit (drei Stufen), Schach jetzt syncen |
 | oben auf die **Punkte** tippen | Shop (Items, Eier, Accessoires) |
 | **lange drücken** auf dein Pokémon | auf die Farm schicken oder freilassen |
 
@@ -325,7 +331,8 @@ Knopf zeigt sein Bedürfnis. Während dein Partner schläft, werden Füttern, Sp
 
 Tippe deinen Partner an, um seinen Namen, sein Befinden und den **Akku** zu sehen. Im Garten zeigt die obere Zeile
 nur die Uhrzeit und deine Punkte; der Akku erscheint von selbst beim Laden oder unter 20 %.
-(Die Ansicht NATUR zeigt ihn immer.)
+Willst du die Prozentzahl immer sehen, schalte in den Optionen den Akku-Knopf (**%**) unter der Uhr ein.
+(Die Ansicht NATUR zeigt den Akku immer.)
 
 Dein Pokémon berühren: tippen zum Streicheln, hin und her streichen, doppelt tippen, damit es
 hüpft, Kopf oder Bauch anstupsen, kitzeln (zu viel, und es wird sauer), ziehen, damit es
@@ -483,7 +490,8 @@ Orte in den Regionen, die du geöffnet hast.
 
 Die Karten sind eigene Pixelkunst und liegen auf der [SD-Karte](#sd-karte). Die ersten 76 sind zusätzlich
 im Gerät selbst gespeichert. Diese Orte erreichst du also auch, wenn die Reisekarten auf der SD-Karte fehlen.
-Die letzte Zeile in den Optionen zeigt dir, ob alle auf der SD-Karte sind: **Reisekarten 6/6**.
+Die letzte Zeile in den Optionen zeigt dir, ob alle auf der SD-Karte sind: **Reisekarten 6/6**. Fehlt eine Datei oder ist sie veraltet, steht in dieser Zeile ihr Name:
+Kopiere die Reisekarten dann noch einmal auf die SD-Karte, wie unter [SD-Karte](#sd-karte) erklärt.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ankunft an einem neuen Ort"><br>Ankunft an einem neuen Ort</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Eine Reisekarte und ihr Wahrzeichen"><br>Eine Reisekarte und ihr Wahrzeichen</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kartenbuch"><br>Kartenbuch</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Eine Postkarte mit ihrem Stempel"><br>Eine Postkarte mit ihrem Stempel</td></tr></table>
 
@@ -507,7 +515,8 @@ Die letzte Zeile in den Optionen zeigt dir, ob alle auf der SD-Karte sind: **Rei
   abwechselnd deinem Begleiter Gesellschaft. Sie werden jeden Tag um 07:00 ausgewählt.
   Zusammen spielen sie, teilen Beeren und ziehen Gemüse, einen Schritt pro Tag. Ab und
   zu zanken sie sich, vertragen sich aber immer innerhalb einer Minute, schneller, wenn du
-  auf die Regenwolke tippst oder beide streichelst. Je mehr Zeit sie zusammen verbringen, desto besser
+  auf die Regenwolke tippst oder beide streichelst. Wenn sie sich schon ein wenig kennen und du dreimal hintereinander dasselbe Pokémon streichelst, kann
+  das andere eifersüchtig werden: Streichle es dann auch. Je mehr Zeit sie zusammen verbringen, desto besser
   werden sie befreundet: Tippe auf den Besuch, um seine Herzen zu sehen. Gute Freunde stehen näher, essen
   zusammen und schlafen Seite an Seite. Freundschaften werden auf der SD-Karte gespeichert.
 - Das **Album** hat eine Seite für jeden Begleiter, der gegangen ist, mit Daten, Level,

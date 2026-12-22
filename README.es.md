@@ -49,13 +49,13 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **1.025** | Pokémon en la Pokédex, de nueve regiones. 983 están animados y se pueden criar. |
 | **97.162** | fotogramas de animación en 16.098 animaciones: caminando, durmiendo, comiendo, dando saltitos… Todos dibujados por los artistas de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formas variocolor y formas Mega |
-| **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.206 aspectos distintos. |
+| **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.275 aspectos distintos. |
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
-| **11** | idiomas, con 646 textos en pantalla en cada uno |
-| **746** | pruebas automáticas que comprueban las reglas del juego |
+| **11** | idiomas, con 653 textos en pantalla en cada uno |
+| **956** | pruebas automáticas que comprueban las reglas del juego |
 
-Contado con un script a partir de los archivos de la versión 2026.12.21. Los otros 42 Pokémon todavía
+Contado con un script a partir de los archivos de la versión 2026.12.23. Los otros 42 Pokémon todavía
 no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
@@ -110,7 +110,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (estándar o -G; el original avisa de que la versión "-B" viene en una carcasa que
   no encaja, y la "1.75C" es una placa distinta).
-- Una tarjeta microSD (FAT32) para los sprites, la granja, el álbum y las copias de seguridad.
+- Una tarjeta microSD (FAT32) para los sprites, los mapas de viaje, la granja, el álbum y las copias de seguridad.
 - Opcional: una batería LiPo de 3.7 V con conector MX1.25 (comprueba la polaridad) y un pequeño
   altavoz en el conector de altavoz MX1.25.
 - Opcional: la carcasa Poké Ball impresa en 3D del original
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-Los mapas de viaje son un archivo más, [`web/firmware/places.bin`](web/firmware/places.bin), que se escribe una vez en
-la partición `ffat` (una actualización del firmware lo deja ahí; el instalador web también lo escribe):
+Los primeros 76 mapas de viaje son un archivo más, [`web/firmware/places.bin`](web/firmware/places.bin), que se escribe una vez en
+la partición `ffat` (una actualización del firmware lo deja ahí; el instalador web también lo escribe). Los mapas de los
+201 lugares están en la [tarjeta SD](#tarjeta-sd). Para escribir el archivo:
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ solo desde la página Wi-Fi).
 
 ### Tarjeta SD
 
-Copia la carpeta [`tools/sdcard/mons`](tools/sdcard/mons) (también está en
-`tamapoke-sd.zip` de la
-[última versión](https://github.com/Mu-Muu/TamaPoke/releases/latest)) a la
-raíz de la tarjeta, para que los archivos queden en `/mons/` (unos 290 MB: sprites, sprites shiny,
-miniaturas de la Pokédex y los 9 paisajes de las regiones). `python3 tools/send_sd.py`
-también puede enviarlos por USB, pero es lento para el conjunto completo.
+Descarga `tamapoke-sd.zip` de la
+[última versión](https://github.com/Mu-Muu/TamaPoke/releases/latest), descomprímelo y copia su carpeta `mons`
+a la raíz de la tarjeta, para que los archivos queden en `/mons/` (unos 320 MB: sprites, sprites shiny,
+miniaturas de la Pokédex, los 9 paisajes de las regiones y los mapas de viaje). La carpeta
+[`tools/sdcard/mons`](tools/sdcard/mons) de este repositorio tiene las mismas imágenes, pero no los
+7 archivos de los mapas de viaje. `python3 tools/send_sd.py` también puede enviar archivos por USB, pero es lento para el conjunto completo.
 
 **¿Ya estás jugando? Añade los nuevos mapas de viaje** sin empezar de cero. Primero actualiza el programa
 (paso 3 de arriba, con "Erase device" sin marcar). Después elige una de estas dos formas:
@@ -261,8 +262,12 @@ también puede enviarlos por USB, pero es lento para el conjunto completo.
   carpeta por otra: dentro están las imágenes de los Pokémon. Vuelve a poner la tarjeta y enciende la placa.
 
 **La tarjeta debe estar en FAT32.** Si la placa no puede leerla, sigue funcionando sin la
-tarjeta y no la toca: formatéala en FAT32 en un ordenador, vuelve a copiar los archivos
+tarjeta y no la toca: formatéala en FAT32 en un ordenador (esto borra todo lo que hay en la tarjeta), vuelve a copiar los archivos
 y reinicia.
+
+**Si la pantalla dice Revisa la tarjeta SD mientras juegas,** la placa no ha podido leer los mapas de viaje. Mete bien la tarjeta,
+hasta el fondo de la ranura: la placa lo vuelve a intentar sola y sigue funcionando. Si dice **Pon la SD y reinicia**, pon
+tu tarjeta y reinicia la placa.
 
 ### Wi-Fi
 
@@ -306,7 +311,8 @@ La pantalla principal es el **patio**, visto desde arriba: tu compañero lo reco
 las cosas, con los amigos de su granja, los huevos que dejes y un poste indicador para [viajar](#viajes). Sigue
 la luz, el tiempo, las estaciones y las fiestas. Si solo quieres cuidar de un
 Pokémon, en ajustes cámbiala a **VISTA**: el primer plano de siempre de tu compañero solo ante el paisaje de
-su región. (Las eclosiones, evoluciones y despedidas usan siempre ese primer plano.)
+su región. Mientras haya huevos en el patio o tu compañero esté de viaje, seguirás viendo el patio o el mapa de viaje,
+y la placa te dice cuándo vuelve VISTA. (Las eclosiones, evoluciones y despedidas usan siempre ese primer plano.)
 
 Desde la pantalla principal:
 
@@ -315,7 +321,7 @@ Desde la pantalla principal:
 | desliza a la **derecha** | Pokédex: una portada por región, sigue deslizando para pasar a la siguiente región, toca una portada para abrir su cuadrícula (arriba/abajo para cambiar de página, toca un Pokémon para ver detalles) |
 | desliza a la **izquierda** | actividades: la granja (botón del álbum abajo), el torneo, los líderes de gimnasio, los juegos, los amigos y los mapas |
 | desliza hacia **arriba** | la ficha de la mascota: perfil, habilidades, medallas (desliza a izquierda/derecha para cambiar de página) |
-| desliza hacia **abajo** | ajustes: reloj (24 horas, o 12 horas con AM/PM), unidad de temperatura (°C/°F), pantalla principal (**PATIO**, o **VISTA** para el primer plano de tu compañero solo), sonido (alto, medio, bajo o apagado), Wi-Fi, idioma, copia (guarda una ahora o restáurala), datos, brillo de pantalla (tres niveles), sincronizar ajedrez ahora |
+| desliza hacia **abajo** | ajustes: reloj (24 horas, o 12 horas con AM/PM), unidad de temperatura (°C/°F), pantalla principal (**PATIO**, o **VISTA** para el primer plano de tu compañero solo), porcentaje de batería siempre visible en el patio (desactivado al principio), sonido (alto, medio, bajo o apagado), Wi-Fi, idioma, copia (guarda una ahora o restáurala), datos, brillo de pantalla (tres niveles), sincronizar ajedrez ahora |
 | toca los **puntos** de arriba | tienda (objetos, huevos, accesorios) |
 | **mantén pulsada** la mascota | mándala a la granja o suéltala |
 
@@ -325,7 +331,8 @@ botón muestra su necesidad. Mientras tu compañero duerme, Comer, Jugar y Baño
 
 Toca a tu compañero para ver su nombre, cómo se siente y la **batería**. En el patio, la línea
 superior solo muestra la hora y tus puntos; la batería aparece sola mientras carga o por debajo del 20 %.
-(El modo VISTA siempre la muestra.)
+Para ver el porcentaje todo el tiempo, activa el botón de la batería (**%**) bajo el reloj en los ajustes.
+(El modo VISTA siempre muestra la batería.)
 
 Tocar a la mascota: toca para acariciarla, frótala de un lado a otro, toca dos veces para que
 salte, dale un toquecito en la cabeza o la barriga, hazle cosquillas (si te pasas, se enfada), arrástrala
@@ -483,7 +490,8 @@ visitas lugares de las regiones que has abierto.
 
 Los mapas son pixel art original y viven en la [tarjeta SD](#tarjeta-sd). Los 76 primeros también
 están guardados en la propia placa, así que con una tarjeta sin los mapas de viaje puedes seguir visitando esos lugares.
-La última línea de la página de ajustes te dice si la tarjeta los tiene todos: **Mapas de viaje 6/6**.
+La última línea de la página de ajustes te dice si la tarjeta los tiene todos: **Mapas de viaje 6/6**. Si falta un archivo o es antiguo, esa línea dice su nombre:
+vuelve a añadir los mapas como se explica en [Tarjeta SD](#tarjeta-sd).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Llegando a un sitio nuevo"><br>Llegando a un sitio nuevo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Un mapa de viaje y su monumento"><br>Un mapa de viaje y su monumento</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapas"><br>Mapas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una postal con su sello"><br>Una postal con su sello</td></tr></table>
 
@@ -507,7 +515,8 @@ La última línea de la página de ajustes te dice si la tarjeta los tiene todos
   se turnan para hacer compañía a tu compañero. Se eligen cada día a las 07:00.
   Juntos juegan, comparten bayas y cultivan verduras, un paso al día. De vez en
   cuando se pelean, pero siempre hacen las paces en un minuto, antes si tocas
-  la nube de lluvia o acaricias a los dos. Cuanto más tiempo pasan juntos, mejores amigos
+  la nube de lluvia o acaricias a los dos. Cuando ya se conocen un poco, si acaricias al mismo tres veces
+  seguidas, el otro puede ponerse celoso: acarícialo también. Cuanto más tiempo pasan juntos, mejores amigos
   se hacen: toca al visitante para ver sus corazones. Los buenos amigos se ponen más cerca, comen
   juntos y duermen uno al lado del otro. Las amistades se guardan en la tarjeta SD.
 - El **álbum** guarda una página por cada compañero que se ha ido, con fechas, nivel,

@@ -49,13 +49,13 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **1 025** | Pokémon dans le Pokédex, venus de neuf régions. 983 d'entre eux sont animés et peuvent être élevés. |
 | **97 162** | images d'animation réparties en 16 098 animations : marcher, dormir, manger, sautiller… Toutes dessinées par les artistes de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formes chromatiques et formes Méga |
-| **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 206 apparences différentes. |
+| **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 275 apparences différentes. |
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
-| **11** | langues, avec 646 textes à l'écran dans chacune |
-| **746** | tests automatisés qui vérifient les règles du jeu |
+| **11** | langues, avec 653 textes à l'écran dans chacune |
+| **956** | tests automatisés qui vérifient les règles du jeu |
 
-Compté par script à partir des fichiers de la version 2026.12.21. Les 42 autres Pokémon n'ont pas
+Compté par script à partir des fichiers de la version 2026.12.23. Les 42 autres Pokémon n'ont pas
 encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet
@@ -110,7 +110,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
 - [ESP32-S3-Touch-AMOLED-1.75](https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75)
   (Standard ou -G ; l'original précise que la version « -B » est livrée dans un boîtier
   qui ne convient pas, et que la « 1.75C » est une autre carte).
-- Une carte microSD (FAT32) pour les sprites, la ferme, l'album et les copies.
+- Une carte microSD (FAT32) pour les sprites, les cartes de voyage, la ferme, l'album et les copies.
 - En option : une batterie LiPo 3.7 V avec prise MX1.25 (vérifiez la polarité), et un petit
   haut-parleur sur le connecteur haut-parleur MX1.25.
 - En option : le boîtier Poké Ball imprimé en 3D de l'original
@@ -213,8 +213,9 @@ arduino-cli compile --fqbn "$FQBN" --output-dir build .
 arduino-cli upload --fqbn "$FQBN" -p /dev/cu.usbmodemXXXX --input-dir build .
 ```
 
-Les cartes de voyage sont un fichier de plus, [`web/firmware/places.bin`](web/firmware/places.bin), écrit une seule fois dans
-la partition `ffat` (une mise à jour du firmware le laisse en place ; l'installateur web l'écrit aussi) :
+Les 76 premières cartes de voyage sont un fichier de plus, [`web/firmware/places.bin`](web/firmware/places.bin), écrit une seule fois dans
+la partition `ffat` (une mise à jour du firmware le laisse en place ; l'installateur web l'écrit aussi). Les cartes des
+201 lieux se trouvent toutes sur la [carte SD](#carte-sd). Pour écrire le fichier :
 
 ```bash
 esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x610000 places.bin
@@ -241,12 +242,12 @@ seulement depuis la page Wi-Fi).
 
 ### Carte SD
 
-Copiez le dossier [`tools/sdcard/mons`](tools/sdcard/mons) (aussi dans
-`tamapoke-sd.zip` de la
-[dernière version](https://github.com/Mu-Muu/TamaPoke/releases/latest)) à la
-racine de la carte, pour que les fichiers se retrouvent dans `/mons/` (environ 290 Mo : sprites, sprites shiny,
-miniatures du Pokédex et les 9 paysages de région). `python3 tools/send_sd.py`
-peut aussi les envoyer par USB, mais c'est lent pour l'ensemble complet.
+Téléchargez `tamapoke-sd.zip` depuis la
+[dernière version](https://github.com/Mu-Muu/TamaPoke/releases/latest), décompressez-le et copiez son dossier `mons`
+à la racine de la carte SD, pour que les fichiers se retrouvent dans `/mons/` (environ 320 Mo : sprites, sprites shiny,
+miniatures du Pokédex, les 9 paysages de région et les cartes de voyage). Le dossier
+[`tools/sdcard/mons`](tools/sdcard/mons) de ce dépôt contient les mêmes images, mais pas les
+7 fichiers des cartes de voyage. `python3 tools/send_sd.py` peut aussi envoyer des fichiers par USB, mais c'est lent pour l'ensemble complet.
 
 **Vous jouez déjà ? Ajoutez les nouvelles cartes de voyage** sans recommencer à zéro. Mettez d'abord le programme à jour
 (étape 3 ci-dessus, sans cocher « Erase device »). Choisissez ensuite une méthode :
@@ -260,9 +261,13 @@ peut aussi les envoyer par USB, mais c'est lent pour l'ensemble complet.
   retirez la carte SD et copiez les 7 fichiers **dans** le dossier `mons` de la carte SD. Ne remplacez surtout pas le
   dossier : il contient les images des Pokémon. Remettez la carte SD et rallumez le TamaPoke.
 
-**La carte doit être en FAT32.** Si la carte ESP32 ne peut pas la lire, elle continue sans la
-carte et n'y touche pas : formatez-la en FAT32 sur un ordinateur, recopiez les fichiers
-et redémarrez.
+**La carte SD doit être en FAT32.** Si la carte ESP32 ne peut pas la lire, elle continue sans la
+carte SD et n'y touche pas : formatez la carte SD en FAT32 sur un ordinateur (attention : cela efface tout ce que contient la carte SD),
+recopiez les fichiers et redémarrez.
+
+**Si l'écran affiche Vérifie la carte SD pendant que vous jouez,** le TamaPoke n'a pas pu lire les cartes de voyage. Enfoncez bien la carte SD
+dans son emplacement : le TamaPoke réessaie tout seul et continue. S'il affiche **Mets la SD et redémarre**, insérez
+votre carte SD et redémarrez le TamaPoke.
 
 ### Wi-Fi
 
@@ -306,7 +311,8 @@ L'écran principal est le **jardin**, vu de dessus : votre compagnon s'y promèn
 les objets, avec les amis de sa ferme, les oeufs que vous avez posés et un panneau pour [voyager](#voyager). Il
 suit la lumière, la météo, les saisons et les fêtes. Si vous voulez vous occuper d'un seul
 Pokémon, les réglages le passent en **VUE** : l'ancien gros plan de votre compagnon seul devant le
-paysage de sa région. (L'éclosion, l'évolution et les adieux utilisent toujours ce gros plan.)
+paysage de sa région. Tant qu'il y a des œufs dans le jardin ou que votre compagnon est en voyage, vous voyez quand même le jardin ou la carte de voyage,
+et le TamaPoke vous indique quand le mode VUE revient. (L'éclosion, l'évolution et les adieux utilisent toujours ce gros plan.)
 
 Depuis l'écran principal :
 
@@ -315,7 +321,7 @@ Depuis l'écran principal :
 | glisser à **droite** | Pokédex : une couverture par région, glissez encore pour la région suivante, touchez une couverture pour ouvrir sa grille (haut/bas pour les pages, touchez un Pokémon pour ses détails) |
 | glisser à **gauche** | activités : la ferme (bouton album en bas), le tournoi, les arènes, les jeux, les amis et l'atlas |
 | glisser vers le **haut** | la fiche du Pokémon : profil, aptitudes, médailles (glissez à gauche/droite pour les pages) |
-| glisser vers le **bas** | réglages : horloge (24 heures, ou 12 heures avec AM/PM), unité de température (°C/°F), écran principal (**JARDIN**, ou **VUE** pour le gros plan de votre compagnon seul), son (fort, moyen, doux ou coupé), Wi-Fi, langue, copie (en faire une maintenant ou la restaurer), stats, luminosité de l'écran (trois niveaux), synchro des échecs immédiate |
+| glisser vers le **bas** | réglages : horloge (24 heures, ou 12 heures avec AM/PM), unité de température (°C/°F), écran principal (**JARDIN**, ou **VUE** pour le gros plan de votre compagnon seul), pourcentage de batterie toujours affiché dans le jardin (désactivé au départ), son (fort, moyen, doux ou coupé), Wi-Fi, langue, copie (en faire une maintenant ou la restaurer), stats, luminosité de l'écran (trois niveaux), synchro des échecs immédiate |
 | toucher les **points** en haut | magasin (objets, oeufs, accessoires) |
 | **appui long** sur le Pokémon | l'envoyer à la ferme, ou le relâcher |
 
@@ -325,7 +331,8 @@ bouton montre son besoin. Pendant que votre compagnon dort, Nourrir, Jouer et Ba
 
 Touchez votre compagnon pour voir son nom, son humeur et la **batterie**. Dans le jardin, la ligne du haut
 n'affiche que l'heure et vos points ; la batterie apparaît toute seule pendant la charge ou sous 20 %.
-(Le mode VUE l'affiche toujours.)
+Pour voir le pourcentage en permanence, activez le bouton de la batterie (**%**) sous l'horloge dans les réglages.
+(Le mode VUE affiche toujours la batterie.)
 
 Toucher le Pokémon : tapez pour le caresser, frottez d'avant en arrière, tapez deux fois pour le faire
 sauter, touchez sa tête ou son ventre, chatouillez-le (trop, et il s'agace), faites-le glisser
@@ -483,7 +490,8 @@ visitez que les lieux des régions que vous avez ouvertes.
 
 Les cartes sont du pixel art original et se trouvent sur la [carte SD](#carte-sd). Les 76 premières sont aussi
 enregistrées dans le TamaPoke lui-même : même si la carte SD ne contient pas les cartes de voyage, vous pouvez visiter ces lieux-là.
-La dernière ligne de la page des réglages vous indique si la carte SD les contient toutes : **Cartes de voyage 6/6**.
+La dernière ligne de la page des réglages vous indique si la carte SD les contient toutes : **Cartes de voyage 6/6**. Si un fichier manque ou est trop ancien, cette ligne donne son nom :
+ajoutez de nouveau les cartes de voyage comme expliqué dans la section [Carte SD](#carte-sd).
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivée dans un nouveau lieu"><br>Arrivée dans un nouveau lieu</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Une carte de voyage et son monument"><br>Une carte de voyage et son monument</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlas"><br>Atlas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Une carte postale avec son tampon"><br>Une carte postale avec son tampon</td></tr></table>
 
@@ -507,7 +515,8 @@ La dernière ligne de la page des réglages vous indique si la carte SD les cont
   se relaient pour tenir compagnie à votre compagnon. Ils sont choisis chaque jour à 07:00.
   Ensemble, ils jouent, partagent des baies et font pousser des légumes, une étape par jour. De temps
   en temps, ils se chamaillent, mais se réconcilient toujours en moins d'une minute, plus vite si vous touchez
-  le nuage de pluie ou caressez les deux. Plus ils passent de temps ensemble, plus ils deviennent
+  le nuage de pluie ou caressez les deux. Une fois qu'ils se connaissent un peu, caresser le même trois fois de suite
+  peut rendre l'autre jaloux : caressez-le aussi. Plus ils passent de temps ensemble, plus ils deviennent
   amis : touchez le visiteur pour voir ses cœurs. Les bons amis se tiennent plus près, mangent
   ensemble et dorment côte à côte. Les amitiés sont gardées sur la carte SD.
 - L'**album** garde une page par compagnon parti, avec les dates, le niveau,
