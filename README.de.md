@@ -49,7 +49,7 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **1.025** | Pokémon im Pokédex, aus neun Regionen. 983 davon sind animiert und können aufgezogen werden. |
 | **97.162** | Animationsbilder in 16.098 Animationen: Laufen, Schlafen, Essen, Hüpfen… Alle gezeichnet von den Künstlern von [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | Shiny-Formen und Mega-Formen |
-| **76** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 456 verschiedene Ansichten. |
+| **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.206 verschiedene Ansichten. |
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
 | **11** | Sprachen, mit jeweils 646 Bildschirmtexten |
@@ -101,7 +101,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
 | Sammlung | Pokédex-Galerie, Serie, Bindung, Medaillen | dazu Farm, Album, Statistikseite, Accessoires |
 | Punkte | — | chess.com-Partien, Schritte (auch vom iPhone), Hockeytraining, Regionsbelohnungen → Shop und Spaß |
 | Hauptbildschirm | Hintergründe nach Biom und Tageszeit | ein Pixelgarten von oben (die alte Nahansicht gibt es noch in den Optionen) |
-| Gartenleben | — | drei Farm-Freunde zu Hause mit rund zwanzig gemeinsamen Szenen, Eier mit Brutzeit, Reisen zu 76 eigenen Orten, ein Kartenbuch mit Stempeln und Postkarten |
+| Gartenleben | — | drei Farm-Freunde zu Hause mit 29 gemeinsamen Szenen, Eier mit Brutzeit, Reisen zu 201 eigenen Orten, ein Kartenbuch mit Stempeln und Postkarten |
 | Welt | — | echtes Wetter, Sonnenauf- und -untergang, Jahreszeiten, Feiertage, Regionslandschaften |
 | Extras | Akku, Dimmen, Web-Installer | dazu Standby-Uhr, NTP-Zeit, SD-Backup (täglich oder auf Wunsch), optionale Stack-chan-Steuerung |
 
@@ -170,7 +170,7 @@ einen Browser. Wer die Firmware selbst bauen will: siehe [Mit Arduino bauen](#mi
 
 1. Öffne am Computer den [Web-Installer](https://mu-muu.github.io/TamaPoke/web/?lang=de)
    in **Chrome** oder **Edge** (andere Browser können nicht mit USB-Geräten sprechen).
-2. Schließ das Board mit einem USB-C-Kabel an, klick auf **Install TamaPoke** und wähle den
+2. Schließ das Board mit einem USB-C-Kabel an, klick auf **TamaPoke installieren** und wähle den
    Port des Boards. Das dauert etwa eine Minute.
 3. **Erase device:** nur bei einem neuen Board ankreuzen oder bei einem, auf dem andere
    Firmware lief. **Beim Update nicht ankreuzen:** Dann schreibt der Installer nur
@@ -178,7 +178,7 @@ einen Browser. Wer die Firmware selbst bauen will: siehe [Mit Arduino bauen](#mi
    löscht es das ganze Board, samt Haustier.
 4. Kein Port zu sehen? Probier ein anderes Kabel (manche laden nur) oder halte **BOOT**
    beim Einstecken gedrückt.
-5. **SD-Karte:** klick auf derselben Seite auf **Download the SD files** (oder hol dir
+5. **SD-Karte:** klick auf derselben Seite auf **SD-Dateien herunterladen** (oder hol dir
    `tamapoke-sd.zip` aus dem
    [neuesten Release](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    entpacke es, kopiere den Ordner `mons` ins Hauptverzeichnis einer FAT32-microSD-Karte, steck
@@ -247,6 +247,18 @@ Kopiere den Ordner [`tools/sdcard/mons`](tools/sdcard/mons) (auch in
 Hauptverzeichnis der Karte, sodass die Dateien in `/mons/` landen (etwa 290 MB: Sprites, Shiny-Sprites,
 Pokédex-Vorschaubilder und die 9 Regionslandschaften). `python3 tools/send_sd.py`
 kann sie auch per USB schicken, für alle Dateien ist das aber langsam.
+
+**Du spielst schon? Dann füge die neuen Reisekarten hinzu**, ohne von vorn anzufangen. Aktualisiere zuerst das Programm
+(Schritt 3 oben, ohne Häkchen bei „Erase device“). Wähle dann einen der beiden Wege:
+
+- **Mit dem Kabel:** Lass die SD-Karte im Gerät, öffne den
+  [Web-Installer](https://mu-muu.github.io/TamaPoke/web/?lang=de) und drücke auf **Neue Reisekarten senden**. Das dauert etwa eine Minute, und der
+  Bildschirm steht solange still. Ein Neustart ist nicht nötig. Falls die Übertragung unterbrochen wird, drücke noch einmal auf den Button: Es
+  geht mit dem weiter, was noch fehlt.
+- **Mit einem Kartenleser:** Lade `tamapoke-maps.zip` aus dem
+  [neuesten Release](https://github.com/Mu-Muu/TamaPoke/releases/latest) herunter und entpacke die Datei. Schalte das Gerät
+  aus, nimm die SD-Karte heraus und kopiere die 7 Dateien **in** den Ordner `mons` auf der SD-Karte. Ersetze den Ordner
+  auf keinen Fall: Darin liegen die Pokémon-Bilder. Stecke die SD-Karte wieder ein und schalte das Gerät an.
 
 **Die Karte muss FAT32 sein.** Kann das Board sie nicht lesen, läuft es ohne die
 Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32, kopiere die Dateien
@@ -451,7 +463,7 @@ gibt es dabei nie.
 ### Reisen
 
 Tippe auf den **Wegweiser** unten rechts im Garten, um
-loszuziehen. Jeden Tag um 07:00 erreicht dein Partner einen weiteren von 76 Orten: Städte, Strände,
+loszuziehen. Jeden Tag um 07:00 erreicht dein Partner einen weiteren von 201 Orten: Städte, Strände,
 Wälder, Höhlen, Wüsten und verschneite Gipfel, jeder mit einem eigenen Wahrzeichen. Du besuchst nur
 Orte in den Regionen, die du geöffnet hast.
 
@@ -469,9 +481,9 @@ Orte in den Regionen, die du geöffnet hast.
 - Um heimzukehren, tippe auf den Knopf mit dem **Haus**. Das dauert einen Tag: Das Gerät fragt erst, und du
   bist am nächsten Morgen um 07:00 zu Hause. Bis dahin kannst du es dir anders überlegen.
 
-Die Karten sind eigene Pixelkunst und liegen im Flash des Geräts selbst, nicht auf der SD-Karte
-(siehe [Mit Arduino bauen](#mit-arduino-bauen)). Ohne sie gibt es keinen Wegweiser, aber
-alles andere funktioniert.
+Die Karten sind eigene Pixelkunst und liegen auf der [SD-Karte](#sd-karte). Die ersten 76 sind zusätzlich
+im Gerät selbst gespeichert. Diese Orte erreichst du also auch, wenn die Reisekarten auf der SD-Karte fehlen.
+Die letzte Zeile in den Optionen zeigt dir, ob alle auf der SD-Karte sind: **Reisekarten 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ankunft an einem neuen Ort"><br>Ankunft an einem neuen Ort</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Eine Reisekarte und ihr Wahrzeichen"><br>Eine Reisekarte und ihr Wahrzeichen</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kartenbuch"><br>Kartenbuch</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Eine Postkarte mit ihrem Stempel"><br>Eine Postkarte mit ihrem Stempel</td></tr></table>
 

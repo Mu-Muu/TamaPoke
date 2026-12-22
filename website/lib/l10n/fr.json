@@ -29,7 +29,7 @@
 "num_frames": "images d'animation",
 "num_frames_more": "16 098 animations, toutes dessinées par les artistes de PMD SpriteCollab.",
 "num_places": "lieux où voyager",
-"num_places_more": "Des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 456 apparences différentes.",
+"num_places_more": "Des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 206 apparences différentes.",
 "num_gyms": "arènes",
 "num_gyms_more": "Huit dans chacune des neuf régions, plus à chaque fois un Conseil 4 et un Maître.",
 "num_langs": "langues",
@@ -548,7 +548,6 @@
 "More to discover": "Encore plus à découvrir",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Voyages, surprises dans l'herbe, vraie météo, fêtes, et points depuis un téléphone.",
 "Travel": "Voyage",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Touche le panneau en bas à droite du jardin pour partir. Chaque jour à 7 h du matin, ton compagnon arrive dans un autre des 76 lieux des régions que tu as ouvertes.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Une carte te dit où tu es arrivé. Touche le **monument** pour le tampon du lieu.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Chaque lieu a sa propre météo, et la lumière, les saisons et les fêtes y changent aussi. Les œufs, les visiteurs, les repas et le courrier voyagent avec vous.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Un œuf se souvient de l'endroit où tu l'as posé : les Pokémon qui vont bien avec ce lieu ont plus de chances d'éclore.",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Touche le cœur sur la page d'un Pokémon de la ferme pour en faire un favori : les favoris passent en premier sur la page Ferme (les autres suivent dans l'ordre du Pokédex) et quand tu choisis des Pokémon pour les arènes et Jeux.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Atlas :** glisse à gauche pour Activités ; c'est la dernière ligne, avec une page pour chaque région de voyage. Un point rouge indique un lieu avec son tampon, un anneau blanc un lieu que tu as visité, un point gris un lieu encore à découvrir. Le drapeau montre où se trouve ton compagnon aujourd'hui, et un nuage couvre les régions qui ne sont pas encore ouvertes. Touche la carte pour voir les cartes postales des lieux que tu as visités. Les tampons sont juste pour la collection : ils ne donnent pas de points.",
 "Map book": "Atlas",
-"A postcard with its stamp": "Une carte postale avec son tampon"
+"A postcard with its stamp": "Une carte postale avec son tampon",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Touche le panneau en bas à droite du jardin pour partir. Chaque jour à 7 h du matin, ton compagnon arrive dans un autre des 201 lieux des régions que tu as ouvertes.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Les cartes de voyage se trouvent sur la carte SD. La dernière ligne de la page des réglages affiche **Cartes de voyage 6/6** quand elles y sont toutes. Tu joues déjà ? Mets le programme à jour, puis appuie sur **Envoyer les nouvelles cartes** sur la page de l'installateur web : la carte SD peut rester dans le TamaPoke."
 }
 }

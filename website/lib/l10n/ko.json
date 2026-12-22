@@ -29,7 +29,7 @@
 "num_frames": "애니메이션 프레임",
 "num_frames_more": "16,098개의 애니메이션, 모두 PMD SpriteCollab의 아티스트들이 그렸어요.",
 "num_places": "여행할 수 있는 곳",
-"num_places_more": "오리지널 픽셀 아트 지도예요. 해 질 녘, 밤, 비, 겨울이 더해져 456가지 다른 풍경이 펼쳐져요.",
+"num_places_more": "오리지널 픽셀 아트 지도예요. 해 질 녘, 밤, 비, 겨울이 더해져 1,206가지 다른 풍경이 펼쳐져요.",
 "num_gyms": "체육관",
 "num_gyms_more": "9개 지역마다 8곳씩 있고, 각 지역에 사천왕과 챔피언도 있어요.",
 "num_langs": "언어",
@@ -548,7 +548,6 @@
 "More to discover": "더 알아보기",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "여행, 풀숲의 깜짝 선물, 진짜 날씨, 기념일, 그리고 휴대폰으로 받는 포인트.",
 "Travel": "여행",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "마당 오른쪽 아래의 표지판을 탭하면 출발해요. 매일 아침 7시에 파트너가 새로운 곳에 도착해요. 열린 지역에 있는 76곳 중 하나예요.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "카드가 어디에 도착했는지 알려 줘요. **명소**를 탭하면 그곳의 스탬프를 받아요.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "곳마다 날씨가 다르고, 빛, 계절, 기념일도 그곳에 맞게 바뀌어요. 알, 놀러 온 친구, 먹이, 편지도 함께 따라와요.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "알은 어디에 내려놓았는지 기억해요. 그곳에 어울리는 포켓몬이 더 잘 태어나요.",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "농장 포켓몬의 페이지에서 하트를 탭하면 즐겨찾기가 돼요. 농장 페이지(나머지는 도감 순서로 나와요)에서도, 체육관이나 놀이에 데려갈 포켓몬을 고를 때도 즐겨찾기가 맨 앞에 나와요.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**지도집:** 왼쪽으로 밀어 활동을 열면 맨 아래 줄에 있으며, 여행 지역마다 한 페이지씩 있어요. 빨간 점은 스탬프를 받은 곳, 하얀 원은 가 본 곳, 회색 점은 아직 가지 않은 곳이에요. 깃발은 오늘 파트너가 있는 곳을 알려 주고, 아직 열리지 않은 지역은 구름이 가리고 있어요. 지도를 탭하면 가 본 곳들의 엽서를 볼 수 있어요. 스탬프는 모으는 재미를 위한 것이고, 포인트는 주지 않아요.",
 "Map book": "지도집",
-"A postcard with its stamp": "스탬프가 찍힌 엽서"
+"A postcard with its stamp": "스탬프가 찍힌 엽서",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "마당 오른쪽 아래의 표지판을 탭하면 출발해요. 매일 아침 7시에 파트너가 새로운 곳에 도착해요. 열린 지역에 있는 201곳 중 하나예요.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "지도는 SD 카드에 들어 있어요. 지도가 모두 있으면 설정 페이지 맨 아랫줄에 **여행 지도 6/6**이라고 나와요. 이미 플레이 중인가요? 프로그램을 업데이트한 다음, 웹 설치 페이지에서 **새 지도 보내기**를 누르세요. 카드는 보드에 꽂아 둔 채로 해도 돼요."
 }
 }

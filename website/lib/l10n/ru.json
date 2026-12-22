@@ -28,8 +28,8 @@
 "num_mons_more": "983 анимированы, их можно вырастить; 973 с шайни-формой и 41 с Мега-формой.",
 "num_frames": "кадра анимации",
 "num_frames_more": "16 098 анимаций, все нарисованы художниками PMD SpriteCollab.",
-"num_places": "мест для путешествий",
-"num_places_more": "Оригинальные пиксельные карты. Сумерки, ночь, дождь и зима дают им 456 разных обликов.",
+"num_places": "место для путешествий",
+"num_places_more": "Оригинальные пиксельные карты. Сумерки, ночь, дождь и зима дают им 1 206 разных обликов.",
 "num_gyms": "арены",
 "num_gyms_more": "По восемь в каждом из девяти регионов, плюс Элита четырёх и Чемпион в каждом.",
 "num_langs": "языков",
@@ -548,7 +548,6 @@
 "More to discover": "Что ещё есть",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Путешествия, сюрпризы в траве, настоящая погода, праздники и очки с телефона.",
 "Travel": "Путешествия",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Нажми на указатель в правом нижнем углу двора, чтобы отправиться в путь. Каждый день в 7 утра питомец приходит в новое место: всего их 76 в открытых регионах.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Карточка покажет, куда вы прибыли. Нажми на **достопримечательность**, чтобы получить штамп этого места.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "У каждого места своя погода, и там тоже меняются свет, времена года и праздники. Яйца, гости, кормление и почта путешествуют вместе с вами.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Яйцо помнит, где ты его положил: покемоны, которые подходят этому месту, вылупляются чаще.",
@@ -616,6 +615,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Нажми на сердечко на странице покемона с фермы, чтобы сделать его любимцем: любимцы идут первыми на странице Фермы (остальные следуют в порядке Покедекса) и когда выбираешь покемонов для арен и «Игр».",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Атлас:** свайпни влево, чтобы открыть Занятия; это последняя строка, в ней есть страница для каждого региона путешествий. Красная точка отмечает место со штампом, белое кольцо значит, что ты там уже побывал, а серая точка показывает место, куда ещё предстоит добраться. Флажок показывает, где твой питомец сегодня, а облако закрывает регионы, которые ещё не открыты. Нажми на карту, чтобы увидеть открытки из мест, где ты побывал. Штампы нужны только для коллекции: очков они не дают.",
 "Map book": "Атлас",
-"A postcard with its stamp": "Открытка со штампом"
+"A postcard with its stamp": "Открытка со штампом",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Нажми на указатель в правом нижнем углу двора, чтобы отправиться в путь. Каждый день в 7 утра питомец приходит в новое место в открытых регионах, а всего мест 201.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Карты путешествий хранятся на SD-карте. Когда они все на месте, в последней строке на странице настроек написано **Карты путешествий 6/6**. Уже играешь? Обнови программу, а затем нажми **Отправить новые карты** на странице веб-установщика: SD-карту можно не вынимать из платы."
 }
 }

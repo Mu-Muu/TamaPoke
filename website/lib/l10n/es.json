@@ -29,7 +29,7 @@
 "num_frames": "fotogramas de animación",
 "num_frames_more": "16.098 animaciones, todas dibujadas por los artistas de PMD SpriteCollab.",
 "num_places": "lugares a los que viajar",
-"num_places_more": "Mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 456 aspectos distintos.",
+"num_places_more": "Mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.206 aspectos distintos.",
 "num_gyms": "gimnasios",
 "num_gyms_more": "Ocho en cada una de las nueve regiones, además de un Alto Mando y un Campeón en todas.",
 "num_langs": "idiomas",
@@ -548,7 +548,6 @@
 "More to discover": "Más por descubrir",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Viajes, sorpresas en la hierba, el tiempo real, fiestas y puntos desde un móvil.",
 "Travel": "Viajes",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Toca el cartel de abajo a la derecha del patio para salir. Cada día a las 7 de la mañana, tu compañero llega a otro de los 76 lugares de las regiones que has abierto.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Una tarjeta te dice adónde has llegado. Toca el **monumento** para conseguir el sello del lugar.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Cada lugar tiene su propio tiempo, y allí también cambian la luz, las estaciones y las fiestas. Los huevos, las visitas, la comida y el correo viajan contigo.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Un huevo recuerda dónde lo pusiste: los Pokémon que encajan con ese lugar tienen más probabilidad de nacer.",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Toca el corazón en la página de un Pokémon de la granja para hacerlo favorito: los favoritos salen primero en la página de Granja (el resto sigue en orden de la Pokédex) y cuando eliges Pokémon para los gimnasios y para Juegos.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Mapas:** desliza a la izquierda para abrir Actividades; es la última fila, con una página para cada región de viaje. Un punto rojo es un lugar con su sello, un aro blanco uno que ya has visitado y un punto gris uno al que todavía no has ido. La bandera muestra dónde está tu compañero hoy, y una nube cubre las regiones que aún no están abiertas. Toca el mapa para ver las postales de los lugares que has visitado. Los sellos son solo para coleccionar: no dan puntos.",
 "Map book": "Mapas",
-"A postcard with its stamp": "Una postal con su sello"
+"A postcard with its stamp": "Una postal con su sello",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Toca el cartel de abajo a la derecha del patio para salir. Cada día a las 7 de la mañana, tu compañero llega a otro de los 201 lugares de las regiones que has abierto.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Los mapas están en la tarjeta SD. La última línea de la página de ajustes dice **Mapas de viaje 6/6** cuando están todos. ¿Ya estás jugando? Actualiza el programa y después pulsa **Enviar los mapas nuevos** en la página del instalador web: la tarjeta puede quedarse en la placa."
 }
 }

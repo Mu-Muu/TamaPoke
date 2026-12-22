@@ -49,7 +49,7 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 | **1.025** | Pokémon nel Pokédex, di nove regioni. 983 sono animati e si possono allevare. |
 | **97.162** | fotogrammi di animazione in 16.098 animazioni: camminare, dormire, mangiare, saltellare… Tutti disegnati dagli artisti di [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | forme cromatiche e forme Mega |
-| **76** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 456 aspetti diversi. |
+| **201** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.206 aspetti diversi. |
 | **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
 | **11** | prove sportive, 13 feste e 15 medaglie |
 | **11** | lingue, con 646 testi a schermo in ciascuna |
@@ -101,7 +101,7 @@ pozioni → la mattina dopo il Pokémon festeggia le partite del giorno prima.**
 | Collezione | galleria Pokédex, serie, legame, medaglie | aggiunge ranch, album, pagina dei dati, accessori |
 | Punti | — | partite su chess.com, passi (anche da un iPhone), allenamento di hockey, premi delle regioni → negozio e giochi |
 | Schermata principale | sfondi per bioma e ora del giorno | un prato in pixel visto dall'alto (la vecchia vista ravvicinata è ancora nelle opzioni) |
-| Vita nel prato | — | tre amici del ranch a casa con una ventina di scene insieme, uova a tempo, viaggi in 76 luoghi originali, un atlante con timbri e cartoline |
+| Vita nel prato | — | tre amici del ranch a casa con 29 scene insieme, uova a tempo, viaggi in 201 luoghi originali, un atlante con timbri e cartoline |
 | Mondo | — | meteo reale, alba/tramonto, stagioni, feste, paesaggi delle regioni |
 | Extra | batteria, luminosità ridotta, installer web | aggiunge orologio in standby, ora NTP, backup su SD (giornaliero o su richiesta), controllo opzionale di Stack-chan |
 
@@ -170,7 +170,7 @@ Per compilare il firmware da solo, vedi [Compilare con Arduino](#compilare-con-a
 
 1. Su un computer, apri l'[installer web](https://mu-muu.github.io/TamaPoke/web/?lang=it)
    in **Chrome** o **Edge** (gli altri browser non comunicano con i dispositivi USB).
-2. Collega la scheda con un cavo USB-C, premi **Install TamaPoke** e scegli la
+2. Collega la scheda con un cavo USB-C, premi **Installa TamaPoke** e scegli la
    porta della scheda. Ci vuole circa un minuto.
 3. **Erase device:** spuntalo solo su una scheda nuova o che aveva un altro
    firmware. **Quando aggiorni, lascialo senza spunta:** così l'installer scrive solo
@@ -178,7 +178,7 @@ Per compilare il firmware da solo, vedi [Compilare con Arduino](#compilare-con-a
    cancelli tutta la scheda, Pokémon compreso.
 4. Non compare nessuna porta? Prova un altro cavo (alcuni servono solo a caricare), o tieni premuto **BOOT**
    mentre la colleghi.
-5. **Scheda SD:** premi **Download the SD files** nella stessa pagina (o scarica
+5. **Scheda SD:** premi **Scarica i file per la SD** nella stessa pagina (o scarica
    `tamapoke-sd.zip` dall'
    [ultima release](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    decomprimilo, copia la cartella `mons` nella radice di una microSD FAT32,
@@ -247,6 +247,18 @@ Copia la cartella [`tools/sdcard/mons`](tools/sdcard/mons) (presente anche in
 radice della scheda, così i file finiscono in `/mons/` (circa 290 MB: sprite, sprite shiny,
 miniature del Pokédex e i 9 paesaggi delle regioni). `python3 tools/send_sd.py`
 può anche inviarli via USB, ma è lento per il set completo.
+
+**Giochi già? Aggiungi le nuove mappe di viaggio** senza ricominciare da capo. Prima aggiorna il programma
+(passo 3 qui sopra, senza spuntare "Erase device"). Poi scegli uno dei due modi:
+
+- **Con il cavo:** lascia la scheda SD al suo posto, apri
+  l'[installer web](https://mu-muu.github.io/TamaPoke/web/?lang=it) e premi **Invia le mappe nuove**. Ci vuole circa un minuto e nel frattempo
+  lo schermo resta fermo. Non serve riavviare. Se l'invio si interrompe, premi di nuovo il pulsante:
+  riprende da quello che manca.
+- **Con un lettore di schede:** scarica `tamapoke-maps.zip` dall'[ultima versione](https://github.com/Mu-Muu/TamaPoke/releases/latest)
+  e decomprimilo. Spegni la scheda, togli la scheda SD e copia i 7 file **dentro** la cartella `mons`
+  della scheda SD. Non sostituire la cartella: contiene le immagini dei Pokémon.
+  Rimetti a posto la scheda SD e riaccendi la scheda.
 
 **La scheda deve essere FAT32.** Se il TamaPoke non riesce a leggerla, va avanti senza la
 scheda e non la tocca: formattala in FAT32 su un computer, copia di nuovo i file
@@ -448,7 +460,7 @@ danno mai punti.
 ### Viaggi
 
 Tocca il **cartello** in basso a destra nel prato per
-partire. Ogni giorno alle 07:00 il tuo compagno arriva in un altro dei 76 luoghi: città, spiagge,
+partire. Ogni giorno alle 07:00 il tuo compagno arriva in un altro dei 201 luoghi: città, spiagge,
 foreste, grotte, deserti e cime innevate, ognuno con un suo luogo simbolo. Visiti solo
 luoghi delle regioni che hai aperto.
 
@@ -466,9 +478,9 @@ luoghi delle regioni che hai aperto.
 - Per tornare a casa, tocca il pulsante **A CASA**. Ci vuole un giorno: la scheda chiede prima, e
   sei a casa la mattina dopo alle 07:00. Fino ad allora puoi cambiare idea.
 
-Le mappe sono pixel art originale e stanno nella memoria flash della scheda, non sulla scheda SD
-(vedi [Compilare con Arduino](#compilare-con-arduino)). Senza di esse il cartello non c'è e
-tutto il resto funziona.
+Le mappe sono pixel art originale e stanno sulla [scheda SD](#scheda-sd). Le prime 76 sono anche
+nella memoria della scheda stessa, quindi puoi visitare quei luoghi anche se sulla scheda SD mancano le mappe di viaggio.
+L'ultima riga della pagina delle opzioni ti dice se sulla scheda SD ci sono tutte: **Mappe di viaggio 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivo in un posto nuovo"><br>Arrivo in un posto nuovo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Una mappa di viaggio e il suo luogo simbolo"><br>Una mappa di viaggio e il suo luogo simbolo</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlante"><br>Atlante</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una cartolina con il suo timbro"><br>Una cartolina con il suo timbro</td></tr></table>
 

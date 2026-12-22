@@ -29,7 +29,7 @@
 "num_frames": "animatieframes",
 "num_frames_more": "16.098 animaties, allemaal getekend door de tekenaars van PMD SpriteCollab.",
 "num_places": "plekken om naartoe te reizen",
-"num_places_more": "Eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 456 verschillende aanzichten.",
+"num_places_more": "Eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.206 verschillende aanzichten.",
 "num_gyms": "gyms",
 "num_gyms_more": "Acht in elk van de negen regio's, plus een Elite Four en een Kampioen in elke regio.",
 "num_langs": "talen",
@@ -548,7 +548,6 @@
 "More to discover": "Nog meer te ontdekken",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Reizen, verrassingen in het gras, echt weer, feestdagen en punten via een telefoon.",
 "Travel": "Reizen",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Tik op de wegwijzer rechtsonder in de tuin om te vertrekken. Elke ochtend om 7 uur komt je maatje op een nieuwe plek aan. Er zijn er 76, in de regio's die je hebt geopend.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Een kaart vertelt je waar je bent aangekomen. Tik op de **bezienswaardigheid** voor de stempel van die plek.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Elke plek heeft zijn eigen weer. Ook het licht, de seizoenen en de feestdagen veranderen daar. Eieren, bezoekers, eten en de post reizen mee.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Een ei onthoudt waar je het neerlegde: Pokémon die bij die plek passen, komen er vaker uit.",
@@ -616,6 +615,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Tik op het hartje op de pagina van een Pokémon in de wei om er een favoriet van te maken. Favorieten staan bovenaan op de Wei-pagina (de rest volgt op Pokédex-volgorde) en als je Pokémon kiest voor de Gyms en Spelen.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Kaartboek:** veeg naar links voor Eropuit; het is de laatste rij, met voor elke reisregio een pagina. Een rode stip is een plek met stempel, een witte ring een plek waar je bent geweest, een grijze stip een plek die nog komt. Het vlaggetje laat zien waar je maatje vandaag is, en een wolk bedekt regio's die nog niet open zijn. Tik op de kaart voor postkaarten van de plekken waar je bent geweest. Stempels zijn alleen om te verzamelen: ze geven geen punten.",
 "Map book": "Kaartboek",
-"A postcard with its stamp": "Een postkaart met stempel"
+"A postcard with its stamp": "Een postkaart met stempel",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Tik op de wegwijzer rechtsonder in de tuin om te vertrekken. Elke ochtend om 7 uur komt je maatje op een nieuwe plek aan. Er zijn er 201, in de regio's die je hebt geopend.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "De kaarten staan op de SD-kaart. Op de laatste regel van de optiespagina staat **Reiskaarten 6/6** als ze er allemaal zijn. Speel je al? Werk het programma bij en druk daarna op **Nieuwe kaarten sturen** op de pagina van de web-installer: de SD-kaart kan in het bord blijven zitten."
 }
 }

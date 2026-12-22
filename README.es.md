@@ -49,7 +49,7 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **1.025** | Pokémon en la Pokédex, de nueve regiones. 983 están animados y se pueden criar. |
 | **97.162** | fotogramas de animación en 16.098 animaciones: caminando, durmiendo, comiendo, dando saltitos… Todos dibujados por los artistas de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formas variocolor y formas Mega |
-| **76** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 456 aspectos distintos. |
+| **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.206 aspectos distintos. |
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
 | **11** | idiomas, con 646 textos en pantalla en cada uno |
@@ -101,7 +101,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
 | Colección | galería Pokédex, racha, vínculo, medallas | añade granja, álbum, página de datos, accesorios |
 | Puntos | — | partidas de chess.com, pasos (también desde un iPhone), entrenamiento de hockey, premios de región → tienda y juegos |
 | Pantalla principal | fondos de bioma y de hora del día | un patio de píxeles visto desde arriba (la antigua vista de cerca sigue en ajustes) |
-| Vida en el patio | — | tres amigos de la granja en casa con unas veinte escenas juntos, huevos con tiempo de espera, viajes a 76 lugares originales, mapas con sellos y postales |
+| Vida en el patio | — | tres amigos de la granja en casa con 29 escenas juntos, huevos con tiempo de espera, viajes a 201 lugares originales, mapas con sellos y postales |
 | Mundo | — | tiempo real, amanecer/atardecer, estaciones, festivos, paisajes de cada región |
 | Extras | batería, atenuación de brillo, instalador web | añade reloj en reposo, hora NTP, copia de seguridad en la SD (diaria o cuando quieras), control opcional de Stack-chan |
 
@@ -170,7 +170,7 @@ navegador. Para compilar tú el firmware, ve a [Compilar con Arduino](#compilar-
 
 1. En un ordenador, abre el [instalador web](https://mu-muu.github.io/TamaPoke/web/?lang=es)
    en **Chrome** o **Edge** (otros navegadores no pueden hablar con dispositivos USB).
-2. Conecta la placa con un cable USB-C, pulsa **Install TamaPoke** y elige el
+2. Conecta la placa con un cable USB-C, pulsa **Instalar TamaPoke** y elige el
    puerto de la placa. Tarda más o menos un minuto.
 3. **Erase device:** márcalo solo en una placa nueva o que tuviera otro
    firmware. **Al actualizar, déjalo sin marcar:** así el instalador solo
@@ -178,7 +178,7 @@ navegador. Para compilar tú el firmware, ve a [Compilar con Arduino](#compilar-
    se borra la placa, mascota incluida.
 4. ¿No aparece ningún puerto? Prueba otro cable (algunos solo cargan), o mantén pulsado **BOOT**
    mientras lo conectas.
-5. **Tarjeta SD:** pulsa **Download the SD files** en la misma página (o descarga
+5. **Tarjeta SD:** pulsa **Descargar los archivos de la SD** en la misma página (o descarga
    `tamapoke-sd.zip` de la
    [última versión](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    descomprímelo, copia la carpeta `mons` a la raíz de una microSD en FAT32, mete
@@ -247,6 +247,18 @@ Copia la carpeta [`tools/sdcard/mons`](tools/sdcard/mons) (también está en
 raíz de la tarjeta, para que los archivos queden en `/mons/` (unos 290 MB: sprites, sprites shiny,
 miniaturas de la Pokédex y los 9 paisajes de las regiones). `python3 tools/send_sd.py`
 también puede enviarlos por USB, pero es lento para el conjunto completo.
+
+**¿Ya estás jugando? Añade los nuevos mapas de viaje** sin empezar de cero. Primero actualiza el programa
+(paso 3 de arriba, con "Erase device" sin marcar). Después elige una de estas dos formas:
+
+- **Con el cable:** deja la tarjeta en la placa, abre el
+  [instalador web](https://mu-muu.github.io/TamaPoke/web/?lang=es) y pulsa **Enviar los mapas nuevos**. Tarda más o menos un minuto y, mientras tanto,
+  la pantalla se queda quieta. No hace falta reiniciar. Si se interrumpe, vuelve a pulsar el botón:
+  seguirá con lo que falta.
+- **Con un lector de tarjetas:** descarga `tamapoke-maps.zip` de la
+  [última versión](https://github.com/Mu-Muu/TamaPoke/releases/latest) y descomprímelo. Apaga la placa,
+  saca la tarjeta y copia los 7 archivos **dentro** de la carpeta `mons` de la tarjeta. No sustituyas la
+  carpeta por otra: dentro están las imágenes de los Pokémon. Vuelve a poner la tarjeta y enciende la placa.
 
 **La tarjeta debe estar en FAT32.** Si la placa no puede leerla, sigue funcionando sin la
 tarjeta y no la toca: formatéala en FAT32 en un ordenador, vuelve a copiar los archivos
@@ -451,7 +463,7 @@ dan puntos.
 ### Viajes
 
 Toca el **poste indicador** de abajo a la derecha del patio para salir
-de viaje. Cada día a las 07:00 tu compañero llega a otro de 76 lugares: pueblos, playas,
+de viaje. Cada día a las 07:00 tu compañero llega a otro de 201 lugares: pueblos, playas,
 bosques, cuevas, desiertos y cumbres nevadas, cada uno con su propio monumento. Solo
 visitas lugares de las regiones que has abierto.
 
@@ -469,9 +481,9 @@ visitas lugares de las regiones que has abierto.
 - Para volver a casa, toca el botón de la **casa**. Tarda un día: la placa pregunta antes, y
   llegas a casa a la mañana siguiente a las 07:00. Hasta entonces puedes cambiar de idea.
 
-Los mapas son pixel art original y viven en la flash de la propia placa, no en la tarjeta SD
-(ver [Montar con Arduino](#compilar-con-arduino)). Sin ellos no hay poste indicador y
-todo lo demás funciona.
+Los mapas son pixel art original y viven en la [tarjeta SD](#tarjeta-sd). Los 76 primeros también
+están guardados en la propia placa, así que con una tarjeta sin los mapas de viaje puedes seguir visitando esos lugares.
+La última línea de la página de ajustes te dice si la tarjeta los tiene todos: **Mapas de viaje 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Llegando a un sitio nuevo"><br>Llegando a un sitio nuevo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Un mapa de viaje y su monumento"><br>Un mapa de viaje y su monumento</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapas"><br>Mapas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una postal con su sello"><br>Una postal con su sello</td></tr></table>
 

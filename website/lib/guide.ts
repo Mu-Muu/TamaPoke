@@ -579,7 +579,7 @@ export const GUIDE: Chapter[] = [
     lead: t("Travel, surprises in the grass, real weather, holidays, and points from a phone.", "旅行、草丛彩蛋、真实天气、节日，还有从手机来的积分。"),
     blocks: [
       { k: "h", t: t("Travel", "旅行") },
-      { k: "p", t: t("Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.", "点院子右下角的路牌就能出发。每天早上 7 点，伙伴会到一个新地方：一共 76 处，都在已经开放的地区里。") },
+      { k: "p", t: t("Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.", "点院子右下角的路牌就能出发。每天早上 7 点，伙伴会到一个新地方：一共 201 处，都在已经开放的地区里。") },
       {
         k: "list",
         items: [
@@ -587,6 +587,7 @@ export const GUIDE: Chapter[] = [
           t("**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.", "**地图本：** 向左滑打开活动，最下面一行就是，每个旅行地区一页。红点是盖过章的地方，白圈是去过的，灰点是还没去过的；小旗子标出伙伴今天在哪儿，还没开放的地区盖着一朵云。点一下地图，就能翻看去过的地方的明信片。章只用来收藏，不加积分。"),
           t("Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.", "每个地方有自己的天气，白天黑夜、季节和节日也会跟着变。蛋、串门的朋友、喂食和信件都跟着一起走。"),
           t("An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.", "蛋会记住是在哪里放下的：适合那个地方的宝可梦更容易孵出来。"),
+          t("The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.", "地图放在 SD 卡里。都齐了的话，设置页最下面一行会显示**旅行地图 6/6**。已经在玩的话，先更新程序，再到网页安装器点**传新地图**，卡不用从板子里拔出来。"),
           t("To go home, tap the **house**. It takes a day: the board asks first, and you are home the next morning at 7.", "想回家就点**小房子**。路上要走一天：会先问一下，确认后第二天早上 7 点到家。"),
         ],
       },

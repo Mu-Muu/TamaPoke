@@ -49,7 +49,7 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **1,025** | Pokémon in the Pokédex, from nine regions. 983 of them are animated and can be raised. |
 | **97,162** | animation frames in 16,098 animations: walking, sleeping, eating, hopping… All drawn by the artists of [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | shiny forms and Mega forms |
-| **76** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 456 different looks. |
+| **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,206 different looks. |
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
 | **11** | languages, with 646 on-screen texts in each |
@@ -101,7 +101,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
 | Main screen | biome and time-of-day backgrounds | a pixel yard seen from above (the old close-up view is still in settings) |
-| Yard life | — | three farm friends at home with about twenty scenes together, timed eggs, travel to 76 original places, a map book with stamps and postcards |
+| Yard life | — | three farm friends at home with 29 scenes together, timed eggs, travel to 201 original places, a map book with stamps and postcards |
 | World | — | real weather, sunrise/sunset, seasons, holidays, region landscapes |
 | Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control |
 
@@ -247,6 +247,18 @@ Copy the folder [`tools/sdcard/mons`](tools/sdcard/mons) (also in
 root of the card, so the files end up in `/mons/` (about 290 MB: sprites, shiny sprites,
 Pokédex thumbnails and the 9 region landscapes). `python3 tools/send_sd.py`
 can also send them over USB, but that is slow for the full set.
+
+**Already playing? Add the new travel maps** without starting over. Update the program first
+(step 3 above, with "Erase device" unticked). Then pick one way:
+
+- **With the cable:** leave the card in the board, open the
+  [web installer](https://mu-muu.github.io/TamaPoke/web/) and press **Send the new maps**. It takes about a minute and the
+  screen stands still meanwhile. No restart needed. If it is interrupted, press the button again: it
+  carries on with what is missing.
+- **With a card reader:** download `tamapoke-maps.zip` from the
+  [latest release](https://github.com/Mu-Muu/TamaPoke/releases/latest) and unzip it. Turn the board
+  off, take the card out and copy the 7 files **into** the card's `mons` folder. Don't replace the
+  folder: the Pokémon pictures are in it. Put the card back and turn the board on.
 
 **The card must be FAT32.** If the board can't read it, it carries on without the
 card and leaves it untouched: format it as FAT32 on a computer, copy the files
@@ -451,7 +463,7 @@ never give points.
 ### Travel
 
 Tap the **signpost** at the bottom right of the yard to set
-off. Every day at 07:00 your companion reaches another of 76 places: towns, beaches,
+off. Every day at 07:00 your companion reaches another of 201 places: towns, beaches,
 forests, caves, deserts and snowy peaks, each with a landmark of its own. You only
 visit places in the regions you have opened.
 
@@ -469,9 +481,9 @@ visit places in the regions you have opened.
 - To go home, tap the **house** button. It takes a day: the board asks first, and you
   are home the next morning at 07:00. Until then you can change your mind.
 
-The maps are original pixel art and live in the board's own flash, not on the SD card
-(see [Build with Arduino](#build-with-arduino)). Without them there is no signpost and
-everything else works.
+The maps are original pixel art and live on the [SD card](#sd-card). The first 76 are also
+stored on the board itself, so a card without the travel maps still takes you to those.
+The last line of the settings page tells you if the card has them all: **Travel maps 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arriving somewhere new"><br>Arriving somewhere new</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="A travel map and its landmark"><br>A travel map and its landmark</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Map book"><br>Map book</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="A postcard with its stamp"><br>A postcard with its stamp</td></tr></table>
 

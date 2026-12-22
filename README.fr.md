@@ -49,7 +49,7 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **1 025** | Pokémon dans le Pokédex, venus de neuf régions. 983 d'entre eux sont animés et peuvent être élevés. |
 | **97 162** | images d'animation réparties en 16 098 animations : marcher, dormir, manger, sautiller… Toutes dessinées par les artistes de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formes chromatiques et formes Méga |
-| **76** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 456 apparences différentes. |
+| **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 206 apparences différentes. |
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
 | **11** | langues, avec 646 textes à l'écran dans chacune |
@@ -101,7 +101,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
 | Collection | galerie Pokédex, série, lien, médailles | ajoute ferme, album, page de stats, accessoires |
 | Points | — | parties chess.com, pas (aussi depuis un iPhone), entraînement de hockey, bonus de région → magasin et jeux |
 | Écran principal | fonds selon le biome et le moment de la journée | un jardin en pixels vu de dessus (l'ancienne vue rapprochée reste dans les réglages) |
-| Vie au jardin | — | trois amis de la ferme à la maison avec une vingtaine de scènes ensemble, œufs à minuterie, voyages vers 76 lieux originaux, un atlas avec tampons et cartes postales |
+| Vie au jardin | — | trois amis de la ferme à la maison avec 29 scènes ensemble, œufs à minuterie, voyages vers 201 lieux originaux, un atlas avec tampons et cartes postales |
 | Monde | — | vraie météo, lever et coucher du soleil, saisons, fêtes, paysages de chaque région |
 | Extras | batterie, atténuation de l'écran, installateur web | ajoute horloge de veille, heure NTP, copie sur SD (quotidienne ou à la demande), contrôle de Stack-chan en option |
 
@@ -170,7 +170,7 @@ Pour compiler le firmware vous-même, voir [Compiler avec Arduino](#compiler-ave
 
 1. Sur un ordinateur, ouvrez l'[installateur web](https://mu-muu.github.io/TamaPoke/web/?lang=fr)
    dans **Chrome** ou **Edge** (les autres navigateurs ne savent pas parler aux appareils USB).
-2. Branchez la carte avec un câble USB-C, appuyez sur **Install TamaPoke** et choisissez le
+2. Branchez la carte avec un câble USB-C, appuyez sur **Installer TamaPoke** et choisissez le
    port de la carte. Cela prend environ une minute.
 3. **Erase device :** cochez-le seulement pour une carte neuve ou qui avait un autre
    firmware. **Pour une mise à jour, laissez-le décoché :** l'installateur n'écrit alors
@@ -178,7 +178,7 @@ Pour compiler le firmware vous-même, voir [Compiler avec Arduino](#compiler-ave
    efface la carte, Pokémon compris.
 4. Aucun port n'apparaît ? Essayez un autre câble (certains ne font que charger), ou maintenez **BOOT**
    en branchant la carte.
-5. **Carte SD :** appuyez sur **Download the SD files** sur la même page (ou prenez
+5. **Carte SD :** appuyez sur **Télécharger les fichiers SD** sur la même page (ou prenez
    `tamapoke-sd.zip` dans la
    [dernière version](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    décompressez-le, copiez le dossier `mons` à la racine d'une carte microSD en FAT32, mettez
@@ -247,6 +247,18 @@ Copiez le dossier [`tools/sdcard/mons`](tools/sdcard/mons) (aussi dans
 racine de la carte, pour que les fichiers se retrouvent dans `/mons/` (environ 290 Mo : sprites, sprites shiny,
 miniatures du Pokédex et les 9 paysages de région). `python3 tools/send_sd.py`
 peut aussi les envoyer par USB, mais c'est lent pour l'ensemble complet.
+
+**Vous jouez déjà ? Ajoutez les nouvelles cartes de voyage** sans recommencer à zéro. Mettez d'abord le programme à jour
+(étape 3 ci-dessus, sans cocher « Erase device »). Choisissez ensuite une méthode :
+
+- **Avec le câble :** laissez la carte SD dans le TamaPoke, ouvrez
+  l'[installateur web](https://mu-muu.github.io/TamaPoke/web/?lang=fr) et appuyez sur **Envoyer les nouvelles cartes**. Cela prend environ une minute et
+  l'écran reste figé pendant ce temps. Pas besoin de redémarrer. En cas d'interruption, appuyez de nouveau sur le bouton :
+  il n'envoie alors que ce qui manque.
+- **Avec un lecteur de carte :** téléchargez `tamapoke-maps.zip` depuis la
+  [dernière version](https://github.com/Mu-Muu/TamaPoke/releases/latest) et décompressez-le. Éteignez le TamaPoke,
+  retirez la carte SD et copiez les 7 fichiers **dans** le dossier `mons` de la carte SD. Ne remplacez surtout pas le
+  dossier : il contient les images des Pokémon. Remettez la carte SD et rallumez le TamaPoke.
 
 **La carte doit être en FAT32.** Si la carte ESP32 ne peut pas la lire, elle continue sans la
 carte et n'y touche pas : formatez-la en FAT32 sur un ordinateur, recopiez les fichiers
@@ -451,7 +463,7 @@ ne donnent jamais de points.
 ### Voyager
 
 Touchez le **panneau** en bas à droite du jardin pour
-partir. Chaque jour à 07:00, votre compagnon arrive dans un autre des 76 lieux : villes, plages,
+partir. Chaque jour à 07:00, votre compagnon arrive dans un autre des 201 lieux : villes, plages,
 forêts, grottes, déserts et sommets enneigés, chacun avec son propre monument. Vous ne
 visitez que les lieux des régions que vous avez ouvertes.
 
@@ -469,9 +481,9 @@ visitez que les lieux des régions que vous avez ouvertes.
 - Pour rentrer, touchez le bouton **maison**. Cela prend un jour : le TamaPoke demande d'abord, et vous
   êtes à la maison le lendemain matin à 07:00. D'ici là, vous pouvez changer d'avis.
 
-Les cartes sont du pixel art original et se trouvent dans la mémoire flash du TamaPoke, pas sur la carte SD
-(voir [Compiler avec Arduino](#compiler-avec-arduino)). Sans elles, il n'y a pas de panneau et
-tout le reste fonctionne.
+Les cartes sont du pixel art original et se trouvent sur la [carte SD](#carte-sd). Les 76 premières sont aussi
+enregistrées dans le TamaPoke lui-même : même si la carte SD ne contient pas les cartes de voyage, vous pouvez visiter ces lieux-là.
+La dernière ligne de la page des réglages vous indique si la carte SD les contient toutes : **Cartes de voyage 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivée dans un nouveau lieu"><br>Arrivée dans un nouveau lieu</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Une carte de voyage et son monument"><br>Une carte de voyage et son monument</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlas"><br>Atlas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Une carte postale avec son tampon"><br>Une carte postale avec son tampon</td></tr></table>
 

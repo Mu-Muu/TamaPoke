@@ -29,7 +29,7 @@
 "num_frames": "quadros de animação",
 "num_frames_more": "16.098 animações, todas desenhadas pelos artistas do PMD SpriteCollab.",
 "num_places": "lugares para viajar",
-"num_places_more": "Mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 456 visuais diferentes.",
+"num_places_more": "Mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.206 visuais diferentes.",
 "num_gyms": "ginásios",
 "num_gyms_more": "Oito em cada uma das nove regiões, mais uma Elite dos 4 e um Campeão em todas elas.",
 "num_langs": "idiomas",
@@ -548,7 +548,6 @@
 "More to discover": "Mais para descobrir",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Viagens, surpresas na grama, clima real, festas e pontos vindos do telefone.",
 "Travel": "Viagem",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Toque na placa de caminho no canto inferior direito do pátio para partir. Todos os dias, às 7 da manhã, o seu parceiro chega a outro dos 76 lugares das regiões que você abriu.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Um cartão mostra onde vocês chegaram. Toque no **monumento** para ganhar o carimbo do lugar.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Cada lugar tem o seu próprio clima, e a luz, as estações e as festas também mudam lá. Os ovos, as visitas, a comida e as cartas viajam junto.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Um ovo guarda o lugar onde foi colocado: Pokémon que combinam com aquele lugar têm mais chance de nascer.",
@@ -616,6 +615,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Toque no coração na página de um Pokémon da fazenda para torná-lo favorito: os favoritos aparecem primeiro na página da Fazenda (os demais seguem na ordem da Pokédex) e quando você escolhe Pokémon para os ginásios e o Lazer.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Mapa:** deslize para a esquerda para abrir Atividades; é a última linha, com uma página para cada região de viagem. Um ponto vermelho é um lugar com o seu carimbo, um anel branco um que você já visitou, um ponto cinza um que ainda falta conhecer. A bandeira mostra onde o seu companheiro está hoje, e uma nuvem cobre as regiões que ainda não abriram. Toque no mapa para ver os cartões-postais dos lugares que você já visitou. Os carimbos são só para colecionar: não dão pontos.",
 "Map book": "Mapa",
-"A postcard with its stamp": "Um cartão-postal com o seu carimbo"
+"A postcard with its stamp": "Um cartão-postal com o seu carimbo",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Toque na placa de caminho no canto inferior direito do pátio para partir. Todos os dias, às 7 da manhã, o seu parceiro chega a outro dos 201 lugares das regiões que você abriu.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Os mapas ficam no cartão SD. A última linha da página de ajustes mostra **Mapas de viagem 6/6** quando estão todos lá. Já está jogando? Atualize o programa e depois aperte **Enviar os mapas novos** na página do instalador web: o cartão pode ficar no aparelho."
 }
 }

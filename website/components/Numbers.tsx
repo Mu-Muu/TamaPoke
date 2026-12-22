@@ -8,7 +8,7 @@ import { useSite, useT } from "@/lib/state";
 const NUMS = [
   ["mons", 1025, "--color-cyellow"],
   ["frames", 97162, "--color-cpink"],
-  ["places", 76, "--color-cblue"],
+  ["places", 201, "--color-cblue"],
   ["gyms", 72, "--color-cgreen"],
   ["langs", 11, "--color-clav"],
   ["tests", 746, "--color-paper"],

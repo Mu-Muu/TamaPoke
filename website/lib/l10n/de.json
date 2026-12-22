@@ -29,7 +29,7 @@
 "num_frames": "Animationsbilder",
 "num_frames_more": "16.098 Animationen, alle gezeichnet von den Künstlern von PMD SpriteCollab.",
 "num_places": "Reiseziele",
-"num_places_more": "Eigene Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 456 verschiedene Ansichten.",
+"num_places_more": "Eigene Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.206 verschiedene Ansichten.",
 "num_gyms": "Arenen",
 "num_gyms_more": "Acht in jeder der neun Regionen, dazu überall Top Vier und ein Champ.",
 "num_langs": "Sprachen",
@@ -548,7 +548,6 @@
 "More to discover": "Noch mehr zu entdecken",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Reisen, Überraschungen im Gras, echtes Wetter, Feiertage und Punkte vom Handy.",
 "Travel": "Reisen",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Tippe auf den Wegweiser unten rechts im Garten, um loszuziehen. Jeden Morgen um 7 Uhr erreicht dein Partner einen weiteren von 76 Orten in den Regionen, die du geöffnet hast.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Eine Karte zeigt dir, wo du angekommen bist. Tippe auf das **Wahrzeichen** für den Stempel des Ortes.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Jeder Ort hat sein eigenes Wetter, und auch Licht, Jahreszeiten und Feiertage wechseln dort. Eier, Besucher, Füttern und die Post reisen mit.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Ein Ei merkt sich, wo du es hingelegt hast: Pokémon, die zu diesem Ort passen, schlüpfen dann eher.",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Tippe auf der Seite eines Farm-Pokémon auf das Herz, um es zum Liebling zu machen: Lieblinge stehen auf der Farm-Seite vorne (der Rest folgt in Pokédex-Reihenfolge) und wenn du Pokémon für die Arenen und Spaß auswählst.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Kartenbuch:** Wische nach links für Abenteuer; es ist die letzte Zeile, mit einer Seite für jede Reiseregion. Ein roter Punkt ist ein Ort mit Stempel, ein weißer Ring einer, den du besucht hast, ein grauer Punkt einer, der noch kommt. Die Fahne zeigt, wo dein Begleiter heute ist, und eine Wolke verdeckt Regionen, die noch nicht offen sind. Tippe auf die Karte für Postkarten der Orte, die du besucht hast. Stempel sind nur zum Sammeln da: Sie bringen keine Punkte.",
 "Map book": "Kartenbuch",
-"A postcard with its stamp": "Eine Postkarte mit ihrem Stempel"
+"A postcard with its stamp": "Eine Postkarte mit ihrem Stempel",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Tippe auf den Wegweiser unten rechts im Garten, um loszuziehen. Jeden Morgen um 7 Uhr erreicht dein Partner einen weiteren von 201 Orten in den Regionen, die du geöffnet hast.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Die Reisekarten liegen auf der SD-Karte. In der letzten Zeile der Optionen steht **Reisekarten 6/6**, wenn alle da sind. Du spielst schon? Aktualisiere das Programm und drücke dann auf der Seite des Web-Installers auf **Neue Reisekarten senden**: Die SD-Karte kann dabei im Gerät bleiben."
 }
 }

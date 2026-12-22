@@ -49,7 +49,7 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **1.025** | Pokémon na Pokédex, de nove regiões. 983 deles são animados e podem ser criados. |
 | **97.162** | quadros de animação em 16.098 animações: andando, dormindo, comendo, pulando… Tudo desenhado pelos artistas do [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | formas brilhantes e formas Mega |
-| **76** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 456 visuais diferentes. |
+| **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.206 visuais diferentes. |
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
 | **11** | idiomas, com 646 textos na tela em cada um |
@@ -101,7 +101,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
 | Coleção | galeria da Pokédex, sequência, laço, medalhas | acrescenta fazenda, álbum, página de números, acessórios |
 | Pontos | — | partidas do chess.com, passos (também de um iPhone), treino de hóquei, prêmios de região → loja e lazer |
 | Tela principal | fundos de bioma e hora do dia | um pátio de pixels visto de cima (a antiga vista de perto continua nos ajustes) |
-| Vida no pátio | — | três amigos da fazenda em casa com cerca de vinte cenas juntos, ovos que eclodem com o tempo, viagens a 76 lugares originais, um mapa com carimbos e cartões-postais |
+| Vida no pátio | — | três amigos da fazenda em casa com 29 cenas juntos, ovos que eclodem com o tempo, viagens a 201 lugares originais, um mapa com carimbos e cartões-postais |
 | Mundo | — | meteorologia real, nascer/pôr do sol, estações, feriados, paisagens de cada região |
 | Extras | bateria, brilho reduzido, instalador web | acrescenta relógio em repouso, hora NTP, backup no SD (diário ou quando quiser), integração opcional com Stack-chan |
 
@@ -170,7 +170,7 @@ Para compilar o firmware por conta própria, veja [Compilar com Arduino](#compil
 
 1. Num computador, abra o [instalador web](https://mu-muu.github.io/TamaPoke/web/?lang=pt)
    no **Chrome** ou no **Edge** (outros navegadores não conseguem falar com dispositivos USB).
-2. Ligue a placa com um cabo USB-C, clique em **Install TamaPoke** e escolha a
+2. Ligue a placa com um cabo USB-C, clique em **Instalar TamaPoke** e escolha a
    porta da placa. Demora cerca de um minuto.
 3. **Erase device:** marque só numa placa nova ou numa que tinha outro
    firmware. **Ao atualizar, deixe desmarcado:** assim o instalador só
@@ -178,7 +178,7 @@ Para compilar o firmware por conta própria, veja [Compilar com Arduino](#compil
    apaga a placa toda, bichinho incluído.
 4. Não aparece nenhuma porta? Tente outro cabo (alguns só carregam) ou segure **BOOT**
    enquanto liga o cabo.
-5. **Cartão SD:** clique em **Download the SD files** na mesma página (ou obtenha
+5. **Cartão SD:** clique em **Baixar os arquivos do SD** na mesma página (ou obtenha
    `tamapoke-sd.zip` na
    [versão mais recente](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    descompacte, copie a pasta `mons` para a raiz de um cartão microSD em FAT32, coloque
@@ -247,6 +247,18 @@ Copie a pasta [`tools/sdcard/mons`](tools/sdcard/mons) (também incluída em
 raiz do cartão, para os arquivos ficarem em `/mons/` (cerca de 290 MB: sprites, sprites shiny,
 miniaturas da Pokédex e as 9 paisagens das regiões). `python3 tools/send_sd.py`
 também pode enviá-los por USB, mas é lento para o conjunto completo.
+
+**Já está jogando? Adicione os novos mapas de viagem** sem começar do zero. Primeiro, atualize o programa
+(passo 3 acima, com "Erase device" desmarcado). Depois escolha um dos dois jeitos:
+
+- **Com o cabo:** deixe o cartão no aparelho, abra o
+  [instalador web](https://mu-muu.github.io/TamaPoke/web/?lang=pt) e aperte **Enviar os mapas novos**. Leva cerca de um minuto e,
+  enquanto isso, a tela fica parada. Não é preciso reiniciar. Se o envio for interrompido, aperte o botão de novo: ele
+  continua com o que falta.
+- **Com um leitor de cartões:** baixe `tamapoke-maps.zip` da
+  [versão mais recente](https://github.com/Mu-Muu/TamaPoke/releases/latest) e descompacte o arquivo. Desligue o
+  aparelho, tire o cartão e copie os 7 arquivos **para dentro** da pasta `mons` do cartão. Não substitua a
+  pasta: as imagens dos Pokémon estão nela. Coloque o cartão de volta e ligue o aparelho.
 
 **O cartão deve ser FAT32.** Se a placa não conseguir lê-lo, continua sem o
 cartão e não mexe nele: formate-o em FAT32 num computador, copie os arquivos
@@ -451,7 +463,7 @@ nunca dão pontos.
 ### Viagens
 
 Toque na **placa** no canto inferior direito do pátio para
-partir. Todos os dias às 07:00 o seu parceiro chega a outro de 76 lugares: cidades, praias,
+partir. Todos os dias às 07:00 o seu parceiro chega a outro de 201 lugares: cidades, praias,
 florestas, cavernas, desertos e picos nevados, cada um com o seu próprio marco. Só se
 visitam lugares das regiões já abertas.
 
@@ -469,9 +481,9 @@ visitam lugares das regiões já abertas.
 - Para voltar para casa, toque no botão da **casa**. Leva um dia: o aparelho pergunta antes, e
   estarão de volta na manhã seguinte às 07:00. Até lá, ainda dá para mudar de ideia.
 
-Os mapas são pixel art original e ficam na própria memória flash do aparelho, não no cartão SD
-(ver [Montar com Arduino](#compilar-com-arduino)). Sem eles não aparece a placa, e
-todo o resto funciona.
+Os mapas são pixel art original e ficam no [cartão SD](#cartão-sd). Os primeiros 76 também estão
+guardados no próprio aparelho, então um cartão sem os mapas de viagem ainda leva você a esses lugares.
+A última linha da página de ajustes mostra se o cartão tem todos: **Mapas de viagem 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Chegada a um lugar novo"><br>Chegada a um lugar novo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Um mapa de viagem e o seu marco"><br>Um mapa de viagem e o seu marco</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapa"><br>Mapa</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Um cartão-postal com o seu carimbo"><br>Um cartão-postal com o seu carimbo</td></tr></table>
 

@@ -29,7 +29,7 @@
 "num_frames": "アニメーションフレーム",
 "num_frames_more": "16,098しゅるいの アニメーション。すべて PMD SpriteCollab の アーティストたちが えがきました。",
 "num_places": "たびができる ばしょ",
-"num_places_more": "オリジナルの ドット絵マップ。ゆうがた、よる、あめ、ふゆを あわせて 456とおりの けしきが あります。",
+"num_places_more": "オリジナルの ドット絵マップ。ゆうがた、よる、あめ、ふゆを あわせて 1,206とおりの けしきが あります。",
 "num_gyms": "ジム",
 "num_gyms_more": "9つの ちほうに 8つずつ。それぞれに してんのうと チャンピオンも います。",
 "num_langs": "ことば",
@@ -548,7 +548,6 @@
 "More to discover": "もっと たのしいこと",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "たび、くさむらの サプライズ、本当の 天気、おまつりの日、そして スマホからの ポイント。",
 "Travel": "たび",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "にわの 右下の みちしるべを タッチすると しゅっぱつです。まいあさ 7時に、あいぼうは ひらいた ちほうの 76の ばしょの うち、あたらしい ばしょに つきます。",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "カードで どこに ついたか わかります。**めじるし**を タッチすると、その ばしょの スタンプが もらえます。",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "ばしょごとに 天気が ちがい、あさや よる、きせつ、おまつりの日も かわります。たまご、あそびに くる こ、ごはん、おてがみも いっしょに ついて きます。",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "たまごは おいた ばしょを おぼえています。その ばしょに あう ポケモンが 生まれやすく なります。",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "まきばの ポケモンの ページで ハートを タッチすると、おきにいりに なります。まきばの ページ（そのあとは ずかんじゅん）や、ジムや あそびで ポケモンを えらぶ とき、おきにいりが さいしょに ならびます。",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**ちずちょう:** ひだりに スワイプして なにする？を ひらくと、いちばん 下の ぎょうに あり、たびの ちほうごとの ページが あります。あかい てんは スタンプを もらった ばしょ、しろい わは おとずれた ばしょ、グレーの てんは まだ いっていない ばしょです。はたは あいぼうが きょう いる ばしょを しめし、まだ ひらいていない ちほうには くもが かかっています。ちずを タッチすると、おとずれた ばしょの はがきが 見られます。スタンプは あつめる ための もので、ポイントは もらえません。",
 "Map book": "ちずちょう",
-"A postcard with its stamp": "スタンプつきのはがき"
+"A postcard with its stamp": "スタンプつきのはがき",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "にわの 右下の みちしるべを タッチすると しゅっぱつです。まいあさ 7時に、あいぼうは ひらいた ちほうの 201の ばしょの うち、あたらしい ばしょに つきます。",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "ちずは SDカードに 入っています。ぜんぶ そろっていると、せっていページの いちばん下の 行に **りょこうの ちず 6/6** と 出ます。もう あそんでいますか？ プログラムを こうしんしてから、ウェブインストーラーの ページで **あたらしい ちずを おくる** を 押してください。カードは ボードに 入れたままで だいじょうぶです。"
 }
 }

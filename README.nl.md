@@ -49,7 +49,7 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **1.025** | Pokémon in de Pokédex, uit negen regio's. 983 daarvan zijn geanimeerd en kun je grootbrengen. |
 | **97.162** | animatieframes in 16.098 animaties: lopen, slapen, eten, huppelen… Allemaal getekend door de tekenaars van [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
 | **973 + 41** | shiny-vormen en Mega-vormen |
-| **76** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 456 verschillende aanzichten. |
+| **201** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.206 verschillende aanzichten. |
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
 | **11** | talen, met elk 646 teksten op het scherm |
@@ -101,7 +101,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 | Verzameling | Pokédex-galerij, reeks, band, medailles | plus wei, album, cijferpagina, accessoires |
 | Punten | — | chess.com-potjes, stappen (ook van een iPhone), hockeytraining, regiobeloningen → winkel en spelen |
 | Hoofdscherm | achtergronden per biotoop en tijd van de dag | een pixeltuin van bovenaf gezien (het oude close-upbeeld staat nog in de opties) |
-| Tuinleven | — | drie vriendjes uit de wei thuis met zo'n twintig scènes samen, eieren met een timer, reizen naar 76 eigen plekken, een kaartboek met stempels en postkaarten |
+| Tuinleven | — | drie vriendjes uit de wei thuis met 29 scènes samen, eieren met een timer, reizen naar 201 eigen plekken, een kaartboek met stempels en postkaarten |
 | Wereld | — | echt weer, zonsopgang/-ondergang, seizoenen, feestdagen, landschappen per regio |
 | Extra's | batterij, dimmen, web-installer | plus standby-klok, NTP-tijd, SD-kopie (dagelijks of wanneer je wilt), optionele Stack-chan-besturing |
 
@@ -170,7 +170,7 @@ nodig. Wil je de firmware zelf bouwen, zie dan [Bouwen met Arduino](#bouwen-met-
 
 1. Open op een computer de [webinstaller](https://mu-muu.github.io/TamaPoke/web/?lang=nl)
    in **Chrome** of **Edge** (andere browsers kunnen niet met USB-apparaten praten).
-2. Sluit het bordje aan met een USB-C-kabel, klik op **Install TamaPoke** en kies de
+2. Sluit het bordje aan met een USB-C-kabel, klik op **TamaPoke installeren** en kies de
    poort van het bordje. Dit duurt ongeveer een minuut.
 3. **Erase device:** vink dit alleen aan bij een nieuw bordje of een bordje met andere
    firmware. **Bij een update laat je het uit:** de installer schrijft dan alleen
@@ -178,7 +178,7 @@ nodig. Wil je de firmware zelf bouwen, zie dan [Bouwen met Arduino](#bouwen-met-
    wel aan, dan wordt het bordje gewist, je Pokémon ook.
 4. Zie je geen poort? Probeer een andere kabel (sommige kabels laden alleen op), of houd **BOOT**
    ingedrukt terwijl je het bordje aansluit.
-5. **SD-kaart:** klik op dezelfde pagina op **Download the SD files** (of haal
+5. **SD-kaart:** klik op dezelfde pagina op **Download de SD-bestanden** (of haal
    `tamapoke-sd.zip` uit de
    [nieuwste release](https://github.com/Mu-Muu/TamaPoke/releases/latest)),
    pak het uit, kopieer de map `mons` naar de hoofdmap van een FAT32-microSD-kaart, stop
@@ -247,6 +247,18 @@ Kopieer de map [`tools/sdcard/mons`](tools/sdcard/mons) (ook te vinden in
 hoofdmap van de kaart, zodat de bestanden in `/mons/` komen (ongeveer 290 MB: sprites, shiny-sprites,
 Pokédex-plaatjes en de 9 regiolandschappen). Met `python3 tools/send_sd.py`
 kun je ze ook via USB versturen, maar voor de hele set gaat dat traag.
+
+**Speel je al? Zet de nieuwe reiskaarten erbij** zonder opnieuw te beginnen. Werk eerst het programma bij
+(stap 3 hierboven, met "Erase device" uitgevinkt). Kies daarna een van deze manieren:
+
+- **Met de kabel:** laat de SD-kaart in het bord zitten, open de
+  [web-installer](https://mu-muu.github.io/TamaPoke/web/?lang=nl) en druk op **Nieuwe kaarten sturen**. Het duurt ongeveer een minuut en het
+  scherm staat zolang stil. Opnieuw opstarten is niet nodig. Wordt het onderbroken, druk dan nog een keer op de knop: het
+  versturen gaat verder met wat er nog ontbreekt.
+- **Met een kaartlezer:** download `tamapoke-maps.zip` van de
+  [nieuwste release](https://github.com/Mu-Muu/TamaPoke/releases/latest) en pak het bestand uit. Zet het bord
+  uit, haal de SD-kaart eruit en kopieer de 7 bestanden **in** de map `mons` op de SD-kaart. Vervang de map zelf
+  niet: de plaatjes van de Pokémon zitten erin. Stop de SD-kaart terug en zet het bord aan.
 
 **De kaart moet FAT32 zijn.** Kan het bordje de kaart niet lezen, dan werkt het verder zonder
 kaart en blijft de kaart onaangeroerd: formatteer hem op een computer als FAT32, kopieer de bestanden
@@ -451,7 +463,7 @@ geven nooit punten.
 ### Op reis
 
 Tik op de **wegwijzer** rechtsonder in de tuin om op
-pad te gaan. Elke dag om 07:00 bereikt je maatje een van de 76 plekken: dorpen, stranden,
+pad te gaan. Elke dag om 07:00 bereikt je maatje een van de 201 plekken: dorpen, stranden,
 bossen, grotten, woestijnen en besneeuwde toppen, elk met een eigen bezienswaardigheid. Je
 bezoekt alleen plekken in de regio's die je hebt geopend.
 
@@ -469,9 +481,9 @@ bezoekt alleen plekken in de regio's die je hebt geopend.
 - Om naar huis te gaan tik je op de knop met het **huisje**. Dat duurt een dag: het bord vraagt het eerst, en je
   bent de volgende ochtend om 07:00 thuis. Tot dan kun je nog van gedachten veranderen.
 
-De kaarten zijn originele pixelart en staan in het eigen flashgeheugen van het bord, niet op de SD-kaart
-(zie [Bouwen met Arduino](#bouwen-met-arduino)). Zonder kaarten is er geen wegwijzer en
-werkt al het andere gewoon.
+De kaarten zijn originele pixelart en staan op de [SD-kaart](#sd-kaart). De eerste 76 staan ook
+op het bord zelf, dus met een SD-kaart zonder de reiskaarten kun je nog steeds naar die plekken.
+De laatste regel van de optiespagina laat zien of ze allemaal op de SD-kaart staan: **Reiskaarten 6/6**.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ergens nieuw aankomen"><br>Ergens nieuw aankomen</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Een reiskaart met zijn bezienswaardigheid"><br>Een reiskaart met zijn bezienswaardigheid</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kaartboek"><br>Kaartboek</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Een postkaart met stempel"><br>Een postkaart met stempel</td></tr></table>
 

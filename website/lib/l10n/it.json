@@ -29,7 +29,7 @@
 "num_frames": "fotogrammi di animazione",
 "num_frames_more": "16.098 animazioni, tutte disegnate dagli artisti di PMD SpriteCollab.",
 "num_places": "luoghi in cui viaggiare",
-"num_places_more": "Mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 456 aspetti diversi.",
+"num_places_more": "Mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.206 aspetti diversi.",
 "num_gyms": "palestre",
 "num_gyms_more": "Otto in ciascuna delle nove regioni, più i Superquattro e un Campione in ognuna.",
 "num_langs": "lingue",
@@ -548,7 +548,6 @@
 "More to discover": "Altro da scoprire",
 "Travel, surprises in the grass, real weather, holidays, and points from a phone.": "Viaggi, sorprese nell'erba, meteo vero, feste e punti dal telefono.",
 "Travel": "Viaggi",
-"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 76 places in the regions you have opened.": "Tocca il cartello in basso a destra nel prato per partire. Ogni giorno alle 7 del mattino il tuo compagno arriva in un posto nuovo. Ci sono 76 posti, tutti nelle regioni che hai aperto.",
 "A card tells you where you have arrived. Tap the **landmark** for the place's stamp.": "Un cartoncino ti dice dove sei arrivato. Tocca il **monumento** per avere il timbro del posto.",
 "Each place has its own weather, and the light, seasons and holidays change there too. Eggs, visitors, feeding and the mail travel along.": "Ogni posto ha il suo meteo, e anche lì cambiano luce, stagioni e feste. Uova, ospiti, pasti e posta viaggiano con te.",
 "An egg remembers where you put it down: Pokémon that fit that place are more likely to hatch.": "Un uovo ricorda dove l'hai posato: i Pokémon adatti a quel posto nascono più spesso.",
@@ -771,6 +770,8 @@
 "Tap the heart on a farm Pokémon's page to make it a favourite: favourites come first on the Farm page (the rest follow in Pokédex order) and when you pick Pokémon for the gyms and Fun.": "Tocca il cuore nella pagina di un Pokémon del ranch per farlo diventare un preferito. I preferiti compaiono per primi nella pagina del Ranch (gli altri seguono nell'ordine del Pokédex) e quando scegli i Pokémon per le sfide e i Giochi.",
 "**Map book:** swipe left for Activities; it is the last row, with a page for each travel region. A red dot is a place with its stamp, a white ring one you have visited, a grey dot one still to come. The flag shows where your companion is today, and a cloud covers regions that are not open yet. Tap the map for postcards of the places you have visited. Stamps are just for collecting: they give no points.": "**Atlante:** scorri a sinistra per Attività; è l'ultima riga, con una pagina per ogni regione di viaggio. Un puntino rosso è un luogo con il suo timbro, un anello bianco uno che hai visitato, un puntino grigio uno ancora da scoprire. La bandierina mostra dove si trova oggi il tuo compagno, e una nuvola copre le regioni non ancora aperte. Tocca la mappa per le cartoline dei luoghi che hai visitato. I timbri sono solo da collezione: non danno punti.",
 "Map book": "Atlante",
-"A postcard with its stamp": "Una cartolina con il suo timbro"
+"A postcard with its stamp": "Una cartolina con il suo timbro",
+"Tap the signpost at the bottom right of the yard to set off. Every day at 7 in the morning your companion reaches another of 201 places in the regions you have opened.": "Tocca il cartello in basso a destra nel prato per partire. Ogni giorno alle 7 del mattino il tuo compagno arriva in un altro dei 201 posti, nelle regioni che hai aperto.",
+"The maps are on the SD card. The last line of the settings page says **Travel maps 6/6** when they are all there. Already playing? Update the program, then press **Send the new maps** on the web installer page: the card can stay in the board.": "Le mappe sono sulla scheda SD. Quando ci sono tutte, l'ultima riga della pagina delle opzioni dice **Mappe di viaggio 6/6**. Giochi già? Aggiorna il programma, poi premi **Invia le mappe nuove** nella pagina dell'installer web: la scheda SD può restare al suo posto."
 }
 }
