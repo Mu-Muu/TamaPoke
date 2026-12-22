@@ -10,11 +10,12 @@ in een kleine pixeltuin, met vriendjes uit de wei, eieren die in hun eigen tempo
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#waarom-dit-project)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=nl)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#verschillen-met-upstream)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#in-cijfers)
+[![Animatieframes](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#in-cijfers)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[chess.com-punten](#waarom-dit-project)** · **[Wat is er anders](#verschillen-met-upstream)** · **[Hardware](#hardware)** · **[Behuizing](#3d-geprinte-behuizing)** · **[Bouwen en flashen](#bouwen-en-flashen)** · **[Zo speel je](#zo-speel-je)**
+**[chess.com-punten](#waarom-dit-project)** · **[In cijfers](#in-cijfers)** · **[Wat is er anders](#verschillen-met-upstream)** · **[Hardware](#hardware)** · **[Behuizing](#3d-geprinte-behuizing)** · **[Bouwen en flashen](#bouwen-en-flashen)** · **[Zo speel je](#zo-speel-je)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · **Nederlands**
 
@@ -40,6 +41,22 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 > van PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; dit project is niet verbonden aan of
 > goedgekeurd door hen. Zie [Credits](#met-dank-aan) en [Licentie](#licentie).
+
+## In cijfers
+
+| | |
+|---|---|
+| **1.025** | Pokémon in de Pokédex, uit negen regio's. 983 daarvan zijn geanimeerd en kun je grootbrengen. |
+| **97.162** | animatieframes in 16.098 animaties: lopen, slapen, eten, huppelen… Allemaal getekend door de tekenaars van [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | shiny-vormen en Mega-vormen |
+| **76** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 456 verschillende aanzichten. |
+| **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
+| **11** | sportonderdelen, 13 feestdagen en 15 medailles |
+| **11** | talen, met elk 646 teksten op het scherm |
+| **746** | automatische tests die de spelregels controleren |
+
+Met een script geteld uit de bestanden van versie 2026.12.21. De overige 42 Pokémon hebben nog
+geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
 
 ## Waarom dit project
 
@@ -84,7 +101,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 | Verzameling | Pokédex-galerij, reeks, band, medailles | plus wei, album, cijferpagina, accessoires |
 | Punten | — | chess.com-potjes, stappen (ook van een iPhone), hockeytraining, regiobeloningen → winkel en spelen |
 | Hoofdscherm | achtergronden per biotoop en tijd van de dag | een pixeltuin van bovenaf gezien (het oude close-upbeeld staat nog in de opties) |
-| Tuinleven | — | drie vriendjes uit de wei thuis met zo'n twintig scènes samen, eieren met een timer, reizen naar 76 eigen plekken |
+| Tuinleven | — | drie vriendjes uit de wei thuis met zo'n twintig scènes samen, eieren met een timer, reizen naar 76 eigen plekken, een kaartboek met stempels en postkaarten |
 | Wereld | — | echt weer, zonsopgang/-ondergang, seizoenen, feestdagen, landschappen per regio |
 | Extra's | batterij, dimmen, web-installer | plus standby-klok, NTP-tijd, SD-kopie (dagelijks of wanneer je wilt), optionele Stack-chan-besturing |
 
@@ -284,7 +301,7 @@ Vanaf het hoofdscherm:
 | Gebaar | Opent |
 |---|---|
 | veeg naar **rechts** | Pokédex: één omslag per regio, veeg door naar de volgende regio, tik op een omslag voor het raster (omhoog/omlaag voor pagina's, tik op een Pokémon voor details) |
-| veeg naar **links** | eropuit: de wei (albumknop onderaan), het toernooi, de Gyms en spelen |
+| veeg naar **links** | eropuit: de wei (albumknop onderaan), het toernooi, de Gyms, spelen, vrienden en het kaartboek |
 | veeg **omhoog** | de kaart van je Pokémon: profiel, krachten, medailles (veeg naar links/rechts voor pagina's) |
 | veeg **omlaag** | opties: klok (24 uur, of 12 uur met AM/PM), temperatuureenheid (°C/°F), hoofdscherm (**TUIN**, of **ZICHT** voor de close-up van je maatje alleen), geluid (hard, gewoon, zacht of stil), wifi, taal, kopie (nu maken of terugzetten), cijfers, helderheid van het scherm (drie standen), schaakuitslagen nu bijwerken |
 | tik op de **punten** bovenaan | winkel (spullen, eieren, verkleedspullen) |
@@ -292,14 +309,18 @@ Vanaf het hoofdscherm:
 
 Knoppen onderaan: **Eten** (bes, snoepje, medicijn), **Spelen**,
 **Licht** (slapen / wakker worden) en **Bad** (ruimt poep op). De ring om elke
-knop toont die behoefte; tik op je maatje om zijn naam te zien en hoe hij zich voelt.
+knop toont die behoefte. Als je maatje slaapt, worden Eten, Spelen en Bad grijs.
+
+Tik op je maatje voor zijn naam, hoe hij zich voelt en de **batterij**. In de tuin toont
+de bovenste regel alleen de tijd en je punten; de batterij verschijnt vanzelf tijdens het opladen of onder de 20%.
+(De weergave ZICHT toont hem altijd.)
 
 Je Pokémon aanraken: tik om hem te aaien, strijk heen en weer, tik twee keer om hem te laten
 huppen, por in zijn hoofd of buik, kietel hem (te veel en hij wordt boos), sleep hem
 om te lopen, teken een rondje om hem te laten draaien. Kantel je het bord, dan loopt hij naar beneden,
 leg je het met het scherm omlaag, dan gaat hij slapen, en flink schudden maakt hem duizelig.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Hoofdscherm ('s nachts in slaap)"><br>Hoofdscherm ('s nachts in slaap)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Kaart van je Pokémon"><br>Kaart van je Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Opties"><br>Opties</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Tik op je maatje: naam, stemming en batterij"><br>Tik op je maatje: naam, stemming en batterij</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Hoofdscherm ('s nachts in slaap)"><br>Hoofdscherm ('s nachts in slaap)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Kaart van je Pokémon"><br>Kaart van je Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Opties"><br>Opties</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="De weergave ZICHT (opties)"><br>De weergave ZICHT (opties)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Cijfers"><br>Cijfers</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Standby-klok"><br>Standby-klok</td></tr></table>
 
@@ -435,6 +456,11 @@ bossen, grotten, woestijnen en besneeuwde toppen, elk met een eigen bezienswaard
 bezoekt alleen plekken in de regio's die je hebt geopend.
 
 - Een kaartje vertelt waar je bent aangekomen. Tik op de **bezienswaardigheid** voor de stempel van die plek.
+- **Kaartboek:** de zesde rij in Eropuit (veeg naar links) heeft voor elke reisregio een pagina. Een rode
+  stip is een plek met stempel, een witte ring een plek waar je bent geweest en een grijze stip een plek die nog
+  komt. Een klein vlaggetje laat zien waar je maatje vandaag is, en een wolk bedekt regio's die nog niet
+  open zijn. Tik op de kaart voor postkaarten van de plekken waar je bent geweest. Stempels zijn alleen om te
+  verzamelen: ze geven geen punten.
 - Elke plek heeft zijn eigen weer, en ook het licht, de seizoenen en de feestdagen veranderen daar.
   (In een grot regent het nooit.)
 - Je eieren, de dagelijkse bezoekers uit de wei, eten, spelen en de post reizen mee.
@@ -447,7 +473,7 @@ De kaarten zijn originele pixelart en staan in het eigen flashgeheugen van het b
 (zie [Bouwen met Arduino](#bouwen-met-arduino)). Zonder kaarten is er geen wegwijzer en
 werkt al het andere gewoon.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ergens nieuw aankomen"><br>Ergens nieuw aankomen</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Een reiskaart met zijn bezienswaardigheid"><br>Een reiskaart met zijn bezienswaardigheid</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ergens nieuw aankomen"><br>Ergens nieuw aankomen</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Een reiskaart met zijn bezienswaardigheid"><br>Een reiskaart met zijn bezienswaardigheid</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kaartboek"><br>Kaartboek</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Een postkaart met stempel"><br>Een postkaart met stempel</td></tr></table>
 
 ### Pokédex, wei en album
 
@@ -463,7 +489,8 @@ werkt al het andere gewoon.
   eieren of evoluties. De wei houdt één van elke soort: zit er al een,
   dan kan een tweede van dezelfde soort er niet in (die kun je wel vrijlaten).
   Tik op het hartje op de pagina van een Pokémon in de wei om er een favoriet van te maken: favorieten
-  staan vooraan als je Pokémon kiest voor de gyms en Spelen.
+  staan vooraan op de Wei-pagina (de rest volgt op Pokédex-volgorde) en als je Pokémon kiest
+  voor de gyms en Spelen.
 - **Vrienden thuis:** in de tuin houden drie Pokémon uit de wei
   om de beurt je maatje gezelschap. Ze worden elke dag om 07:00 gekozen.
   Samen spelen ze, delen ze bessen en kweken ze groenten, elke dag een stapje. Af en

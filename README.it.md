@@ -10,11 +10,12 @@ in un piccolo prato in pixel, con gli amici del suo ranch, uova che si schiudono
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#perché-questo-progetto)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=it)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#differenze-dalloriginale)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#in-numeri)
+[![Fotogrammi di animazione](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#in-numeri)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[Punti chess.com](#perché-questo-progetto)** · **[Differenze](#differenze-dalloriginale)** · **[Hardware](#hardware)** · **[Custodia](#custodia-stampata-in-3d)** · **[Compilare e installare](#compilazione-e-flash)** · **[Come si gioca](#come-si-gioca)**
+**[Punti chess.com](#perché-questo-progetto)** · **[In numeri](#in-numeri)** · **[Differenze](#differenze-dalloriginale)** · **[Hardware](#hardware)** · **[Custodia](#custodia-stampata-in-3d)** · **[Compilare e installare](#compilazione-e-flash)** · **[Come si gioca](#come-si-gioca)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano** · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 > da PMD SpriteCollab (CC BY-NC 4.0). Pokémon è © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; questo progetto non è affiliato né
 > approvato da loro. Vedi [Riconoscimenti](#riconoscimenti) e [Licenza](#licenza).
+
+## In numeri
+
+| | |
+|---|---|
+| **1.025** | Pokémon nel Pokédex, di nove regioni. 983 sono animati e si possono allevare. |
+| **97.162** | fotogrammi di animazione in 16.098 animazioni: camminare, dormire, mangiare, saltellare… Tutti disegnati dagli artisti di [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | forme cromatiche e forme Mega |
+| **76** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 456 aspetti diversi. |
+| **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
+| **11** | prove sportive, 13 feste e 15 medaglie |
+| **11** | lingue, con 646 testi a schermo in ciascuna |
+| **746** | test automatici che controllano le regole del gioco |
+
+Contati tramite script dai file della versione 2026.12.21. Gli altri 42 Pokémon non hanno
+ancora sprite animati: hanno solo un numero e un nome nel Pokédex.
 
 ## Perché questo progetto
 
@@ -84,7 +101,7 @@ pozioni → la mattina dopo il Pokémon festeggia le partite del giorno prima.**
 | Collezione | galleria Pokédex, serie, legame, medaglie | aggiunge ranch, album, pagina dei dati, accessori |
 | Punti | — | partite su chess.com, passi (anche da un iPhone), allenamento di hockey, premi delle regioni → negozio e giochi |
 | Schermata principale | sfondi per bioma e ora del giorno | un prato in pixel visto dall'alto (la vecchia vista ravvicinata è ancora nelle opzioni) |
-| Vita nel prato | — | tre amici del ranch a casa con una ventina di scene insieme, uova a tempo, viaggi in 76 luoghi originali |
+| Vita nel prato | — | tre amici del ranch a casa con una ventina di scene insieme, uova a tempo, viaggi in 76 luoghi originali, un atlante con timbri e cartoline |
 | Mondo | — | meteo reale, alba/tramonto, stagioni, feste, paesaggi delle regioni |
 | Extra | batteria, luminosità ridotta, installer web | aggiunge orologio in standby, ora NTP, backup su SD (giornaliero o su richiesta), controllo opzionale di Stack-chan |
 
@@ -281,7 +298,7 @@ Dalla schermata principale:
 | Gesto | Apre |
 |---|---|
 | scorri a **destra** | Pokédex: una copertina per regione, continua a scorrere per la regione successiva, tocca una copertina per aprirne la griglia (su/giù per le pagine, tocca un Pokémon per i dettagli) |
-| scorri a **sinistra** | attività: il ranch (pulsante album in basso), il torneo, le sfide e i giochi |
+| scorri a **sinistra** | attività: il ranch (pulsante album in basso), il torneo, le sfide, i giochi, gli amici e l'atlante |
 | scorri in **su** | la scheda del Pokémon: profilo, abilità, medaglie (scorri a sinistra/destra per le pagine) |
 | scorri in **giù** | opzioni: orologio (24 ore, o 12 ore con AM/PM), unità di temperatura (°C/°F), schermata principale (**PRATO**, o **VISTA** per il primo piano del tuo compagno da solo), audio (alto, medio, basso o spento), Wi-Fi, lingua, backup (salvane uno ora o ripristinalo), dati, luminosità dello schermo (tre livelli), aggiorna subito gli scacchi |
 | tocca i **punti** in alto | negozio (oggetti, uova, accessori) |
@@ -289,14 +306,18 @@ Dalla schermata principale:
 
 Pulsanti in basso: **Cibo** (bacca, dolcetto, medicina), **Gioca**,
 **Luce** (dorme / si sveglia) e **Bagno** (pulisce la cacca). L'anello intorno a ogni
-pulsante mostra il suo bisogno; tocca il tuo compagno per vedere il suo nome e come si sente.
+pulsante mostra il suo bisogno. Mentre il tuo compagno dorme, Cibo, Gioca e Bagno diventano grigi.
+
+Tocca il tuo compagno per vedere il suo nome, come si sente e la **batteria**. Nel prato la riga in alto
+mostra solo l'ora e i tuoi punti; la batteria compare da sola mentre è in carica o sotto il 20%.
+(La modalità VISTA la mostra sempre.)
 
 Toccare il Pokémon: tocca per accarezzarlo, strofina avanti e indietro, doppio tocco per farlo
 saltellare, tocca la testa o la pancia, fagli il solletico (troppo e si infastidisce), trascinalo
 per farlo camminare, disegna un cerchio per farlo girare. Inclinando la scheda cammina in discesa,
 appoggiandola a faccia in giù si addormenta, e uno scossone forte gli fa girare la testa.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Schermata principale (dorme di notte)"><br>Schermata principale (dorme di notte)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Scheda del Pokémon"><br>Scheda del Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Opzioni"><br>Opzioni</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Tocca il tuo compagno: nome, umore e batteria"><br>Tocca il tuo compagno: nome, umore e batteria</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Schermata principale (dorme di notte)"><br>Schermata principale (dorme di notte)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Scheda del Pokémon"><br>Scheda del Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Opzioni"><br>Opzioni</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="La modalità VISTA (opzioni)"><br>La modalità VISTA (opzioni)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Dati"><br>Dati</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Orologio in standby"><br>Orologio in standby</td></tr></table>
 
@@ -432,6 +453,11 @@ foreste, grotte, deserti e cime innevate, ognuno con un suo luogo simbolo. Visit
 luoghi delle regioni che hai aperto.
 
 - Un riquadro ti dice dove sei arrivato. Tocca il **luogo simbolo** per il timbro del posto.
+- **Atlante:** la sesta riga in Attività (scorri a sinistra) ha una pagina per ogni regione di viaggio. Un puntino
+  rosso è un luogo con il suo timbro, un anello bianco uno che hai visitato e un puntino grigio uno ancora da
+  scoprire. Una bandierina mostra dove si trova oggi il tuo compagno, e una nuvola copre le regioni non ancora
+  aperte. Tocca la mappa per le cartoline dei luoghi che hai visitato. I timbri sono solo da
+  collezione: non danno punti.
 - Ogni luogo ha il suo meteo, e anche lì cambiano la luce, le stagioni e le feste.
   (In una grotta non piove mai.)
 - Le tue uova, i visitatori quotidiani dal ranch, il cibo, il gioco e la posta viaggiano con te.
@@ -444,7 +470,7 @@ Le mappe sono pixel art originale e stanno nella memoria flash della scheda, non
 (vedi [Compilare con Arduino](#compilare-con-arduino)). Senza di esse il cartello non c'è e
 tutto il resto funziona.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivo in un posto nuovo"><br>Arrivo in un posto nuovo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Una mappa di viaggio e il suo luogo simbolo"><br>Una mappa di viaggio e il suo luogo simbolo</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivo in un posto nuovo"><br>Arrivo in un posto nuovo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Una mappa di viaggio e il suo luogo simbolo"><br>Una mappa di viaggio e il suo luogo simbolo</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlante"><br>Atlante</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una cartolina con il suo timbro"><br>Una cartolina con il suo timbro</td></tr></table>
 
 ### Pokédex, ranch e album
 
@@ -461,7 +487,8 @@ tutto il resto funziona.
   dalle uova né dalle evoluzioni. Il ranch tiene un esemplare per specie: se ce n'è
   già uno, un altro della stessa specie non può entrare (puoi invece liberarlo).
   Tocca il cuore nella pagina di un Pokémon del ranch per renderlo preferito: i preferiti
-  vengono prima quando scegli i Pokémon per le palestre e i Giochi.
+  vengono prima nella pagina del Ranch (gli altri seguono nell'ordine del Pokédex) e quando scegli
+  i Pokémon per le palestre e i Giochi.
 - **Amici a casa:** nel prato, tre Pokémon del ranch
   tengono compagnia a turno al tuo compagno. Vengono scelti ogni giorno alle 07:00.
   Insieme giocano, si dividono le bacche e coltivano ortaggi, un passo al giorno. Ogni

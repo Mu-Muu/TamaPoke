@@ -10,11 +10,12 @@
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#初衷)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#和原项目的区别)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#项目数据)
+[![Animation frames](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#项目数据)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#硬件)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.md)
 
-**[chess.com 联动](#初衷)** · **[和原项目的区别](#和原项目的区别)** · **[硬件](#硬件)** · **[外壳](#3d-打印外壳)** · **[编译和刷机](#编译和刷机)** · **[怎么玩](#怎么玩)**
+**[chess.com 联动](#初衷)** · **[项目数据](#项目数据)** · **[和原项目的区别](#和原项目的区别)** · **[硬件](#硬件)** · **[外壳](#3d-打印外壳)** · **[编译和刷机](#编译和刷机)** · **[怎么玩](#怎么玩)**
 
 [English](README.md) · **简体中文** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -37,6 +38,21 @@ AMOLED 触摸屏）上。本项目以
 > 代码采用 CC BY-NC-ND 4.0 许可；精灵图来自 PMD SpriteCollab
 > （CC BY-NC 4.0）。宝可梦的版权属于任天堂 / Creatures / GAME FREAK / The Pokémon
 > Company，本项目与这些公司无关，也未获得其认可。详见[致谢](#致谢)和[许可](#许可)。
+
+## 项目数据
+
+| | |
+|---|---|
+| **1,025** | 种宝可梦收进图鉴，来自九个地区，其中 983 种有动画，可以养 |
+| **97,162** | 帧动画，共 16,098 段：走路、睡觉、吃东西、蹦跳……全部由 [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) 社区的画师绘制 |
+| **973 + 41** | 种异色形态和 Mega 形态 |
+| **76** | 个旅行地点，都是原创像素地图；加上傍晚、夜里、下雨和冬天，一共 456 种画面 |
+| **72** | 个道馆，九个地区还各有四天王和冠军 |
+| **11** | 个运动项目，另有 13 个节日、15 枚奖章 |
+| **11** | 种语言，每种 646 条界面文字 |
+| **746** | 项自动测试，检查游戏规则 |
+
+以上数字由脚本从 2026.12.21 版的文件里数出来。另外 42 种宝可梦暂时没有动画，在图鉴里只有编号和名字。
 
 ## 初衷
 
@@ -73,7 +89,7 @@ AMOLED 触摸屏）上。本项目以
 | 收集 | 图鉴、连续照顾天数、亲密度、奖章 | 另加农场、相册、统计页、装饰品 |
 | 积分 | — | chess.com 下棋、走路步数（也可以从 iPhone 同步）、冰球练习、集齐地区奖励，在商店和趣玩里用 |
 | 主屏幕 | 地形和昼夜背景 | 俯视的像素院子（原来的近景画面还能在设置里切换） |
-| 院子生活 | — | 农场里的 3 个朋友在家陪伴，一起演出约二十个小场景；定时孵蛋；去 76 个原创地方旅行 |
+| 院子生活 | — | 农场里的 3 个朋友在家陪伴，一起演出约二十个小场景；定时孵蛋；去 76 个原创地方旅行，地图本里收着盖过的章和明信片 |
 | 环境 | — | 真实天气、日出日落、季节、节日、地区风景 |
 | 其他 | 电池管理、屏幕变暗、网页刷机 | 另加待机时钟、联网校时、SD 卡备份（每天自动，也能随时手动），可选 Stack-chan 控制 |
 
@@ -223,20 +239,23 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 | 操作 | 打开 |
 |---|---|
 | 向**右**滑 | 图鉴：每个地区一张封面，继续滑换地区；点封面进入该地区的列表（上下滑翻页，点某只看详情） |
-| 向**左**滑 | 活动：农场（底部有相册按钮）、锦标赛、道馆和趣玩 |
+| 向**左**滑 | 活动：农场（底部有相册按钮）、锦标赛、道馆、趣玩、好友和地图本 |
 | 向**上**滑 | 宠物卡片：资料、能力、奖章（左右滑翻页） |
 | 向**下**滑 | 设置：时钟（24 小时制，或带 AM/PM 的 12 小时制）、温度单位（°C/°F）、主画面（**院子**，或只看伙伴一只的近景**风景**）、声音（大声、中等、小声或关）、Wi-Fi、语言、备份（立即备份或恢复）、统计、屏幕亮度（三档）、立即同步象棋 |
 | 点顶部的**积分** | 商店（道具、蛋、装饰品） |
 | **长按**宠物 | 送去农场，或放生 |
 
 底部按钮：**喂食**（树果、糖果、药）、**玩耍**、**开关灯**（睡觉 / 起床）、**洗澡**（顺便清理便便）。
-每个按钮外圈的圆环就是对应的需求；点一下伙伴，能看到它的名字和心情。
+每个按钮外圈的圆环就是对应的需求。伙伴睡着时，喂食、玩耍和洗澡会变成灰色。
+
+点一下伙伴，能看到它的名字、心情和**电量**。院子顶部平时只显示时间和积分，充电时或电量低于 20% 才会
+自动显示电量。（风景画面会一直显示。）
 
 和宠物互动：点一下是摸摸它，来回划是抚摸，双击会让它跳一下，可以戳头或戳肚子，挠痒痒
 （挠太多它会烦），拖着它走，画圈让它转圈。把板子倾斜，它会往低处走；屏幕朝下放，它会
 睡觉；用力摇晃，它会头晕。
 
-<table><tr><td align="center"><img src="docs/screenshots/zh/sleep.png" width="220" alt="主屏幕（夜里睡着了）"><br>主屏幕（夜里睡着了）</td><td align="center"><img src="docs/screenshots/zh/card.png" width="220" alt="宠物卡片"><br>宠物卡片</td><td align="center"><img src="docs/screenshots/zh/settings.png" width="220" alt="设置"><br>设置</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/zh/tap_pet.png" width="220" alt="点一下伙伴：名字、心情和电量"><br>点一下伙伴：名字、心情和电量</td><td align="center"><img src="docs/screenshots/zh/sleep.png" width="220" alt="主屏幕（夜里睡着了）"><br>主屏幕（夜里睡着了）</td><td align="center"><img src="docs/screenshots/zh/card.png" width="220" alt="宠物卡片"><br>宠物卡片</td><td align="center"><img src="docs/screenshots/zh/settings.png" width="220" alt="设置"><br>设置</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/zh/scene_view.png" width="220" alt="“风景”画面（在设置里切换）"><br>“风景”画面（在设置里切换）</td><td align="center"><img src="docs/screenshots/zh/stats.png" width="220" alt="统计"><br>统计</td><td align="center"><img src="docs/screenshots/zh/standby.png" width="220" alt="待机时钟"><br>待机时钟</td></tr></table>
 
@@ -342,6 +361,9 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 一共 76 处：小镇、海边、森林、山洞、沙漠、雪山……每处都有自己的标志景物。只会去已经开放的地区。
 
 - 到了会弹出一张到达卡片。点一下那里的**标志景物**，就能盖上纪念章。
+- **地图本：** 在活动（向左滑）的第六行，每个旅行地区一页。红点是盖过章的地方，白圈是去过的，灰点是
+  还没去过的；小旗子标出伙伴今天在哪儿，还没开放的地区盖着一朵云。点一下地图，就能翻看去过的地方的
+  明信片。章只用来收藏，不加积分。
 - 每个地方有自己的天气，白天黑夜、季节和节日也会跟着变（山洞里不下雨）。
 - 蛋、农场来串门的朋友、喂食、玩耍和信件都跟着一起走。
 - 蛋会记住是在哪里放下的：适合那个地方的宝可梦更容易孵出来，当时的天气和时间也有一点影响。
@@ -350,7 +372,7 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 地图都是原创像素画，存在板子自己的闪存里，不在 SD 卡上（见[用 Arduino 编译](#用-arduino-编译)）。
 没有地图时不显示路牌，其他功能照常。
 
-<table><tr><td align="center"><img src="docs/screenshots/zh/travel_arrive.png" width="220" alt="到了新地方"><br>到了新地方</td><td align="center"><img src="docs/screenshots/zh/travel_map.png" width="220" alt="旅行地图和地标"><br>旅行地图和地标</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/zh/travel_arrive.png" width="220" alt="到了新地方"><br>到了新地方</td><td align="center"><img src="docs/screenshots/zh/travel_map.png" width="220" alt="旅行地图和地标"><br>旅行地图和地标</td></tr><tr><td align="center"><img src="docs/screenshots/zh/map_book.png" width="220" alt="地图本"><br>地图本</td><td align="center"><img src="docs/screenshots/zh/postcard.png" width="220" alt="盖了章的明信片"><br>盖了章的明信片</td></tr></table>
 
 ### 图鉴、农场和相册
 
@@ -360,7 +382,8 @@ VPN 或用某些手机热点时地点可能不准，这时在这里填的城市�
 - **农场**把你送过去的伙伴存在 SD 卡上。它们会慢慢继续长大（但不会进化）：到能进化的年龄之前是三分之一的速度，之后是十分之一，
   接回来时是健康的，偶尔还会走到主屏幕上来串门。农场里已有的种类不会再从蛋里孵出，也不会
   通过进化得到。农场里每种宝可梦只放一只：已经有了的话，同一种的另一只就送不进去（可以放生它）。
-  在农场里点开一只宝可梦，点右边的爱心可以收藏它；在道馆和趣玩里挑宝可梦时，收藏的排在最前面。
+  在农场里点开一只宝可梦，点右边的爱心可以收藏它。收藏的在农场页排在最前面（其余按图鉴顺序），在道馆和
+  趣玩里挑宝可梦时也一样。
 - **家里的朋友：** 每天早上 7 点会选出农场里的 3 只宝可梦，轮流来陪你的伙伴。
   它们一起玩、分果子，还会种菜（一天一步）。偶尔会闹别扭，但一分钟内一定和好；点一下乌云，
   或者两只都摸一摸，和好得更快。在一起的时间越多，感情越好：点一下来串门的那只，就能看到它的爱心。

@@ -10,11 +10,12 @@
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#このプロジェクトのねらい)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=ja)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#オリジナルとのちがい)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#数字で見る)
+[![アニメーションフレーム](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#数字で見る)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#ハードウェア)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[chess.com ポイント](#このプロジェクトのねらい)** · **[ちがい](#オリジナルとのちがい)** · **[ハードウェア](#ハードウェア)** · **[ケース](#3dプリントケース)** · **[ビルドと書きこみ](#ビルドと書き込み)** · **[あそびかた](#あそびかた)**
+**[chess.com ポイント](#このプロジェクトのねらい)** · **[数字で見る](#数字で見る)** · **[ちがい](#オリジナルとのちがい)** · **[ハードウェア](#ハードウェア)** · **[ケース](#3dプリントケース)** · **[ビルドと書きこみ](#ビルドと書き込み)** · **[あそびかた](#あそびかた)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · **日本語** · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@
 > PMD SpriteCollab（CC BY-NC 4.0）のものです。Pokémon は © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company です。このプロジェクトは これらの会社と 関係がなく、
 > 公認も うけていません。[クレジット](#クレジット) と [ライセンス](#ライセンス) をごらんください。
+
+## 数字で見る
+
+| | |
+|---|---|
+| **1,025** | 9つの地方のずかんのポケモン。そのうち983ひきはアニメーション付きで育てられます。 |
+| **97,162** | 16,098種類のアニメーションのフレーム（あるく、ねる、たべる、はねる…）。すべて [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) のアーティストたちが描きました。 |
+| **973 + 41** | 色ちがいのすがたとメガシンカのすがた |
+| **76** | オリジナルのドット絵マップでたびができる場所。夕方、夜、雨、冬をあわせて456通りのけしきがあります。 |
+| **72** | ジム。さらに9つの地方それぞれにしてんのうとチャンピオンがいます |
+| **11** | スポーツのしゅもく、13のイベントの日、15のメダル |
+| **11** | ことば。それぞれに646の画面テキストがあります |
+| **746** | ゲームのルールをたしかめる自動テスト |
+
+バージョン 2026.12.21 のファイルからスクリプトで数えました。のこりの42ひきのポケモンには
+まだ動くドット絵がないため、ずかんに番号と名前だけが入っています。
 
 ## このプロジェクトのねらい
 
@@ -84,7 +101,7 @@ chess.com で さした対局が ポイントになり、そのポイントで �
 | コレクション | ずかんギャラリー、れんぞく、なかよし、メダル | まきば、アルバム、きろくページ、アクセサリーを ついか |
 | ポイント | — | chess.com の対局、ほすう（iPhone からも）、ホッケーの練習、ちほうの ごほうび → おみせと あそび |
 | メイン画面 | ちいきと 時間帯の はいけい | 上から見た ドットの にわ（むかしの アップの 画面も せっていで えらべます） |
-| にわの くらし | — | まきばの ともだち3びきが おうちに いて、いっしょの シーンが 約20、時間で かえる たまご、76の オリジナルの ばしょへの たび |
+| にわの くらし | — | まきばの ともだち3びきが おうちに いて、いっしょの シーンが 約20、時間で かえる たまご、76の オリジナルの ばしょへの たび、スタンプと はがきつきの ちずちょう |
 | せかい | — | ほんものの 天気、日の出・日の入り、きせつ、おやすみの日、ちほうの けしき |
 | そのほか | バッテリー、明るさちょうせい、ウェブインストーラー | まちうけ時計、NTP の時刻、SD バックアップ（まいにち または すきなときに）、Stack-chan の そうさ（オプション）を ついか |
 
@@ -283,7 +300,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 | ジェスチャー | ひらくもの |
 |---|---|
 | **みぎ**へスワイプ | ずかん: ちほうごとに表紙が1まい。スワイプでつぎのちほうへ、表紙をタッチで一覧をひらきます（上下でページ、ポケモンをタッチでくわしく見られます） |
-| **ひだり**へスワイプ | なにする？: まきば（下に アルバム ボタン）、たいかい、ジム、あそび |
+| **ひだり**へスワイプ | なにする？: まきば（下に アルバム ボタン）、たいかい、ジム、あそび、ともだち、ちずちょう |
 | **うえ**へスワイプ | ポケモンのカード: プロフィール、のうりょく、メダル（左右スワイプでページ） |
 | **した**へスワイプ | せってい: 時計（24時間、または AM/PM の12時間）、温度の単位（°C/°F）、メイン画面（**にわ**、またはあいぼうだけをアップでうつす **けしき**）、おと（大・中・小・オフ）、Wi-Fi、ことば、セーブ（いまセーブするか、もどす）、きろく、画面の明るさ（3だんかい）、チェスをいま つうしん |
 | 上の **ポイント** をタッチ | おみせ（アイテム、たまご、アクセサリー） |
@@ -291,14 +308,18 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 
 下のボタン: **ごはん**（きのみ、アメ、くすり）、**あそぶ**、
 **でんき**（ねる / おきる）、**おふろ**（うんちをかたづける）。それぞれの
-ボタンのまわりの輪がそのゲージです。あいぼうをタッチすると、名前と気持ちが見られます。
+ボタンのまわりの輪がそのゲージです。あいぼうがねむっているあいだは、ごはん、あそぶ、おふろがグレーになります。
+
+あいぼうをタッチすると、名前と気持ち、そして **バッテリー** が見られます。にわではいちばん上に
+時刻とポイントだけが表示され、バッテリーは充電中か20%未満になると自動で出てきます。
+（けしき画面ではいつも表示されます。）
 
 ポケモンにさわる: タッチでなでる、前後になでる、ダブルタッチでぴょんと
 はねる、頭やおなかをつつく、くすぐる（やりすぎるとおこります）、ドラッグで
 歩かせる、円をかくとくるくる回ります。ボードをかたむけると坂を下るように歩き、
 下向きにおくとねむり、強くふると目を回します。
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="メイン画面（夜、ねむっているところ）"><br>メイン画面（夜、ねむっているところ）</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="ポケモンのカード"><br>ポケモンのカード</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="せってい"><br>せってい</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="あいぼうをタッチ: 名前、気持ち、バッテリー"><br>あいぼうをタッチ: 名前、気持ち、バッテリー</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="メイン画面（夜、ねむっているところ）"><br>メイン画面（夜、ねむっているところ）</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="ポケモンのカード"><br>ポケモンのカード</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="せってい"><br>せってい</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="けしき 画面（せってい）"><br>けしき 画面（せってい）</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="きろく"><br>きろく</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="待ち受けの時計"><br>待ち受けの時計</td></tr></table>
 
@@ -433,6 +454,11 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 ひらいたちほうの場所だけです。
 
 - カードで、とうちゃくした場所がわかります。**目じるし** をタッチすると、その場所のスタンプがもらえます。
+- **ちずちょう:** なにする？（ひだりへスワイプ）の6ばん目に、たびの地方ごとのページがあります。赤い
+  点はスタンプをもらった場所、白い輪はおとずれた場所、グレーの点はまだ行っていない場所です。
+  小さな旗はあいぼうがきょういる場所をしめし、まだひらいていない地方には雲がかかっています。
+  ちずをタッチすると、おとずれた場所のはがきが見られます。スタンプはあつめるためのもので、
+  ポイントはもらえません。
 - 場所ごとに天気があり、あかるさ、きせつ、イベントの日もその場所にあわせてかわります。
   （どうくつでは雨はふりません。）
 - たまご、まきばから毎日あそびにくるなかま、ごはん、あそび、おてがみも、いっしょについてきます。
@@ -445,7 +471,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
 （[Arduinoでビルド](#arduinoでビルド)をごらんください）。ちずがないとかんばんは出ませんが、
 ほかはぜんぶうごきます。
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="あたらしい場所にとうちゃく"><br>あたらしい場所にとうちゃく</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="たびのちずと目じるし"><br>たびのちずと目じるし</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="あたらしい場所にとうちゃく"><br>あたらしい場所にとうちゃく</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="たびのちずと目じるし"><br>たびのちずと目じるし</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="ちずちょう"><br>ちずちょう</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="スタンプつきのはがき"><br>スタンプつきのはがき</td></tr></table>
 
 ### ずかん・まきば・アルバム
 
@@ -461,7 +487,7 @@ Stack-chan やほかの xiaozhi おんせいアシスタント専用です（
   しんかでは出てきません。まきばには1種類につき1ぴきだけです。同じ種類がもう
   いるときは、もう1ぴきは入れられません（かわりにおわかれできます）。
   まきばのポケモンのページでハートをタッチすると、お気に入りになります。お気に入りは
-  ジムや「あそび」でポケモンをえらぶとき、先に出てきます。
+  まきばのページ（そのあとはずかん順）や、ジムや「あそび」でポケモンをえらぶとき、先に出てきます。
 - **おうちのなかま:** にわでは、まきばの3びきのポケモンが
   交代で、あいぼうのそばにいてくれます。毎日07:00にえらばれます。
   いっしょにあそんだり、きのみを分けあったり、野菜を育てたりします（1日1ステップ）。ときどき

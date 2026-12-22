@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Journey from "@/components/Journey";
 import NewYard from "@/components/NewYard";
+import Numbers from "@/components/Numbers";
 import PixelEdge from "@/components/PixelEdge";
 import Reveal from "@/components/Reveal";
 import Story from "@/components/Story";
@@ -25,6 +26,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <Numbers />
         <Story />
         <PixelEdge from={CREAM} to={BLUE} />
         <NewYard />

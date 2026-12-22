@@ -10,11 +10,12 @@
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#이-프로젝트를-만든-이유)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=ko)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#원본과-다른-점)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#숫자로-보기)
+[![애니메이션 프레임](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#숫자로-보기)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#하드웨어)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[chess.com 포인트](#이-프로젝트를-만든-이유)** · **[원본과 다른 점](#원본과-다른-점)** · **[하드웨어](#하드웨어)** · **[케이스](#3d-프린팅-케이스)** · **[빌드와 플래시](#빌드와-플래시)** · **[플레이 방법](#플레이-방법)**
+**[chess.com 포인트](#이-프로젝트를-만든-이유)** · **[숫자로 보기](#숫자로-보기)** · **[원본과 다른 점](#원본과-다른-점)** · **[하드웨어](#하드웨어)** · **[케이스](#3d-프린팅-케이스)** · **[빌드와 플래시](#빌드와-플래시)** · **[플레이 방법](#플레이-방법)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · **한국어** · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@
 > PMD SpriteCollab(CC BY-NC 4.0)에서 가져왔어요. 포켓몬은 © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company 소유이며, 이 프로젝트는 이들과 관계가 없고
 > 승인받지도 않았어요. [크레딧](#크레딧)과 [라이선스](#라이선스)를 확인하세요.
+
+## 숫자로 보기
+
+| | |
+|---|---|
+| **1,025** | 9개 지역의 도감 속 포켓몬. 그중 983마리는 애니메이션이 있어서 직접 키울 수 있어요. |
+| **97,162** | 16,098개 애니메이션에 담긴 프레임: 걷기, 자기, 먹기, 깡충 뛰기… 모두 [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab)의 아티스트들이 그렸어요. |
+| **973 + 41** | 색이 다른 모습과 메가진화 모습 |
+| **76** | 오리지널 픽셀 아트 지도로 떠나는 여행지. 해 질 녘, 밤, 비, 겨울이 더해져 456가지 다른 풍경이 펼쳐져요. |
+| **72** | 체육관, 그리고 9개 지역마다 사천왕과 챔피언 |
+| **11** | 스포츠 종목, 13개 기념일, 15개 메달 |
+| **11** | 언어, 각 언어마다 646개의 화면 텍스트 |
+| **746** | 게임 규칙을 확인하는 자동 테스트 |
+
+2026.12.21 버전의 파일에서 스크립트로 집계했어요. 나머지 42마리 포켓몬은 아직
+애니메이션 스프라이트가 없어서, 도감에 번호와 이름만 올라가 있어요.
 
 ## 이 프로젝트를 만든 이유
 
@@ -84,7 +101,7 @@ chess.com에서 둔 게임이 포인트가 되고, 그 포인트로 파트너에
 | 수집 | 도감 갤러리, 연속 기록, 유대감, 메달 | 농장, 앨범, 기록 페이지, 액세서리 추가 |
 | 포인트 | — | chess.com 게임, 걸음 수(iPhone에서도), 하키 연습, 지역 보상 → 상점과 놀이 |
 | 메인 화면 | 바이옴과 시간대별 배경 | 위에서 내려다본 픽셀 마당(예전 클로즈업 화면도 설정에 그대로 있어요) |
-| 마당 생활 | — | 집에 있는 농장 친구 셋과 함께하는 약 20가지 장면, 정해진 시간에 부화하는 알, 76곳의 오리지널 장소로 여행 |
+| 마당 생활 | — | 집에 있는 농장 친구 셋과 함께하는 약 20가지 장면, 정해진 시간에 부화하는 알, 76곳의 오리지널 장소로 여행, 스탬프와 엽서가 담긴 지도집 |
 | 세상 | — | 실제 날씨, 일출/일몰, 계절, 기념일, 지역 풍경 |
 | 기타 | 배터리, 화면 어둡게, 웹 설치 | 대기 시계, NTP 시간, SD 백업(매일 또는 원할 때), 선택 사항인 Stack-chan 제어 추가 |
 
@@ -283,7 +300,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 | 동작 | 열리는 화면 |
 |---|---|
 | **오른쪽**으로 밀기 | 도감: 지역마다 표지가 하나씩 있고, 계속 밀면 다음 지역으로 가요. 표지를 탭하면 목록이 열려요(위/아래로 페이지 넘기기, 포켓몬을 탭하면 자세히 보기) |
-| **왼쪽**으로 밀기 | 활동: 농장(아래쪽에 앨범 버튼), 대회, 체육관, 놀이 |
+| **왼쪽**으로 밀기 | 활동: 농장(아래쪽에 앨범 버튼), 대회, 체육관, 놀이, 친구, 지도집 |
 | **위로** 밀기 | 포켓몬 카드: 프로필, 능력, 메달(왼쪽/오른쪽으로 밀어 페이지 넘기기) |
 | **아래로** 밀기 | 설정: 시계(24시간, 또는 오전/오후가 있는 12시간), 온도 단위(°C/°F), 메인 화면(**마당**, 또는 파트너 혼자 가까이 보는 **풍경**), 소리(크게, 보통, 작게, 끔), Wi-Fi, 언어, 백업(지금 저장 또는 복원), 기록, 화면 밝기(3단계), 지금 체스 동기화 |
 | 위쪽 **포인트** 탭 | 상점(아이템, 알, 액세서리) |
@@ -291,14 +308,18 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 
 아래쪽 버튼: **먹이**(나무열매, 사탕, 약), **놀기**,
 **불**(재우기 / 깨우기), **목욕**(똥 치우기). 버튼마다 둘레의 원이
-그 수치를 보여 줘요. 파트너를 탭하면 이름과 기분을 볼 수 있어요.
+그 수치를 보여 줘요. 파트너가 자는 동안에는 먹이, 놀기, 목욕이 회색으로 변해요.
+
+파트너를 탭하면 이름, 기분, **배터리**를 볼 수 있어요. 마당에서는 위쪽 줄에
+시간과 포인트만 나오고, 배터리는 충전 중이거나 20% 미만일 때만 저절로 나타나요.
+(풍경 화면에서는 늘 보여요.)
 
 포켓몬 만지기: 탭하면 쓰다듬고, 앞뒤로 문질러 줄 수도 있어요. 두 번 탭하면
 깡충 뛰어요. 머리나 배를 콕 찌르거나 간지럽힐 수도 있어요(너무 많이 하면 짜증 내요). 끌면
 걸어가고, 동그라미를 그리면 빙글 돌아요. 보드를 기울이면 아래쪽으로 걸어가고,
 화면이 바닥을 향하게 엎어 두면 잠들고, 세게 흔들면 어지러워해요.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="메인 화면(밤에 자는 중)"><br>메인 화면(밤에 자는 중)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="포켓몬 카드"><br>포켓몬 카드</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="설정"><br>설정</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="파트너 탭하기: 이름, 기분, 배터리"><br>파트너 탭하기: 이름, 기분, 배터리</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="메인 화면(밤에 자는 중)"><br>메인 화면(밤에 자는 중)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="포켓몬 카드"><br>포켓몬 카드</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="설정"><br>설정</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="풍경 화면(설정)"><br>풍경 화면(설정)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="기록"><br>기록</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="대기 시계"><br>대기 시계</td></tr></table>
 
@@ -434,6 +455,11 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 열어 둔 지역에 있는 곳만 가요.
 
 - 어디에 도착했는지 카드로 알려 줘요. **명소**를 탭하면 그곳의 스탬프를 받아요.
+- **지도집:** 활동(왼쪽으로 밀기)의 여섯 번째 줄에 있으며, 여행 지역마다
+  한 페이지씩 있어요. 빨간 점은 스탬프를 받은 곳, 하얀 원은 가 본 곳, 회색 점은
+  아직 가지 않은 곳이에요. 작은 깃발은 오늘 파트너가 있는 곳을 알려 주고, 아직
+  열리지 않은 지역은 구름이 가리고 있어요. 지도를 탭하면 가 본 곳들의 엽서를
+  볼 수 있어요. 스탬프는 모으는 재미를 위한 것이고, 포인트는 주지 않아요.
 - 곳마다 날씨가 다르고, 빛과 계절과 기념일도 그곳에 맞게 바뀌어요.
   (동굴에서는 비가 오지 않아요.)
 - 알, 매일 농장에서 놀러 오는 친구, 밥 주기, 놀이, 편지도 함께 따라와요.
@@ -446,7 +472,7 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
 ([Arduino로 빌드하기](#arduino로-빌드하기) 참고). 지도가 없으면 표지판이 없을 뿐,
 나머지는 모두 잘 돼요.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="새로운 곳에 도착"><br>새로운 곳에 도착</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="여행 지도와 명소"><br>여행 지도와 명소</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="새로운 곳에 도착"><br>새로운 곳에 도착</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="여행 지도와 명소"><br>여행 지도와 명소</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="지도집"><br>지도집</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="스탬프가 찍힌 엽서"><br>스탬프가 찍힌 엽서</td></tr></table>
 
 ### 도감, 농장, 앨범
 
@@ -461,8 +487,9 @@ Stack-chan이나 다른 xiaozhi 음성 비서에만 쓰는 거예요(
   가끔 메인 화면을 걸어 지나가요. 농장에 있는 종은
   알이나 진화로 나오지 않아요. 농장에는 종마다 한 마리만 있어요: 같은 종이 이미
   있으면 또 넣을 수 없어요(대신 놓아줄 수는 있어요).
-  농장 포켓몬 페이지에서 하트를 탭하면 즐겨찾기가 돼요: 체육관과 놀이에 데려갈
-  포켓몬을 고를 때 즐겨찾기가 먼저 나와요.
+  농장 포켓몬 페이지에서 하트를 탭하면 즐겨찾기가 돼요: 농장 페이지(나머지는
+  도감 순서로 나와요)에서도, 체육관과 놀이에 데려갈 포켓몬을 고를 때도
+  즐겨찾기가 먼저 나와요.
 - **집에 놀러 온 친구들:** 마당에서는 농장 포켓몬 세 마리가
   번갈아 파트너 곁을 지켜 줘요. 매일 07:00에 새로 정해져요.
   함께 놀고, 나무열매를 나눠 먹고, 채소를 하루 한 단계씩 키워요. 가끔은

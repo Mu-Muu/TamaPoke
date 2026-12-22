@@ -5,7 +5,7 @@ import { asset, shotDir } from "@/lib/asset";
 import type { Key } from "@/lib/dict";
 import { useSite, useT } from "@/lib/state";
 
-const SHOTS = ["yard_eggs", "hatch", "hatch_play", "travel_arrive", "travel_map", "friends_garden"] as const;
+const SHOTS = ["yard_eggs", "hatch", "hatch_play", "travel_map", "map_book", "friends_garden"] as const;
 
 export default function NewYard() {
   const t = useT();

@@ -10,11 +10,12 @@ in einem kleinen Pixelgarten, mit Freunden von seiner Farm, Eiern, die in ihrem 
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#warum-dieses-projekt)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=de)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#unterschiede-zum-original)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#in-zahlen)
+[![Animationsbilder](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#in-zahlen)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[chess.com-Punkte](#warum-dieses-projekt)** · **[Unterschiede](#unterschiede-zum-original)** · **[Hardware](#hardware)** · **[Gehäuse](#3d-gedrucktes-gehäuse)** · **[Bauen und flashen](#bauen-und-flashen)** · **[So wird gespielt](#spielanleitung)**
+**[chess.com-Punkte](#warum-dieses-projekt)** · **[In Zahlen](#in-zahlen)** · **[Unterschiede](#unterschiede-zum-original)** · **[Hardware](#hardware)** · **[Gehäuse](#3d-gedrucktes-gehäuse)** · **[Bauen und flashen](#bauen-und-flashen)** · **[So wird gespielt](#spielanleitung)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 > aus PMD SpriteCollab (CC BY-NC 4.0). Pokémon ist © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; dieses Projekt ist weder mit ihnen verbunden noch
 > von ihnen unterstützt. Siehe [Danksagung](#danksagungen) und [Lizenz](#lizenz).
+
+## In Zahlen
+
+| | |
+|---|---|
+| **1.025** | Pokémon im Pokédex, aus neun Regionen. 983 davon sind animiert und können aufgezogen werden. |
+| **97.162** | Animationsbilder in 16.098 Animationen: Laufen, Schlafen, Essen, Hüpfen… Alle gezeichnet von den Künstlern von [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | Shiny-Formen und Mega-Formen |
+| **76** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 456 verschiedene Ansichten. |
+| **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
+| **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
+| **11** | Sprachen, mit jeweils 646 Bildschirmtexten |
+| **746** | automatisierte Tests, die die Spielregeln prüfen |
+
+Per Skript aus den Dateien von Version 2026.12.21 gezählt. Die übrigen 42 Pokémon haben noch
+keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.
 
 ## Warum dieses Projekt
 
@@ -84,7 +101,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
 | Sammlung | Pokédex-Galerie, Serie, Bindung, Medaillen | dazu Farm, Album, Statistikseite, Accessoires |
 | Punkte | — | chess.com-Partien, Schritte (auch vom iPhone), Hockeytraining, Regionsbelohnungen → Shop und Spaß |
 | Hauptbildschirm | Hintergründe nach Biom und Tageszeit | ein Pixelgarten von oben (die alte Nahansicht gibt es noch in den Optionen) |
-| Gartenleben | — | drei Farm-Freunde zu Hause mit rund zwanzig gemeinsamen Szenen, Eier mit Brutzeit, Reisen zu 76 eigenen Orten |
+| Gartenleben | — | drei Farm-Freunde zu Hause mit rund zwanzig gemeinsamen Szenen, Eier mit Brutzeit, Reisen zu 76 eigenen Orten, ein Kartenbuch mit Stempeln und Postkarten |
 | Welt | — | echtes Wetter, Sonnenauf- und -untergang, Jahreszeiten, Feiertage, Regionslandschaften |
 | Extras | Akku, Dimmen, Web-Installer | dazu Standby-Uhr, NTP-Zeit, SD-Backup (täglich oder auf Wunsch), optionale Stack-chan-Steuerung |
 
@@ -284,7 +301,7 @@ Vom Hauptbildschirm aus:
 | Geste | Öffnet |
 |---|---|
 | nach **rechts** wischen | Pokédex: ein Titelbild pro Region, weiterwischen zur nächsten Region, auf ein Titelbild tippen öffnet sein Raster (hoch/runter zum Blättern, auf ein Pokémon tippen für Details) |
-| nach **links** wischen | Abenteuer: die Farm (Album-Knopf unten), das Turnier, die Arenen und Spaß |
+| nach **links** wischen | Abenteuer: die Farm (Album-Knopf unten), das Turnier, die Arenen, Spaß, Freunde und das Kartenbuch |
 | nach **oben** wischen | die Karte deines Pokémon: Profil, Werte, Medaillen (links/rechts wischen zum Blättern) |
 | nach **unten** wischen | Optionen: Uhr (24 Stunden oder 12 Stunden mit AM/PM), Temperatureinheit (°C/°F), Hauptbildschirm (**GARTEN** oder **NATUR** für die Nahansicht deines Partners allein), Ton (laut, mittel, leise oder aus), Wi-Fi, Sprache, Backup (jetzt speichern oder laden), Statistik, Bildschirmhelligkeit (drei Stufen), Schach jetzt syncen |
 | oben auf die **Punkte** tippen | Shop (Items, Eier, Accessoires) |
@@ -292,14 +309,18 @@ Vom Hauptbildschirm aus:
 
 Knöpfe unten: **Füttern** (Beere, Bonbon, Medizin), **Spielen**,
 **Licht** (schlafen / aufwachen) und **Baden** (macht Häufchen weg). Der Ring um jeden
-Knopf zeigt sein Bedürfnis; tippe deinen Partner an, um seinen Namen und sein Befinden zu sehen.
+Knopf zeigt sein Bedürfnis. Während dein Partner schläft, werden Füttern, Spielen und Baden grau.
+
+Tippe deinen Partner an, um seinen Namen, sein Befinden und den **Akku** zu sehen. Im Garten zeigt die obere Zeile
+nur die Uhrzeit und deine Punkte; der Akku erscheint von selbst beim Laden oder unter 20 %.
+(Die Ansicht NATUR zeigt ihn immer.)
 
 Dein Pokémon berühren: tippen zum Streicheln, hin und her streichen, doppelt tippen, damit es
 hüpft, Kopf oder Bauch anstupsen, kitzeln (zu viel, und es wird sauer), ziehen, damit es
 läuft, einen Kreis malen, damit es sich dreht. Neigst du das Gerät, läuft es bergab,
 mit dem Bildschirm nach unten schläft es ein, und starkes Schütteln macht es schwindlig.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Hauptbildschirm (schläft nachts)"><br>Hauptbildschirm (schläft nachts)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Pokémon-Karte"><br>Pokémon-Karte</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Optionen"><br>Optionen</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Partner antippen: Name, Stimmung und Akku"><br>Partner antippen: Name, Stimmung und Akku</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Hauptbildschirm (schläft nachts)"><br>Hauptbildschirm (schläft nachts)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Pokémon-Karte"><br>Pokémon-Karte</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Optionen"><br>Optionen</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="Die Ansicht NATUR (Optionen)"><br>Die Ansicht NATUR (Optionen)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Statistik"><br>Statistik</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Standby-Uhr"><br>Standby-Uhr</td></tr></table>
 
@@ -435,6 +456,11 @@ Wälder, Höhlen, Wüsten und verschneite Gipfel, jeder mit einem eigenen Wahrze
 Orte in den Regionen, die du geöffnet hast.
 
 - Eine Karte zeigt dir, wo du angekommen bist. Tippe auf das **Wahrzeichen**, um den Stempel des Ortes zu bekommen.
+- **Kartenbuch:** Die sechste Zeile unter Abenteuer (nach links wischen) hat für jede Reiseregion eine Seite. Ein roter
+  Punkt ist ein Ort mit Stempel, ein weißer Ring einer, den du besucht hast, und ein grauer Punkt einer, der noch
+  kommt. Eine kleine Fahne zeigt, wo dein Begleiter heute ist, und eine Wolke verdeckt Regionen, die noch nicht
+  offen sind. Tippe auf die Karte für Postkarten der Orte, die du besucht hast. Stempel sind nur zum
+  Sammeln da: Sie bringen keine Punkte.
 - Jeder Ort hat sein eigenes Wetter, und auch Licht, Jahreszeiten und Feiertage wechseln dort.
   (In einer Höhle regnet es nie.)
 - Deine Eier, die täglichen Besucher von der Farm, Füttern, Spielen und die Post reisen mit.
@@ -447,7 +473,7 @@ Die Karten sind eigene Pixelkunst und liegen im Flash des Geräts selbst, nicht 
 (siehe [Mit Arduino bauen](#mit-arduino-bauen)). Ohne sie gibt es keinen Wegweiser, aber
 alles andere funktioniert.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ankunft an einem neuen Ort"><br>Ankunft an einem neuen Ort</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Eine Reisekarte und ihr Wahrzeichen"><br>Eine Reisekarte und ihr Wahrzeichen</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Ankunft an einem neuen Ort"><br>Ankunft an einem neuen Ort</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Eine Reisekarte und ihr Wahrzeichen"><br>Eine Reisekarte und ihr Wahrzeichen</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Kartenbuch"><br>Kartenbuch</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Eine Postkarte mit ihrem Stempel"><br>Eine Postkarte mit ihrem Stempel</td></tr></table>
 
 ### Pokédex, Farm und Album
 
@@ -463,7 +489,8 @@ alles andere funktioniert.
   Eiern oder Entwicklungen. Die Farm hält von jeder Art nur eins: Ist schon eins
   dort, kann kein weiteres derselben Art hinein (du kannst es stattdessen freilassen).
   Tippe auf das Herz auf der Seite eines Farm-Pokémon, um es zum Favoriten zu machen: Favoriten
-  kommen zuerst, wenn du Pokémon für die Arenen und Spaß auswählst.
+  kommen auf der Farm-Seite zuerst (der Rest folgt in Pokédex-Reihenfolge) und wenn du
+  Pokémon für die Arenen und Spaß auswählst.
 - **Freunde zu Hause:** Im Garten leisten drei Farm-Pokémon
   abwechselnd deinem Begleiter Gesellschaft. Sie werden jeden Tag um 07:00 ausgewählt.
   Zusammen spielen sie, teilen Beeren und ziehen Gemüse, einen Schritt pro Tag. Ab und

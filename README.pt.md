@@ -10,11 +10,12 @@ num pequeno pátio de pixels, com amigos da sua fazenda, ovos que eclodem no seu
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#por-que-este-projeto)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=pt)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#diferenças-do-original)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#em-números)
+[![Quadros de animação](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#em-números)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[Pontos do chess.com](#por-que-este-projeto)** · **[Diferenças](#diferenças-do-original)** · **[Hardware](#hardware)** · **[Caixa](#caixa-impressa-em-3d)** · **[Compilar e gravar](#compilar-e-gravar)** · **[Como jogar](#como-jogar)**
+**[Pontos do chess.com](#por-que-este-projeto)** · **[Em números](#em-números)** · **[Diferenças](#diferenças-do-original)** · **[Hardware](#hardware)** · **[Caixa](#caixa-impressa-em-3d)** · **[Compilar e gravar](#compilar-e-gravar)** · **[Como jogar](#como-jogar)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · **Português** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 > do PMD SpriteCollab (CC BY-NC 4.0). Pokémon é © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; este projeto não é afiliado nem
 > endossado por eles. Veja [Créditos](#créditos) e [Licença](#licença).
+
+## Em números
+
+| | |
+|---|---|
+| **1.025** | Pokémon na Pokédex, de nove regiões. 983 deles são animados e podem ser criados. |
+| **97.162** | quadros de animação em 16.098 animações: andando, dormindo, comendo, pulando… Tudo desenhado pelos artistas do [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | formas brilhantes e formas Mega |
+| **76** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 456 visuais diferentes. |
+| **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
+| **11** | provas esportivas, 13 feriados e 15 medalhas |
+| **11** | idiomas, com 646 textos na tela em cada um |
+| **746** | testes automatizados que verificam as regras do jogo |
+
+Contado por script a partir dos arquivos da versão 2026.12.21. Os outros 42 Pokémon ainda não têm
+sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto
 
@@ -84,7 +101,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
 | Coleção | galeria da Pokédex, sequência, laço, medalhas | acrescenta fazenda, álbum, página de números, acessórios |
 | Pontos | — | partidas do chess.com, passos (também de um iPhone), treino de hóquei, prêmios de região → loja e lazer |
 | Tela principal | fundos de bioma e hora do dia | um pátio de pixels visto de cima (a antiga vista de perto continua nos ajustes) |
-| Vida no pátio | — | três amigos da fazenda em casa com cerca de vinte cenas juntos, ovos que eclodem com o tempo, viagens a 76 lugares originais |
+| Vida no pátio | — | três amigos da fazenda em casa com cerca de vinte cenas juntos, ovos que eclodem com o tempo, viagens a 76 lugares originais, um mapa com carimbos e cartões-postais |
 | Mundo | — | meteorologia real, nascer/pôr do sol, estações, feriados, paisagens de cada região |
 | Extras | bateria, brilho reduzido, instalador web | acrescenta relógio em repouso, hora NTP, backup no SD (diário ou quando quiser), integração opcional com Stack-chan |
 
@@ -284,7 +301,7 @@ Na tela principal:
 | Gesto | Abre |
 |---|---|
 | deslize para a **direita** | Pokédex: uma capa por região, deslize de novo para a região seguinte, toque numa capa para abrir a grade (para cima/baixo muda a página, toque num Pokémon para ver detalhes) |
-| deslize para a **esquerda** | atividades: a fazenda (botão do álbum embaixo), o torneio, os ginásios e o lazer |
+| deslize para a **esquerda** | atividades: a fazenda (botão do álbum embaixo), o torneio, os ginásios, o lazer, os amigos e o mapa |
 | deslize para **cima** | a ficha do bichinho: perfil, habilidades, medalhas (deslize para os lados para mudar de página) |
 | deslize para **baixo** | ajustes: relógio (24 horas, ou 12 horas com AM/PM), unidade de temperatura (°C/°F), tela principal (**PATIO**, ou **VISTA** para a vista de perto do seu parceiro sozinho), som (alto, médio, baixo ou desligado), Wi-Fi, idioma, backup (salvar um agora ou restaurá-lo), números, brilho da tela (três níveis), atualizar o xadrez agora |
 | toque nos **pontos** no topo | loja (itens, ovos, acessórios) |
@@ -292,14 +309,18 @@ Na tela principal:
 
 Botões embaixo: **Comida** (fruta, doce, remédio), **Brincar**,
 **Luz** (dormir / acordar) e **Banho** (limpa os cocôs). O anel à volta de cada
-botão mostra a necessidade; toque no seu parceiro para ver o nome e como se sente.
+botão mostra a necessidade. Enquanto o seu parceiro dorme, Comida, Brincar e Banho ficam cinza.
+
+Toque no seu parceiro para ver o nome, como se sente e a **bateria**. No pátio, a linha de cima
+só mostra a hora e os seus pontos; a bateria aparece sozinha enquanto carrega ou abaixo de 20%.
+(O modo VISTA sempre a mostra.)
 
 Tocar no bichinho: toque para fazer carinho, passe o dedo para lá e para cá, toque duas vezes para ele
 saltar, dê um toque na cabeça ou na barriga, faça cócegas (demais e ele fica irritado), arraste-o
 para andar, desenhe um círculo para ele girar. Se inclinar o aparelho, ele anda ladeira abaixo;
 com a tela virada para baixo, ele dorme; e com uma sacudida forte fica tonto.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Tela principal (dormindo à noite)"><br>Tela principal (dormindo à noite)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Ficha do bichinho"><br>Ficha do bichinho</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Ajustes"><br>Ajustes</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Toque no seu parceiro: nome, humor e bateria"><br>Toque no seu parceiro: nome, humor e bateria</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Tela principal (dormindo à noite)"><br>Tela principal (dormindo à noite)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Ficha do bichinho"><br>Ficha do bichinho</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Ajustes"><br>Ajustes</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="O modo VISTA (ajustes)"><br>O modo VISTA (ajustes)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Números"><br>Números</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Relógio em espera"><br>Relógio em espera</td></tr></table>
 
@@ -435,6 +456,11 @@ florestas, cavernas, desertos e picos nevados, cada um com o seu próprio marco.
 visitam lugares das regiões já abertas.
 
 - Um cartão mostra onde chegaram. Toque no **marco** para ganhar o carimbo do lugar.
+- **Mapa:** a sexta linha em Atividades (deslize para a esquerda) tem uma página para cada região
+  de viagem. Um ponto vermelho é um lugar com o seu carimbo, um anel branco um que já visitou e um
+  ponto cinza um que ainda falta conhecer. Uma bandeirinha mostra onde o seu companheiro está hoje,
+  e uma nuvem cobre as regiões que ainda não abriram. Toque no mapa para ver os cartões-postais
+  dos lugares que já visitou. Os carimbos são só para colecionar: não dão pontos.
 - Cada lugar tem o seu próprio clima, e a luz, as estações e as datas festivas também mudam lá.
   (Numa caverna nunca chove.)
 - Os seus ovos, as visitas diárias da fazenda, a comida, as brincadeiras e as cartas viajam junto.
@@ -447,7 +473,7 @@ Os mapas são pixel art original e ficam na própria memória flash do aparelho,
 (ver [Montar com Arduino](#compilar-com-arduino)). Sem eles não aparece a placa, e
 todo o resto funciona.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Chegada a um lugar novo"><br>Chegada a um lugar novo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Um mapa de viagem e o seu marco"><br>Um mapa de viagem e o seu marco</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Chegada a um lugar novo"><br>Chegada a um lugar novo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Um mapa de viagem e o seu marco"><br>Um mapa de viagem e o seu marco</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapa"><br>Mapa</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Um cartão-postal com o seu carimbo"><br>Um cartão-postal com o seu carimbo</td></tr></table>
 
 ### Pokédex, fazenda e álbum
 
@@ -463,7 +489,8 @@ todo o resto funciona.
   ovos nem de evoluções. A fazenda guarda um de cada espécie: se já houver um
   lá, outro da mesma espécie não pode entrar (em vez disso, dá para soltá-lo).
   Toque no coração na página de um Pokémon da fazenda para torná-lo favorito: os favoritos
-  aparecem primeiro na hora de escolher Pokémon para os ginásios e o Lazer.
+  aparecem primeiro na página da Fazenda (os demais seguem na ordem da Pokédex) e na hora de
+  escolher Pokémon para os ginásios e o Lazer.
 - **Amigos em casa:** no pátio, três Pokémon da fazenda
   se revezam para fazer companhia ao seu companheiro. São escolhidos todos os dias às 07:00.
   Juntos brincam, dividem frutas e cultivam legumes, um passo por dia. De vez em

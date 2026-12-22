@@ -10,11 +10,12 @@ dans un petit jardin en pixels, avec des amis de sa ferme, des œufs qui éclose
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#pourquoi-ce-projet)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=fr)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#différences-avec-loriginal)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#en-chiffres)
+[![Images d'animation](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#en-chiffres)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#matériel)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[Points chess.com](#pourquoi-ce-projet)** · **[Différences](#différences-avec-loriginal)** · **[Matériel](#matériel)** · **[Boîtier](#boîtier-imprimé-en-3d)** · **[Compiler et flasher](#compiler-et-flasher)** · **[Comment jouer](#comment-jouer)**
+**[Points chess.com](#pourquoi-ce-projet)** · **[En chiffres](#en-chiffres)** · **[Différences](#différences-avec-loriginal)** · **[Matériel](#matériel)** · **[Boîtier](#boîtier-imprimé-en-3d)** · **[Compiler et flasher](#compiler-et-flasher)** · **[Comment jouer](#comment-jouer)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 > de PMD SpriteCollab (CC BY-NC 4.0). Pokémon est © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company ; ce projet n'est ni affilié à eux ni
 > approuvé par eux. Voir [Crédits](#crédits) et [Licence](#licence).
+
+## En chiffres
+
+| | |
+|---|---|
+| **1 025** | Pokémon dans le Pokédex, venus de neuf régions. 983 d'entre eux sont animés et peuvent être élevés. |
+| **97 162** | images d'animation réparties en 16 098 animations : marcher, dormir, manger, sautiller… Toutes dessinées par les artistes de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | formes chromatiques et formes Méga |
+| **76** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 456 apparences différentes. |
+| **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
+| **11** | épreuves sportives, 13 fêtes et 15 médailles |
+| **11** | langues, avec 646 textes à l'écran dans chacune |
+| **746** | tests automatisés qui vérifient les règles du jeu |
+
+Compté par script à partir des fichiers de la version 2026.12.21. Les 42 autres Pokémon n'ont pas
+encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet
 
@@ -84,7 +101,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
 | Collection | galerie Pokédex, série, lien, médailles | ajoute ferme, album, page de stats, accessoires |
 | Points | — | parties chess.com, pas (aussi depuis un iPhone), entraînement de hockey, bonus de région → magasin et jeux |
 | Écran principal | fonds selon le biome et le moment de la journée | un jardin en pixels vu de dessus (l'ancienne vue rapprochée reste dans les réglages) |
-| Vie au jardin | — | trois amis de la ferme à la maison avec une vingtaine de scènes ensemble, œufs à minuterie, voyages vers 76 lieux originaux |
+| Vie au jardin | — | trois amis de la ferme à la maison avec une vingtaine de scènes ensemble, œufs à minuterie, voyages vers 76 lieux originaux, un atlas avec tampons et cartes postales |
 | Monde | — | vraie météo, lever et coucher du soleil, saisons, fêtes, paysages de chaque région |
 | Extras | batterie, atténuation de l'écran, installateur web | ajoute horloge de veille, heure NTP, copie sur SD (quotidienne ou à la demande), contrôle de Stack-chan en option |
 
@@ -284,7 +301,7 @@ Depuis l'écran principal :
 | Geste | Ouvre |
 |---|---|
 | glisser à **droite** | Pokédex : une couverture par région, glissez encore pour la région suivante, touchez une couverture pour ouvrir sa grille (haut/bas pour les pages, touchez un Pokémon pour ses détails) |
-| glisser à **gauche** | activités : la ferme (bouton album en bas), le tournoi, les arènes et les jeux |
+| glisser à **gauche** | activités : la ferme (bouton album en bas), le tournoi, les arènes, les jeux, les amis et l'atlas |
 | glisser vers le **haut** | la fiche du Pokémon : profil, aptitudes, médailles (glissez à gauche/droite pour les pages) |
 | glisser vers le **bas** | réglages : horloge (24 heures, ou 12 heures avec AM/PM), unité de température (°C/°F), écran principal (**JARDIN**, ou **VUE** pour le gros plan de votre compagnon seul), son (fort, moyen, doux ou coupé), Wi-Fi, langue, copie (en faire une maintenant ou la restaurer), stats, luminosité de l'écran (trois niveaux), synchro des échecs immédiate |
 | toucher les **points** en haut | magasin (objets, oeufs, accessoires) |
@@ -292,14 +309,18 @@ Depuis l'écran principal :
 
 Boutons en bas : **Nourrir** (baie, bonbon, médicament), **Jouer**,
 **Lumière** (dormir / réveil) et **Bain** (nettoie les cacas). L'anneau autour de chaque
-bouton montre son besoin ; touchez votre compagnon pour voir son nom et son humeur.
+bouton montre son besoin. Pendant que votre compagnon dort, Nourrir, Jouer et Bain deviennent gris.
+
+Touchez votre compagnon pour voir son nom, son humeur et la **batterie**. Dans le jardin, la ligne du haut
+n'affiche que l'heure et vos points ; la batterie apparaît toute seule pendant la charge ou sous 20 %.
+(Le mode VUE l'affiche toujours.)
 
 Toucher le Pokémon : tapez pour le caresser, frottez d'avant en arrière, tapez deux fois pour le faire
 sauter, touchez sa tête ou son ventre, chatouillez-le (trop, et il s'agace), faites-le glisser
 pour qu'il marche, dessinez un cercle pour le faire tourner. Incliner la carte le fait descendre la pente,
 la poser face cachée l'endort, et une forte secousse lui donne le tournis.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Écran principal (endormi la nuit)"><br>Écran principal (endormi la nuit)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Fiche du Pokémon"><br>Fiche du Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Réglages"><br>Réglages</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Touchez votre compagnon : nom, humeur et batterie"><br>Touchez votre compagnon : nom, humeur et batterie</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Écran principal (endormi la nuit)"><br>Écran principal (endormi la nuit)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Fiche du Pokémon"><br>Fiche du Pokémon</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Réglages"><br>Réglages</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="Le mode VUE (réglages)"><br>Le mode VUE (réglages)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Statistiques"><br>Statistiques</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Horloge de veille"><br>Horloge de veille</td></tr></table>
 
@@ -435,6 +456,11 @@ forêts, grottes, déserts et sommets enneigés, chacun avec son propre monument
 visitez que les lieux des régions que vous avez ouvertes.
 
 - Une carte vous dit où vous êtes arrivé. Touchez le **monument** pour obtenir le tampon du lieu.
+- **Atlas :** la sixième ligne dans Activités (glisser à gauche) a une page pour chaque région de voyage. Un point
+  rouge indique un lieu avec son tampon, un anneau blanc un lieu que vous avez visité et un point gris un lieu encore à
+  découvrir. Un petit drapeau montre où se trouve votre compagnon aujourd'hui, et un nuage couvre les régions qui ne sont pas
+  encore ouvertes. Touchez la carte pour voir les cartes postales des lieux que vous avez visités. Les tampons sont juste pour
+  la collection : ils ne donnent pas de points.
 - Chaque lieu a sa propre météo, et la lumière, les saisons et les fêtes y changent aussi.
   (Il ne pleut jamais dans une grotte.)
 - Vos oeufs, les visiteurs quotidiens de la ferme, les repas, le jeu et le courrier voyagent avec vous.
@@ -447,7 +473,7 @@ Les cartes sont du pixel art original et se trouvent dans la mémoire flash du T
 (voir [Compiler avec Arduino](#compiler-avec-arduino)). Sans elles, il n'y a pas de panneau et
 tout le reste fonctionne.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivée dans un nouveau lieu"><br>Arrivée dans un nouveau lieu</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Une carte de voyage et son monument"><br>Une carte de voyage et son monument</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arrivée dans un nouveau lieu"><br>Arrivée dans un nouveau lieu</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Une carte de voyage et son monument"><br>Une carte de voyage et son monument</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Atlas"><br>Atlas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Une carte postale avec son tampon"><br>Une carte postale avec son tampon</td></tr></table>
 
 ### Pokédex, ferme et album
 
@@ -463,7 +489,8 @@ tout le reste fonctionne.
   œufs ni des évolutions. La ferme garde un seul Pokémon par espèce : si l'un est déjà
   là, un autre de la même espèce ne peut pas entrer (vous pouvez le relâcher à la place).
   Touchez le cœur sur la page d'un Pokémon de la ferme pour en faire un favori : les favoris
-  passent en premier quand vous choisissez des Pokémon pour les arènes et les JEUX.
+  passent en premier sur la page Ferme (les autres suivent dans l'ordre du Pokédex) et quand vous choisissez
+  des Pokémon pour les arènes et les JEUX.
 - **Amis à la maison :** dans le jardin, trois Pokémon de la ferme
   se relaient pour tenir compagnie à votre compagnon. Ils sont choisis chaque jour à 07:00.
   Ensemble, ils jouent, partagent des baies et font pousser des légumes, une étape par jour. De temps

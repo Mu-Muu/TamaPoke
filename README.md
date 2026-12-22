@@ -10,11 +10,12 @@ in a little pixel yard, with friends from its farm, eggs that hatch in their own
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#why-this-project)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#whats-different-from-upstream)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#by-the-numbers)
+[![Animation frames](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#by-the-numbers)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[chess.com points](#why-this-project)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
+**[chess.com points](#why-this-project)** · **[By the numbers](#by-the-numbers)** · **[What's different](#whats-different-from-upstream)** · **[Hardware](#hardware)** · **[Case](#3d-printed-case)** · **[Build and flash](#build-and-flash)** · **[How to play](#how-to-play)**
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 > from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; this project isn't affiliated with or
 > endorsed by them. See [Credits](#credits) and [License](#license).
+
+## By the numbers
+
+| | |
+|---|---|
+| **1,025** | Pokémon in the Pokédex, from nine regions. 983 of them are animated and can be raised. |
+| **97,162** | animation frames in 16,098 animations: walking, sleeping, eating, hopping… All drawn by the artists of [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | shiny forms and Mega forms |
+| **76** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 456 different looks. |
+| **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
+| **11** | sports events, 13 holidays and 15 medals |
+| **11** | languages, with 646 on-screen texts in each |
+| **746** | automated tests that check the game's rules |
+
+Counted by script from the files of version 2026.12.21. The other 42 Pokémon have no
+animated sprites yet: they only have a number and a name in the Pokédex.
 
 ## Why this project
 
@@ -84,7 +101,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
 | Main screen | biome and time-of-day backgrounds | a pixel yard seen from above (the old close-up view is still in settings) |
-| Yard life | — | three farm friends at home with about twenty scenes together, timed eggs, travel to 76 original places |
+| Yard life | — | three farm friends at home with about twenty scenes together, timed eggs, travel to 76 original places, a map book with stamps and postcards |
 | World | — | real weather, sunrise/sunset, seasons, holidays, region landscapes |
 | Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control |
 
@@ -284,7 +301,7 @@ From the main screen:
 | Gesture | Opens |
 |---|---|
 | swipe **right** | Pokédex: one cover per region, swipe on to the next region, tap a cover to open its grid (up/down for pages, tap a Pokémon for details) |
-| swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms and fun |
+| swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms, fun, friends and the map book |
 | swipe **up** | the pet's card: profile, abilities, medals (swipe left/right for pages) |
 | swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
 | tap the **points** at the top | shop (items, eggs, accessories) |
@@ -292,14 +309,18 @@ From the main screen:
 
 Buttons along the bottom: **Feed** (berry, candy, medicine), **Play**,
 **Light** (sleep / wake) and **Bath** (cleans up poops). The ring around each
-button shows its need; tap your companion to see its name and how it feels.
+button shows its need. While your companion is asleep, Feed, Play and Bath turn grey.
+
+Tap your companion to see its name, how it feels and the **battery**. In the yard the top line
+only shows the time and your points; the battery appears by itself while charging or below 20%.
+(The SCENE view always shows it.)
 
 Touching the pet: tap to pet it, stroke back and forth, double tap to make it
 hop, poke the head or belly, tickle it (too much and it gets annoyed), drag it
 to walk, draw a circle to spin it. Tilting the board makes it walk downhill,
 laying it face down puts it to sleep, and a hard shake makes it dizzy.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Main screen (asleep at night)"><br>Main screen (asleep at night)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Pet card"><br>Pet card</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Settings"><br>Settings</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Tap your companion: name, mood and battery"><br>Tap your companion: name, mood and battery</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Main screen (asleep at night)"><br>Main screen (asleep at night)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Pet card"><br>Pet card</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Settings"><br>Settings</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="The SCENE view (settings)"><br>The SCENE view (settings)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Stats"><br>Stats</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Standby clock"><br>Standby clock</td></tr></table>
 
@@ -435,6 +456,11 @@ forests, caves, deserts and snowy peaks, each with a landmark of its own. You on
 visit places in the regions you have opened.
 
 - A card tells you where you have arrived. Tap the **landmark** for the place's stamp.
+- **Map book:** the sixth row in Activities (swipe left) has a page for each travel region. A red
+  dot is a place with its stamp, a white ring one you have visited and a grey dot one still to
+  come. A small flag shows where your companion is today, and a cloud covers regions that are not
+  open yet. Tap the map for postcards of the places you have visited. Stamps are just for
+  collecting: they give no points.
 - Each place has its own weather, and the light, seasons and holidays change there too.
   (It never rains in a cave.)
 - Your eggs, the daily visitors from the farm, feeding, play and the mail travel along.
@@ -447,7 +473,7 @@ The maps are original pixel art and live in the board's own flash, not on the SD
 (see [Build with Arduino](#build-with-arduino)). Without them there is no signpost and
 everything else works.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arriving somewhere new"><br>Arriving somewhere new</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="A travel map and its landmark"><br>A travel map and its landmark</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Arriving somewhere new"><br>Arriving somewhere new</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="A travel map and its landmark"><br>A travel map and its landmark</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Map book"><br>Map book</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="A postcard with its stamp"><br>A postcard with its stamp</td></tr></table>
 
 ### Pokédex, farm and album
 
@@ -463,7 +489,8 @@ everything else works.
   eggs or evolutions. The farm keeps one of each species: if one is already
   there, another of the same species can't go in (you can release it instead).
   Tap the heart on a farm Pokémon's page to make it a favourite: favourites
-  come first when you pick Pokémon for the gyms and Fun.
+  come first on the Farm page (the rest follow in Pokédex order) and when you pick
+  Pokémon for the gyms and Fun.
 - **Friends at home:** in the yard, three farm Pokémon
   take turns to keep your companion company. They are picked every day at 07:00.
   Together they play, share berries and grow vegetables, one step a day. Now and

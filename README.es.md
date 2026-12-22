@@ -10,11 +10,12 @@ en un pequeño patio de píxeles, con amigos de su granja, huevos que eclosionan
 
 [![chess.com](https://img.shields.io/badge/chess.com-games%20%E2%86%92%20points-81B64C?logo=chessdotcom&logoColor=white)](#por-qué-este-proyecto)
 [![Flash in browser](https://img.shields.io/badge/flash-in%20browser-FF6B00?logo=googlechrome&logoColor=white)](https://mu-muu.github.io/TamaPoke/web/?lang=es)
-[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#diferencias-con-el-original)
+[![Pokémon](https://img.shields.io/badge/Pok%C3%A9mon-1025-FFCB05)](#en-cifras)
+[![Fotogramas de animación](https://img.shields.io/badge/animation%20frames-97%2C162-8E6BD8)](#en-cifras)
 [![Board](https://img.shields.io/badge/board-ESP32--S3%20AMOLED%201.75-E7352C?logo=espressif&logoColor=white)](#hardware)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-4C9BE8)](README.zh-CN.md)
+[![UI](https://img.shields.io/badge/UI-11%20languages-4C9BE8)](README.zh-CN.md)
 
-**[Puntos de chess.com](#por-qué-este-proyecto)** · **[Diferencias](#diferencias-con-el-original)** · **[Hardware](#hardware)** · **[Carcasa](#carcasa-impresa-en-3d)** · **[Compilar e instalar](#compilar-y-flashear)** · **[Cómo se juega](#cómo-se-juega)**
+**[Puntos de chess.com](#por-qué-este-proyecto)** · **[En cifras](#en-cifras)** · **[Diferencias](#diferencias-con-el-original)** · **[Hardware](#hardware)** · **[Carcasa](#carcasa-impresa-en-3d)** · **[Compilar e instalar](#compilar-y-flashear)** · **[Cómo se juega](#cómo-se-juega)**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md)
 
@@ -40,6 +41,22 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 > de PMD SpriteCollab (CC BY-NC 4.0). Pokémon es © Nintendo / Creatures /
 > GAME FREAK / The Pokémon Company; este proyecto no está afiliado a ellos ni
 > cuenta con su respaldo. Consulta [Créditos](#créditos) y [Licencia](#licencia).
+
+## En cifras
+
+| | |
+|---|---|
+| **1.025** | Pokémon en la Pokédex, de nueve regiones. 983 están animados y se pueden criar. |
+| **97.162** | fotogramas de animación en 16.098 animaciones: caminando, durmiendo, comiendo, dando saltitos… Todos dibujados por los artistas de [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab). |
+| **973 + 41** | formas variocolor y formas Mega |
+| **76** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 456 aspectos distintos. |
+| **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
+| **11** | pruebas deportivas, 13 festivos y 15 medallas |
+| **11** | idiomas, con 646 textos en pantalla en cada uno |
+| **746** | pruebas automáticas que comprueban las reglas del juego |
+
+Contado con un script a partir de los archivos de la versión 2026.12.21. Los otros 42 Pokémon todavía
+no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
 
@@ -84,7 +101,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
 | Colección | galería Pokédex, racha, vínculo, medallas | añade granja, álbum, página de datos, accesorios |
 | Puntos | — | partidas de chess.com, pasos (también desde un iPhone), entrenamiento de hockey, premios de región → tienda y juegos |
 | Pantalla principal | fondos de bioma y de hora del día | un patio de píxeles visto desde arriba (la antigua vista de cerca sigue en ajustes) |
-| Vida en el patio | — | tres amigos de la granja en casa con unas veinte escenas juntos, huevos con tiempo de espera, viajes a 76 lugares originales |
+| Vida en el patio | — | tres amigos de la granja en casa con unas veinte escenas juntos, huevos con tiempo de espera, viajes a 76 lugares originales, mapas con sellos y postales |
 | Mundo | — | tiempo real, amanecer/atardecer, estaciones, festivos, paisajes de cada región |
 | Extras | batería, atenuación de brillo, instalador web | añade reloj en reposo, hora NTP, copia de seguridad en la SD (diaria o cuando quieras), control opcional de Stack-chan |
 
@@ -284,7 +301,7 @@ Desde la pantalla principal:
 | Gesto | Abre |
 |---|---|
 | desliza a la **derecha** | Pokédex: una portada por región, sigue deslizando para pasar a la siguiente región, toca una portada para abrir su cuadrícula (arriba/abajo para cambiar de página, toca un Pokémon para ver detalles) |
-| desliza a la **izquierda** | actividades: la granja (botón del álbum abajo), el torneo, los líderes de gimnasio y los juegos |
+| desliza a la **izquierda** | actividades: la granja (botón del álbum abajo), el torneo, los líderes de gimnasio, los juegos, los amigos y los mapas |
 | desliza hacia **arriba** | la ficha de la mascota: perfil, habilidades, medallas (desliza a izquierda/derecha para cambiar de página) |
 | desliza hacia **abajo** | ajustes: reloj (24 horas, o 12 horas con AM/PM), unidad de temperatura (°C/°F), pantalla principal (**PATIO**, o **VISTA** para el primer plano de tu compañero solo), sonido (alto, medio, bajo o apagado), Wi-Fi, idioma, copia (guarda una ahora o restáurala), datos, brillo de pantalla (tres niveles), sincronizar ajedrez ahora |
 | toca los **puntos** de arriba | tienda (objetos, huevos, accesorios) |
@@ -292,14 +309,18 @@ Desde la pantalla principal:
 
 Botones de abajo: **Comer** (baya, caramelo, medicina), **Jugar**,
 **Luz** (dormir / despertar) y **Baño** (limpia las cacas). El anillo de cada
-botón muestra su necesidad; toca a tu compañero para ver su nombre y cómo se siente.
+botón muestra su necesidad. Mientras tu compañero duerme, Comer, Jugar y Baño se ponen en gris.
+
+Toca a tu compañero para ver su nombre, cómo se siente y la **batería**. En el patio, la línea
+superior solo muestra la hora y tus puntos; la batería aparece sola mientras carga o por debajo del 20 %.
+(El modo VISTA siempre la muestra.)
 
 Tocar a la mascota: toca para acariciarla, frótala de un lado a otro, toca dos veces para que
 salte, dale un toquecito en la cabeza o la barriga, hazle cosquillas (si te pasas, se enfada), arrástrala
 para que camine, dibuja un círculo para que gire. Si inclinas la placa, camina cuesta abajo,
 si la pones boca abajo, se duerme, y si la agitas fuerte, se marea.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Pantalla principal (dormido de noche)"><br>Pantalla principal (dormido de noche)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Ficha de la mascota"><br>Ficha de la mascota</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Ajustes"><br>Ajustes</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/tap_pet.png" width="220" alt="Toca a tu compañero: nombre, ánimo y batería"><br>Toca a tu compañero: nombre, ánimo y batería</td><td align="center"><img src="docs/screenshots/en/sleep.png" width="220" alt="Pantalla principal (dormido de noche)"><br>Pantalla principal (dormido de noche)</td><td align="center"><img src="docs/screenshots/en/card.png" width="220" alt="Ficha de la mascota"><br>Ficha de la mascota</td><td align="center"><img src="docs/screenshots/en/settings.png" width="220" alt="Ajustes"><br>Ajustes</td></tr></table>
 
 <table><tr><td align="center"><img src="docs/screenshots/en/scene_view.png" width="220" alt="El modo VISTA (ajustes)"><br>El modo VISTA (ajustes)</td><td align="center"><img src="docs/screenshots/en/stats.png" width="220" alt="Datos"><br>Datos</td><td align="center"><img src="docs/screenshots/en/standby.png" width="220" alt="Reloj en reposo"><br>Reloj en reposo</td></tr></table>
 
@@ -435,6 +456,11 @@ bosques, cuevas, desiertos y cumbres nevadas, cada uno con su propio monumento. 
 visitas lugares de las regiones que has abierto.
 
 - Una tarjeta te dice adónde has llegado. Toca el **monumento** para conseguir el sello del lugar.
+- **Mapas:** la sexta fila en Actividades (desliza a la izquierda) tiene una página para cada región
+  de viaje. Un punto rojo es un lugar con su sello, un aro blanco uno que ya has visitado y un punto
+  gris uno al que todavía no has ido. Una banderita muestra dónde está tu compañero hoy, y una nube
+  cubre las regiones que aún no están abiertas. Toca el mapa para ver las postales de los lugares
+  que has visitado. Los sellos son solo para coleccionar: no dan puntos.
 - Cada lugar tiene su propio tiempo, y allí también cambian la luz, las estaciones y las fiestas.
   (En una cueva nunca llueve.)
 - Tus huevos, las visitas diarias de la granja, la comida, el juego y el correo viajan contigo.
@@ -447,7 +473,7 @@ Los mapas son pixel art original y viven en la flash de la propia placa, no en l
 (ver [Montar con Arduino](#compilar-con-arduino)). Sin ellos no hay poste indicador y
 todo lo demás funciona.
 
-<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Llegando a un sitio nuevo"><br>Llegando a un sitio nuevo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Un mapa de viaje y su monumento"><br>Un mapa de viaje y su monumento</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/en/travel_arrive.png" width="220" alt="Llegando a un sitio nuevo"><br>Llegando a un sitio nuevo</td><td align="center"><img src="docs/screenshots/en/travel_map.png" width="220" alt="Un mapa de viaje y su monumento"><br>Un mapa de viaje y su monumento</td></tr><tr><td align="center"><img src="docs/screenshots/en/map_book.png" width="220" alt="Mapas"><br>Mapas</td><td align="center"><img src="docs/screenshots/en/postcard.png" width="220" alt="Una postal con su sello"><br>Una postal con su sello</td></tr></table>
 
 ### Pokédex, granja y álbum
 
@@ -463,7 +489,8 @@ todo lo demás funciona.
   huevos ni de evoluciones. La granja guarda uno de cada especie: si ya hay uno
   allí, no puede entrar otro de la misma especie (en su lugar puedes soltarlo).
   Toca el corazón en la página de un Pokémon de la granja para hacerlo favorito: los favoritos
-  salen primero cuando eliges Pokémon para los gimnasios y Juegos.
+  salen primero en la página de Granja (el resto sigue en orden de la Pokédex) y cuando eliges
+  Pokémon para los gimnasios y Juegos.
 - **Amigos en casa:** en el patio, tres Pokémon de la granja
   se turnan para hacer compañía a tu compañero. Se eligen cada día a las 07:00.
   Juntos juegan, comparten bayas y cultivan verduras, un paso al día. De vez en
