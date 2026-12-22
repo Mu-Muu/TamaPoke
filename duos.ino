@@ -1155,7 +1155,7 @@ void duosTick(uint32_t now) {
     beh.targetX = beh.x;
     beh.targetY = beh.y;
     if (!ya) {
-      if (now - du.t0 > 25000) duEnd(now, false);
+      if ((int32_t)(now - du.t0) > 25000) duEnd(now, false);  // con signo: DUO (consola) empieza despues del now de esta vuelta
       return;
     }
     if (!du.test) {
