@@ -627,6 +627,9 @@ void handleSerial() {
                   ESP.getMinFreeHeap(), sdReady, pmd.loaded || mon.loaded);
     printMemHealth();
     Serial.println("DONE");
+  } else if (line == "SDBENCH" || line.startsWith("SDBENCH ")) {  // SDBENCH [n]: velocidad de la SD con el paquete de mapas (solo lee)
+    sdBench(line.length() > 8 ? (int)line.substring(8).toInt() : 0);
+    Serial.println("DONE");
   } else if (line == "STATS") {
     Serial.printf("spec=%d nv=%u com=%u fel=%u ene=%u lim=%u desc=%u sd=%d mon=%d bat=%d usb=%d rtc=%u\n",
                   pet.speciesId, pet.level(), pet.fullness, pet.joy, pet.energy,

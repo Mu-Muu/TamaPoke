@@ -1,6 +1,9 @@
 #include "sdmon.h"
 #include "pin_config.h"
 #include "voice.h"
+#include "places.h"
+#include "travel.h"
+#include "sdbench.h"
 #include <FS.h>
 #include <SD_MMC.h>
 
@@ -318,6 +321,104 @@ bool sdSerialCommand(const String &line) {
     return true;
   }
   return false;
+}
+
+// ---------------------------------------------------------------------------
+// SDBENCH [n]: lo que tarda la tarjeta en abrir y leer el paquete de mapas (el places.bin de la
+// particion, subido antes a /mons con tools/send_sd.py). Solo lee, y solo cuando se pide
+// ---------------------------------------------------------------------------
+#define BENCH_PACK "/mons/places.bin"
+struct Bench {  // todo en PSRAM: en la pila de loop() (8 KB) no cabe
+  uint32_t us[4][BENCH_MAX];  // abrir, leer 24 KB, leer 48 KB, cargar un mapa
+  uint8_t buf[48 * 1024];
+};
+static File benchF;  // placeLoad lee por una funcion suelta
+static bool benchRead(uint32_t off, void *dst, uint32_t n) { return benchF.seek(off) && benchF.read((uint8_t *)dst, n) == n; }
+
+// un sitio con mapa en el paquete; mientras esten todos, distinto cada vez
+static const char *benchPlace(int i) {
+  int n = travelPlaces();
+  for (int j = 0, k = n * benchSpread(i) / 64; j < n; j++, k = (k + 1) % n)
+    if (placesHas(travelPlace(k)->id)) return travelPlace(k)->id;
+  return nullptr;
+}
+
+static void benchSum(const char *name, uint32_t *us, int n, uint32_t bytes) {
+  if (!n) return;
+  uint32_t med = benchMedian(us, n);
+  Serial.printf("%-4s n=%d med=%.1f max=%.1f ms", name, n, med / 1000.0f, us[n - 1] / 1000.0f);
+  if (bytes) Serial.printf(" %u KB/s", (unsigned)benchKBps(bytes, med));
+  Serial.println();
+}
+
+void sdBench(int reps) {
+  const uint32_t LEN[2] = { 24 * 1024, 48 * 1024 };
+  reps = benchReps(reps);
+  File f;
+  if (!sdReady || !(f = SD_MMC.open(BENCH_PACK, FILE_READ))) {
+    Serial.println(sdReady ? "SDBENCH: en la tarjeta no esta " BENCH_PACK : "SDBENCH: no hay tarjeta");
+    return;
+  }
+  uint32_t size = f.size();
+  f.close();
+  Bench *b = size < LEN[1] ? nullptr : (Bench *)ps_malloc(sizeof(Bench));
+  if (!b) {
+    Serial.println(size < LEN[1] ? "SDBENCH: " BENCH_PACK " no llega a 48 KB" : "SDBENCH: no hay memoria para el buffer");
+    return;
+  }
+  // la carga entera va por placeLoad, que suelta el mapa que hubiera: solo sin mapa cargado (en casa).
+  // Mientras, el indice es el de la tarjeta; al acabar vuelve el de la particion
+  bool home = !placeMap, snowy = placeSnowy, maps = false;
+  if (home) {
+    benchF = SD_MMC.open(BENCH_PACK, FILE_READ);
+    maps = benchF && placesOpen(benchRead, size);
+    benchF.close();
+  }
+  Serial.printf("sdbench %s %u bytes, %d rep%s\n", BENCH_PACK, (unsigned)size, reps,
+                maps ? "" : home ? " (el paquete no vale: sin map)" : " (hay un mapa cargado: sin map)");
+  int n = 0, nm = 0;
+  for (; n < reps; n++) {
+    uint32_t t = micros();
+    benchF = SD_MMC.open(BENCH_PACK, FILE_READ);
+    b->us[0][n] = micros() - t;
+    bool ok = benchF;
+    for (int k = 0; k < 2 && ok; k++) {
+      t = micros();
+      ok = benchRead(benchOffset(n, size, LEN[k]), b->buf, LEN[k]);
+      b->us[1 + k][n] = micros() - t;
+    }
+    if (!ok) {
+      Serial.printf("SDBENCH: la repeticion %d no se pudo leer\n", n);
+      benchF.close();
+      break;
+    }
+    Serial.printf("%2d open=%.1f r24=%.1f r48=%.1f", n, b->us[0][n] / 1000.0f, b->us[1][n] / 1000.0f, b->us[2][n] / 1000.0f);
+    if (maps) {
+      const char *id = benchPlace(n);
+      t = micros();
+      ok = id && placeLoad(id);
+      t = micros() - t;
+      placeUnload();
+      if (ok) Serial.printf(" map=%.1f", (b->us[3][nm++] = t) / 1000.0f);
+      else Serial.print(" map=ERR");
+      Serial.printf(" %s", id ? id : "-");
+    }
+    Serial.println();
+    benchF.close();
+    delay(1);  // que respiren las demas tareas (y el perro guardian)
+  }
+  benchF = File();  // que no quede agarrado el ultimo fichero
+  if (home) {
+    placeSnowy = snowy;
+    if (!placesBegin()) placesOpen(benchRead, 0);  // sin paquete en la particion: que tampoco quede el de la tarjeta
+  }
+  benchSum("open", b->us[0], n, 0);
+  benchSum("r24", b->us[1], n, LEN[0]);
+  benchSum("r48", b->us[2], n, LEN[1]);
+  benchSum("map", b->us[3], nm, 0);
+  free(b);
+  Serial.printf("mem heap=%u max=%u psram=%u max=%u\n", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap(),
+                (unsigned)ESP.getFreePsram(), (unsigned)ESP.getMaxAllocPsram());
 }
 
 int16_t *sdLoadVoice(uint64_t friendPid, int clip, uint32_t &samples) {
