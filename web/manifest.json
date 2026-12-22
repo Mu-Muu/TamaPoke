@@ -1,6 +1,6 @@
 {
-  "name": "TamaPoke (Mu-Muu fork)",
-  "version": "2026.12.21-fork e9c027e",
+  "name": "TamaPoke with Chess",
+  "version": "2026.12.21 (e9c027e)",
   "new_install_prompt_erase": true,
   "builds": [
     {

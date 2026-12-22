@@ -5,6 +5,7 @@
 """
 import csv
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -12,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, 'tools')
@@ -96,6 +99,175 @@ class TestSendSd(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn('voice/1a2b3c4d', r.stderr)
         self.assertNotIn('puerto', r.stdout)
+
+
+class TestWebMaps(unittest.TestCase):
+    """tools/web_maps.py: la lista de los mapas y los dos zip de la Release."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.data = {f'trip0{n}.bin': b'paquete %d' % n for n in range(1, 7)}
+        self.data['trips.bin'] = bytes(18) + b'\x06' + b'resto'  # en el byte 18, cuantos paquetes
+        for name, b in self.data.items():
+            self.escribe(b, 'build', 'trips', name)
+        for name in ('p001.bin', 'thumbs.bin', '.DS_Store'):
+            self.escribe(b'x', 'tools', 'sdcard', 'mons', name)
+        self.escribe(self.fuente(), 'tools', 'web_maps.py')
+        self.escribe(b'\xe9\x00! needcrc\x00', 'web', 'firmware', 'tamapoke.bin')
+
+    def fuente(self):
+        with open(os.path.join(TOOLS, 'web_maps.py'), 'rb') as f:
+            return f.read()
+
+    def escribe(self, b, *path):
+        path = os.path.join(self.dir, *path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(b)
+
+    def correr(self, *args):
+        return subprocess.run([sys.executable, os.path.join(self.dir, 'tools', 'web_maps.py'), *args],
+                              capture_output=True, text=True, cwd=self.dir)
+
+    def test_pack(self):
+        r = self.correr('pack', 'v2026.12.23')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(self.dir, 'web', 'maps', 'maps.json'), encoding='utf-8') as f:
+            lista = json.load(f)
+        self.assertEqual(lista, {'tag': 'v2026.12.23', 'files': [
+            {'name': n, 'size': len(b), 'crc': f'{zlib.crc32(b):08x}'} for n, b in self.data.items()]})
+        for n, b in self.data.items():
+            with open(os.path.join(self.dir, 'web', 'maps', n), 'rb') as f:
+                self.assertEqual(f.read(), b)
+        with zipfile.ZipFile(os.path.join(self.dir, 'build', 'tamapoke-maps.zip')) as z:
+            self.assertEqual({n: z.read(n) for n in z.namelist()}, self.data)  # sin carpeta mons
+        with zipfile.ZipFile(os.path.join(self.dir, 'build', 'tamapoke-sd.zip')) as z:
+            self.assertEqual({n: z.read(n) for n in z.namelist()}, {'mons/p001.bin': b'x', 'mons/thumbs.bin': b'x',
+                             **{'mons/' + n: b for n, b in self.data.items()}})
+
+    def test_pack_no_vale_si_falta_un_paquete_o_la_etiqueta_es_de_las_viejas(self):
+        self.assertNotEqual(self.correr('pack', 'fork-2026-12-21').returncode, 0)
+        os.remove(os.path.join(self.dir, 'build', 'trips', 'trip04.bin'))
+        self.assertNotEqual(self.correr('pack', 'v2026.12.23').returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, 'build', 'tamapoke-maps.zip')))
+
+    def test_check_no_deja_pasar_nada_que_no_sea_lo_de_la_lista(self):
+        self.assertEqual(self.correr('pack', 'v2026.12.23').returncode, 0)
+        d = self.data
+        casos = {'bien': d, 'falta': {n: b for n, b in d.items() if n != 'trip02.bin'}, 'sobra': {**d, 'otro.bin': b''},
+                 'en una carpeta': {'mons/' + n: b for n, b in d.items()}, 'nombre': {n.upper(): b for n, b in d.items()},
+                 'crc': {**d, 'trip02.bin': b'paquete X'}, 'tamano': {**d, 'trip02.bin': b'paquete'}}
+        for caso, files in casos.items():
+            with self.subTest(caso=caso):
+                out = os.path.join(self.dir, 'out ' + caso)
+                os.makedirs(out)
+                path = os.path.join(self.dir, 'x.zip')
+                with zipfile.ZipFile(path, 'w') as z:
+                    for n, b in files.items():
+                        z.writestr(n, b)
+                r = self.correr('check', path, out)
+                self.assertEqual(r.returncode == 0, caso == 'bien', r.stderr)
+                self.assertEqual(sorted(os.listdir(out)), sorted(d) if caso == 'bien' else [])
+
+    def test_la_lista_solo_puede_llevar_los_mapas(self):
+        import web_maps
+        def uno(name='trip01.bin', size=9, crc='0123abcd'):
+            return {'name': name, 'size': size, 'crc': crc}
+        def cargar(lista):
+            self.escribe(json.dumps({'tag': 'v1', 'files': lista}).encode(), 'web', 'maps', 'maps.json')
+            return web_maps.load_list(self.dir)
+        trips = uno('trips.bin')
+        for lista in ([uno(), trips], [uno('trip10.bin', size=8 << 20), trips]):
+            self.assertEqual(cargar(lista), lista)
+        malas = [[], [trips], [uno()], [uno(), uno(), trips], [uno(), trips, trips]]
+        malas += [[uno(n), trips] for n in ('p001.bin', 'trip00.bin', 'trip11.bin', 'trip1.bin', 'TRIP01.bin', 'trip01.bin\n')]
+        malas += [[uno(size=n), trips] for n in (0, -1, 1.5, '9', (8 << 20) + 1)]
+        malas += [[uno(crc=c), trips] for c in ('', '1234567', 'ABCDEF01', '012345678')]
+        for lista in malas:
+            with self.subTest(lista=lista), self.assertRaisesRegex(SystemExit, 'maps.json tiene que llevar'):
+                cargar(lista)
+        web_maps.load_list(ROOT)  # la de verdad
+
+    def test_check_no_vale_con_un_programa_viejo(self):
+        self.assertEqual(self.correr('pack', 'v2026.12.23').returncode, 0)
+        self.escribe(b'\xe9\x00SDCRC', 'web', 'firmware', 'tamapoke.bin')
+        out = tempfile.mkdtemp(dir=self.dir)
+        r = self.correr('check', os.path.join(self.dir, 'build', 'tamapoke-maps.zip'), out)
+        self.assertIn('programa viejo', r.stderr)
+        self.assertEqual((r.returncode, os.listdir(out)), (1, []))
+
+    def test_en_el_repo_van_la_lista_y_no_los_mapas(self):
+        r = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', 'web/maps'],
+                           capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(r.stdout.split(), ['web/maps/maps.json'], r.stderr)
+
+
+class TestL10nWeb(unittest.TestCase):
+    """tools/l10n_web.py: las traducciones de la pagina del instalador, cada una en su bloque."""
+
+    ENLACE = 'See <a href="https://x.y/z">the <b>list</b></a> in <code>mons</code>'
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.pagina('One &amp; <b>two</b>', 'Three')
+        self.escribe('l10n.json', {'es': {'title': 'T', 'blocks': [['One & two', 'Uno y <b>dos</b>'], ['Three', 'Tres']]},
+                                   'fr': {'title': 'F', 'blocks': [['One & two', 'Un et <b>deux</b>'], ['Three', 'Trois']]}})
+
+    def escribe(self, name, data):
+        with open(os.path.join(self.dir, name), 'w', encoding='utf-8') as f:
+            f.write(data if isinstance(data, str) else json.dumps(data))
+
+    def pagina(self, *bloques):
+        self.escribe('index.html', '<body>\n' + '\n'.join(
+            f'<div data-l="en">{b}</div><div data-l="zh">中</div>' for b in bloques) + '<p>\n</body>')
+
+    def correr(self, *args):
+        return subprocess.run([sys.executable, os.path.join(TOOLS, 'l10n_web.py'), '--web', self.dir, *args],
+                              capture_output=True, text=True, encoding='utf-8')
+
+    def bloques(self, lang='es'):
+        with open(os.path.join(self.dir, 'l10n.json'), encoding='utf-8') as f:
+            return [b and b[1] for b in json.load(f)[lang]['blocks']]
+
+    def test_recoloca_por_el_texto_en_ingles(self):
+        self.pagina('Three', 'New <div>in</div>', 'One &amp;\n  <b>two</b>', 'Three!')
+        r = self.correr()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.bloques(), ['Tres', None, 'Uno y <b>dos</b>', None])
+        self.assertEqual(self.bloques('fr'), ['Trois', None, 'Un et <b>deux</b>', None])
+        self.assertEqual(json.loads(self.correr('--missing').stdout),
+                         [{'n': 1, 'en': 'New <div>in</div>'}, {'n': 3, 'en': 'Three!'}])
+
+    def test_fill(self):
+        self.pagina('Three', self.ENLACE)
+        self.correr()
+        bueno = '<code>mons</code>: mira <a href="https://x.y/z">la <b>lista</b></a>'  # el orden puede cambiar
+        malos = [bueno.replace('x.y', 'x.w'), bueno.replace('>mons', '>monos'), bueno.replace('<b>lista</b>', 'lista'),
+                 bueno.replace('</b></a>', '</a></b>'), bueno + '<b>', bueno + '<br>', '', None]
+        for t in malos:
+            with self.subTest(t=t):
+                self.escribe('f.json', [{'n': 0, 'en': 'Three', 't': 'TRES'}, {'n': 1, 'en': self.ENLACE, 't': t}])
+                self.assertNotEqual(self.correr('--fill', os.path.join(self.dir, 'f.json'), 'es').returncode, 0)
+                self.assertEqual(self.bloques(), ['Tres', None])  # ni siquiera el que estaba bien
+        self.escribe('f.json', [{'n': 0, 'en': self.ENLACE, 't': bueno}])  # el numero de otro bloque
+        self.assertNotEqual(self.correr('--fill', os.path.join(self.dir, 'f.json'), 'es').returncode, 0)
+        self.escribe('f.json', [{'n': 1, 'en': self.ENLACE, 't': bueno}])
+        r = self.correr('--fill', os.path.join(self.dir, 'f.json'), 'es')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((self.bloques(), self.bloques('fr')), (['Tres', bueno], ['Trois', None]))
+
+    def test_las_de_la_pagina_estan_en_su_sitio(self):
+        for name in ('index.html', 'l10n.json'):
+            shutil.copy(os.path.join(ROOT, 'web', name), self.dir)
+        with open(os.path.join(self.dir, 'l10n.json'), encoding='utf-8') as f:
+            antes = f.read()
+        self.assertEqual(self.correr().returncode, 0)
+        with open(os.path.join(self.dir, 'l10n.json'), encoding='utf-8') as f:
+            self.assertEqual(f.read(), antes, 'corre python3 tools/l10n_web.py')
 
 
 class TestPrivacyCheck(unittest.TestCase):

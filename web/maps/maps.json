@@ -1,0 +1,40 @@
+{
+ "tag": "v2026.12.23",
+ "files": [
+  {
+   "name": "trip01.bin",
+   "size": 1161446,
+   "crc": "ebddd655"
+  },
+  {
+   "name": "trip02.bin",
+   "size": 773906,
+   "crc": "132aac3d"
+  },
+  {
+   "name": "trip03.bin",
+   "size": 890048,
+   "crc": "92eae14c"
+  },
+  {
+   "name": "trip04.bin",
+   "size": 723715,
+   "crc": "6434045e"
+  },
+  {
+   "name": "trip05.bin",
+   "size": 689512,
+   "crc": "335755a7"
+  },
+  {
+   "name": "trip06.bin",
+   "size": 284492,
+   "crc": "9aae1d5b"
+  },
+  {
+   "name": "trips.bin",
+   "size": 96852,
+   "crc": "034e092f"
+  }
+ ]
+}

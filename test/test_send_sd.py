@@ -85,8 +85,12 @@ class Board:
             if self.mute.get(args[0], 0) > 0:
                 self.mute[args[0]] -= 1
                 return
-            if (args[0], 'SDCRC') in self.fail:
-                b = None if self.fail[args[0], 'SDCRC'] == 'ERR' else b'otra cosa'
+            what = self.fail.get((args[0], 'SDCRC'))
+            if what in ('sin DONE', 'con ERR', 'tamano'):  # el crc bueno, y lo demas no
+                return self.say(f"{zlib.crc32(b):08x} {len(b) + (what == 'tamano')}",
+                                *{'sin DONE': [], 'con ERR': ['ERR'], 'tamano': ['DONE']}[what])
+            if what:
+                b = None if what == 'ERR' else b'otra cosa'
             self.say(*(['ERR'] if b is None else [f'{self.glue}{zlib.crc32(b):08x} {len(b)}', 'DONE']))
 
     def start(self, name, num):
@@ -119,7 +123,7 @@ class Board:
             return self.say('! write', 'ERR')
         if p['what'] == 'mute' and len(p['data']) > 2048:  # se queda callada, y contesta tarde
             self.put = None
-            self.delay['! timeout'] = 12
+            self.delay['! timeout'] = 32
             self.say('! timeout', 'ERR')
             del self.delay['! timeout']
             return
@@ -213,19 +217,22 @@ class TestSendSd(unittest.TestCase):
             _, code = self.run_tool()
         self.assertEqual((code, self.puts()), (None, ['mons/p001.bin']))
 
-    def test_espera_diez_segundos_cada_bloque(self):
-        _, code = self.run_tool(self.file('p001.bin'), delay={'#': 9})
+    def test_espera_treinta_segundos_cada_bloque(self):
+        _, code = self.run_tool(self.file('p001.bin'), delay={'#': 29})
         self.assertIsNone(code)
         self.assertEqual(self.puts(), ['mons/p001.bin'])
-        out, code = self.run_tool(self.file('p001.bin'), delay={'#': 12})
+        out, code = self.run_tool(self.file('p001.bin'), delay={'#': 32})
         self.assertIn('1 de 1', code)
 
     def test_espera_el_done_segun_el_tamano(self):
         big = self.file('p001.bin', 4 << 20)  # 20 + 5 x 4
         _, code = self.run_tool(big, delay={'DONE': 39})
         self.assertIsNone(code)
-        _, code = self.run_tool(big, delay={'DONE': 42}, fail={('mons/p001.bin', n): 'refuse' for n in (2, 3, 4)})
+        _, code = self.run_tool(big, delay={'DONE': 48}, fail={('mons/p001.bin', n): 'refuse' for n in (2, 3, 4)})
         self.assertIn('1 de 1', code)
+        _, code = self.run_tool(big, delay={'DONE': 42})  # tarde, pero antes de repetir: vale
+        self.assertIsNone(code)
+        self.assertEqual(self.puts(), ['mons/p001.bin'])
         _, code = self.run_tool(self.file('p002.bin', 100), delay={'DONE': 19})
         self.assertIsNone(code)
 
@@ -258,6 +265,61 @@ class TestSendSd(unittest.TestCase):
         self.assertIsNone(code)
         self.assertEqual(self.puts(), ['mons/p001.bin'] * 2)
         self.assertEqual(len(self.board.files['mons/p001.bin']), 5000)
+
+    def test_espera_a_que_la_placa_se_calle(self):
+        class Habladora(Board):  # al conectar, o tras fallar el primer intento, sigue con una lista larga
+            def __init__(self, *args, **kw):
+                self.cada, self.lineas = kw.pop('cada'), kw.pop('lineas')
+                super().__init__(*args, **kw)
+                if not self.fail:
+                    self.hablar()
+
+            def hablar(self):
+                for i in range(self.lineas):
+                    self.delay[f'p{i:03}.bin 4'] = self.cada
+                    self.say(f'p{i:03}.bin 4')
+                self.fin = self.last
+
+            def start(self, name, num):
+                super().start(name, num)
+                if self.fail and self.tries[name] == 1:
+                    self.hablar()
+        for fail, callada in (({}, 1), ({('mons/p001.bin', 1): 'refuse'}, 6)):
+            with self.subTest(fail=fail), mock.patch(__name__ + '.Board', Habladora):
+                _, code = self.run_tool(self.file('p001.bin'), fail=fail, cada=0.5, lineas=96)  # 48 s
+                self.assertIsNone(code)
+                self.assertGreaterEqual(self.board.starts[-1], self.board.fin + callada)
+                self.assertLess(self.board.starts[-1], self.board.fin + callada + 2)
+        t0 = self.clock.now
+        with mock.patch.object(send_sd, 'time', self.clock):  # no se calla: a los 120 s lo deja
+            with self.assertRaises(SystemExit):
+                send_sd.wait_quiet(Habladora(self.clock, cada=0.5, lineas=1000))
+        self.assertAlmostEqual(self.clock.now - t0, 120, delta=1)
+
+    def test_antes_de_volver_a_preguntar_espera_a_que_se_calle(self):
+        asks = []
+
+        class Habladora(Board):  # en vez de contestar al primer SDCRC, 40 s hablando
+            def write(self, data):
+                if data.startswith(b'SDCRC'):
+                    asks.append(self.clock.now)
+                super().write(data)
+                if len(asks) == 1 and not self.put:
+                    self.delay['p001.bin 4'] = 0.5
+                    self.say(*['p001.bin 4'] * 80)
+                    self.fin = self.last
+        with mock.patch(__name__ + '.Board', Habladora):
+            _, code = self.run_tool(self.file('trip01.bin'), mute={'mons/trip01.bin': 1})
+        self.assertIsNone(code)
+        self.assertEqual(len(asks), 2)
+        self.assertGreaterEqual(asks[1], self.board.fin + 6)
+        self.assertLess(asks[1], self.board.fin + 8)
+
+    def test_al_conectar_da_por_perdido_lo_de_antes(self):
+        t0 = self.clock.now
+        _, code = self.run_tool(self.file('p001.bin'))
+        self.assertIsNone(code)
+        self.assertGreaterEqual(self.board.starts[0] - t0, 6)
 
     def test_trips_va_el_ultimo_y_se_comprueban_todos(self):
         files = [self.file('a/trips.bin'), self.file('b/trip10.bin'), self.file('c/trip02.bin'), self.file('d/zz.bin')]
@@ -355,6 +417,15 @@ class TestSendSd(unittest.TestCase):
         out, _ = self.run_tool(self.file('trip01.bin'), fail={(name, 'SDCRC'): 1})  # ese crc si ha llegado
         self.assertIn('no es lo que se mando', out)
         self.assertEqual(self.board.log[1:], [f'SDCRC {name}'])
+
+    def test_solo_cuadra_con_crc_tamano_y_done(self):
+        for what, dice, veces in (('sin DONE', 'no se ha podido comprobar', 3), ('con ERR', 'no puede leer', 3),
+                                  ('tamano', 'no es lo que se mando', 1)):
+            with self.subTest(what=what):
+                out, code = self.run_tool(self.file('trip01.bin'), fail={('mons/trip01.bin', 'SDCRC'): what})
+                self.assertIn('1 de 1', code)
+                self.assertIn(dice, out)
+                self.assertEqual(self.board.log[1:], ['SDCRC mons/trip01.bin'] * veces)
 
     def test_si_la_placa_no_puede_leerlo_lo_dice(self):
         out, code = self.run_tool(self.file('trip01.bin'), fail={('mons/trip01.bin', 'SDCRC'): 'ERR'})

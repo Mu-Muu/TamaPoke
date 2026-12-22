@@ -27,6 +27,7 @@ except ImportError:  # Windows
 LIMIT = 8 * 1024 * 1024  # lo que acepta la placa (PUT_MAX en sdmon.cpp)
 RETRIES = 3              # veces que se repite un fichero que falla
 SETTLE = 6               # s: la placa tarda hasta 5 en dar por perdido el anterior
+QUIET_MAX = 120          # s: lo mas que se espera a que se calle (medido: un LS a medias la tiene 48 sin atender)
 ASKS = 3                 # veces que se pide el SDCRC si no contesta
 INUTIL = ('! path', '! size', '! needcrc')  # repetirlo da lo mismo
 
@@ -54,6 +55,21 @@ def wait_line(ser, expect, timeout=10, seen=None):
         if seen is not None:
             seen.append(line)
     return False
+
+def wait_quiet(ser, quiet=SETTLE):
+    """Espera a que la placa acabe lo que este diciendo (quiet s seguidos callada, y SETTLE en total) y devuelve
+    lo que ha dicho. Entretanto no atiende ordenes, y las que le esperan acaban dentro de un fichero: si no se calla,
+    no se le manda nada."""
+    t0 = heard = time.time()
+    said = []
+    while time.time() - t0 < QUIET_MAX:
+        if line := ser.readline():
+            said.append(line.decode(errors='replace').strip())
+            heard = time.time()
+        elif time.time() - heard >= quiet and time.time() - t0 >= SETTLE:
+            ser.reset_input_buffer()
+            return said
+    sys.exit("la placa no deja de hablar: desconectala, vuelve a conectarla y vuelve a ejecutarlo")
 
 def read_back_time(size):
     """Lo que se le da a la placa para leer entero un fichero de la tarjeta."""
@@ -90,7 +106,7 @@ def put(ser, path, name, size, crc, seen):
     with open(path, 'rb') as f:
         while chunk := f.read(2048):
             ser.write(chunk)
-            if not wait_line(ser, '#', 10):  # el ack del bloque
+            if not wait_line(ser, '#', 30, seen):  # el ack del bloque
                 print("   fallo la transferencia")
                 return None
     if not wait_line(ser, 'DONE', read_back_time(size), seen):
@@ -105,8 +121,9 @@ def send(ser, path, name, size, crc, primero):
     for n in range(RETRIES + 1):
         if n:
             print(f"   reintento {n} de {RETRIES}")
-            time.sleep(SETTLE)
-            ser.reset_input_buffer()
+            said = wait_quiet(ser)
+            if 'DONE' in said and 'ERR' not in seen:  # el de antes, que llego tarde
+                return any('! crc ' in line for line in seen + said)
         seen = []
         checked = put(ser, path, name, size, crc, seen)
         if checked is not None:
@@ -137,8 +154,8 @@ def main():
     port = args.port or find_port()
     print(f"puerto {port}")
     ser = serial.Serial(port, 115200, timeout=1)
-    time.sleep(1.5)
-    ser.reset_input_buffer()
+    with conexion(port):
+        wait_quiet(ser, 1)
 
     if args.ls:
         ser.write(b'LS\n' if d == 'mons' else f'LS /{d}\n'.encode())
@@ -182,13 +199,15 @@ def main():
     for name, size, crc in viajes:
         print(f"comprobando {name}")
         hay = None
-        for _ in range(ASKS):
+        for n in range(ASKS):
             seen = []
             with conexion(name):
+                if n:
+                    wait_quiet(ser)
                 ser.reset_input_buffer()
                 ser.write(f"SDCRC {name}\n".encode())
-                wait_line(ser, 'DONE', read_back_time(size), seen)
-            hay = next(filter(None, (re.search(r'([0-9a-f]{8} \d+)$', line) for line in seen)), None)
+                done = wait_line(ser, 'DONE', read_back_time(size), seen)
+            hay = done and next(filter(None, (re.search(r'([0-9a-f]{8} \d+)$', line) for line in seen)), None)
             if hay:
                 break
         if not hay and 'ERR' in seen:

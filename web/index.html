@@ -29,6 +29,7 @@
   a { color:var(--accent); }
   .note { font-size:.9rem; color:var(--muted); }
   ol { padding-left:1.25rem; }
+  progress { width:100%; accent-color:var(--accent); }
   body[data-lang="en"] [data-l="zh"], body[data-lang="zh"] [data-l="en"] { display:none !important; }
 </style>
 </head>
@@ -59,7 +60,7 @@
     <span data-l="zh">这个浏览器不支持连接 USB 设备。请在电脑上用 <b>Chrome</b> 或 <b>Edge</b> 打开本页。</span>
   </p>
 
-  <h2><span class="num">1</span><span data-l="en">Flash the firmware</span><span data-l="zh">刷入固件</span></h2>
+  <h2><span class="num">1</span><span data-l="en">Install or update the program</span><span data-l="zh">安装或更新程序</span></h2>
   <div class="step">
     <p data-l="en">Plug the board into the computer with a USB-C cable, press the button and pick the board's port.
        It takes about a minute.</p>
@@ -82,6 +83,8 @@
 
   <h2><span class="num">2</span><span data-l="en">Prepare the microSD card</span><span data-l="zh">准备 microSD 卡</span></h2>
   <div class="step">
+    <p class="warn" data-l="en"><b>Is the game already on your card?</b> Don't format the card and don't copy the whole folder again. Go to <a href="#maps">Already playing?</a> below. The rest of this box is only for a new card.</p>
+    <p class="warn" data-l="zh"><b>卡里已经有游戏了？</b>不要格式化，也不要重新拷整个文件夹，直接看下面的<a href="#maps">“已经在玩的人”</a>。这一块剩下的内容只给用新卡的人看。</p>
     <p data-l="en">The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a
        FAT32 microSD card.</p>
     <p data-l="zh">宝可梦图片（普通、异色、图鉴小图和地区风景）放在一张 FAT32 格式的 microSD 卡里。</p>
@@ -95,8 +98,71 @@
       <li>解压后，把 <code>mons</code> 文件夹复制到卡的<b>根目录</b>（文件路径是 <code>/mons/</code>）。</li>
       <li>把卡插进开发板，重启。</li>
     </ol>
-    <p class="note" data-l="en">The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.</p>
-    <p class="note" data-l="zh">卡要是 FAT32 格式。板子读不了这张卡时，会不用卡继续运行，也不会动卡里的东西。请在电脑上把它格式化成 FAT32，再重新放入文件。</p>
+    <p class="note" data-l="en">The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.</p>
+    <p class="note" data-l="zh">卡要是 FAT32 格式。板子读不了这张卡时，会不用卡继续运行，也不会动卡里的东西。请在电脑上把它格式化成 FAT32（会删掉卡里的所有东西），再重新放入文件。</p>
+  </div>
+
+  <div class="step" id="maps">
+    <p data-l="en"><b>Already playing? Put the new maps on your board.</b> Do step 1 first: it updates the program on
+       the board. (New players can skip this part. The SD files above already have the new maps.)</p>
+    <p data-l="zh"><b>已经在玩的人：把新地图装进板子。</b>先做上面的第 1 步，更新板子里的程序。
+       （新玩家不用看这一块，上面的 SD 卡文件里已经有新地图了。）</p>
+
+    <div id="maps-usb" hidden>
+      <ol data-l="en">
+        <li>Leave the card in the board. You don't need to take it out.</li>
+        <li>Keep the board connected to the computer with the USB cable.</li>
+        <li>Press the button and pick the board's port.</li>
+        <li>Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal.</li>
+        <li>When this page says the new maps are on the board, you can play. You don't need to restart it.</li>
+      </ol>
+      <ol data-l="zh">
+        <li>卡留在板子里，不用拔。</li>
+        <li>用 USB 线把板子和电脑连着。</li>
+        <li>点下面的按钮，在弹出的小窗口里选板子的端口。</li>
+        <li>等大约 1 分钟。传的时候板子的画面会停住，这是正常的。</li>
+        <li>网页上显示“新地图装好了”，就可以玩了，不用重启板子。</li>
+      </ol>
+      <p><button class="big" id="maps-go"><span data-l="en">Send the new maps</span><span data-l="zh">传新地图</span></button></p>
+      <p><progress id="maps-bar" max="1" hidden></progress> <span class="note" id="maps-count"></span></p>
+      <div role="status">
+        <p data-m="loading" hidden><span data-l="en">Downloading the maps to this page.</span><span data-l="zh">正在从网站下载地图。</span></p>
+        <p data-m="check" hidden><span data-l="en">Checking what is on the board. This usually takes a few seconds, sometimes longer.</span><span data-l="zh">正在看板子里已经有哪些地图，一般只要几秒，有时会久一点。</span></p>
+        <p data-m="send" hidden><span data-l="en">Sending the maps. Keep this page open and leave the cable in.</span><span data-l="zh">正在传地图。不要关这个网页，也不要拔线。</span></p>
+        <p data-m="verify" hidden><span data-l="en">Almost done. Checking that every map arrived.</span><span data-l="zh">快好了，正在检查每个地图是不是都传到了。</span></p>
+        <p data-m="ok" hidden><b data-l="en">Done! The new maps are on the board. You can play now. You don't need to restart it.</b><b data-l="zh">新地图装好了！现在就可以玩，不用重启板子。</b></p>
+        <p class="warn" data-m="download" hidden><span data-l="en">The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.</span><span data-l="zh">地图没有下载成功，板子里的东西一点没动。请检查电脑的网络，刷新这个网页，再点一次按钮。</span></p>
+        <p class="warn" data-m="busy" hidden><span data-l="en">The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.</span><span data-l="zh">连不上板子。请看看 USB 线有没有插好，再关掉第 1 步的安装窗口，还有其他连着板子的网页和程序，然后再点一次按钮。</span></p>
+        <p class="warn" data-m="old" hidden><span data-l="en">The board does not answer. Do step 1 first to update its program, without ticking "Erase device". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.</span><span data-l="zh">板子没有回答。请先做第 1 步更新程序，不要勾选 "Erase device"，再点一次按钮。如果刚做完第 1 步，等宠物出现在屏幕上再试一次。</span></p>
+        <p class="warn" data-m="nocard" hidden><span data-l="en">The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.</span><span data-l="zh">板子找不到卡。请关掉板子，把卡插到底，再开机，然后再点一次按钮。</span></p>
+        <p class="warn" data-m="write" hidden><span data-l="en">The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the <code>mons</code> folder. Put the card back, turn the board on and press the button again.</span><span data-l="zh">写不进卡里，可能是卡满了。请关掉板子，把卡插到电脑上，看看是不是还有至少 10 MB 空位。不要删 <code>mons</code> 文件夹。把卡插回去，开机，再点一次按钮。</span></p>
+        <p class="warn" data-m="unplugged" hidden><span data-l="en">The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.</span><span data-l="zh">和板子的连接断了。请重新插好 USB 线，等宠物出现在屏幕上，再点一次按钮，会从断掉的地方接着传。</span></p>
+        <p class="warn" data-m="failed" hidden><span data-l="en">Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.</span><span data-l="zh">地图还没有全部装好。请再点一次按钮，会从停下的地方接着传。如果还是不行，就按下面的办法自己把地图拷进卡里。</span></p>
+      </div>
+      <p class="note" data-l="en">If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.</p>
+      <p class="note" data-l="zh">如果传的时候断电了，接上以后再点一次按钮就行，会先补传断掉的那个地图。</p>
+    </div>
+
+    <p data-l="en"><b>Without the button: copy the maps to the card yourself.</b> Do step 1 first here too.</p>
+    <p data-l="zh"><b>不用按钮：自己把地图拷进卡里。</b>用这个办法也要先做第 1 步。</p>
+    <p><a class="big" href="https://github.com/Mu-Muu/TamaPoke/releases/latest/download/tamapoke-maps.zip"><span data-l="en">Download the new maps</span><span data-l="zh">下载新地图</span></a>
+       <span class="note">tamapoke-maps.zip</span></p>
+    <p class="warn" data-l="en"><b>Don't replace the whole <code>mons</code> folder.</b> The pictures of all the Pokémon are in it. Only add the 7 files.</p>
+    <p class="warn" data-l="zh"><b>不要替换整个 <code>mons</code> 文件夹。</b>所有宝可梦的图片都在里面，只把这 7 个文件加进去。</p>
+    <ol data-l="en">
+      <li>Unzip it. There are 7 files inside.</li>
+      <li>Turn the board off, take the card out and put it in the computer.</li>
+      <li>Copy the 7 files into the <code>mons</code> folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose <b>Replace</b>. Replace only these 7 files.</li>
+      <li>Put the card back in the board and turn it on.</li>
+    </ol>
+    <ol data-l="zh">
+      <li>解压，里面有 7 个文件。</li>
+      <li>关掉板子，取出卡，插到电脑上。</li>
+      <li>把这 7 个文件拷进卡上的 <code>mons</code> 文件夹里。放在卡的最外层（不在任何文件夹里）也行。如果电脑说已经有同名的文件，就选<b>“替换”</b>，只替换这 7 个文件。</li>
+      <li>把卡插回板子，再开机。</li>
+    </ol>
+    <p class="note" data-l="en">You can play without the new maps too. You can still travel to the 76 places from before.</p>
+    <p class="note" data-l="zh">没装新地图也能玩，原来的 76 个地方照样能去。</p>
   </div>
 
   <h2><span class="num">3</span><span data-l="en">Connect to Wi-Fi</span><span data-l="zh">连接 Wi-Fi</span></h2>
@@ -181,6 +247,10 @@ function detectLang() {
 }
 setLang(detectLang());
 if (!('serial' in navigator)) document.getElementById('unsupported').style.display = 'block';
+</script>
+<script type="module">
+import { setupMaps } from './sendmaps.js';
+setupMaps();
 </script>
 </body>
 </html>

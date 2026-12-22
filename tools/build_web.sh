@@ -1,14 +1,16 @@
 #!/bin/bash
-# Regenera el instalador web: web/firmware/*.bin (menos los mapas, que ya no cambian), la version de web/manifest.json
-# y build/tamapoke-sd.zip (para subirlo a una Release de GitHub).
+# Regenera el instalador web: web/firmware/*.bin (menos los mapas, que ya no cambian), la version de web/manifest.json,
+# web/maps/maps.json (los mapas de la SD) y build/tamapoke-sd.zip y build/tamapoke-maps.zip (para subirlos a la
+# Release de GitHub con la etiqueta de maps.json).
 #
 # Compila HEAD en un worktree limpio, asi el firmware publico no lleva
 # config_private.h (nombre, usuario de chess.com, ubicacion: sale con los
 # valores neutros de config.h) ni cambios sin confirmar.
-# Uso: bash tools/build_web.sh
+# Uso: bash tools/build_web.sh [etiqueta]    (la de la Release; sin nada, v<version>)
 # pipefail: si falla arduino-cli (con su salida filtrada por grep), que pare aqui y no siga
 set -eo pipefail
 cd "$(dirname "$0")/.."
+MAPS_RELEASE=3  # que actualizacion de los mapas se publica (RELEASES en tools/make_trips.py)
 ROOT=$PWD
 FQBN="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
 TMP=$(mktemp -d)
@@ -35,8 +37,8 @@ cp "$B/TamaPoke.ino.bootloader.bin" web/firmware/bootloader.bin   # 0x0
 cp "$B/TamaPoke.ino.partitions.bin" web/firmware/partitions.bin   # 0x8000
 cp "$B/boot_app0.bin"               web/firmware/boot_app0.bin    # 0xe000
 cp "$B/TamaPoke.ino.bin"            web/firmware/tamapoke.bin     # 0x10000
-sed -i '' "s/\"version\": \".*\"/\"version\": \"$VER-fork $REV\"/" web/manifest.json
-echo "OK -> web/firmware/ ($(du -h web/firmware/tamapoke.bin | cut -f1)), manifest $VER-fork $REV"
+sed -i '' "s/\"version\": \".*\"/\"version\": \"$VER ($REV)\"/" web/manifest.json
+echo "OK -> web/firmware/ ($(du -h web/firmware/tamapoke.bin | cut -f1)), manifest $VER ($REV)"
 
 # Los mapas que van en la placa (particion "ffat", 0x610000) ya no cambian: aqui solo se comprueba que
 # el paquete sigue siendo el de siempre. Los nuevos van en la SD (tools/make_trips.py)
@@ -44,8 +46,7 @@ PLACES_SHA=4fa55a9b22fcf18747fec38ede29090b285785a4301bc2d56cc032269751a7b7
 [ -f web/firmware/places.bin ] || { echo "ERROR: falta web/firmware/places.bin"; exit 1; }
 [ "$(shasum -a 256 web/firmware/places.bin | cut -d' ' -f1)" = "$PLACES_SHA" ] || { echo "ERROR: web/firmware/places.bin ha cambiado"; exit 1; }
 
-echo "Empaquetando la SD..."
-mkdir -p build
-rm -f build/tamapoke-sd.zip
-(cd tools/sdcard && zip -q -r -X "$ROOT/build/tamapoke-sd.zip" mons -x '*.DS_Store')
-echo "OK -> build/tamapoke-sd.zip ($(du -h build/tamapoke-sd.zip | cut -f1)): subelo como tamapoke-sd.zip a la Release"
+echo "Empaquetando los mapas y la SD..."
+python3 tools/make_trips.py --release "$MAPS_RELEASE"
+python3 tools/web_maps.py pack "${1:-v$VER}"
+echo "Sube build/tamapoke-sd.zip y build/tamapoke-maps.zip a la Release ${1:-v$VER}"

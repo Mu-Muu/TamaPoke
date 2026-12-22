@@ -15,6 +15,9 @@ tools/demo_compare.js
 tools/pmd_cache/
 test/build/
 
+# los mapas de la pagina: en el repo solo va la lista (maps.json); los .bin salen de la Release
+web/maps/*.bin
+
 # borrador local de la ficha de MakerWorld y modelado abandonado de la carcasa
 MAKERWORLD.md
 case/

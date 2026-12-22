@@ -39,6 +39,17 @@ jobs:
           cp -r web website/out/web
           mkdir -p website/out/docs
           cp docs/banner.png docs/banner-zh.png website/out/docs/
+      # The travel maps are not in the repository: they come from the Release named in web/maps/maps.json.
+      # If one thing differs from that list, or the program in web/firmware is too old to take the maps, the build
+      # stops here and the live site stays as it was.
+      - name: Add the travel maps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test test/test_sendmaps.mjs
+          tag=$(jq -er .tag web/maps/maps.json)
+          gh release download "$tag" --pattern tamapoke-maps.zip --dir "$RUNNER_TEMP"
+          python3 tools/web_maps.py check "$RUNNER_TEMP/tamapoke-maps.zip" website/out/web/maps
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/out

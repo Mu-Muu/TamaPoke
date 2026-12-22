@@ -15,8 +15,8 @@
 "Tu navegador no puede comunicarse con dispositivos USB. Usa <b>Chrome</b> o <b>Edge</b> en un ordenador."
 ],
 [
-"Flash the firmware",
-"Graba el firmware"
+"Install or update the program",
+"Instala o actualiza el programa"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -51,6 +51,10 @@
 "Prepara la tarjeta microSD"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>¿Ya tienes el juego en la tarjeta?</b> No formatees la tarjeta y no vuelvas a copiar la carpeta entera. Ve a <a href=\"#maps\">¿Ya estás jugando?</a> más abajo. El resto de este recuadro es solo para una tarjeta nueva."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "Las imágenes (sprites, sprites shiny, miniaturas de la Pokédex y paisajes de las regiones) van en una tarjeta microSD FAT32."
 ],
@@ -63,8 +67,92 @@
 "<li>Descomprímelo y copia la carpeta <code>mons</code> en la <b>raíz</b> de la tarjeta (los archivos quedan en <code>/mons/</code>).</li> <li>Pon la tarjeta en la placa y reiníciala.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"La tarjeta debe ser FAT32. Si la placa no puede leerla, sigue sin la tarjeta y no la toca: formatéala como FAT32 en un ordenador y vuelve a copiar los archivos."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"La tarjeta debe ser FAT32. Si la placa no puede leerla, sigue sin la tarjeta y no la toca: formatéala como FAT32 en un ordenador (esto borra todo lo que hay en la tarjeta) y vuelve a copiar los archivos."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>¿Ya estás jugando? Pon los mapas nuevos en tu placa.</b> Haz primero el paso 1: actualiza el programa de\n       la placa. (Si empiezas ahora, puedes saltarte esta parte. Los archivos de la SD de arriba ya traen los mapas nuevos.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Deja la tarjeta en la placa. No hace falta sacarla.</li>\n        <li>Deja la placa conectada al ordenador con el cable USB.</li>\n        <li>Pulsa el botón y elige el puerto de la placa.</li>\n        <li>Espera más o menos 1 minuto. La imagen de la placa se queda quieta mientras se envían los mapas. Es normal.</li>\n        <li>Cuando esta página diga que los mapas nuevos ya están en la placa, puedes jugar. No hace falta reiniciarla.</li>\n      "
+],
+[
+"Send the new maps",
+"Enviar los mapas nuevos"
+],
+[
+"Downloading the maps to this page.",
+"Descargando los mapas en esta página."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Comprobando qué hay en la placa. Suele tardar unos segundos, a veces más."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Enviando los mapas. Deja esta página abierta y no desconectes el cable."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Ya casi está. Comprobando que han llegado todos los mapas."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"¡Listo! Los mapas nuevos ya están en la placa. Ya puedes jugar. No hace falta reiniciarla."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"No se han podido descargar los mapas. En la placa no ha cambiado nada. Comprueba tu conexión a internet, recarga esta página y vuelve a pulsar el botón."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"La página no puede conectarse a la placa. Comprueba que el cable USB esté enchufado. Cierra la ventana de instalación del paso 1 y cualquier otra página o programa que esté conectado a la placa. Después, vuelve a pulsar el botón."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"La placa no responde. Haz primero el paso 1 para actualizar su programa, sin marcar \"Erase device\". Después vuelve a pulsar el botón. Si acabas de hacer el paso 1, espera a que tu mascota aparezca en la pantalla e inténtalo de nuevo."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"La placa no encuentra su tarjeta. Apaga la placa, mete la tarjeta hasta el fondo y enciende la placa. Después, vuelve a pulsar el botón."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"La placa no ha podido escribir en la tarjeta. Puede que la tarjeta esté llena. Apaga la placa, pon la tarjeta en el ordenador y comprueba que tiene al menos 10 MB libres. No borres la carpeta <code>mons</code>. Vuelve a poner la tarjeta en la placa, enciéndela y pulsa el botón otra vez."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"Se ha perdido la conexión con la placa. Vuelve a conectar el cable USB y espera a que tu mascota aparezca en la pantalla. Después, vuelve a pulsar el botón. Seguirá desde donde se quedó."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Todavía no están todos los mapas en la placa. Vuelve a pulsar el botón. Seguirá desde donde se quedó. Si falla otra vez, copia tú mismo los mapas en la tarjeta, como se explica más abajo."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Si se va la luz mientras se envían los mapas, vuelve a conectar la placa y pulsa el botón otra vez. El mapa que se quedó a medias se envía primero."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Sin el botón: copia tú mismo los mapas en la tarjeta.</b> Aquí también tienes que hacer primero el paso 1."
+],
+[
+"Download the new maps",
+"Descargar los mapas nuevos"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>No sustituyas la carpeta <code>mons</code> entera.</b> Dentro están las imágenes de todos los Pokémon. Solo añade los 7 archivos."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Descomprime el archivo descargado. Dentro hay 7 archivos.</li>\n      <li>Apaga la placa, saca la tarjeta y ponla en el ordenador.</li>\n      <li>Copia los 7 archivos dentro de la carpeta <code>mons</code> de la tarjeta. También funciona si los copias en la raíz de la tarjeta, fuera de cualquier carpeta. Si el ordenador dice que ya hay archivos con el mismo nombre, elige <b>Reemplazar</b>. Reemplaza solo estos 7 archivos.</li>\n      <li>Vuelve a poner la tarjeta en la placa y enciéndela.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"También puedes jugar sin los mapas nuevos. Podrás seguir viajando a los 76 lugares de antes."
 ],
 [
 "Connect to Wi-Fi",
@@ -105,19 +193,19 @@
 ],
 [
 "Personal use only. Build it and play with it yourself. Selling it, selling boards or kits that run it, charging to install it, and sharing changed versions are not allowed (CC BY-NC-ND 4.0).",
-"<b>Usage personnel uniquement.</b> Fabrique-le et joue avec toi-même. Il est interdit de le vendre, de vendre des cartes ou des kits qui le font tourner, de faire payer son installation et de partager des versions modifiées (CC BY-NC-ND 4.0)."
+"<b>Usage personnel uniquement.</b> Fabrique-le toi-même et joue avec. Il est interdit de le vendre, de vendre des appareils ou des kits qui le font tourner, de faire payer son installation et de partager des versions modifiées (CC BY-NC-ND 4.0)."
 ],
 [
 "Your browser can't talk to USB devices. Use Chrome or Edge on a computer.",
 "Ton navigateur ne peut pas communiquer avec les appareils USB. Utilise <b>Chrome</b> ou <b>Edge</b> sur un ordinateur."
 ],
 [
-"Flash the firmware",
-"Flasher le firmware"
+"Install or update the program",
+"Installer ou mettre à jour le programme"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
-"Branche la carte sur l'ordinateur avec un câble USB-C, appuie sur le bouton et choisis le port de la carte. Cela prend environ une minute."
+"Branche le TamaPoke sur l'ordinateur avec un câble USB-C, appuie sur le bouton et choisis le port du TamaPoke. Cela prend environ une minute."
 ],
 [
 "Install TamaPoke",
@@ -133,7 +221,7 @@
 ],
 [
 "Updating? Leave \"Erase device\" unticked. The installer only writes the program, so your pet, points and Wi-Fi stay. Ticking it wipes the board, and your pet with it. Tick it only on a new board or one that ran other firmware.",
-"<b>Une mise à jour ?</b> Laisse <b>\"Erase device\"</b> décoché. L'installateur n'écrit que le programme : ton animal, tes points et ton Wi-Fi restent. Le cocher efface la carte, et ton animal avec. Coche-le seulement sur une carte neuve ou qui avait un autre firmware."
+"<b>Une mise à jour ?</b> Laisse <b>\"Erase device\"</b> décoché. L'installateur n'écrit que le programme : ton animal, tes points et ton Wi-Fi restent. Le cocher efface le TamaPoke, et ton animal avec. Coche-le seulement sur un TamaPoke neuf ou qui avait un autre firmware."
 ],
 [
 "New in 2026.12.21: a map book in Activities shows each travel region as an island, with the places you have visited and their stamps, and postcards of those places. The Farm page lists favourites first. While your pet sleeps, the care buttons you can't use are greyed out instead of disappearing, and the Pokédex region dots now run the same way you swipe. To update, leave Erase device unticked: your pet, points and Wi-Fi stay.",
@@ -148,6 +236,10 @@
 "Prépare la carte microSD"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>Le jeu est déjà sur ta carte microSD ?</b> Ne formate surtout pas la carte microSD et ne recopie pas tout le dossier. Va à <a href=\"#maps\">Tu joues déjà ?</a> plus bas. Le reste de cet encadré ne concerne qu'une carte microSD neuve."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "Les images (sprites, sprites shiny, vignettes du Pokédex et paysages des régions) sont sur une carte microSD en FAT32."
 ],
@@ -160,8 +252,92 @@
 "<li>Décompresse-le et copie le dossier <code>mons</code> à la <b>racine</b> de la carte (les fichiers se retrouvent dans <code>/mons/</code>).</li> <li>Mets la carte dans le TamaPoke et redémarre-le.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"La carte doit être en FAT32. Si le TamaPoke ne peut pas la lire, il continue sans elle et n'y touche pas : formate-la en FAT32 sur un ordinateur et copie à nouveau les fichiers."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"La carte microSD doit être en FAT32. Si le TamaPoke ne peut pas la lire, il continue sans elle et n'y touche pas : formate-la en FAT32 sur un ordinateur (cela efface tout ce qu'elle contient) et copie à nouveau les fichiers."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Tu joues déjà ? Mets les nouvelles cartes sur ton TamaPoke.</b> Fais d'abord l'étape 1 : elle met à jour le programme\n       du TamaPoke. (Si tu débutes, tu peux passer cette partie. Les fichiers SD ci-dessus contiennent déjà les nouvelles cartes.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Laisse la carte microSD dans le TamaPoke. Pas besoin de la retirer.</li>\n        <li>Garde le TamaPoke branché à l'ordinateur avec le câble USB.</li>\n        <li>Appuie sur le bouton et choisis le port du TamaPoke.</li>\n        <li>Attends environ 1 minute. L'image du TamaPoke reste figée pendant l'envoi des cartes. C'est normal.</li>\n        <li>Quand cette page dit que les nouvelles cartes sont sur le TamaPoke, tu peux jouer. Pas besoin de le redémarrer.</li>\n      "
+],
+[
+"Send the new maps",
+"Envoyer les nouvelles cartes"
+],
+[
+"Downloading the maps to this page.",
+"Téléchargement des nouvelles cartes sur cette page."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Vérification de ce qui est déjà sur le TamaPoke. Cela prend généralement quelques secondes, parfois plus."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Envoi des nouvelles cartes. Garde cette page ouverte et laisse le câble branché."
+],
+[
+"Almost done. Checking that every map arrived.",
+"C'est presque fini. On vérifie que toutes les cartes sont bien arrivées."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"C'est fini ! Les nouvelles cartes sont sur le TamaPoke. Tu peux jouer maintenant. Pas besoin de le redémarrer."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Impossible de télécharger les nouvelles cartes. Rien n'a changé sur le TamaPoke. Vérifie ta connexion Internet, recharge cette page et appuie de nouveau sur le bouton."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"La page n'arrive pas à se connecter au TamaPoke. Vérifie que le câble USB est bien branché. Ferme la fenêtre d'installation de l'étape 1, ainsi que toute autre page ou tout autre programme connecté au TamaPoke. Appuie ensuite de nouveau sur le bouton."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"Le TamaPoke ne répond pas. Fais d'abord l'étape 1 pour mettre à jour son programme, sans cocher \"Erase device\". Puis appuie de nouveau sur le bouton. Si tu viens de faire l'étape 1, attends que ton animal soit à l'écran et réessaie."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"Le TamaPoke ne trouve pas sa carte microSD. Éteins le TamaPoke, enfonce la carte microSD jusqu'au bout et rallume-le. Appuie ensuite de nouveau sur le bouton."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"Le TamaPoke n'a pas pu écrire sur la carte microSD. Elle est peut-être pleine. Éteins le TamaPoke, mets la carte microSD dans l'ordinateur et vérifie qu'il y reste au moins 10 Mo libres. Ne supprime pas le dossier <code>mons</code>. Remets la carte microSD, rallume le TamaPoke et appuie de nouveau sur le bouton."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"La connexion avec le TamaPoke a été perdue. Rebranche le câble USB et attends que ton animal soit à l'écran. Appuie ensuite de nouveau sur le bouton. L'envoi reprend là où il s'est arrêté."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Il manque encore des cartes sur le TamaPoke. Appuie de nouveau sur le bouton. L'envoi reprend là où il s'est arrêté. Si cela échoue encore, copie toi-même les nouvelles cartes sur la carte microSD, comme expliqué plus bas."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Si le courant est coupé pendant l'envoi des cartes, rebranche le TamaPoke et appuie encore une fois sur le bouton. La carte dont l'envoi a été interrompu est envoyée en premier."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Sans le bouton : copie toi-même les nouvelles cartes sur la carte microSD.</b> Ici aussi, fais d'abord l'étape 1."
+],
+[
+"Download the new maps",
+"Télécharger les nouvelles cartes"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Ne remplace surtout pas le dossier <code>mons</code> entier.</b> Il contient les images de tous les Pokémon. Ajoute seulement les 7 fichiers."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Décompresse le fichier téléchargé. Il contient 7 fichiers.</li>\n      <li>Éteins le TamaPoke, retire la carte microSD et mets-la dans l'ordinateur.</li>\n      <li>Copie les 7 fichiers dans le dossier <code>mons</code> de la carte microSD. La racine de la carte microSD, en dehors de tout dossier, convient aussi. Si l'ordinateur dit que des fichiers du même nom existent déjà, choisis <b>Remplacer</b>. Ne remplace que ces 7 fichiers.</li>\n      <li>Remets la carte microSD dans le TamaPoke et rallume-le.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Tu peux aussi jouer sans les nouvelles cartes. Tu peux toujours voyager dans les 76 lieux d'avant."
 ],
 [
 "Connect to Wi-Fi",
@@ -209,8 +385,8 @@
 "Dein Browser kann nicht mit USB-Geräten sprechen. Nimm <b>Chrome</b> oder <b>Edge</b> auf einem Computer."
 ],
 [
-"Flash the firmware",
-"Firmware flashen"
+"Install or update the program",
+"Programm installieren oder aktualisieren"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -245,6 +421,10 @@
 "microSD-Karte vorbereiten"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>Ist das Spiel schon auf deiner SD-Karte?</b> Dann formatiere die SD-Karte auf keinen Fall und kopiere auch nicht noch einmal den ganzen Ordner. Für dich geht es weiter unten bei <a href=\"#maps\">Du spielst schon?</a> weiter. Der Rest dieses Kastens ist nur für eine neue SD-Karte."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "Die Bilder (Sprites, Shiny-Sprites, Pokédex-Vorschaubilder und Regionslandschaften) liegen auf einer FAT32-microSD-Karte."
 ],
@@ -257,8 +437,92 @@
 "<li>Entpacke die Datei und kopiere den Ordner <code>mons</code> ins <b>Hauptverzeichnis</b> der Karte (die Dateien landen in <code>/mons/</code>).</li> <li>Steck die Karte ins Gerät und starte es neu.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"Die Karte muss FAT32 sein. Kann das Gerät sie nicht lesen, läuft es ohne Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32 und kopiere die Dateien noch einmal."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"Die Karte muss FAT32 sein. Kann das Gerät sie nicht lesen, läuft es ohne Karte weiter und lässt sie unverändert: Formatiere sie am Computer als FAT32 (dabei wird alles auf der Karte gelöscht) und kopiere die Dateien noch einmal."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Du spielst schon? Hol dir die neuen Reisekarten auf dein Gerät.</b> Mach zuerst Schritt 1: Er aktualisiert das Programm\n       auf dem Gerät. (Wer neu anfängt, kann diesen Teil überspringen. In den SD-Dateien oben sind die neuen Reisekarten schon dabei.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Lass die SD-Karte im Gerät. Du musst sie nicht herausnehmen.</li>\n        <li>Lass das Gerät mit dem USB-Kabel am Computer angeschlossen.</li>\n        <li>Drück den Knopf und wähle den Anschluss des Geräts.</li>\n        <li>Warte etwa 1 Minute. Das Bild auf dem Gerät steht still, während die Reisekarten gesendet werden. Das ist normal.</li>\n        <li>Sobald auf dieser Seite „Die neuen Reisekarten sind auf dem Gerät“ steht, kannst du spielen. Ein Neustart ist nicht nötig.</li>\n      "
+],
+[
+"Send the new maps",
+"Neue Reisekarten senden"
+],
+[
+"Downloading the maps to this page.",
+"Die Reisekarten werden auf diese Seite heruntergeladen."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Es wird geprüft, was schon auf dem Gerät ist. Das dauert normalerweise ein paar Sekunden, manchmal länger."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Die Reisekarten werden gesendet. Lass diese Seite offen und das Kabel eingesteckt."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Fast fertig. Es wird geprüft, ob alle Reisekarten angekommen sind."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"Fertig! Die neuen Reisekarten sind auf dem Gerät. Du kannst jetzt spielen. Ein Neustart ist nicht nötig."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Die Reisekarten konnten nicht heruntergeladen werden. Auf dem Gerät hat sich nichts geändert. Prüf deine Internetverbindung, lade diese Seite neu und drück den Knopf noch einmal."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"Die Seite kann keine Verbindung zum Gerät herstellen. Prüf, ob das USB-Kabel eingesteckt ist. Schließ das Installationsfenster aus Schritt 1 und alle anderen Seiten oder Programme, die mit dem Gerät verbunden sind. Drück dann den Knopf noch einmal."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"Das Gerät antwortet nicht. Mach zuerst Schritt 1, um sein Programm zu aktualisieren, ohne das Häkchen bei \"Erase device\" zu setzen. Drück dann den Knopf noch einmal. Wenn du Schritt 1 gerade erst gemacht hast, warte, bis dein Haustier auf dem Bildschirm ist, und versuch es noch einmal."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"Das Gerät findet seine SD-Karte nicht. Schalte das Gerät aus, schieb die SD-Karte ganz hinein und schalte das Gerät wieder an. Drück dann den Knopf noch einmal."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"Das Gerät konnte nicht auf die SD-Karte schreiben. Vielleicht ist sie voll. Schalte das Gerät aus, steck die SD-Karte in den Computer und prüf, ob mindestens 10 MB frei sind. Lösch auf keinen Fall den Ordner <code>mons</code>. Steck die SD-Karte wieder ins Gerät, schalte es an und drück den Knopf noch einmal."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"Die Verbindung zum Gerät ist abgebrochen. Steck das USB-Kabel wieder ein und warte, bis dein Haustier auf dem Bildschirm ist. Drück dann den Knopf noch einmal. Es geht da weiter, wo es aufgehört hat."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Es sind noch nicht alle Reisekarten auf dem Gerät. Drück den Knopf noch einmal. Es geht da weiter, wo es aufgehört hat. Wenn es wieder nicht klappt, kopiere die Reisekarten selbst auf die SD-Karte, wie weiter unten erklärt."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Falls der Strom ausfällt, während die Reisekarten gesendet werden, schließ das Gerät wieder an und drück den Knopf noch einmal. Die Reisekarte, die dabei unterbrochen wurde, wird zuerst gesendet."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Ohne den Knopf: Kopiere die Reisekarten selbst auf die SD-Karte.</b> Mach auch hier zuerst Schritt 1."
+],
+[
+"Download the new maps",
+"Neue Reisekarten herunterladen"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Ersetze auf keinen Fall den ganzen Ordner <code>mons</code>.</b> Darin liegen die Bilder aller Pokémon. Füge nur die 7 Dateien hinzu."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Entpacke die Datei. Darin sind 7 Dateien.</li>\n      <li>Schalte das Gerät aus, nimm die SD-Karte heraus und steck sie in den Computer.</li>\n      <li>Kopiere die 7 Dateien in den Ordner <code>mons</code> auf der SD-Karte. Das Hauptverzeichnis der SD-Karte, also außerhalb aller Ordner, geht auch. Wenn der Computer meldet, dass es Dateien mit demselben Namen schon gibt, wähle <b>Ersetzen</b>. Ersetze nur diese 7 Dateien.</li>\n      <li>Steck die SD-Karte wieder ins Gerät und schalte es an.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Du kannst auch ohne die neuen Reisekarten spielen. Die 76 Orte von vorher kannst du weiterhin bereisen."
 ],
 [
 "Connect to Wi-Fi",
@@ -306,8 +570,8 @@
 "Il tuo browser non può comunicare con i dispositivi USB. Usa <b>Chrome</b> o <b>Edge</b> su un computer."
 ],
 [
-"Flash the firmware",
-"Installa il firmware"
+"Install or update the program",
+"Installa o aggiorna il programma"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -342,6 +606,10 @@
 "Prepara la scheda microSD"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>Il gioco è già sulla tua microSD?</b> Non formattare la microSD e non copiare di nuovo tutta la cartella. Vai a <a href=\"#maps\">Giochi già?</a> più sotto. Il resto di questo riquadro serve solo per una microSD nuova."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "Le immagini (sprite, sprite shiny, miniature del Pokédex e paesaggi delle regioni) stanno su una microSD in FAT32."
 ],
@@ -354,8 +622,92 @@
 "<li>Estrai il file e copia la cartella <code>mons</code> nella <b>cartella principale</b> della microSD (i file finiscono in <code>/mons/</code>).</li> <li>Inserisci la microSD nella scheda e riavviala.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"La microSD deve essere in FAT32. Se la scheda non riesce a leggerla, va avanti senza e non la tocca: formattala in FAT32 su un computer e ricopia i file."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"La microSD deve essere in FAT32. Se la scheda non riesce a leggerla, va avanti senza e non la tocca: formattala in FAT32 su un computer (così si cancella tutto quello che c'è sulla microSD) e ricopia i file."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Giochi già? Metti le mappe nuove sulla tua scheda.</b> Fai prima il passo 1: aggiorna il programma\n       della scheda. (Se inizi adesso, puoi saltare questa parte. I file per la SD qui sopra contengono già le mappe nuove.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Lascia la microSD nella scheda. Non serve toglierla.</li>\n        <li>Tieni la scheda collegata al computer con il cavo USB.</li>\n        <li>Premi il pulsante e scegli la porta della scheda.</li>\n        <li>Aspetta circa 1 minuto. Durante l'invio delle mappe l'immagine sulla scheda resta ferma. È normale.</li>\n        <li>Quando questa pagina dice che le mappe nuove sono sulla scheda, puoi giocare. Non serve riavviarla.</li>\n      "
+],
+[
+"Send the new maps",
+"Invia le mappe nuove"
+],
+[
+"Downloading the maps to this page.",
+"Scarico le mappe in questa pagina."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Controllo che cosa c'è sulla scheda. Di solito ci vuole qualche secondo, a volte di più."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Invio le mappe. Tieni aperta questa pagina e lascia il cavo collegato."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Quasi finito. Controllo che siano arrivate tutte le mappe."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"Fatto! Le mappe nuove sono sulla scheda. Ora puoi giocare. Non serve riavviarla."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Non è stato possibile scaricare le mappe. Sulla scheda non è cambiato nulla. Controlla la connessione internet, ricarica questa pagina e premi di nuovo il pulsante."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"La pagina non riesce a collegarsi alla scheda. Controlla che il cavo USB sia inserito. Chiudi la finestra di installazione del passo 1 e ogni altra pagina o programma collegato alla scheda. Poi premi di nuovo il pulsante."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"La scheda non risponde. Fai prima il passo 1 per aggiornare il suo programma, senza spuntare \"Erase device\". Poi premi di nuovo il pulsante. Se hai appena fatto il passo 1, aspetta che il tuo animaletto sia sullo schermo e riprova."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"La scheda non trova la microSD. Spegni la scheda, spingi la microSD fino in fondo e riaccendi la scheda. Poi premi di nuovo il pulsante."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"La scheda non è riuscita a scrivere sulla microSD. Forse la microSD è piena. Spegni la scheda, metti la microSD nel computer e controlla che ci siano almeno 10 MB liberi. Non cancellare la cartella <code>mons</code>. Rimetti a posto la microSD, riaccendi la scheda e premi di nuovo il pulsante."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"Il collegamento con la scheda si è interrotto. Ricollega il cavo USB e aspetta che il tuo animaletto sia sullo schermo. Poi premi di nuovo il pulsante. L'invio riprende da dove si era fermato."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Sulla scheda non ci sono ancora tutte le mappe. Premi di nuovo il pulsante. L'invio riprende da dove si era fermato. Se non funziona neanche stavolta, copia tu le mappe sulla microSD, come spiegato qui sotto."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Se va via la corrente durante l'invio delle mappe, ricollega la scheda e premi ancora una volta il pulsante. La mappa rimasta a metà viene inviata per prima."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Senza il pulsante: copia tu le mappe sulla microSD.</b> Anche qui, fai prima il passo 1."
+],
+[
+"Download the new maps",
+"Scarica le mappe nuove"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Non sostituire l'intera cartella <code>mons</code>.</b> Contiene le immagini di tutti i Pokémon. Aggiungi solo i 7 file."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Estrai il file scaricato. Dentro ci sono 7 file.</li>\n      <li>Spegni la scheda, togli la microSD e mettila nel computer.</li>\n      <li>Copia i 7 file dentro la cartella <code>mons</code> della microSD. Va bene anche la cartella principale della microSD, fuori da ogni altra cartella. Se il computer dice che ci sono già file con lo stesso nome, scegli <b>Sostituisci</b>. Sostituisci solo questi 7 file.</li>\n      <li>Rimetti la microSD nella scheda e riaccendila.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Puoi giocare anche senza le mappe nuove. Puoi sempre viaggiare nei 76 posti di prima."
 ],
 [
 "Connect to Wi-Fi",
@@ -379,7 +731,7 @@
 ],
 [
 "Started from socquique/TamaPoke v1.18 and developed on its own since. Personal, non-commercial fan project. Sprites from PMD SpriteCollab (CC BY-NC 4.0). Pokémon is © Nintendo / Creatures / GAME FREAK / The Pokémon Company; not affiliated with or endorsed by them.",
-"Partito da <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 e da allora sviluppato in modo indipendente. Progetto amatoriale personale e non commerciale. Sprite da <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon è © Nintendo / Creatures / GAME FREAK / The Pokémon Company; non affiliato né approvato da loro."
+"Partito da <a href=\"https://github.com/socquique/TamaPoke\">socquique/TamaPoke</a> v1.18 e da allora sviluppato in modo indipendente. Progetto amatoriale personale e non commerciale. Sprite da <a href=\"https://github.com/PMDCollab/SpriteCollab\">PMD SpriteCollab</a> (CC BY-NC 4.0). Pokémon è © Nintendo / Creatures / GAME FREAK / The Pokémon Company; non affiliato a loro né approvato da loro."
 ],
 [
 "Visits are counted anonymously with GoatCounter: no cookies, nothing personal.",
@@ -403,8 +755,8 @@
 "Seu navegador não consegue falar com dispositivos USB. Use o <b>Chrome</b> ou o <b>Edge</b> num computador."
 ],
 [
-"Flash the firmware",
-"Gravar o firmware"
+"Install or update the program",
+"Instalar ou atualizar o programa"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -439,6 +791,10 @@
 "Prepare o cartão microSD"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>O jogo já está no seu cartão?</b> Não formate o cartão e não copie a pasta inteira de novo. Vá para <a href=\"#maps\">Já está jogando?</a> mais abaixo. O resto deste quadro é só para um cartão novo."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "As imagens (sprites, sprites shiny, miniaturas da Pokédex e paisagens das regiões) ficam num cartão microSD FAT32."
 ],
@@ -451,8 +807,92 @@
 "<li>Descompacte e copie a pasta <code>mons</code> para a <b>raiz</b> do cartão (os arquivos ficam em <code>/mons/</code>).</li> <li>Coloque o cartão na placa e reinicie-a.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"O cartão tem de ser FAT32. Se a placa não conseguir lê-lo, continua sem o cartão e não mexe nele: formate-o como FAT32 num computador e copie os arquivos de novo."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"O cartão tem de ser FAT32. Se a placa não conseguir lê-lo, continua sem o cartão e não mexe nele: formate-o como FAT32 num computador (isso apaga tudo o que está no cartão) e copie os arquivos de novo."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Já está jogando? Coloque os mapas novos na sua placa.</b> Faça primeiro o passo 1: ele atualiza o programa\n       da placa. (Quem está começando agora pode pular esta parte. Os arquivos do SD acima já trazem os mapas novos.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Deixe o cartão na placa. Não precisa tirá-lo.</li>\n        <li>Mantenha a placa ligada ao computador com o cabo USB.</li>\n        <li>Aperte o botão e escolha a porta da placa.</li>\n        <li>Espere cerca de 1 minuto. A imagem na placa fica parada enquanto os mapas são enviados. Isso é normal.</li>\n        <li>Quando esta página disser que os mapas novos estão na placa, você já pode jogar. Não precisa reiniciá-la.</li>\n      "
+],
+[
+"Send the new maps",
+"Enviar os mapas novos"
+],
+[
+"Downloading the maps to this page.",
+"Baixando os mapas para esta página."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Verificando o que já está na placa. Isso costuma levar alguns segundos, às vezes mais."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Enviando os mapas. Deixe esta página aberta e não tire o cabo."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Quase pronto. Verificando se todos os mapas chegaram."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"Pronto! Os mapas novos estão na placa. Você já pode jogar. Não precisa reiniciá-la."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Não foi possível baixar os mapas. Nada mudou na placa. Verifique sua conexão à internet, recarregue esta página e aperte o botão de novo."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"A página não consegue se conectar à placa. Verifique se o cabo USB está bem encaixado. Feche a janela de instalação do passo 1 e qualquer outra página ou programa que esteja conectado à placa. Depois aperte o botão de novo."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"A placa não responde. Faça primeiro o passo 1 para atualizar o programa dela, sem marcar \"Erase device\". Depois aperte o botão de novo. Se você acabou de fazer o passo 1, espere até seu bichinho aparecer na tela e tente de novo."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"A placa não encontra o cartão. Desligue a placa, empurre o cartão até o fim e ligue a placa. Depois aperte o botão de novo."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"A placa não conseguiu gravar no cartão. Talvez o cartão esteja cheio. Desligue a placa, coloque o cartão no computador e veja se ele tem pelo menos 10 MB livres. Não apague a pasta <code>mons</code>. Coloque o cartão de volta, ligue a placa e aperte o botão de novo."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"A conexão com a placa caiu. Ligue o cabo USB de novo e espere até seu bichinho aparecer na tela. Depois aperte o botão de novo. O envio continua de onde parou."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Ainda faltam mapas na placa. Aperte o botão de novo. O envio continua de onde parou. Se falhar outra vez, copie você mesmo os mapas para o cartão, como explicado abaixo."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Se a energia acabar durante o envio dos mapas, conecte a placa de novo e aperte o botão mais uma vez. O mapa que ficou pela metade é enviado primeiro."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Sem o botão: copie você mesmo os mapas para o cartão.</b> Aqui também, faça primeiro o passo 1."
+],
+[
+"Download the new maps",
+"Baixar os mapas novos"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Não substitua a pasta <code>mons</code> inteira.</b> As imagens de todos os Pokémon estão nela. Só acrescente os 7 arquivos."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Descompacte o arquivo baixado. Dentro dele há 7 arquivos.</li>\n      <li>Desligue a placa, tire o cartão e coloque-o no computador.</li>\n      <li>Copie os 7 arquivos para dentro da pasta <code>mons</code> do cartão. A raiz do cartão, fora de qualquer pasta, também serve. Se o computador disser que já existem arquivos com o mesmo nome, escolha <b>Substituir</b>. Substitua só estes 7 arquivos.</li>\n      <li>Coloque o cartão de volta na placa e ligue-a.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Você também pode jogar sem os mapas novos. Os 76 lugares de antes continuam abertos para viajar."
 ],
 [
 "Connect to Wi-Fi",
@@ -500,8 +940,8 @@
 "この ブラウザは USB きかいと つながれません。パソコンで <b>Chrome</b> か <b>Edge</b> を つかってください。"
 ],
 [
-"Flash the firmware",
-"ファームウェアを かきこむ"
+"Install or update the program",
+"プログラムを インストール または アップデートする"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -525,7 +965,7 @@
 ],
 [
 "New in 2026.12.21: a map book in Activities shows each travel region as an island, with the places you have visited and their stamps, and postcards of those places. The Farm page lists favourites first. While your pet sleeps, the care buttons you can't use are greyed out instead of disappearing, and the Pokédex region dots now run the same way you swipe. To update, leave Erase device unticked: your pet, points and Wi-Fi stay.",
-"<b>2026.12.21 の あたらしいこと:</b> 「なにする？」に ちずちょうが できました。たびの ちほうが ひとつずつ しまに なって、いった ばしょと その スタンプ、そして その ばしょの えはがきが みられます。まきばの ページでは、おきにいりが さいしょに ならびます。あいぼうが ねている あいだ、つかえない おせわボタンは きえずに はいいろに なります。Pokédex の ちほうの てんは、スワイプする むきと おなじ じゅんばんで ならぶように なりました。アップデートの ときは <b>Erase device</b> に チェックを いれないでね: ペット、ポイント、Wi-Fi は のこります。"
+"<b>2026.12.21 の あたらしいこと:</b> 「なにする？」に ちずちょうが できました。たびの ちほうが ひとつずつ しまに なって、いった ばしょと その スタンプ、そして その ばしょの えはがきが みられます。まきばの ページでは、おきにいりが さいしょに ならびます。あいぼうが ねている あいだ、つかえない おせわボタンは きえずに はいいろに なります。ずかんの ちほうの てんは、スワイプする むきと おなじ じゅんばんで ならぶように なりました。アップデートの ときは <b>Erase device</b> に チェックを いれないでね: ペット、ポイント、Wi-Fi は のこります。"
 ],
 [
 "No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
@@ -534,6 +974,10 @@
 [
 "Prepare the microSD card",
 "microSDカードを じゅんびする"
+],
+[
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>ゲームは もう カードに はいっていますか？</b> カードを フォーマットしないでください。フォルダを まるごと コピーしなおすことも しないでください。したの <a href=\"#maps\">もう あそんでいますか？</a> に すすんでください。この わくの のこりは、あたらしい カードの ときだけの せつめいです。"
 ],
 [
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
@@ -548,8 +992,92 @@
 "<li>かいとうして、<code>mons</code> フォルダを カードの <b>いちばん うえ (ルート)</b> に コピーします (ファイルは <code>/mons/</code> に はいります)。</li> <li>カードを ボードに いれて、さいきどう します。</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"カードは FAT32 で ないと いけません。ボードが よめない ときは、カードなしで うごきつづけ、カードには さわりません。パソコンで FAT32 に フォーマットして、もういちど ファイルを コピーしてね。"
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"カードは FAT32 で ないと いけません。ボードが よめない ときは、カードなしで うごきつづけ、カードには さわりません。パソコンで FAT32 に フォーマットして(カードの なかみは ぜんぶ きえます)、もういちど ファイルを コピーしてください。"
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>もう あそんでいますか？ あたらしい ちずを ボードに いれましょう。</b> さきに てじゅん1を してください。ボードの プログラムが あたらしく なります。\n       (はじめての ひとは、ここを とばして だいじょうぶです。うえの SDの ファイルには、あたらしい ちずが もう はいっています。)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>カードは ボードに いれたままに します。とりださなくて だいじょうぶです。</li>\n        <li>ボードは USB ケーブルで パソコンに つないだままに します。</li>\n        <li>ボタンを おして、ボードの ポートを えらびます。</li>\n        <li>1ぷんくらい まちます。ちずを おくっている あいだ、ボードの がめんは とまったままに なりますが、こしょうでは ありません。</li>\n        <li>この ページに「あたらしい ちずが ボードに はいりました」と でたら、もう あそべます。さいきどうは いりません。</li>\n      "
+],
+[
+"Send the new maps",
+"あたらしい ちずを おくる"
+],
+[
+"Downloading the maps to this page.",
+"ちずを この ページに ダウンロードしています。"
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"ボードの なかみを しらべています。ふつうは すうびょうで おわりますが、もっと かかることも あります。"
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"ちずを おくっています。この ページを ひらいたまま、ケーブルも つないだままに してね。"
+],
+[
+"Almost done. Checking that every map arrived.",
+"もうすこしです。ちずが ぜんぶ とどいたか たしかめています。"
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"できました！ あたらしい ちずが ボードに はいりました。もう あそべます。さいきどうは いりません。"
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"ちずを ダウンロードできませんでした。ボードの なかみは なにも かわっていません。インターネットの せつぞくを たしかめて、この ページを よみこみなおしてから、もういちど ボタンを おしてください。"
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"ページが ボードに つながりません。USBケーブルが ささっているか たしかめてください。てじゅん1の インストールの ウィンドウと、ボードに つながっている ほかの ページや プログラムを とじてください。それから、もういちど ボタンを おしてください。"
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"ボードから へんじが ありません。さきに てじゅん1で、\"Erase device\" に チェックを いれずに ボードの プログラムを アップデートしてください。それから、もういちど ボタンを おしてください。てじゅん1が おわったばかりの ときは、ペットが がめんに でるまで まってから、もういちど ためしてください。"
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"ボードが カードを みつけられません。ボードの でんげんを きって、カードを おくまで しっかり さしこみ、でんげんを いれてください。それから、もういちど ボタンを おしてください。"
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"ボードが カードに かきこめませんでした。カードが いっぱいかも しれません。ボードの でんげんを きり、カードを パソコンに いれて、あきが 10 MB いじょう あるか たしかめてください。<code>mons</code> フォルダは けさないでください。カードを ボードに もどして でんげんを いれ、もういちど ボタンを おしてください。"
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"ボードとの せつぞくが きれました。USB ケーブルを もういちど さしこんで、ペットが がめんに でるまで まってください。それから、もういちど ボタンを おしてください。とまった ところから つづきを おくります。"
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"まだ ボードに はいっていない ちずが あります。もういちど ボタンを おしてください。とまった ところから つづきを おくります。それでも うまく いかない ときは、したの せつめいの とおりに、じぶんで ちずを カードに コピーしてください。"
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"ちずを おくっている とちゅうで でんげんが きれたら、ボードを つなぎなおして、もういちど ボタンを おしてください。とちゅうで きれた ちずから さきに おくります。"
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>ボタンを つかわない ほうほう: じぶんで ちずを カードに コピーします。</b> この ときも、さきに てじゅん1を してください。"
+],
+[
+"Download the new maps",
+"あたらしい ちずを ダウンロード"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b><code>mons</code> フォルダを まるごと おきかえないでください。</b> ポケモン ぜんぶの えが その なかに はいっています。7つの ファイルを いれるだけに してください。"
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>ダウンロードした ファイルを かいとうします。なかに 7つの ファイルが はいっています。</li>\n      <li>ボードの でんげんを きり、カードを とりだして パソコンに いれます。</li>\n      <li>7つの ファイルを、カードの <code>mons</code> フォルダの なかに コピーします。カードの いちばん うえ (どの フォルダにも はいらない ところ) でも だいじょうぶです。おなじ なまえの ファイルが もう あると パソコンに でたら、<b>置き換える</b> を えらびます。おきかえるのは、この 7つの ファイルだけに してください。</li>\n      <li>カードを ボードに もどして、でんげんを いれます。</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"あたらしい ちずが なくても あそべます。まえから ある 76の ばしょには、これまでどおり たびが できます。"
 ],
 [
 "Connect to Wi-Fi",
@@ -597,8 +1125,8 @@
 "이 브라우저는 USB 기기와 연결할 수 없어요. 컴퓨터에서 <b>Chrome</b>이나 <b>Edge</b>를 써 주세요."
 ],
 [
-"Flash the firmware",
-"펌웨어 설치하기"
+"Install or update the program",
+"프로그램 설치 또는 업데이트하기"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -622,7 +1150,7 @@
 ],
 [
 "New in 2026.12.21: a map book in Activities shows each travel region as an island, with the places you have visited and their stamps, and postcards of those places. The Farm page lists favourites first. While your pet sleeps, the care buttons you can't use are greyed out instead of disappearing, and the Pokédex region dots now run the same way you swipe. To update, leave Erase device unticked: your pet, points and Wi-Fi stay.",
-"<b>2026.12.21 새 기능:</b> 활동에 지도집이 생겼어요. 여행 지역이 하나하나 섬으로 보이고, 가 본 장소와 스탬프, 그 장소들의 엽서도 함께 볼 수 있어요. 농장 페이지는 이제 즐겨찾기를 먼저 보여 줘요. 펫이 자는 동안 쓸 수 없는 돌봄 버튼은 사라지지 않고 회색으로 보여요. 그리고 이제 Pokédex의 지역 점도 스와이프하는 방향과 같은 쪽으로 이어져요. 업데이트할 때는 <b>Erase device</b>를 체크하지 마세요: 펫, 포인트, Wi-Fi는 그대로 남아요."
+"<b>2026.12.21 새 기능:</b> 활동에 지도집이 생겼어요. 여행 지역이 하나하나 섬으로 보이고, 가 본 장소와 스탬프, 그 장소들의 엽서도 함께 볼 수 있어요. 농장 페이지는 이제 즐겨찾기를 먼저 보여 줘요. 펫이 자는 동안 쓸 수 없는 돌봄 버튼은 사라지지 않고 회색으로 보여요. 그리고 이제 도감의 지역 점도 스와이프하는 방향과 같은 쪽으로 이어져요. 업데이트할 때는 <b>Erase device</b>를 체크하지 마세요: 펫, 포인트, Wi-Fi는 그대로 남아요."
 ],
 [
 "No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
@@ -631,6 +1159,10 @@
 [
 "Prepare the microSD card",
 "microSD 카드 준비하기"
+],
+[
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>카드에 이미 게임이 들어 있나요?</b> 카드를 포맷하지 마세요. 폴더 전체를 다시 복사하지도 마세요. 아래의 <a href=\"#maps\">이미 플레이 중인가요?</a>로 가세요. 이 칸의 나머지 내용은 새 카드를 쓸 때만 필요해요."
 ],
 [
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
@@ -645,8 +1177,92 @@
 "<li>압축을 풀고 <code>mons</code> 폴더를 카드의 <b>루트</b>(맨 위)에 복사해요 (파일은 <code>/mons/</code>에 들어가요).</li> <li>카드를 기기에 넣고 다시 켜요.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"카드는 FAT32여야 해요. 기기가 카드를 못 읽으면 카드 없이 계속 작동하고 카드는 건드리지 않아요. 컴퓨터에서 FAT32로 포맷하고 파일을 다시 복사해 주세요."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"카드는 FAT32여야 해요. 기기가 카드를 못 읽으면 카드 없이 계속 작동하고 카드는 건드리지 않아요. 컴퓨터에서 FAT32로 포맷하고(카드에 있는 내용이 모두 지워져요) 파일을 다시 복사해 주세요."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>이미 플레이 중인가요? 기기에 새 지도를 넣어 보세요.</b> 먼저 1단계를 하세요. 기기의 프로그램을 업데이트하는 단계예요.\n       (처음 시작하는 분은 이 부분을 건너뛰어도 돼요. 위의 SD 파일에 새 지도가 이미 들어 있어요.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>카드는 기기에 꽂아 두세요. 꺼내지 않아도 돼요.</li>\n        <li>기기를 USB 케이블로 컴퓨터에 계속 연결해 두세요.</li>\n        <li>버튼을 누르고 기기의 포트를 고르세요.</li>\n        <li>1분쯤 기다리세요. 지도를 보내는 동안 기기 화면은 멈춰 있어요. 정상이에요.</li>\n        <li>이 페이지에 \"새 지도가 기기에 들어 있어요\"라고 나오면 놀 수 있어요. 기기를 다시 시작할 필요는 없어요.</li>\n      "
+],
+[
+"Send the new maps",
+"새 지도 보내기"
+],
+[
+"Downloading the maps to this page.",
+"지도를 이 페이지로 내려받고 있어요."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"기기에 무엇이 들어 있는지 확인하고 있어요. 보통 몇 초 걸리고, 가끔 더 오래 걸릴 수 있어요."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"지도를 보내고 있어요. 이 페이지를 닫지 말고 케이블도 꽂아 두세요."
+],
+[
+"Almost done. Checking that every map arrived.",
+"거의 다 됐어요. 지도가 모두 도착했는지 확인하고 있어요."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"다 됐어요! 새 지도가 기기에 들어 있어요. 이제 놀 수 있어요. 기기를 다시 시작할 필요는 없어요."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"지도를 내려받지 못했어요. 기기에서 바뀐 것은 없어요. 인터넷 연결을 확인하고, 이 페이지를 새로 고친 다음 버튼을 다시 누르세요."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"페이지가 기기에 연결할 수 없어요. USB 케이블이 꽂혀 있는지 확인하세요. 1단계의 설치 창을 닫고, 기기에 연결된 다른 페이지나 프로그램도 모두 닫으세요. 그런 다음 버튼을 다시 누르세요."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"기기가 응답하지 않아요. 먼저 \"Erase device\"에 체크하지 않고 1단계를 해서 기기의 프로그램을 업데이트하세요. 그런 다음 버튼을 다시 누르세요. 방금 1단계를 했다면 화면에 펫이 나올 때까지 기다렸다가 다시 해 보세요."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"기기가 카드를 찾지 못해요. 기기를 끄고 카드를 끝까지 밀어 넣은 다음 기기를 켜세요. 그런 다음 버튼을 다시 누르세요."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"기기가 카드에 파일을 쓰지 못했어요. 카드가 가득 찼을 수 있어요. 기기를 끄고 카드를 컴퓨터에 넣어서 빈 공간이 10 MB 이상 있는지 확인하세요. <code>mons</code> 폴더는 지우지 마세요. 카드를 다시 꽂고 기기를 켠 다음 버튼을 다시 누르세요."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"기기와 연결이 끊겼어요. USB 케이블을 다시 꽂고 화면에 펫이 나올 때까지 기다리세요. 그런 다음 버튼을 다시 누르세요. 멈춘 곳부터 이어서 보내요."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"아직 기기에 들어가지 않은 지도가 있어요. 버튼을 다시 누르세요. 멈춘 곳부터 이어서 보내요. 또 안 되면 아래 설명대로 지도를 카드에 직접 복사하세요."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"지도를 보내는 중에 전원이 꺼지면 기기를 다시 연결하고 버튼을 한 번 더 누르세요. 중간에 끊긴 지도부터 먼저 보내요."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>버튼을 쓰지 않는 방법: 지도를 카드에 직접 복사하세요.</b> 이때도 먼저 1단계를 하세요."
+],
+[
+"Download the new maps",
+"새 지도 내려받기"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b><code>mons</code> 폴더를 통째로 바꾸지 마세요.</b> 그 안에 모든 포켓몬의 그림이 들어 있어요. 파일 7개만 추가하세요."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>압축을 푸세요. 안에 파일 7개가 있어요.</li>\n      <li>기기를 끄고 카드를 꺼내서 컴퓨터에 넣으세요.</li>\n      <li>파일 7개를 카드의 <code>mons</code> 폴더 안에 복사하세요. 폴더 안이 아니라 카드의 맨 위(루트)에 넣어도 돼요. 같은 이름의 파일이 이미 있다고 컴퓨터가 알려 주면 <b>덮어쓰기</b>(Mac에서는 <b>대치</b>)를 고르세요. 이 파일 7개만 바꾸세요.</li>\n      <li>카드를 기기에 다시 꽂고 기기를 켜세요.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"새 지도가 없어도 놀 수 있어요. 전부터 있던 76곳으로는 그대로 여행할 수 있어요."
 ],
 [
 "Connect to Wi-Fi",
@@ -694,8 +1310,8 @@
 "Твой браузер не умеет работать с USB-устройствами. Открой страницу в <b>Chrome</b> или <b>Edge</b> на компьютере."
 ],
 [
-"Flash the firmware",
-"Запиши прошивку"
+"Install or update the program",
+"Установи или обнови программу"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -719,7 +1335,7 @@
 ],
 [
 "New in 2026.12.21: a map book in Activities shows each travel region as an island, with the places you have visited and their stamps, and postcards of those places. The Farm page lists favourites first. While your pet sleeps, the care buttons you can't use are greyed out instead of disappearing, and the Pokédex region dots now run the same way you swipe. To update, leave Erase device unticked: your pet, points and Wi-Fi stay.",
-"<b>Новое в 2026.12.21:</b> в разделе Занятия появился Атлас: в нём каждый регион путешествий показан как остров, с местами, где ты уже побывал, их штампами и открытками из этих мест. На странице Ферма теперь сначала идут избранные. Пока твой друг спит, кнопки ухода, которые сейчас нельзя нажать, становятся серыми, а не исчезают, а точки регионов в Pokédex теперь идут в ту же сторону, куда ты листаешь. Чтобы обновиться, не ставь галочку <b>Erase device</b>: питомец, очки и Wi-Fi сохранятся."
+"<b>Новое в 2026.12.21:</b> в разделе Занятия появился Атлас: в нём каждый регион путешествий показан как остров, с местами, где ты уже побывал, их штампами и открытками из этих мест. На странице Ферма теперь сначала идут любимцы. Пока питомец спит, кнопки ухода, которые сейчас нельзя нажать, становятся серыми, а не исчезают, а точки регионов в Покедексе теперь идут в ту же сторону, куда ты листаешь. Чтобы обновиться, не ставь галочку <b>Erase device</b>: питомец, очки и Wi-Fi сохранятся."
 ],
 [
 "No port shows up? Try another cable (some only charge), or hold BOOT while plugging in.",
@@ -728,6 +1344,10 @@
 [
 "Prepare the microSD card",
 "Подготовь карту microSD"
+],
+[
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>Игра уже есть на твоей карте microSD?</b> Не форматируй карту microSD и не копируй всю папку заново. Перейди к разделу <a href=\"#maps\">Уже играешь?</a> ниже. Остальное в этом блоке нужно только для новой карты microSD."
 ],
 [
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
@@ -742,8 +1362,92 @@
 "<li>Распакуй архив и скопируй папку <code>mons</code> в <b>корень</b> карты (файлы окажутся в <code>/mons/</code>).</li> <li>Вставь карту в плату и перезапусти её.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"Карта должна быть в FAT32. Если плата не может её прочитать, она работает без карты и не трогает её. Отформатируй карту в FAT32 на компьютере и скопируй файлы заново."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"Карта должна быть в FAT32. Если плата не может её прочитать, она работает без карты и не трогает её. Отформатируй карту в FAT32 на компьютере (при этом с карты удалится всё) и скопируй файлы заново."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Уже играешь? Добавь новые карты на свою плату.</b> Сначала выполни шаг 1: он обновит программу на\n       плате. (Если ты только начинаешь, пропусти эту часть. В файлах для SD выше новые карты уже есть.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Оставь карту microSD в плате. Вынимать её не нужно.</li>\n        <li>Плата должна оставаться подключённой к компьютеру кабелем USB.</li>\n        <li>Нажми кнопку и выбери порт платы.</li>\n        <li>Подожди около минуты. Пока карты отправляются, картинка на экране платы замрёт. Это нормально.</li>\n        <li>Когда на этой странице появится надпись «Новые карты уже на плате», можно играть. Перезапускать плату не нужно.</li>\n      "
+],
+[
+"Send the new maps",
+"Отправить новые карты"
+],
+[
+"Downloading the maps to this page.",
+"Загружаем карты на эту страницу."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Проверяем, что уже есть на плате. Обычно это занимает несколько секунд, иногда дольше."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"Отправляем карты. Не закрывай эту страницу и не отключай кабель."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Почти готово. Проверяем, что все карты дошли."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"Готово! Новые карты уже на плате. Можно играть. Перезапускать плату не нужно."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Не удалось скачать карты. На плате ничего не изменилось. Проверь подключение к интернету, обнови эту страницу и нажми кнопку ещё раз."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"Страница не может подключиться к плате. Проверь, что USB-кабель подключён. Закрой окно установки из шага 1 и все другие страницы и программы, которые подключены к плате. Затем нажми кнопку ещё раз."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"Плата не отвечает. Сначала выполни шаг 1, чтобы обновить на ней программу, но не ставь галочку \"Erase device\". Затем нажми кнопку ещё раз. Если шаг 1 только что выполнен, подожди, пока на экране появится питомец, и попробуй снова."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"Плата не видит карту microSD. Выключи плату, вставь карту microSD до упора и включи плату. Затем нажми кнопку ещё раз."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"Плата не смогла записать файлы на карту microSD. Возможно, на ней нет места. Выключи плату, вставь карту microSD в компьютер и проверь, что на ней свободно хотя бы 10 МБ. Не удаляй папку <code>mons</code>. Вставь карту microSD обратно, включи плату и нажми кнопку ещё раз."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"Связь с платой прервалась. Снова подключи кабель USB и подожди, пока на экране появится питомец. Затем нажми кнопку ещё раз. Отправка продолжится с того места, где остановилась."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"На плате пока не все новые карты. Нажми кнопку ещё раз. Отправка продолжится с того места, где остановилась. Если снова не получится, скопируй новые карты на карту microSD вручную, как описано ниже."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Если во время отправки карт пропадёт питание, снова подключи плату и нажми кнопку ещё раз. Первой отправится та карта путешествий, на которой прервалась отправка."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Без кнопки: скопируй новые карты на карту microSD вручную.</b> Здесь тоже сначала выполни шаг 1."
+],
+[
+"Download the new maps",
+"Скачать новые карты"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Не заменяй всю папку <code>mons</code>.</b> В ней лежат картинки всех покемонов. Только добавь в неё 7 файлов."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Распакуй архив. Внутри 7 файлов.</li>\n      <li>Выключи плату, вынь карту microSD и вставь её в компьютер.</li>\n      <li>Скопируй эти 7 файлов внутрь папки <code>mons</code> на карте microSD. Можно и в корень карты microSD, вне всех папок. Если компьютер сообщит, что файлы с такими именами уже есть, выбери <b>Заменить</b>. Заменяй только эти 7 файлов.</li>\n      <li>Вставь карту microSD обратно в плату и включи её.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Играть можно и без новых карт. Все прежние 76 мест для путешествий по-прежнему доступны."
 ],
 [
 "Connect to Wi-Fi",
@@ -791,8 +1495,8 @@
 "Je browser kan niet met USB-apparaten praten. Gebruik <b>Chrome</b> of <b>Edge</b> op een computer."
 ],
 [
-"Flash the firmware",
-"Flash de firmware"
+"Install or update the program",
+"Het programma installeren of bijwerken"
 ],
 [
 "Plug the board into the computer with a USB-C cable, press the button and pick the board's port. It takes about a minute.",
@@ -827,6 +1531,10 @@
 "De microSD-kaart klaarmaken"
 ],
 [
+"Is the game already on your card? Don't format the card and don't copy the whole folder again. Go to Already playing? below. The rest of this box is only for a new card.",
+"<b>Staat het spel al op je SD-kaart?</b> Formatteer de SD-kaart niet en kopieer ook niet de hele map opnieuw. Ga naar <a href=\"#maps\">Speel je al?</a> hieronder. De rest van dit blok is alleen voor een nieuwe SD-kaart."
+],
+[
 "The pictures (sprites, shiny sprites, Pokédex thumbnails and region landscapes) live on a FAT32 microSD card.",
 "De plaatjes (sprites, shiny sprites, Pokédex-miniaturen en regiolandschappen) staan op een FAT32-microSD-kaart."
 ],
@@ -839,8 +1547,92 @@
 "<li>Pak het uit en kopieer de map <code>mons</code> naar de <b>hoofdmap</b> van de kaart (de bestanden komen in <code>/mons/</code>).</li> <li>Stop de kaart in het bordje en start het opnieuw.</li>"
 ],
 [
-"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer and copy the files again.",
-"De kaart moet FAT32 zijn. Kan het bordje de kaart niet lezen, dan werkt het zonder kaart verder en laat het de kaart met rust. Formatteer hem dan als FAT32 op een computer en kopieer de bestanden opnieuw."
+"The card must be FAT32. If the board can't read it, it carries on without the card and leaves it untouched: format it as FAT32 on a computer (this deletes everything on the card) and copy the files again.",
+"De kaart moet FAT32 zijn. Kan het bordje de kaart niet lezen, dan werkt het zonder kaart verder en laat het de kaart met rust. Formatteer hem dan als FAT32 op een computer (hiermee wis je alles wat op de kaart staat) en kopieer de bestanden opnieuw."
+],
+[
+"Already playing? Put the new maps on your board. Do step 1 first: it updates the program on the board. (New players can skip this part. The SD files above already have the new maps.)",
+"<b>Speel je al? Zet de nieuwe kaarten op je bordje.</b> Doe eerst stap 1: die werkt het programma op\n       het bordje bij. (Nieuwe spelers kunnen dit deel overslaan. In de SD-bestanden hierboven zitten de nieuwe kaarten al.)"
+],
+[
+"Leave the card in the board. You don't need to take it out. Keep the board connected to the computer with the USB cable. Press the button and pick the board's port. Wait about 1 minute. The picture on the board stops while the maps are sent. This is normal. When this page says the new maps are on the board, you can play. You don't need to restart it.",
+"\n        <li>Laat de SD-kaart in het bordje zitten. Je hoeft hem er niet uit te halen.</li>\n        <li>Laat het bordje met de USB-kabel aan de computer zitten.</li>\n        <li>Druk op de knop en kies de poort van het bordje.</li>\n        <li>Wacht ongeveer 1 minuut. Het beeld op het bordje staat stil terwijl de kaarten worden verstuurd. Dat is normaal.</li>\n        <li>Zegt deze pagina dat de nieuwe kaarten op het bordje staan? Dan kun je spelen. Opnieuw opstarten is niet nodig.</li>\n      "
+],
+[
+"Send the new maps",
+"Nieuwe kaarten sturen"
+],
+[
+"Downloading the maps to this page.",
+"De kaarten worden naar deze pagina gedownload."
+],
+[
+"Checking what is on the board. This usually takes a few seconds, sometimes longer.",
+"Even kijken wat er op het bordje staat. Dit duurt meestal een paar seconden, soms langer."
+],
+[
+"Sending the maps. Keep this page open and leave the cable in.",
+"De kaarten worden verstuurd. Houd deze pagina open en laat de kabel zitten."
+],
+[
+"Almost done. Checking that every map arrived.",
+"Bijna klaar. Even controleren of alle kaarten zijn aangekomen."
+],
+[
+"Done! The new maps are on the board. You can play now. You don't need to restart it.",
+"Klaar! De nieuwe kaarten staan op het bordje. Je kunt nu spelen. Opnieuw opstarten is niet nodig."
+],
+[
+"The maps could not be downloaded. Nothing on the board has changed. Check your internet connection, reload this page and press the button again.",
+"Het downloaden van de kaarten is niet gelukt. Er is niets veranderd op het bordje. Controleer je internetverbinding, laad deze pagina opnieuw en druk nog een keer op de knop."
+],
+[
+"The page can't connect to the board. Check that the USB cable is plugged in. Close the install window from step 1, and any other page or program that is connected to the board. Then press the button again.",
+"De pagina kan geen verbinding maken met het bordje. Controleer of de USB-kabel goed is aangesloten. Sluit het installatievenster van stap 1 en elke andere pagina of elk ander programma dat met het bordje verbonden is. Druk daarna nog een keer op de knop."
+],
+[
+"The board does not answer. Do step 1 first to update its program, without ticking \"Erase device\". Then press the button again. If you have just done step 1, wait until your pet is on the screen and try again.",
+"Het bordje reageert niet. Doe eerst stap 1 om het programma bij te werken, zonder \"Erase device\" aan te vinken. Druk daarna nog een keer op de knop. Heb je stap 1 net gedaan? Wacht dan tot je huisdier op het scherm staat en probeer het opnieuw."
+],
+[
+"The board can't find its card. Turn the board off, push the card all the way in and turn the board on. Then press the button again.",
+"Het bordje kan de SD-kaart niet vinden. Zet het bordje uit, duw de SD-kaart er helemaal in en zet het bordje aan. Druk daarna nog een keer op de knop."
+],
+[
+"The board could not write on the card. The card may be full. Turn the board off, put the card in the computer and check that it has at least 10 MB free. Don't delete the mons folder. Put the card back, turn the board on and press the button again.",
+"Het bordje kon niets op de SD-kaart zetten. Misschien is de SD-kaart vol. Zet het bordje uit, stop de SD-kaart in de computer en controleer of er minstens 10 MB vrij is. Verwijder de map <code>mons</code> niet. Stop de SD-kaart terug, zet het bordje aan en druk nog een keer op de knop."
+],
+[
+"The connection to the board was lost. Plug the USB cable in again and wait until your pet is on the screen. Then press the button again. It goes on from where it stopped.",
+"De verbinding met het bordje is weggevallen. Steek de USB-kabel er opnieuw in en wacht tot je huisdier op het scherm staat. Druk daarna nog een keer op de knop. Het versturen gaat verder waar het gebleven was."
+],
+[
+"Not all the maps are on the board yet. Press the button again. It goes on from where it stopped. If it fails again, copy the maps to the card yourself, as explained below.",
+"Nog niet alle kaarten staan op het bordje. Druk nog een keer op de knop. Het versturen gaat verder waar het gebleven was. Lukt het weer niet? Kopieer de kaarten dan zelf naar de SD-kaart, zoals hieronder staat uitgelegd."
+],
+[
+"If the power goes out while the maps are being sent, connect the board again and press the button once more. The map that was cut off is sent first.",
+"Valt de stroom uit terwijl de kaarten worden verstuurd? Sluit het bordje dan weer aan en druk nog een keer op de knop. De kaart die werd afgebroken, wordt als eerste verstuurd."
+],
+[
+"Without the button: copy the maps to the card yourself. Do step 1 first here too.",
+"<b>Zonder de knop: kopieer de kaarten zelf naar de SD-kaart.</b> Doe ook hier eerst stap 1."
+],
+[
+"Download the new maps",
+"Download de nieuwe kaarten"
+],
+[
+"Don't replace the whole mons folder. The pictures of all the Pokémon are in it. Only add the 7 files.",
+"<b>Vervang nooit de hele map <code>mons</code>.</b> De plaatjes van alle Pokémon zitten erin. Zet alleen de 7 bestanden erbij."
+],
+[
+"Unzip it. There are 7 files inside. Turn the board off, take the card out and put it in the computer. Copy the 7 files into the mons folder on the card. The top level of the card, outside any folder, works too. If the computer says that files with the same name are already there, choose Replace. Replace only these 7 files. Put the card back in the board and turn it on.",
+"\n      <li>Pak het bestand uit. Er zitten 7 bestanden in.</li>\n      <li>Zet het bordje uit, haal de SD-kaart eruit en stop hem in de computer.</li>\n      <li>Kopieer de 7 bestanden naar de map <code>mons</code> op de SD-kaart. De hoofdmap van de SD-kaart, dus buiten alle mappen, werkt ook. Zegt de computer dat er al bestanden met dezelfde naam zijn? Kies dan <b>Vervangen</b>. Vervang alleen deze 7 bestanden.</li>\n      <li>Stop de SD-kaart terug in het bordje en zet het aan.</li>\n    "
+],
+[
+"You can play without the new maps too. You can still travel to the 76 places from before.",
+"Je kunt ook zonder de nieuwe kaarten spelen. Je kunt dan nog steeds naar de 76 plekken reizen die er al waren."
 ],
 [
 "Connect to Wi-Fi",
