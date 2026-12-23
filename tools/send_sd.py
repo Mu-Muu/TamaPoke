@@ -117,7 +117,7 @@ def put(ser, path, name, size, crc, seen):
 
 def send(ser, path, name, size, crc, primero):
     """put(), repitiendo si puede servir. Si no va a entrar ningun fichero, acaba."""
-    acepta = False
+    acepta, seen = False, []
     for n in range(RETRIES + 1):
         if n:
             print(f"   reintento {n} de {RETRIES}")

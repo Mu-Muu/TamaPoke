@@ -4,6 +4,12 @@
 #include "shim/Preferences.h"  // MockCut
 #include "../sdmon.h"
 #include <SD_MMC.h>
+#if defined(__linux__) && defined(__SANITIZE_ADDRESS__)
+#include <sanitizer/lsan_interface.h>
+#else
+static void __lsan_disable() {}
+static void __lsan_enable() {}
+#endif
 
 bool placesBegin() { return false; }  // solo existe en la placa (la usa SDBENCH)
 
@@ -327,7 +333,11 @@ struct Sweep {
     mockSdFaultAt(n, f);
     bool cut = false;
     Raw out;
+    // al irse la luz (una excepcion) no se llega a los free(): en la placa se borra toda la RAM, no es una fuga
+    bool power = f != SDF_FAIL && f != SDF_FAIL_DONE;
+    if (power) __lsan_disable();
     try { out = put(path, after); } catch (const MockCut &) { cut = true; }
+    if (power) __lsan_enable();
     bool over = mockSdOps() < n;
     mockSerialCapture(false);
     mockSdPowerOn();

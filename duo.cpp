@@ -1003,7 +1003,7 @@ int duoSnowman(uint8_t step, DuoProp *p) {
 const DuoSprite &duoSprite(uint8_t id, uint8_t frame) {
   if (id >= DP_COUNT) id = 0;
   if (id >= DP_LETTER && id <= DP_THAW) {
-    const uint8_t *first = DUO_FIRST_A + id - DP_LETTER;
+    const uint8_t *first = &DUO_FIRST_A[id - DP_LETTER];
     return DUO_SPRITES_A[first[0] + min<int>(frame, first[1] - first[0] - 1)];
   }
   return DUO_SPRITES[DUO_FIRST[id] + min<int>(frame, DUO_FIRST[id + 1] - DUO_FIRST[id] - 1)];
