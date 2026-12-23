@@ -1,4 +1,5 @@
 #include "framework.h"
+#include <set>
 #include "shim/Arduino.h"
 #include <cstdio>
 #include <cstring>
@@ -20,6 +21,14 @@ void testFail(const char *file, int line, const std::string &msg) {
 
 int main(int argc, char **argv) {
   const char *filter = argc > 1 ? argv[1] : 0;
+  if (filter && !strcmp(filter, "--suites")) {  // para test/run_parts.sh: cuantos hay en total y cada grupo
+    std::set<std::string> suites;
+    for (TestCase &tc : testRegistry()) suites.insert(tc.suite);
+    printf("%d\n", (int)testRegistry().size());
+    for (const std::string &x : suites) printf("%s\n", x.c_str());
+    return 0;
+  }
+  const char *only = filter && *filter == '=' ? filter + 1 : nullptr;  // "=pet": ese grupo y nada mas
   mockSerialSilence(true);
 
   int passed = 0, failed = 0, skipped = 0, xfail = 0, xpass = 0;
@@ -31,7 +40,7 @@ int main(int argc, char **argv) {
   for (size_t i = 0; i < testRegistry().size(); i++) {
     TestCase &tc = testRegistry()[i];
     std::string full = tc.suite + "." + tc.name;
-    if (filter && full.find(filter) == std::string::npos) { skipped++; continue; }
+    if (only ? tc.suite != only : filter && full.find(filter) == std::string::npos) { skipped++; continue; }
     if (tc.suite != lastSuite) {
       printf("\n\033[1m%s\033[0m\n", tc.suite.c_str());
       lastSuite = tc.suite;

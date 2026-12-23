@@ -8,11 +8,12 @@
 #include <time.h>
 
 // nombres de antes (una herramienta por accion): se siguen aceptando en tools/call
-static const char *const NAME[MCP_TOOL_COUNT] = {
+static const char *const NAME[] = {
   "tamapoke_status", "tamapoke_feed", "tamapoke_play", "tamapoke_bath", "tamapoke_pet",
   "tamapoke_sleep", "tamapoke_wake", "tamapoke_candy", "tamapoke_medicine", "tamapoke_chess",
   "tamapoke_pokedex", "tamapoke_buy", "tamapoke_farm",
 };
+static_assert(sizeof(NAME) / sizeof(NAME[0]) == MCP_TOOL_COUNT, "falta el nombre de alguna herramienta");
 
 // Lo que se anuncia en tools/list: 4 herramientas. care e info eligen la accion con un argumento.
 enum { T_STATUS, T_CARE, T_INFO, T_BUY, T_COUNT };
@@ -47,9 +48,11 @@ static const char *const ITEM_ZH[] = { "糖果", "药", "力量药剂", "速度�
                                        "力量果", "耐力果", "速度果", "金果", "鱼", "珍珠", "Mega石碎片",
                                        "水属性蛋", "化石蛋", "耐力药剂", "薄荷", "闪光糖" };
 static_assert(sizeof(ITEM_ZH) / sizeof(ITEM_ZH[0]) == ITEM_COUNT, "falta el nombre de algun objeto");
-static const char *const NAT_ZH[NAT_COUNT] = { "乖巧", "贪吃", "爱玩", "爱干净", "懒洋洋" };
-static const char *const REGION_ZH[REGION_COUNT] = { "关都", "城都", "丰缘", "神奥", "合众",
-                                                     "卡洛斯", "阿罗拉", "伽勒尔", "帕底亚" };
+static const char *const NAT_ZH[] = { "乖巧", "贪吃", "爱玩", "爱干净", "懒洋洋" };
+static_assert(sizeof(NAT_ZH) / sizeof(NAT_ZH[0]) == NAT_COUNT, "falta el nombre de algun caracter");
+static const char *const REGION_ZH[] = { "关都", "城都", "丰缘", "神奥", "合众",
+                                         "卡洛斯", "阿罗拉", "伽勒尔", "帕底亚" };
+static_assert(sizeof(REGION_ZH) / sizeof(REGION_ZH[0]) == REGION_COUNT, "falta el nombre de alguna region");
 
 // argumento obligatorio de texto con una lista cerrada de valores
 static void opciones(JsonObject sch, JsonObject props, const char *key, const char *const *ids, int n,

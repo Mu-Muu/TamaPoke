@@ -254,7 +254,16 @@ struct FpTradeIO : TradeIO {
   // uno por especie: cuenta tambien el compañero (llegaba otro igual y el suyo ya no podia ir a la granja,
   // de visita ni cambiarse), lo que saldra del huevo y el que esta de visita fuera (aun sin guardar: elegir
   // el sustituto lo pisaba)
-  bool farmHas(int16_t dex) override { return pet.ownsSpecies(dex) || guestAbroad(dex); }
+  bool farmHas(int16_t dex) override { return pet.ownsSpecies(dex) || guestAbroad(dex) || onCard(dex); }
+  // tiene fichero en la granja aunque no salga en ella (no se pudo leer al encender): guardar otro lo borraba
+  static bool onCard(int16_t dex) {
+    char path[32];
+    snprintf(path, sizeof(path), "/farm/f%04d.bin", dex);
+    File f = SD_MMC.open(path, FILE_READ);
+    bool hay = f && f.size() > 0;
+    f.close();
+    return hay;
+  }
   uint8_t canTrade() override {
     if (!farmReady() || farmHomeCount() == 0) return FT_NONE;
     return fi >= 0 && fpFree((uint8_t)fi) ? FT_OK : FT_BUSY;
@@ -273,7 +282,7 @@ struct FpTradeIO : TradeIO {
       Serial.printf("intercambio (prueba): guardaria #%d\n", r.speciesId);
       return true;
     }
-    if (!farmPut(pet, r)) return false;
+    if (pet.frozen || !farmPut(pet, r)) return false;  // ya leida de vuelta: con el DONE el amigo quita el suyo
     pet.registerSpecies(r.speciesId, r.shiny);  // criado por alguien: entra en la pokedex
     pet.markDirty();
     Serial.printf("intercambio: #%d guardado en la granja\n", r.speciesId);
@@ -425,7 +434,7 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
       fpInFi = fi;
       fpInTx = tx;
       fpInItem = it;
-      fpInUntil = now + FRIEND_ASK_MS;
+      fpInUntil = now + FRIEND_GIFT_IN_MS;
       wakeScreen(now);
       break;
     }
@@ -434,13 +443,13 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
       uint8_t ok;
       if (!fGetGift(b, n, tx, ok) || !fpGift.answer(tx)) break;
       if (ok) {
+        if (!fpTest && pet.bag[fpGift.item]) {
+          pet.bag[fpGift.item]--;
+          pet.markDirty();  // sin guardar ya: si se apaga, vuelve con el (una copia, nunca una perdida)
+        }
         toast(T(S_FR_GIFT_SENT));
         sfxPlay(SFX_MEDAL);
       } else {
-        if (!fpTest) {
-          pet.give(fpGift.item, 1);  // vuelve a la mochila
-          pet.flushSave();           // la otra placa ya decidio: que no se pierda con un apagado
-        }
         toast(T(S_FR_GIFT_BACK));
       }
       Serial.printf("amigo: regalo %s\n", ok ? "cogido" : "devuelto");
@@ -551,12 +560,8 @@ void friendLoop(uint32_t now) {
     for (auto &d : fpBoxSent) d = false;
     if (!act) friendLinkClosed();
   }
-  if (fpGift.on && (!act || fpGift.expired(now))) {  // sin respuesta: el regalo vuelve
+  if (fpGift.on && (!act || fpGift.expired(now))) {  // sin respuesta: el regalo se queda
     fpGift.on = false;
-    if (!fpTest) {
-      pet.give(fpGift.item, 1);
-      pet.flushSave();
-    }
     toast(T(S_FR_GIFT_BACK));
   }
   if (!act) return;
@@ -670,16 +675,16 @@ void friendDrawOverlay() {
 bool friendOverlayTap(int16_t x, int16_t y) {
   uint32_t now = millis();
   if (fpIn == FPI_GIFT) {
-    bool si = askTap(x, y) == 1;
+    bool si = askTap(x, y) == 1 && (fpTest || !pet.sinBolsa());
     if (si) {
       if (!fpTest) pet.give(fpInItem, 1);
       fpGiftSeen.add(fpInTx);
       snprintf(fpToastBuf, sizeof(fpToastBuf), T(S_FR_GIFT_GOT_FMT), T(ITEM_NAME[fpInItem]));
       toast(fpToastBuf);
       sfxPlay(SFX_MEDAL);
+      if (!fpTest) pet.flushSave();  // antes de contestar: con el si el otro lo da por entregado
     }
     fpAnswerGift(fpInFi, fpInTx, si);
-    if (si && !fpTest) pet.flushSave();  // despues de contestar (guardar para la placa ~1 s): como el correo
     Serial.printf("amigo: regalo de %s %s%s\n", friendName(fpInFi), si ? "cogido" : "rechazado", fpTest ? " (prueba)" : "");
     fpIn = FPI_NONE;
     return true;
@@ -727,11 +732,7 @@ bool friendOverlayTap(int16_t x, int16_t y) {
       toast(T(S_FR_GONE));
       return true;
     }
-    if (!fpTest) {
-      pet.bag[it]--;  // fuera de la mochila mientras el otro decide (si no lo coge, vuelve)
-      pet.markDirty();  // sin guardar ya: si se apaga esperando, vuelve con el (una copia, nunca una perdida)
-    }
-    fpGift.start(tx, it, now);
+    fpGift.start(tx, it, now);  // sigue en la mochila hasta su si: guardar y apagarse esperando lo perdia
     sfxPlay(SFX_TAP);
     return true;
   }

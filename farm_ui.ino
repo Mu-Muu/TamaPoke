@@ -275,6 +275,7 @@ bool farmSwapIn(int idx) {
   if (pet.ceremony || idx < 0 || idx >= farmCount()) return false;
   int16_t dex = farmAt(idx).speciesId;
   if (guestAbroad(dex)) { toast(guestAbroadText(dex)); return false; }
+  if (!farmSettled(pet)) { toast(T(S_NEED_SD)); return false; }
   if (!pet.canTakeFromFarm()) { toast(T(S_HATCH_FIRST)); return false; }
   PetRec cur, sale;
   // se lee sin sacarlo y se borra de la granja lo ultimo, ya guardado el cambio (importRec guarda en
@@ -282,7 +283,7 @@ bool farmSwapIn(int idx) {
   if (!farmPeek(dex, sale)) { toast(T(S_NEED_SD)); return false; }
   if (pet.vacant) {
     pet.importRec(sale);
-    farmTake(pet, dex, sale);
+    if (pet.guardado()) farmTake(pet, dex, sale);
     swappedIn();
     return true;
   }
@@ -303,7 +304,10 @@ bool farmSwapIn(int idx) {
     return false;
   }
   pet.importRec(sale);
-  if (cur.speciesId != dex) farmTake(pet, dex, sale);  // misma especie: su fichero ya es el del que entro
+  if (pet.guardado()) {
+    if (cur.speciesId != dex) farmTake(pet, dex, sale);
+    else farmSettled(pet);  // misma especie: su fichero ya es el del que sale
+  }
   swappedIn();
   return true;
 }

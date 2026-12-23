@@ -132,6 +132,8 @@ typedef std::map<std::string, std::vector<uint8_t> > KV;
 static std::map<std::string, KV> gStore;
 
 void mockNvsReset() { gStore.clear(); }
+MockNvs mockNvsCopy() { return gStore; }
+void mockNvsPaste(const MockNvs &n) { gStore = n; }
 static int gCutAt = 0, gWrites = 0;
 static bool gFull = false;
 void mockNvsFull(bool si) { gFull = si; }
@@ -195,7 +197,7 @@ bool Preferences::clear() {
 bool Preferences::isKey(const char *key) {
   if (!open_) return false;
   KV &kv = gStore[ns_];
-  return kv.find(key) != kv.end();
+  return kv.find(key) != kv.end() && !falla(key);  // como la libreria: si no la lee, "no esta"
 }
 bool Preferences::remove(const char *key) {
   if (!open_ || ro_ || !gStore[ns_].count(key)) return false;
@@ -208,11 +210,15 @@ bool Preferences::remove(const char *key) {
 static size_t rawPut(std::map<std::string, KV> &store, const std::string &ns, bool open,
                      bool ro, const char *k, const void *v, size_t len, bool blob = false) {
   if (!open || ro) return 0;
+  if (!*k || strlen(k) > 15) {  // la de verdad no la guarda, y quien llama no suele mirarlo
+    fprintf(stderr, "NVS: clave de mas de 15 letras: %s\n", k);
+    abort();
+  }
   otra();
   const uint8_t *p = (const uint8_t *)v;
   KV::iterator it = store[ns].find(k);
   if (it != store[ns].end() && it->second == std::vector<uint8_t>(p, p + len)) return len;
-  if (blob && gFull) return 0;
+  if ((blob && gFull) || falla(std::string("+") + (k + (k[0] == '~')))) return 0;
   if (blob && gCap) {
     int pide = mockNvsUsed() + entries(len);
     if (pide > gPeak) gPeak = pide;
@@ -238,7 +244,7 @@ static T getScalar(std::map<std::string, KV> &store, const std::string &ns, bool
   if (!open) return def;
   KV &kv = store[ns];
   KV::iterator it = kv.find(k);
-  if (it == kv.end() || it->second.size() != sizeof(T)) return def;
+  if (it == kv.end() || it->second.size() != sizeof(T) || falla(k)) return def;
   T out;
   memcpy(&out, &it->second[0], sizeof(T));
   return out;
@@ -289,6 +295,7 @@ size_t Preferences::getString(const char *k, char *buf, size_t maxLen) {
   KV &kv = gStore[ns_];
   KV::iterator it = kv.find(k);
   if (it == kv.end()) { buf[0] = 0; return 0; }
+  if (falla(k)) return 0;
   size_t n = it->second.size() < maxLen ? it->second.size() : maxLen - 1;
   memcpy(buf, &it->second[0], n);
   buf[n < maxLen ? n : maxLen - 1] = 0;
@@ -369,6 +376,7 @@ static esp_err_t rawSet(nvs_handle_t h, const char *key, const void *v, size_t n
     KV &kv = gStore[gHandles[h - 1]];                                                           \
     KV::iterator it = kv.find(key);                                                             \
     if (it == kv.end() || it->second.size() != sizeof(T)) return ESP_ERR_NVS_NOT_FOUND;         \
+    if (falla(key)) return ESP_FAIL;                                                            \
     memcpy(out, it->second.data(), sizeof(T));                                                  \
     return ESP_OK;                                                                              \
   }                                                                                             \

@@ -66,6 +66,7 @@
 #include "backup.h"
 #include "walltime.h"
 #include "config.h"
+#include "fastcanvas.h"
 #include <Preferences.h>
 
 // Version del firmware. Subir este numero en cada release (y manifest.json para
@@ -78,11 +79,11 @@
 #endif
 
 Arduino_DataBus *bus = new Arduino_ESP32QSPI(
-  LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
+  LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3, true /*compartido: ver fastcanvas.h*/);
 Arduino_CO5300 *panel = new Arduino_CO5300(
   bus, LCD_RESET, 0 /*rotation*/, LCD_WIDTH, LCD_HEIGHT, 6, 0, 0, 0);
 // Framebuffer completo en PSRAM: dibujamos todo y hacemos flush() (sin parpadeo)
-Arduino_Canvas *gfx = new Arduino_Canvas(LCD_WIDTH, LCD_HEIGHT, panel);
+FastCanvas *gfx = new FastCanvas(LCD_WIDTH, LCD_HEIGHT, panel, LCD_CS);
 
 TouchDrvCST92xx touch;
 // fuente CJK activa: de momento siempre false, la carga llegara con el
@@ -550,6 +551,11 @@ void setup() {
 
   pet.seedFn = eggNewSeed;
   pet.begin();
+  // algo que no se deja leer (y que no se guardaria en todo el rato) puede ser solo de este arranque: se prueba otro, uno
+  if ((pet.frozen || pet.aMedias()) && esp_reset_reason() != ESP_RST_SW) {
+    Serial.println("partida: algo no se deja leer, se arranca otra vez");
+    ESP.restart();
+  }
   {  // la NVS al arrancar (ver printMemHealth): si va casi llena, que se vea en el registro
     nvs_stats_t nv = {};
     if (nvs_get_stats(nullptr, &nv) == ESP_OK)
@@ -557,11 +563,12 @@ void setup() {
                     nv.available_entries < 60 ? " (CASI LLENA: los guardados pueden fallar)" : "");  // free_entries cuenta tambien la pagina de reserva
   }
   sdBegin();
+  rtcBegin();
+  if (backupResume()) restartRestored();  // un corte la dejo a medias
   thumbs.load();
   farmLoad(pet);  // especies de la granja: no salen de huevo ni de evolucion
 
   // reloj real: aplica el tiempo que estuvo apagado
-  rtcBegin();
   batBegin();
   pwrSetup();
   uint32_t e = rtcEpoch();
@@ -615,6 +622,7 @@ void setup() {
   netSetUsb(usbPresent());
   netBegin();  // tiempo cada hora y, con USB, Stack-chan (en el otro nucleo)
   linkSetGameHandler(friendRx);  // "见面": los mensajes de los juegos con un amigo
+  if (backupPending()) toast(T(S_BK_FAIL));  // hasta que se guarde o se restaure a mano
 
   lastInteract = lastUserAt = millis();
 }
@@ -771,10 +779,11 @@ void loop() {
   if (linkEra && !linkActive()) mailRefreshFriends();
   linkEra = linkActive();
   uint8_t devuelto;
-  if (!pet.frozen && mailTakeRefund(devuelto)) {
+  if (!pet.frozen && !pet.sinBolsa() && mailTakeRefund(devuelto)) {
     if (!friendTestMode() && devuelto < ITEM_COUNT) {
       pet.give(devuelto, 1);
-      pet.flushSave();  // ya salio de la cola en la NVS: que no se pierda con un reinicio
+      pet.flushSave();
+      mailTick(pet.lastSeenEpoch);  // y ya guardado, fuera de la cola (al reves, un corte en medio lo perdia)
       if (pet.vacant) tapGuard(600);  // un huevo que vuelve mete una fila en el selector, bajo el dedo
     }
     toast(T(S_ML_BACK));
@@ -845,7 +854,7 @@ void loop() {
     if (!backupDay) backupDay = backupInfo(e) ? e / 86400 : 1;  // 1: aun no hay ninguna
     // una partida recien empezada (NVS borrada, o placa nueva antes de RESTORE) no pisa la unica
     // copia: aun eligiendo inicial, o con solo el inicial en la Pokedex. La copia a mano (SAVE NOW) si
-    if (d != backupDay && !pet.awaitingStarter() && pet.registeredCount() >= 2) {
+    if (d != backupDay && !pet.awaitingStarter() && pet.registeredCount() >= 2 && !backupPending()) {
       pet.flushSave();
       if (backupSave(pet.lastSeenEpoch)) backupDay = d;
       else nextBackupTry = now + 3600000UL;
@@ -1025,8 +1034,8 @@ void loop() {
   // 85 ms en juego/saco (margen seguro para que el redibujado no pise el envio DMA del frame
   // anterior: a 40-65 ms solapaba y causaba flashes negros).
   // Con la pantalla apagada no se dibuja: a brillo 0 no se ve nada, pero el redibujado y el
-  // flush DMA del framebuffer del lienzo seguian corriendo a 10 fps, y medido son 70 ms de
-  // trabajo por cada 100 (46 de ellos solo el volcado). Cada render repinta la escena
+  // flush DMA del framebuffer del lienzo seguian corriendo a 10 fps, y medido son unos 50 ms de
+  // trabajo por cada 100 (16 de ellos el volcado: fastcanvas.h). Cada render repinta la escena
   // entera, asi que no queda nada a medias; y al quedarse lastRender congelado, el primer
   // frame tras despertar sale en el acto.
   PowerCtx pc = powerCtx(millis());

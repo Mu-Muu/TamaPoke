@@ -7,9 +7,14 @@
 
 bool photoAdd(const FriendPhoto &p) {
   if (!sdReady) return false;
-  File f = SD_MMC.open(PHOTO_PATH, FILE_APPEND);
+  // una a medias (tarjeta llena) correria todas las siguientes: se completa con lo de esta
+  File f = SD_MMC.open(PHOTO_PATH, FILE_READ);
+  const size_t m = f ? f.size() % sizeof(p) : 0;
+  f.close();
+  f = SD_MMC.open(PHOTO_PATH, FILE_APPEND);
   if (!f) return false;
-  bool ok = f.write((const uint8_t *)&p, sizeof(p)) == sizeof(p);
+  const size_t falta = m ? sizeof(p) - m : 0;
+  bool ok = f.write((const uint8_t *)&p + m, falta) == falta && f.write((const uint8_t *)&p, sizeof(p)) == sizeof(p);
   f.close();
   return ok;
 }

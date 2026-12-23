@@ -5,7 +5,7 @@
 // funciones puras (sin hardware), para poder probarlas en el PC (test/test_power.cpp).
 //
 // Donde se gasta la bateria: la pantalla AMOLED (brillo y contenido), la CPU mientras
-// dibuja y vuelca el lienzo por QSPI (~70 ms de cada 100 a 10 fps), el amplificador del
+// dibuja y vuelca el lienzo por QSPI (~50 ms de cada 100 a 10 fps), el amplificador del
 // altavoz si esta encendido sin sonar, y los despertares del bucle principal.
 
 // Escalones de inactividad (ms desde el ultimo toque o evento visible)

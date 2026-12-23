@@ -160,6 +160,9 @@ const uint8_t *SdThumbs::get(int16_t dex) const {
   if (off > size - 3) return nullptr;  // la cabecera w,h,palCount debe caber (size >= 10 siempre)
   uint32_t need = 3 + (uint32_t)data[off + 2] * 2 + (uint32_t)data[off] * data[off + 1];
   if (need > size || off > size - need) return nullptr;  // y el blob entero tambien
+  const uint8_t n = data[off + 2];  // y ningun pixel pide un color que no hay
+  for (uint32_t i = off + 3 + n * 2; i < off + need; i++)
+    if (data[i] >= n && data[i] != 0xFF) return nullptr;
   return data + off;
 }
 

@@ -27,6 +27,7 @@ echo "== herramientas y ficheros generados (tools/) =="
 python3 test_tools.py || fail=1
 python3 test_places_pack.py || fail=1
 python3 test_send_sd.py || fail=1
+python3 test_rules.py || fail=1
 if command -v node >/dev/null; then
   node --test test_sendmaps.mjs || fail=1
 else

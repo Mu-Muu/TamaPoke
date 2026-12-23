@@ -7,6 +7,7 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
+#include <nvs.h>
 
 // Ver mailbox.h. El cerrojo protege todo lo de abajo: la tarea de red (nucleo 0) y el bucle
 // principal (nucleo 1) lo tocan los dos.
@@ -36,10 +37,14 @@ static bool synced = false;
 // chocaria con el tactil
 static uint32_t wallNow = 0;
 static uint32_t lastPollWall = 0;  // la hora de pared al empezar la ultima recogida buena (los regalos caducados)
+// lo de la NVS ya se leyo. Hasta entonces ni se manda, ni se recoge, ni se guarda: las colas vacias pisaban las buenas
+static bool loaded = false;
+static bool sinAmigos = false;  // no hay ninguno, y alguno no se deja leer: se vuelve a mirar cada minuto (amigosAt)
+static uint32_t amigosAt = 0;
+static bool outPend = false, inPend = false;  // lo de la RAM no esta (entero) en la NVS: lo guarda mailTick
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
-void mailTick(uint32_t wall) { lock(); wallNow = wall; unlock(); }
 void mailLock() { lock(); }
 void mailUnlock() { unlock(); }
 
@@ -47,11 +52,19 @@ static void boxKey(uint64_t pid, char *k) {  // clave NVS (15 como mucho): "b" +
   snprintf(k, 15, "b%012llx", (unsigned long long)(pid & 0xFFFFFFFFFFFFull));
 }
 
+// si guardar la cola falla (NVS llena), no se vuelve a intentar enseguida: las respuestas de estancias se
+// reintentan solas en cada vuelta del bucle y reescribian la NVS sin parar
+static uint32_t outFailAt = 0;  // cuando fallo (0: no fallo); se compara sin signo, sin problema al dar la vuelta
+
+static uint32_t failNow() { uint32_t t = millis(); return t ? t : UINT32_MAX; }  // nunca despues de ahora
+
 static bool saveOut() {
   Preferences p;
   p.begin("mail", false);
   bool ok = blobPut(p, "out", outq, sizeof(outq)) == sizeof(outq);
   p.end();
+  outPend = !ok;
+  outFailAt = ok ? 0 : failNow();
   return ok;
 }
 
@@ -59,10 +72,8 @@ static bool saveIn() {  // false: no cupo, y la NVS se queda como estaba (la cue
   Preferences p;
   p.begin("mail", false);
   bool ok = blobPut(p, "in", inq, sizeof(inq)) == sizeof(inq);
-  if (ok) {
-    p.putUChar("inN", inN);
-    blobPut(p, "seen", &seen, sizeof(seen));
-  }
+  inPend = !ok || !p.putUChar("inN", inN) || blobPut(p, "seen", &seen, sizeof(seen)) != sizeof(seen);
+  if (inPend) outFailAt = failNow();
   p.end();
   return ok;
 }
@@ -74,18 +85,41 @@ static void saveCursor() {
   p.end();
 }
 
-void mailBegin() {
-  if (!mx) mx = xSemaphoreCreateMutex();
-  lock();
+int nvsReadBlob(uint32_t h, const char *key, void *d, size_t n) {
+  char copy[16];
+  snprintf(copy, sizeof(copy), "~%s", key);
+  for (int i = 0; i < 3; i++) {  // un fallo puede ser de una vez
+    size_t len = 0;
+    esp_err_t e = nvs_get_blob(h, key, nullptr, &len);
+    if (e == ESP_ERR_NVS_NOT_FOUND && nvs_get_blob(h, copy, nullptr, &len) == ESP_ERR_NVS_NOT_FOUND) return 0;
+    if (e != ESP_OK) continue;
+    if (len != n) return 0;
+    if (nvs_get_blob(h, key, d, &len) == ESP_OK) return 1;
+  }
+  return -1;
+}
+
+static bool readOk(esp_err_t e) { return e == ESP_OK || e == ESP_ERR_NVS_NOT_FOUND; }
+
+static void load() {  // con el cerrojo cogido
+  nvs_handle_t h;
+  if (nvs_open("mail", NVS_READWRITE, &h) != ESP_OK) return;
+  memset(outq, 0, sizeof(outq));
+  memset(inq, 0, sizeof(inq));
+  seen = MailSeen();
+  inN = 0;
+  uint8_t cuantas = 0, gk = 0;
+  size_t n = sizeof(myBox);
+  esp_err_t e = nvs_get_str(h, "box", myBox, &n);
+  loaded = (readOk(e) || e == ESP_ERR_NVS_INVALID_LENGTH) && readOk(nvs_get_u32(h, "cur", &cursor)) &&
+           readOk(nvs_get_u8(h, "inN", &cuantas)) && readOk(nvs_get_u8(h, "gk", &gk)) &&
+           nvsReadBlob(h, "out", outq, sizeof(outq)) >= 0 && nvsReadBlob(h, "in", inq, sizeof(inq)) >= 0 &&
+           nvsReadBlob(h, "seen", &seen, sizeof(seen)) >= 0;
+  nvs_close(h);
+  if (!loaded) return;
   Preferences p;
   p.begin("mail", false);
-  p.getString("box", myBox, sizeof(myBox));
-  cursor = p.getUInt("cur", 0);
-  if (p.getBytes("out", outq, sizeof(outq)) != sizeof(outq)) memset(outq, 0, sizeof(outq));
-  if (p.getBytes("in", inq, sizeof(inq)) != sizeof(inq)) memset(inq, 0, sizeof(inq));
-  inN = p.getUChar("inN", 0);
-  if (inN > MAIL_INQ) inN = 0;
-  if (p.getBytes("seen", &seen, sizeof(seen)) != sizeof(seen)) seen = MailSeen();
+  inN = cuantas > MAIL_INQ ? 0 : cuantas;
   if (seen.repair()) Serial.println("correo: lista de vistos estropeada, vaciada");
   // un corte entre la cola y lo demas: la cuenta acaba en el primer hueco (popAt lo deja a 0), y lo que ya esta
   // en la cola esta visto (si no, el buzon lo volvia a dar y el regalo salia dos veces)
@@ -95,7 +129,7 @@ void mailBegin() {
     else if (!seen.seen(inq[i].id)) { seen.add(inq[i].id); falta = true; }
   }
   if (falta) blobPut(p, "seen", &seen, sizeof(seen));
-  if (!p.isKey("gk")) {  // el byte de estancia era relleno en las colas antiguas
+  if (!gk) {  // el byte de estancia era relleno en las colas antiguas
     for (auto &m : inq) m.gx = 0;
     for (auto &o : outq) o.msg.gx = 0;
     if (blobPut(p, "in", inq, sizeof(inq)) == sizeof(inq) &&
@@ -103,15 +137,47 @@ void mailBegin() {
       p.putUChar("gk", 1);
   }
   p.end();
-  Preferences l;
-  l.begin("link", true);
-  self = l.getULong64("pid", 0);
-  l.end();
+}
+
+void mailBegin() {
+  if (!mx) mx = xSemaphoreCreateMutex();
+  lock();
+  loaded = false;
+  self = 0;
+  for (int i = 0; i < 5 && !loaded; i++) load();
+  if (!loaded) {
+    outFailAt = failNow();
+    Serial.println("correo: no se deja leer, se reintenta");
+  }
+  for (int i = 0; i < 5 && !self; i++) {
+    Preferences l;
+    l.begin("link", true);
+    self = l.getULong64("pid", 0);
+    l.end();
+  }
   unlock();
   mailRefreshFriends();
 }
 
+// la hora, y lo que quedo a medias: leer lo guardado (cada 10 s) o guardar lo de la RAM (cada minuto si falla)
+void mailTick(uint32_t wall) {
+  lock();
+  wallNow = wall;
+  if ((!loaded || outPend || inPend) && (!outFailAt || millis() - outFailAt >= (loaded ? 60000u : 10000u))) {
+    if (!loaded) {
+      load();
+      outFailAt = loaded ? 0 : failNow();
+    }
+    if (outPend) saveOut();
+    if (inPend) saveIn();
+  }
+  const bool otra = sinAmigos && millis() - amigosAt >= 60000;
+  unlock();
+  if (otra) mailRefreshFriends();
+}
+
 void mailRefreshFriends() {
+  amigosAt = millis();
   linkFriendsLoad();
   lock();
   Friend tmp[MAIL_FRIENDS] = {};
@@ -155,6 +221,7 @@ void mailRefreshFriends() {
   }
   memcpy(fr, tmp, sizeof(Friend) * n);
   frN = n;
+  sinAmigos = !n && linkFriendsLost();
   unlock();
 }
 
@@ -167,7 +234,7 @@ uint64_t mailSelf() {
 
 void mailMyBox(MailBox &b) {
   lock();
-  if (!myBox[0]) {  // la primera vez (con la radio encendida: esp_random es aleatorio de verdad)
+  if (!myBox[0] && loaded) {  // la primera vez (con la radio encendida: esp_random es aleatorio de verdad)
     snprintf(myBox, sizeof(myBox), "tp%08lx%08lx%04lx", (unsigned long)esp_random(), (unsigned long)esp_random(),
              (unsigned long)(esp_random() & 0xFFFF));
     Preferences p;
@@ -259,10 +326,6 @@ int8_t mailFriendGuestCaps(uint64_t pid) {
   return caps;
 }
 
-// si guardar la cola falla (NVS llena), no se vuelve a intentar enseguida: las respuestas de estancias se
-// reintentan solas en cada vuelta del bucle y reescribian la NVS sin parar
-static uint32_t outFailAt = 0;  // cuando fallo (0: no fallo); se compara sin signo, sin problema al dar la vuelta
-
 bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
   lock();
   uint32_t now = wallNow;
@@ -275,7 +338,7 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
   // postales a un amigo apagado llenaban la cola y luego no se podia contestar a una invitacion
   if (!control && free <= MAIL_OUT_RESERVE) slot = -1;
   if (outFailAt && millis() - outFailAt >= 10000) outFailAt = 0;
-  if (slot >= 0 && outFailAt) slot = -1;
+  if (!loaded || outFailAt) slot = -1;
   bool ok = false;
   if (slot >= 0) {
     m.from = self;
@@ -290,11 +353,8 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
     if (ok) {
       if (sentId) *sentId = m.id;
       wantNow = true;
-      outFailAt = 0;
     } else {
       o.on = false;
-      outFailAt = millis();
-      if (!outFailAt) outFailAt = 1;
     }
   }
   unlock();
@@ -319,7 +379,7 @@ static MailOut *findOut(uint32_t id) {
 
 bool mailOutHas(uint32_t id) {
   lock();
-  bool found = findOut(id) != nullptr;
+  bool found = !loaded || findOut(id);  // sin leer no se sabe: aun no se da por recibida
   unlock();
   return found;
 }
@@ -377,7 +437,7 @@ bool mailPopArrivalId(uint32_t id) {
 
 bool mailFakeArrival(const MailMsg &m) {
   lock();
-  bool ok = inN < MAIL_INQ;
+  bool ok = loaded && inN < MAIL_INQ;
   if (ok) inq[inN++] = m;  // sin guardar: solo para verlo
   unlock();
   return ok;
@@ -388,19 +448,21 @@ bool mailFakeArrival(const MailMsg &m) {
 bool mailTakeRefund(uint8_t &item) {
   lock();
   uint32_t now = wallNow;
-  if (!now) { unlock(); return false; }
+  if (!now || !loaded) { unlock(); return false; }
   bool got = false, recolocado = false;
   for (auto &o : outq) recolocado |= mailOutFixClock(o, now);
   if (recolocado) saveOut();
+  if (lastPollWall > now) lastPollWall = 0;  // el reloj fue hacia atras: esa recogida ya no dice nada de estos plazos
   for (auto &o : outq) {
     if (!mailOutRefundReady(o, now, lastPollWall)) continue;
     o.on = false;
-    if (o.msg.type == MT_GIFT && !got) {
-      item = o.msg.item;
-      got = true;
+    if (o.msg.type == MT_GIFT) {  // la cola se guarda en la vuelta siguiente, con el regalo ya en la mochila y guardada:
+      item = o.msg.item;          // al reves, un corte entre las dos escrituras lo perdia
+      got = outPend = true;
+      outFailAt = 0;
+      break;
     }
     saveOut();
-    if (got) break;
   }
   unlock();
   return got;
@@ -514,6 +576,7 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     unlock();
     if (!due || !found) continue;
     uint8_t plain[MAIL_MSG_LEN], nonce[MAIL_NONCE], sealed[MAIL_SEALED_MAX];
+    o.msg.from = mailSelf();  // pudo entrar en la cola sin saberse aun
     mailEncode(plain, o.msg);
     for (int k = 0; k < MAIL_NONCE; k += 4) linkPut32(nonce + k, esp_random());
     size_t sn = mailSeal(f.key, nonce, plain, sizeof(plain), sealed);
@@ -523,6 +586,15 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     Serial.printf("correo: manda tipo %u a %08lx: http %d\n", o.msg.type, (unsigned long)(o.to >> 32), code);
     if (code != 200) {
       fallos |= (uint8_t)(1u << i);
+      // conecto y no se sabe si llego: cuenta como que salio, y no vuelve a la mochila sin mirar antes su acuse
+      if (code < -1 || code >= 500) {
+        lock();
+        if (outq[i].on && outq[i].msg.id == o.msg.id && o.msg.type == MT_GIFT && !outq[i].tries) {
+          outq[i].tries = 1;
+          saveOut();
+        }
+        unlock();
+      }
       if (WiFi.status() != WL_CONNECTED) {  // sin red: nada mas en esta vuelta
         fallos = 0xFF;
       } else if (code < 0) {  // el buzon de ese amigo no contesta: lo demas para el, la proxima vuelta
@@ -602,9 +674,12 @@ void mailNetSync() {
   wantNow = false;
   lastSync = millis();
   synced = true;
-  bool ready = self && frN;
+  bool ready = frN;  // sin amigos tambien, si queda algo por salir: un regalo a quien ya no lo es vuelve tras recoger
+  for (auto &o : outq) ready |= o.on;
+  ready = ready && loaded && self;
   bool inbox = myBox[0];
   uint32_t now = wallNow, lastCursor = cursor;
+  const bool ciego = sinAmigos;  // el bucle puede volver a leerlos a mitad de la recogida
   unlock();
   if (!ready || WiFi.status() != WL_CONNECTED) return;
   uint8_t fallos = 0;
@@ -635,15 +710,19 @@ void mailNetSync() {
       received(now, msg, lastCursor && t <= lastCursor);
       if (t > maxT) maxT = t;
     }
+    lock();
+    // un acuse que no quedo en la NVS, o sin saber de quien es nada: se vuelve a pedir
+    if (outPend || ciego || sinAmigos) maxT = lastCursor;
     if (maxT != lastCursor) {
-      lock();
       cursor = maxT;
       saveCursor();
-      unlock();
     }
+    unlock();
     if (code == 200) {
       lock();
-      if (mailPollComplete(code, whole, lines)) lastPollWall = now;  // los acuses que habia ya se vieron
+      if (mailPollComplete(code, whole, lines)) {
+        if (!ciego && !sinAmigos) lastPollWall = now;  // los acuses que habia ya se vieron
+      }
       else if (maxT != lastCursor) wantNow = true;  // queda mas: otra recogida ya, desde el cursor nuevo
       // (sin avanzar nada, la de siempre: si no, se repetia sin parar)
       unlock();

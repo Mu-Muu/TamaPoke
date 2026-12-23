@@ -1,5 +1,6 @@
 // Politica de consumo (power.h).
 #include "framework.h"
+#include "../flushswap.h"
 #include "../power.h"
 #include "../audio.h"
 
@@ -304,4 +305,20 @@ TEST(power, con_bateria_la_red_sigue_mientras_la_placa_esta_despierta) {
         k.usb = usb;
         CHECK(netStayOnline(k) != lightSleepAllowed(k));
       }
+}
+
+// el panel quiere el byte alto de cada pixel primero
+TEST(power, el_cambio_de_bytes_vale_para_todos_los_colores) {
+  uint16_t px[1024];
+  uint32_t out[512];
+  for (uint32_t i = 0; i < 65536; i += 1024) {  // todos los colores
+    for (uint32_t k = 0; k < 1024; k++) px[k] = (uint16_t)(i + k);
+    for (uint32_t n : { 1024u, 68u }) {  // un trozo entero y el ultimo (466 * 466 = 212 * 1024 + 68)
+      memset(out, 0xEE, sizeof(out));
+      flushSwap(out, px, n);
+      const uint8_t *b = (const uint8_t *)out;
+      for (uint32_t k = 0; k < n; k++) CHECK(b[2 * k] == px[k] >> 8 && b[2 * k + 1] == (px[k] & 0xFF));
+      if (n < 1024) CHECK_EQ(b[2 * n], 0xEE);
+    }
+  }
 }

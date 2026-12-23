@@ -7,9 +7,14 @@
 
 bool memoirAdd(const MemRec &r) {
   if (!sdReady) return false;
-  File f = SD_MMC.open(MEMOIR_PATH, FILE_APPEND);
+  // una a medias (tarjeta llena) correria todas las siguientes: se completa con lo de esta
+  File f = SD_MMC.open(MEMOIR_PATH, FILE_READ);
+  const size_t m = f ? f.size() % sizeof(r) : 0;
+  f.close();
+  f = SD_MMC.open(MEMOIR_PATH, FILE_APPEND);
   if (!f) return false;
-  bool ok = f.write((const uint8_t *)&r, sizeof(r)) == sizeof(r);
+  const size_t falta = m ? sizeof(r) - m : 0;
+  bool ok = f.write((const uint8_t *)&r + m, falta) == falta && f.write((const uint8_t *)&r, sizeof(r)) == sizeof(r);
   f.close();
   return ok;
 }

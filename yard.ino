@@ -518,7 +518,7 @@ void yardFarmTick(uint32_t now) {
           yf.sy = y;
         }
         yf.aside = now + 2000;  // y no vuelve en cuanto el otro se para
-      } else if (now > yf.aside || yfMeet(yf.sx, yf.sy, yfHurry(), 1) >= 1) yf.aside = 0;
+      } else if (!timeLeft(yf.aside) || yfMeet(yf.sx, yf.sy, yfHurry(), 1) >= 1) yf.aside = 0;
     }
     if ((cruza || duosBed(tx, ty)) && fabsf(beh.x - yf.x) < duosApart(beh.y, yf.y)) vel = 90;
     if (yf.aside) { tx = yf.sx; ty = yf.sy; vel = yfHurry(); }

@@ -10,6 +10,7 @@
 #include <esp_now.h>
 #include <esp_mac.h>
 #include <Preferences.h>
+#include <nvs.h>
 
 // Ver link.h. Los paquetes llegan en la tarea del Wi-Fi (onRecv): se copian a una cola y se
 // procesan en el bucle principal (linkLoop), que es quien toca el estado y la pantalla.
@@ -63,6 +64,9 @@ static LinkFriend fr[LINK_FRIENDS];
 static bool frRam[LINK_FRIENDS], frSeen[LINK_FRIENDS];
 static uint8_t frN = 0;
 static bool frPend = false;  // la lista de la RAM no esta (entera) en la NVS: saveFriends no pudo
+// huecos que no se dejan leer: ni se escriben ni se quitan, que ahi hay un amigo (todos, hasta que se lee la primera vez)
+static uint8_t frBad = (1 << LINK_FRIENDS) - 1;
+static bool frFull() { return frN + __builtin_popcount(frBad) >= LINK_FRIENDS; }
 static Out outs[LINK_OUTS];
 static LinkPair pair;
 static uint8_t pairMac[6];
@@ -195,6 +199,12 @@ static void dropNear(int i) {
 
 static void frKey(uint8_t i, char *k) { snprintf(k, 4, "f%u", i); }
 
+static esp_err_t openLinkNvs(nvs_handle_t &h) {  // un fallo puede ser de una vez
+  esp_err_t e = ESP_FAIL;
+  for (int i = 0; i < 5 && e != ESP_OK && e != ESP_ERR_NVS_NOT_FOUND; i++) e = nvs_open("link", NVS_READONLY, &h);
+  return e;
+}
+
 static void saveFriends();
 static void loadFriends() {
   if (frPend) saveFriends();
@@ -202,21 +212,31 @@ static void loadFriends() {
     memset(frSeen, 0, sizeof(frSeen));
     return;
   }
-  Preferences p;
-  p.begin("link", true);
-  frN = 0;
+  nvs_handle_t h;
+  esp_err_t e = openLinkNvs(h);
+  if (e != ESP_OK && e != ESP_ERR_NVS_NOT_FOUND) {  // no se abre: sigue lo que hubiera en la RAM
+    memset(frSeen, 0, sizeof(frSeen));
+    return;
+  }
+  frN = frBad = 0;
+  if (e != ESP_OK) return;  // aun sin crear
   for (uint8_t i = 0; i < LINK_FRIENDS; i++) {
     char k[4];
     frKey(i, k);
     LinkFriend f;
-    if (p.getBytes(k, &f, sizeof(f)) != sizeof(f) || f.ver != LINK_REC_VER || !f.pid) continue;
+    int r = nvsReadBlob(h, k, &f, sizeof(f));
+    if (r < 0) {
+      frBad |= 1 << i;
+      Serial.printf("link: el amigo %u no se deja leer, su hueco no se toca\n", i);
+    }
+    if (r <= 0 || f.ver != LINK_REC_VER || !f.pid) continue;
     if (friendOf(f.pid) >= 0) continue;  // un guardado a medias lo dejo en dos huecos: el primero es el nuevo
     f.name[LINK_NAME] = 0;
     fr[frN] = f;
     frRam[frN] = frSeen[frN] = false;
     frN++;
   }
-  p.end();
+  nvs_close(h);
 }
 
 // reescribe todos (son 4 como mucho): asi un hueco borrado no deja nada atras. Si uno no se puede, se para: los de
@@ -227,11 +247,13 @@ static void saveFriends() {
   uint8_t k = 0;
   for (uint8_t i = 0; i < frN && !frPend; i++) {
     if (frRam[i]) continue;
+    while (frBad >> k & 1) k++;
     char key[4];
     frKey(k++, key);
-    frPend = blobPut(p, key, &fr[i], sizeof(LinkFriend)) != sizeof(LinkFriend);
+    frPend = k > LINK_FRIENDS || blobPut(p, key, &fr[i], sizeof(LinkFriend)) != sizeof(LinkFriend);
   }
   for (; k < LINK_FRIENDS && !frPend; k++) {
+    if (frBad >> k & 1) continue;
     char key[4];
     frKey(k, key);
     p.remove(key);
@@ -240,16 +262,25 @@ static void saveFriends() {
   if (frPend) Serial.println("link: no se pudo guardar la lista de amigos, queda pendiente");
 }
 
+// 0: no se deja leer, o el nuevo no se pudo guardar. Solo se hace uno nuevo si de verdad no hay: si no, borraba el de
+// siempre y ningun amigo nos reconocia
 static uint64_t loadSelf() {
+  uint64_t id = 0;
+  esp_err_t e = ESP_FAIL;
+  for (int i = 0; i < 5 && e != ESP_OK && e != ESP_ERR_NVS_NOT_FOUND; i++) {
+    nvs_handle_t h;
+    e = openLinkNvs(h);
+    if (e != ESP_OK) continue;
+    e = nvs_get_u64(h, "pid", &id);
+    nvs_close(h);
+  }
+  if (id || (e != ESP_OK && e != ESP_ERR_NVS_NOT_FOUND)) return id;
+  while (!id) id = ((uint64_t)esp_random() << 32) | esp_random();
   Preferences p;
   p.begin("link", false);
-  uint64_t id = p.getULong64("pid", 0);
-  if (!id) {
-    while (!id) id = ((uint64_t)esp_random() << 32) | esp_random();
-    p.putULong64("pid", id);
-    Serial.println("link: numero de jugador nuevo");
-  }
+  if (p.putULong64("pid", id) != sizeof(id)) id = 0;
   p.end();
+  Serial.println(id ? "link: numero de jugador nuevo" : "link: no se pudo guardar el numero de jugador");
   return id;
 }
 
@@ -273,8 +304,12 @@ bool linkStart(uint32_t idleMs) {
   }
   esp_now_set_pmk(PMK);
   rxQ = xQueueCreate(LINK_RXQ, sizeof(RxItem));
-  if (!rxQ) {
-    Serial.println("link: sin memoria para la cola");
+  uint64_t id = loadSelf();
+  if (id) self = id;  // si ahora no se deja leer, vale el de antes
+  if (!rxQ || !self) {
+    Serial.println(rxQ ? "link: sin numero de jugador" : "link: sin memoria para la cola");
+    if (rxQ) vQueueDelete(rxQ);
+    rxQ = nullptr;
     esp_now_deinit();
     WiFi.setSleep(true);
     WiFi.mode(WIFI_OFF);
@@ -283,7 +318,6 @@ bool linkStart(uint32_t idleMs) {
   }
   esp_now_register_recv_cb(onRecv);
   setPeer(BCAST, nullptr);
-  self = loadSelf();
   pair.reset();
   pair.self = self;
   loadFriends();
@@ -356,7 +390,7 @@ static void pairFailed() {
 static void pairDone() {
   int f = friendOf(pair.peer);
   if (f < 0) {
-    if (frN >= LINK_FRIENDS) {  // no deberia: se mira antes de empezar
+    if (frFull()) {  // no deberia: se mira antes de empezar
       pair.fail();
       pairFailed();
       return;
@@ -389,7 +423,7 @@ static uint8_t pairAsk(uint64_t pid) {
   int i = nearOf(pid);
   if (!active || i < 0) return LINK_ASK_GONE;
   if (near[i].major != myMajor) return LINK_ASK_OLD;
-  if (friendOf(pid) < 0 && frN >= LINK_FRIENDS) return LINK_ASK_FULL;
+  if (friendOf(pid) < 0 && frFull()) return LINK_ASK_FULL;
   uint8_t n[LINK_NONCE];
   newNonce(n);
   uint8_t r = pair.ask(pid, n, millis());
@@ -411,7 +445,7 @@ static bool pairAnswer(bool yes) {
     sendMsg(pairMac, LT_PAIR_NO, nullptr, 0);
     return true;
   }
-  if (friendOf(pair.peer) < 0 && frN >= LINK_FRIENDS) {  // el otro vera "lista llena", no "dijo que no"
+  if (friendOf(pair.peer) < 0 && frFull()) {  // el otro vera "lista llena", no "dijo que no"
     pair.decline();
     uint8_t b = LNAK_FULL;
     sendMsg(pairMac, LT_PAIR_NO, &b, 1);
@@ -738,6 +772,7 @@ uint8_t linkNearbyCount() { return nearN; }
 const LinkPeer &linkNearby(uint8_t i) { return near[i]; }
 bool linkPeerSameMajor(const LinkPeer &p) { return p.major == myMajor; }
 uint8_t linkFriendCount() { return frN; }
+bool linkFriendsLost() { return frBad; }
 void linkFriendsLoad() {
   if (!active) loadFriends();
 }

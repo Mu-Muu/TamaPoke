@@ -4,7 +4,9 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include <map>
 #include <string>
+#include <vector>
 
 class Preferences {
 public:
@@ -45,6 +47,9 @@ private:
 
 // helpers de test: borra toda la "NVS" simulada
 void mockNvsReset();
+typedef std::map<std::string, std::map<std::string, std::vector<uint8_t> > > MockNvs;  // espacio -> clave -> lo guardado
+MockNvs mockNvsCopy();
+void mockNvsPaste(const MockNvs &n);
 size_t mockNvsKeyCount(const char *ns);
 // corte de luz en la n-esima escritura que cambia algo (0: ninguno): lanza MockCut. Como la NVS de verdad,
 // un bloque (putBytes) que se estaba cambiando puede perderse entero; lo demas se queda como estaba
@@ -56,7 +61,7 @@ void mockNvsCap(int n);  // no cabe el bloque que pase de n (0: sin limite); pon
 int mockNvsUsed();
 int mockNvsPeak();     // lo mas que ha llegado a ocupar, o que ha pedido
 int mockNvsRefused();  // bloques que no han cabido
-void mockNvsFailOnce(const char *que);  // falla una vez: leer (getBytes) esa clave o, si es un espacio, abrirlo. Con "-" delante: quitarla
+void mockNvsFailOnce(const char *que);  // falla una vez: leer (get..., isKey) esa clave o, si es un espacio, abrirlo. Con "-" delante: quitarla; con "+", escribirla (o su copia)
 // Tambien "nvs_entry_find" y "nvs_entry_next"; con "?clave", ella y su copia. nullptr: nada
 void mockNvsFail(const char *que, int veces, bool largo = false);  // lo mismo, esas veces. largo: al preguntar cuanto ocupa
 int mockNvsFails();  // las que ha fallado desde entonces

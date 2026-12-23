@@ -58,3 +58,7 @@ void mailInfo();                                 // consola MAIL INFO
 // (la copia de seguridad, backup.cpp)
 void mailLock();
 void mailUnlock();
+
+// un bloque de la NVS: 1, leido; 0, no esta (o mide otra cosa); -1, esta y no se deja leer, o solo queda su copia
+// (blobsafe.h). getBytes da 0 en todos: tomar un fallo por "vacio" y luego guardar borraba lo que habia
+int nvsReadBlob(uint32_t h, const char *key, void *d, size_t n);

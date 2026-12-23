@@ -40,6 +40,8 @@ static void clave(int i, bool copia, char c) {  // el amigo c en su hueco, o en 
 static void enciende() {  // solo queda lo que hay en la NVS
   blobRepair();
   enlace::active = enlace::frPend = false;
+  enlace::frBad = (1 << LINK_FRIENDS) - 1;
+  enlace::self = 0;
   frN = 0;
   enlace::linkFriendsLoad();
 }
@@ -129,5 +131,48 @@ TEST(linksave, si_se_para_a_medias_no_falta_nadie_ni_sale_dos_veces) {
   CHECK_MSG(ram() == "BCD", ram());
   entraYsale();
   CHECK_MSG(nvs() == "BCD-", nvs());
+  limpia();
+}
+
+// uno no se deja leer: al guardar los demas, su hueco se quedaba con otro o se borraba
+TEST(linksave, el_amigo_que_no_se_deja_leer_sigue_en_su_hueco) {
+  limpia();
+  for (int i = 0; i < 3; i++) clave(i, false, (char)('A' + i));
+  mockNvsFail("f1", 1000);
+  enciende();
+  CHECK(ram() == "AC");
+  CHECK(enlace::linkForget(0));
+  mockNvsFailOnce(nullptr);
+  CHECK_MSG(nvs() == "CB--", nvs());
+  enciende();
+  CHECK_MSG(ram() == "CB", ram());
+
+  // ni la lista: no se borra a nadie, y "见面" no se abre con otro numero
+  CHECK(enlace::linkStart(LINK_IDLE_MS));
+  const uint64_t yo = enlace::self;
+  enlace::linkStop();
+  mockNvsFail("link", 1000);
+  enciende();
+  CHECK(!enlace::linkStart(LINK_IDLE_MS));
+  mockNvsFailOnce(nullptr);
+  CHECK(enlace::linkStart(LINK_IDLE_MS));
+  CHECK(enlace::self == yo && ram() == "CB");
+  enlace::linkStop();
+  CHECK_MSG(nvs() == "CB--", nvs());
+  limpia();
+}
+
+// con un hueco que no se deja leer, la lista esta llena antes: el nuevo se veia en la RAM y al reiniciar ya no estaba
+TEST(linksave, el_hueco_que_no_se_deja_leer_cuenta_como_ocupado) {
+  limpia();
+  for (int i = 0; i < 4; i++) clave(i, false, (char)('A' + i));
+  mockNvsFail("f1", 1000);
+  enciende();
+  CHECK(ram() == "ACD" && enlace::frFull());
+  mockNvsFailOnce(nullptr);
+  enciende();
+  CHECK(ram() == "ABCD" && enlace::frFull());
+  CHECK(enlace::linkForget(0));
+  CHECK(!enlace::frFull());
   limpia();
 }

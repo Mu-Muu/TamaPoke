@@ -9,6 +9,7 @@ static LinkFriend amigos[2];
 void linkFriendsLoad() {}
 uint8_t linkFriendCount() { return 2; }
 bool linkFriendRam(uint8_t) { return false; }
+bool linkFriendsLost() { return false; }
 const LinkFriend &linkFriendAt(uint8_t i) { return amigos[i]; }
 
 static void enciende() {  // como un arranque: solo queda lo que hay en la NVS
@@ -17,6 +18,8 @@ static void enciende() {  // como un arranque: solo queda lo que hay en la NVS
   memset(outq, 0, sizeof(outq));
   seen = MailSeen();
   cursor = 0;
+  outPend = inPend = false;
+  outFailAt = 0;
   blobRepair();
   mailBegin();
 }
@@ -140,4 +143,21 @@ TEST(mailbox, al_olvidar_a_un_amigo_se_borra_solo_su_buzon) {
   mailRefreshFriends();
   CHECK(!mailFriendReady(amigos[0].pid));
   CHECK(mailFriendReady(amigos[1].pid));
+}
+
+// la espera tras un fallo vale desde el mismo milisegundo, sea par o impar (y en el 0)
+TEST(mailbox, si_no_cabe_no_se_reescribe_enseguida) {
+  for (uint32_t t : { 0u, 1000u, 1001u, 0xFFFFFFFFu }) {
+    mockSetMillis(5000);
+    empieza();
+    mailTick(1800000000u);
+    mockSetMillis(t);
+    mockNvsFull(true);
+    MailMsg m;
+    m.type = MT_ACK;
+    CHECK(!mailSend(amigos[0].pid, m, nullptr, true));
+    CHECK(outFailAt && millis() - outFailAt < 1000);
+    mockNvsFull(false);
+  }
+  mockSetMillis(0);
 }

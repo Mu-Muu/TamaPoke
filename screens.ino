@@ -331,6 +331,14 @@ void renderStats() {
   gfx->flush();
 }
 
+void restartRestored() {
+  uint32_t bk;
+  // una placa nueva sin hora no debe quedar por detras de la copia
+  if (backupInfo(bk) && rtcEpoch() < bk) rtcSetEpoch(bk);
+  delay(500);
+  ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
+}
+
 void restoreBackupNow() {
   gfx->fillScreen(RGB565_BLACK);
   gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
@@ -353,11 +361,7 @@ void restoreBackupNow() {
   bool radio = !linkActive();
   if (radio) netRadioTake();
   if (backupRestore()) {
-    uint32_t bk;
-    // una placa nueva sin hora no debe quedar por detras de la copia
-    if (backupInfo(bk) && rtcEpoch() < bk) rtcSetEpoch(bk);
-    delay(500);
-    ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
+    restartRestored();
     return;
   }
   if (radio) netRadioGive();

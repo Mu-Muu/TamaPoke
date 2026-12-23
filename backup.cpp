@@ -1,4 +1,5 @@
 #include "backup.h"
+#include "blobsafe.h"
 #include "sdmon.h"
 #include "pet.h"
 #include "mailbox.h"  // mailLock: la tarea de red escribe "mail" mientras se copia
@@ -12,12 +13,24 @@
 // u8 espacio, u8 tipo (nvs_type_t), u8 largo de la clave, clave, u16 largo, datos
 #define BK_PATH "/backup.bin"
 #define BK_TMP "/backup.tmp"
+#define BK_OLD "/backup.old"
 #define BK_VER 1
 // "link": numero de jugador y amigos de "见面" (al final: las copias viejas siguen valiendo)
 static const char *const NS[] = { "tamapoke", "chess", "fest", "link", "mail" };  // mail: correo de lejos
 #define NS_COUNT 5
+#define TRIES 5  // un fallo al leer puede ser de una vez
+// en la tarjeta, si no se ha ido ya mucho tiempo: suelta, cada intento puede tardar
+#define RETRY(n) for (uint32_t t0 = millis(), i = 0; i < n && (!i || millis() - t0 < 300); i++)
 
-static bool put(File &f, const void *d, size_t n) { return f.write((const uint8_t *)d, n) == n; }
+alignas(8) static uint8_t buf[1024];  // un valor: el blob mas grande es la pokedex (129 bytes) y la mochila
+static uint32_t suma;  // de lo que se escribe, para comprobarlo despues
+static void sumar(const uint8_t *d, size_t n) {
+  while (n--) suma = (suma ^ *d++) * 16777619u;
+}
+static bool put(File &f, const void *d, size_t n) {
+  sumar((const uint8_t *)d, n);
+  return f.write((const uint8_t *)d, n) == n;
+}
 static bool get(File &f, void *d, size_t n) { return f.read((uint8_t *)d, n) == (int)n; }
 
 // lee el valor de una entrada a buf (hasta cap): largo, 0 si falla
@@ -38,6 +51,12 @@ static size_t readValue(nvs_handle_t h, const char *key, nvs_type_t t, uint8_t *
   }
 }
 
+static size_t readTries(nvs_handle_t h, const char *key, nvs_type_t t) {  // a buf
+  size_t n = 0;
+  for (int i = 0; i < TRIES && !n; i++) n = readValue(h, key, t, buf, sizeof(buf));
+  return n;
+}
+
 // lo leido de la copia cuadra con su tipo (cada numero, su tamaño; un texto, con su 0 final): si no,
 // el fichero esta roto y no se restaura nada
 static bool valueOk(uint8_t t, const uint8_t *b, size_t n) {
@@ -53,6 +72,8 @@ static bool valueOk(uint8_t t, const uint8_t *b, size_t n) {
 }
 
 static esp_err_t writeValue(nvs_handle_t h, const char *key, nvs_type_t t, const uint8_t *b, size_t n) {
+  uint64_t num = 0;  // un numero puede venir sin alinear
+  if (t != NVS_TYPE_STR && t != NVS_TYPE_BLOB && n <= sizeof(num)) b = (const uint8_t *)memcpy(&num, b, n);
   switch (t) {
     case NVS_TYPE_U8: return nvs_set_u8(h, key, *(const uint8_t *)b);
     case NVS_TYPE_I8: return nvs_set_i8(h, key, *(const int8_t *)b);
@@ -85,15 +106,36 @@ static bool openHeader(const char *path, File &f, uint32_t &epoch, uint16_t &cou
 // una copia que se quedo a medio cambiar: se borro la vieja y la nueva no llego a renombrarse (un
 // corte entre los dos pasos, o fallo el rename). La nueva ya estaba entera: el numero de entradas se
 // escribe lo ultimo, asi que con count > 0 esta completa. Pasa a ser la copia; sin esto el menu no la
-// veia y la siguiente copia automatica la borraba
-static void recuperarTmp() {
-  if (!sdReady || SD_MMC.exists(BK_PATH) || !SD_MMC.exists(BK_TMP)) return;
-  File f;
-  uint32_t epoch;
-  uint16_t count;
-  if (!openHeader(BK_TMP, f, epoch, count)) return;
-  f.close();
-  if (count > 0 && SD_MMC.rename(BK_TMP, BK_PATH)) Serial.println("copia: recuperada la que quedo a medio guardar");
+// veia y la siguiente copia automatica la borraba.
+// false: puede ser la unica buena y ahora no se deja leer o renombrar: que no se borre. guardar: solo los intentos de
+// guardar otra cuentan para darla por perdida (los menus la miran a cada rato)
+static bool recuperarTmp(bool guardar = false) {
+  static uint8_t veces = 0;
+  if (!sdReady) return false;
+  bool hay = false;
+  RETRY(TRIES)  // exists tambien dice que no si la tarjeta falla
+    if (SD_MMC.exists(BK_PATH)) return true;
+  RETRY(TRIES) hay = hay || SD_MMC.exists(BK_TMP);
+  if (!hay) return true;
+  RETRY(TRIES) {
+    File f = SD_MMC.open(BK_TMP, FILE_READ);
+    const bool corta = f && f.size() < 11;
+    f.close();
+    uint32_t epoch;
+    uint16_t count;
+    if (corta) return true;
+    if (!openHeader(BK_TMP, f, epoch, count)) continue;
+    f.close();
+    if (!count) return true;
+    veces = 0;
+    if (SD_MMC.rename(BK_TMP, BK_PATH)) {
+      Serial.println("copia: recuperada la que quedo a medio guardar");
+      return true;
+    }
+  }
+  if (!guardar || ++veces < TRIES) return false;
+  veces = 0;  // no se lee nunca: que no deje sin copias
+  return true;
 }
 
 static bool openBackup(File &f, uint32_t &epoch, uint16_t &count) {
@@ -101,31 +143,81 @@ static bool openBackup(File &f, uint32_t &epoch, uint16_t &count) {
   return openHeader(BK_PATH, f, epoch, count);
 }
 
+// lo que tenia esa clave en la copia que hay, a buf: largo, 0 si no estaba
+static size_t deAntes(uint8_t ns, uint8_t type, const char *key) {
+  File f;
+  uint32_t epoch;
+  uint16_t count, len = 0;
+  if (!openHeader(BK_PATH, f, epoch, count)) return 0;
+  bool es = false;
+  while (count-- && !es) {
+    uint8_t c[3];
+    char k[16] = "";
+    if (!get(f, c, 3) || c[2] >= sizeof(k) || !get(f, k, c[2]) || !get(f, &len, 2) || len > sizeof(buf) || !get(f, buf, len)) break;
+    es = c[0] == ns && c[1] == type && !strcmp(k, key) && valueOk(type, buf, len);
+  }
+  f.close();
+  return es ? len : 0;
+}
+
+// lo escrito en BK_TMP se puede leer y es lo que era: al cerrar puede no guardarse, y no lo dice
+static bool copiaBien(uint32_t wallEpoch, uint16_t n, uint32_t s) {
+  RETRY(3) {
+    File f;
+    uint32_t epoch;
+    uint16_t count;
+    if (!openHeader(BK_TMP, f, epoch, count)) continue;
+    suma = 0;
+    for (size_t k; (k = f.read(buf, sizeof(buf))) > 0 && k <= sizeof(buf);) sumar(buf, k);
+    f.close();
+    if (epoch == wallEpoch && count == n && suma == s) return true;
+  }
+  return false;
+}
+
+// Una restauracion que se quedo a medias (un corte): cuantas veces mas se intenta al arrancar; 0, ninguna pendiente;
+// PARADA, no se pudo y se sigue jugando: ya no se acaba sola (borraria lo jugado). Fuera de lo que se copia ("diag")
+static const uint8_t PARADA = 0x80;
+static uint8_t quedan = 0;
+static bool siguiendo = false;
+static void marca(uint8_t n) {
+  Preferences p;
+  p.begin("diag", false);
+  if (n) p.putUChar("rst", n);
+  else if (p.isKey("rst")) p.remove("rst");
+  p.end();
+  quedan = n;
+}
+
 bool backupSave(uint32_t wallEpoch) {
   if (!sdReady) return false;
-  recuperarTmp();  // antes de borrar backup.tmp: podria ser la unica copia buena
-  static uint8_t buf[1024];  // el blob mas grande es la pokedex (129 bytes) y la mochila
+  if (!recuperarTmp(true)) return false;  // antes de borrar backup.tmp: podria ser la unica copia buena
   SD_MMC.remove(BK_TMP);
   File f = SD_MMC.open(BK_TMP, FILE_WRITE);
   if (!f) return false;
   uint8_t ver = BK_VER;
   uint16_t count = 0;
   bool ok = put(f, "TPBK", 4) && put(f, &ver, 1) && put(f, &wallEpoch, 4) && put(f, &count, 2);
+  suma = 0;
   for (uint8_t ns = 0; ns < NS_COUNT && ok; ns++) {
     // el correo lo escribe la tarea de red (in, inN y seen van juntos): con su cerrojo, una copia coherente
     bool correo = !strcmp(NS[ns], "mail");
     if (correo) mailLock();
     nvs_handle_t h;
-    if (nvs_open(NS[ns], NVS_READONLY, &h) != ESP_OK) {  // espacio aun sin crear
+    esp_err_t e = nvs_open(NS[ns], NVS_READONLY, &h);
+    if (e != ESP_OK) {
       if (correo) mailUnlock();
+      ok = e == ESP_ERR_NVS_NOT_FOUND;  // espacio aun sin crear; si es otra cosa, la copia saldria sin el
       continue;
     }
     nvs_iterator_t it = nullptr;
-    esp_err_t e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NS[ns], NVS_TYPE_ANY, &it);
+    e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NS[ns], NVS_TYPE_ANY, &it);
     while (e == ESP_OK && ok) {
       nvs_entry_info_t info;
       nvs_entry_info(it, &info);
-      size_t n = readValue(h, info.key, info.type, buf, sizeof(buf));
+      size_t n = readTries(h, info.key, info.type);
+      // no se deja leer: lo que tenia en la copia de antes. Si no, o no habria mas copias o se perderia al cambiarla
+      if (!n) n = deAntes(ns, (uint8_t)info.type, info.key);
       if (n) {
         uint8_t t = (uint8_t)info.type, kl = (uint8_t)strlen(info.key);
         uint16_t len = (uint16_t)n;
@@ -138,16 +230,26 @@ bool backupSave(uint32_t wallEpoch) {
     nvs_release_iterator(it);
     nvs_close(h);
     if (correo) mailUnlock();
+    if (e != ESP_OK && e != ESP_ERR_NVS_NOT_FOUND) ok = false;  // no se recorrio entero
   }
+  const uint32_t escrito = suma;
   if (ok) ok = f.seek(9) && put(f, &count, 2);  // el numero de entradas, ya sabido
   f.close();
-  if (!ok || count == 0) {
+  if (!ok || count == 0 || !copiaBien(wallEpoch, count, escrito)) {
     SD_MMC.remove(BK_TMP);
     return false;
+  }
+  if (quedan && SD_MMC.exists(BK_PATH)) {  // con la partida a medio restaurar, la buena se aparta
+    SD_MMC.remove(BK_OLD);
+    if (!SD_MMC.rename(BK_PATH, BK_OLD)) {
+      SD_MMC.remove(BK_TMP);
+      return false;
+    }
   }
   SD_MMC.remove(BK_PATH);  // solo una copia: la nueva sustituye a la anterior
   ok = SD_MMC.rename(BK_TMP, BK_PATH);
   Serial.printf("copia: %u entradas %s\n", count, ok ? "guardada" : "FALLO");
+  if (ok && quedan) marca(0);  // a mano: vale lo de ahora
   return ok;
 }
 
@@ -167,7 +269,6 @@ bool backupPetRec(PetRec &r, uint32_t now) {
   memset(&r, 0, sizeof(r));
   r.ver = PET_REC_VER;
   r.speciesId = -1;
-  static uint8_t buf[1024];
   bool ok = true;
   for (uint16_t i = 0; i < count && ok; i++) {
     uint8_t ns, type, kl;
@@ -215,106 +316,186 @@ static bool mailKeepKey(const char *k) {
   return false;
 }
 
+// claves con su valor (en data + off): las de la copia, o las que hay ahora. len 0: esta, y no se deja leer
+struct Ent { uint8_t ns, type; char key[16]; uint16_t len; uint32_t off; };
+struct Lote {  // en PSRAM y solo mientras se restaura (en la RAM interna hacen falta a TLS)
+  static const uint16_t CAP = 512;
+  static const uint32_t DATA_CAP = 16384;
+  Ent *e = (Ent *)ps_malloc(CAP * sizeof(Ent));
+  uint8_t *data = (uint8_t *)ps_malloc(DATA_CAP);
+  uint16_t n = 0;
+  uint32_t used = 0;
+  ~Lote() { free(e), free(data); }
+};
+
+static const char *sinTilde(const char *k) { return k + (*k == '~'); }  // "~clave": ver blobsafe.h
+
+static const Ent *busca(const Lote &l, uint8_t ns, const char *k) {  // k, o si no su copia "~k"
+  const Ent *c = nullptr;
+  for (uint16_t i = 0; i < l.n; i++) {
+    if (l.e[i].ns != ns || strcmp(sinTilde(l.e[i].key), k)) continue;
+    if (l.e[i].key[0] != '~') return &l.e[i];
+    c = &l.e[i];
+  }
+  return c;
+}
+
+static bool leeTodo(Lote &l) {  // lo que hay ahora en la NVS
+  l.n = l.used = 0;
+  for (uint8_t ns = 0; ns < NS_COUNT; ns++) {
+    nvs_handle_t h;
+    esp_err_t e = nvs_open(NS[ns], NVS_READONLY, &h);
+    if (e == ESP_ERR_NVS_NOT_FOUND) continue;
+    if (e != ESP_OK) return false;
+    nvs_iterator_t it = nullptr;
+    e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NS[ns], NVS_TYPE_ANY, &it);
+    while (e == ESP_OK && l.n < Lote::CAP) {
+      nvs_entry_info_t info;
+      nvs_entry_info(it, &info);
+      size_t n = readTries(h, info.key, info.type);
+      if (l.used + n > Lote::DATA_CAP) break;
+      Ent &x = l.e[l.n++];
+      x.ns = ns;
+      x.type = (uint8_t)info.type;
+      strcpy(x.key, info.key);
+      x.len = (uint16_t)n;
+      x.off = l.used;
+      memcpy(l.data + l.used, buf, n);
+      l.used += n;
+      e = nvs_entry_next(&it);
+    }
+    nvs_release_iterator(it);
+    nvs_close(h);
+    if (e != ESP_ERR_NVS_NOT_FOUND) return false;
+  }
+  return true;
+}
+
+// escribe una clave sin que un corte la deje sin nada, y comprueba que esta
+static bool pon(Preferences &p, nvs_handle_t h, const Ent &e, const uint8_t *d) {
+  const char *k = sinTilde(e.key);
+  const nvs_type_t t = (nvs_type_t)e.type;
+  char copia[16];
+  snprintf(copia, sizeof(copia), "~%s", k);
+  auto esta = [&](const char *c) { return readTries(h, c, t) == e.len && !memcmp(buf, d, e.len); };
+  for (int i = 0; i < 3 && !esta(k); i++) {
+    const size_t era = t == NVS_TYPE_BLOB ? p.getBytesLength(k) : 0;
+    if (era && !i) {
+      if (era < e.len) {  // blobPut los escribiria directos
+        if (writeValue(h, copia, t, d, e.len) != ESP_OK || !esta(copia)) continue;
+        p.remove(k);
+      }
+      blobPut(p, k, d, e.len);
+      continue;
+    }
+    if (era) p.remove(k);  // las dos no caben
+    writeValue(h, k, t, d, e.len);
+  }
+  if (!esta(k)) return false;
+  if (p.isKey(copia)) p.remove(copia);
+  return true;
+}
+
+// deja en la NVS lo de `de`, sabiendo que hay lo de `hay`: clave a clave, que un corte no deje ninguna vacia.
+// correo: el de ahora (MAIL_KEEP) no se toca. vuelta: se deshace una restauracion (hay es la copia, no lo que habia)
+static bool aplica(const Lote &de, const Lote &hay, bool correo, bool vuelta = false) {
+  bool ok = true;
+  for (uint8_t ns = 0; ok && ns < NS_COUNT; ns++) {
+    const bool fijo = correo && !strcmp(NS[ns], "mail");
+    Preferences p;
+    nvs_handle_t h;
+    if (!p.begin(NS[ns], false)) return false;
+    if (nvs_open(NS[ns], NVS_READWRITE, &h) != ESP_OK) {
+      p.end();
+      return false;
+    }
+    for (uint16_t i = 0; i < hay.n; i++) {  // primero lo que sobra: hace sitio
+      const Ent &x = hay.e[i];
+      if (x.ns != ns) continue;
+      const Ent *q = busca(fijo && mailKeepKey(x.key) ? hay : de, ns, sinTilde(x.key));
+      const bool copia = x.key[0] == '~';
+      if (fijo && mailKeepKey(x.key)) {  // lo que un corte dejo solo en su copia vuelve con su nombre, como al arrancar
+        if (vuelta || !copia || !x.len) continue;
+        if (q == &x) pon(p, h, x, hay.data + x.off);
+        else if (q->len) p.remove(x.key);
+      } else if (!q || (!copia && q->type != x.type)) {
+        if (!p.remove(x.key) && p.isKey(x.key)) ok = false;
+      }
+    }
+    for (int box = 0; box < 2; box++)  // el buzon, lo ultimo: con un corte antes, se puede volver a restaurar entero
+      for (uint16_t i = 0; ok && i < de.n; i++) {
+        const Ent &x = de.e[i];
+        if (x.ns != ns || !x.len || (fijo && mailKeepKey(x.key)) || busca(de, ns, sinTilde(x.key)) != &x) continue;
+        if ((strcmp(x.key, "box") ? 0 : 1) == box) ok = pon(p, h, x, de.data + x.off);
+      }
+    if (nvs_commit(h) != ESP_OK) ok = false;
+    nvs_close(h);
+    p.end();
+    if (!ok) Serial.printf("copia: no se pudo restaurar \"%s\"\n", NS[ns]);
+  }
+  return ok;
+}
+
 bool backupRestore() {
   File f;
   uint32_t epoch;
   uint16_t count;
   if (!openBackup(f, epoch, count) || count == 0) return false;
-  static uint8_t buf[1024];
   // se lee entero antes de tocar nada: si el fichero esta roto, la partida actual sigue intacta
-  struct Ent { uint8_t ns, type; char key[16]; uint16_t len; uint32_t off; };
-  // en PSRAM y solo mientras se restaura (14 KB que en la RAM interna hacen falta a TLS)
-  const uint16_t ENT_CAP = 256;
-  const uint32_t DATA_CAP = 8192;
-  Ent *ents = (Ent *)ps_malloc(ENT_CAP * sizeof(Ent));
-  uint8_t *data = (uint8_t *)ps_malloc(DATA_CAP);
-  uint32_t used = 0;
-  bool ok = ents && data && count <= ENT_CAP;
+  Lote l, ahora;
+  bool ok = l.e && l.data && ahora.e && ahora.data && count <= Lote::CAP;
   for (uint16_t i = 0; i < count && ok; i++) {
-    Ent &e = ents[i];
+    Ent &e = l.e[i];
     uint8_t kl;
     ok = get(f, &e.ns, 1) && get(f, &e.type, 1) && get(f, &kl, 1) && kl < sizeof(e.key) && e.ns < NS_COUNT &&
-         get(f, e.key, kl) && get(f, &e.len, 2) && e.len <= sizeof(buf) && used + e.len <= DATA_CAP &&
-         get(f, data + used, e.len) && valueOk(e.type, data + used, e.len);
+         get(f, e.key, kl) && get(f, &e.len, 2) && e.len <= sizeof(buf) && l.used + e.len <= Lote::DATA_CAP &&
+         get(f, l.data + l.used, e.len) && valueOk(e.type, l.data + l.used, e.len);
     if (!ok) break;  // kl puede no valer (sin leer, o >= 16): e.key[kl] escribiria fuera
     e.key[kl] = 0;
-    e.off = used;
-    used += e.len;
+    e.off = l.used;
+    l.used += e.len;
+    l.n++;
   }
   f.close();
-  // lo de ahora que se queda (MAIL_KEEP), si la copia es de este mismo buzon
-  const uint8_t KEEP_CAP = 8;
-  const uint32_t KEEP_DATA = 2048;
-  Ent *keep = (Ent *)ps_malloc(KEEP_CAP * sizeof(Ent));
-  uint8_t *keepData = (uint8_t *)ps_malloc(KEEP_DATA);
-  uint8_t keepN = 0;
-  ok = ok && keep && keepData;
-  for (uint8_t ns = 0; ok && ns < NS_COUNT; ns++) {
-    bool correo = !strcmp(NS[ns], "mail");
-    if (correo) mailLock();  // la tarea de red escribe aqui: que no lo haga a medias
-    nvs_handle_t h;
-    if (nvs_open(NS[ns], NVS_READWRITE, &h) != ESP_OK) {
-      if (correo) mailUnlock();
-      ok = false;
-      break;
-    }
-    bool mismo = false;
-    if (correo) {
-      char ahora[MAIL_BOX_MAX] = "";
-      size_t n = sizeof(ahora);
-      if (nvs_get_str(h, "box", ahora, &n) != ESP_OK) ahora[0] = 0;
-      for (uint16_t i = 0; i < count; i++)
-        if (ents[i].ns == ns && ents[i].type == NVS_TYPE_STR && !strcmp(ents[i].key, "box"))
-          mismo = ahora[0] && !strcmp(ahora, (const char *)(data + ents[i].off));
-      if (mismo) {
-        uint32_t usado = 0;
-        for (const char *k : MAIL_KEEP) {
-          nvs_type_t t = NVS_TYPE_ANY;
-          static const nvs_type_t TIPOS[] = { NVS_TYPE_U32, NVS_TYPE_BLOB, NVS_TYPE_U8 };
-          size_t n = 0;
-          for (nvs_type_t tt : TIPOS) {  // cada clave tiene su tipo fijo: el que la lea
-            n = readValue(h, k, tt, buf, sizeof(buf));
-            if (n) { t = tt; break; }
-          }
-          if (!n) {  // un corte la dejo solo en su copia: vale igual, y vuelve con su nombre
-            char copia[16];
-            snprintf(copia, sizeof(copia), "~%s", k);
-            n = readValue(h, copia, t = NVS_TYPE_BLOB, buf, sizeof(buf));
-          }
-          if (!n || keepN >= KEEP_CAP || usado + n > KEEP_DATA) continue;  // no estaba: tampoco la de la copia
-          Ent &e = keep[keepN++];
-          e.ns = ns;
-          e.type = (uint8_t)t;
-          strncpy(e.key, k, sizeof(e.key) - 1);
-          e.key[sizeof(e.key) - 1] = 0;
-          e.len = (uint16_t)n;
-          e.off = usado;
-          memcpy(keepData + usado, buf, n);
-          usado += n;
-        }
-      }
-    }
-    // cada paso se comprueba: si la NVS no deja escribir, no se da por restaurada (la pantalla no
-    // reinicia y la partida de la RAM se vuelve a guardar). Se para ahi: lo que falta queda como estaba
-    esp_err_t r = nvs_erase_all(h);
-    for (uint16_t i = 0; r == ESP_OK && i < count; i++)
-      if (ents[i].ns == ns && !(mismo && mailKeepKey(ents[i].key)))
-        r = writeValue(h, ents[i].key, (nvs_type_t)ents[i].type, data + ents[i].off, ents[i].len);
-    for (uint8_t i = 0; mismo && r == ESP_OK && i < keepN; i++)
-      r = writeValue(h, keep[i].key, (nvs_type_t)keep[i].type, keepData + keep[i].off, keep[i].len);
-    if (r == ESP_OK) r = nvs_commit(h);
-    nvs_close(h);
-    if (correo) mailUnlock();
-    if (mismo) Serial.printf("copia: mismo buzon, el correo de ahora se queda (%u claves)\n", keepN);
-    if (r != ESP_OK) {
-      Serial.printf("copia: no se pudo restaurar \"%s\": %s\n", NS[ns], esp_err_to_name(r));
-      ok = false;
-    }
+  if (!ok) return false;
+  mailLock();  // la tarea de red escribe ahi: que no lo haga a medias
+  ok = leeTodo(ahora) || leeTodo(ahora) || leeTodo(ahora);
+  const uint8_t MAIL = NS_COUNT - 1;
+  const Ent *a = busca(ahora, MAIL, "box"), *b = busca(l, MAIL, "box");
+  if (a && !a->len) ok = false;  // no se sabe si es el mismo: podrian volver cartas ya abiertas
+  // si la copia es de este mismo buzon, lo de ahora que se queda (MAIL_KEEP)
+  const bool mismo = ok && a && b && a->type == NVS_TYPE_STR && b->type == NVS_TYPE_STR && a->len > 1 &&
+                     !strcmp((const char *)ahora.data + a->off, (const char *)l.data + b->off);
+  const uint8_t antes = siguiendo ? PARADA : quedan;
+  if (ok && !siguiendo) marca(3);
+  // cada paso se comprueba: si la NVS no deja escribir, vuelve lo de ahora y no se da por restaurada
+  if (ok && !aplica(l, ahora, mismo)) {
+    ok = false;
+    marca(0);  // su hueco puede hacer falta
+    for (int i = 0; i < 3 && !aplica(ahora, l, mismo, true); i++) {}
   }
-  free(keep);
-  free(keepData);
-  free(ents);
-  free(data);
+  marca(ok ? 0 : antes);
+  mailUnlock();
+  if (mismo) Serial.println("copia: mismo buzon, el correo de ahora se queda");
   if (ok) Serial.printf("copia restaurada: %u entradas\n", count);
   return ok;
 }
+
+bool backupResume() {
+  Preferences p;
+  p.begin("diag", true);
+  uint8_t n = p.getUChar("rst", 0);
+  p.end();
+  if (!n || n == PARADA) {
+    quedan = n;
+    return false;
+  }
+  marca(n > 1 ? n - 1 : PARADA);  // antes de probar: si algo la reinicia, no se repite sin fin
+  siguiendo = true;
+  bool ok = backupRestore();
+  siguiendo = false;
+  if (!ok) marca(PARADA);
+  return ok;
+}
+
+bool backupPending() { return quedan; }

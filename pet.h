@@ -299,6 +299,49 @@ enum : uint16_t {
 // medalla i de la ficha (0..MED_COUNT-1) -> su bit (se salta el retirado)
 static inline uint16_t medalBit(int i) { return (uint16_t)(1u << (i < 3 ? i : i + 1)); }
 
+// La NVS de la partida. La libreria da el valor por defecto igual si no hay clave que si no la pudo leer, y al guardar se
+// pisaba lo que habia. Aqui se reintenta y, si no hay manera, esa clave no se escribe hasta otro arranque (como en
+// tripsave.cpp). Si no esta, o es de otro tipo o tamaño, vale el valor por defecto, como siempre
+class PetPrefs : public Preferences {
+public:
+  bool begin(const char *n, bool ro) { return abierta = Preferences::begin(n, ro); }
+  bool getBool(const char *k, bool def);
+  uint8_t getUChar(const char *k, uint8_t def);
+  int8_t getChar(const char *k, int8_t def);
+  int16_t getShort(const char *k, int16_t def);
+  uint16_t getUShort(const char *k, uint16_t def);
+  int32_t getInt(const char *k, int32_t def);
+  uint32_t getUInt(const char *k, uint32_t def);
+  size_t getBytes(const char *k, void *d, size_t n);
+  size_t getString(const char *k, char *d, size_t n);
+  size_t putBool(const char *k, bool v) { return deja(k) && cuenta(k, Preferences::putBool(k, v)); }
+  size_t putUChar(const char *k, uint8_t v) { return deja(k) && cuenta(k, Preferences::putUChar(k, v)); }
+  size_t putShort(const char *k, int16_t v) { return deja(k) && cuenta(k, Preferences::putShort(k, v)); }
+  size_t putUShort(const char *k, uint16_t v) { return deja(k) && cuenta(k, Preferences::putUShort(k, v)); }
+  size_t putInt(const char *k, int32_t v) { return deja(k) && cuenta(k, Preferences::putInt(k, v)); }
+  size_t putUInt(const char *k, uint32_t v) { return deja(k) && cuenta(k, Preferences::putUInt(k, v)); }
+  size_t putString(const char *k, const char *v) { return deja(k) && cuenta(k, Preferences::putString(k, v) || !*v); }  // vacio da 0
+  bool putBlob(const char *k, const void *d, size_t n);
+
+  bool sinLeer(const char *k) const;             // esta y no se ha podido leer: no se escribe
+  bool cosasSinLeer() const { return cosas; }    // algo de COSAS (pet.cpp), que se guarda junto: nada de ello se escribe
+  bool compaSinLeer() const;                     // algo del compañero
+  void olvidaCompa();                            // ya es otro: lo que no se leyo era del de antes
+  void empieza() { fallo = falloCompa = false; }              // un guardado nuevo
+  bool compaEntero() const { return !falloCompa; }  // en el ultimo guardado
+  bool abierta = false;
+
+private:
+  const char *mal[16];
+  uint8_t nMal = 0;
+  bool cosas = false;
+  bool falloCompa = false;
+  bool fallo = false;  // algo no se ha podido escribir en este guardado: COSAS ya no se toca, como si se fuera la luz ahi
+  template <class F> bool lee(const char *k, F f);
+  bool deja(const char *k) const;
+  size_t cuenta(const char *k, size_t n);
+};
+
 class Pet {
 public:
   // Estadisticas 0..100
@@ -589,7 +632,13 @@ public:
   bool isEgg() const { return speciesId < 0; }
   // ¿se puede sacar a uno de la granja? Con un huevo no; sin compañero (hueco, tras una
   // despedida) si: es una de las dos salidas del hueco
-  bool canTakeFromFarm() const { return vacant || !isEgg(); }
+  bool canTakeFromFarm() const { return (vacant || !isEgg()) && !prefs.compaSinLeer(); }
+  // algo del compañero o de las cosas del jugador no se pudo leer al arrancar: hasta otro arranque se juega igual, pero
+  // no se gasta nada en el, ni evoluciona, ni se suelta, ni se abre un huevo del nido (se guardaria a medias)
+  bool guardado() const { return prefs.compaEntero(); }  // el ultimo save() escribio al compañero entero
+  bool sinCompa() const { return prefs.compaSinLeer(); }  // no se sabe del todo quien es el compañero
+  bool sinBolsa() const { return prefs.cosasSinLeer(); }  // en este arranque la mochila no se guarda: que no llegue nada
+  bool aMedias() const { return prefs.cosasSinLeer() || prefs.compaSinLeer(); }
   uint8_t eggCracks() const { return eggTaps; }
   bool eating() const { return timeLeft(eatUntil) > 0; }
   bool showHeart() const { return timeLeft(heartUntil) > 0; }
@@ -674,7 +723,7 @@ public:
   bool frozen = false;  // consola NESTTEST: nada de lo que pase se guarda, ni aqui ni en la granja
 
 private:
-  Preferences prefs;
+  PetPrefs prefs;
   uint32_t lastTick = 0;
   uint32_t eatUntil = 0;
   uint32_t heartUntil = 0;
@@ -722,7 +771,7 @@ private:
   uint8_t eggTier(uint8_t kind) const;  // sortea la rareza
   bool eggShinyRoll(uint8_t kind);      // sortea el shiny, una vez por dia de espera
   uint8_t putNest(uint8_t kind, uint8_t region, const EggAt &at);
-  void saveNest();
+  bool saveNest();  // false: no se ha podido
 
   uint32_t today() const { return lastSeenEpoch ? lastSeenEpoch / 86400 : 0; }
   void registerCare();   // primer cuidado del dia: racha + vinculo

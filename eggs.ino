@@ -519,6 +519,7 @@ void eggOpen(int i, uint8_t dicho) {
   static char aviso[96];
   if (guestCompanionAbroad()) { toast(guestAbroadText(pet.speciesId)); return; }
   if (pet.questAway()) { toast(T(S_AWAY)); return; }
+  if (farmReady() && !farmSettled(pet)) { toast(T(S_NEED_SD)); return; }
   PetRec bebe, antes, f;
   uint8_t r = pet.hatchNest(i, bebe, antes);
   if (r == NEST_WAIT) {

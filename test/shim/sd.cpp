@@ -150,6 +150,7 @@ File MockSd::open(const String &path, const char *mode) {
     f->path = path;
     f->out = out;
     f->dir = dir;
+    if (out) f->pos = gFiles[k].d->bytes.size();
     for (auto &e : gFiles)
       if (dir && parent(e.first) == k) f->list.push_back(e.second.path);
     return File(f);
@@ -161,8 +162,11 @@ size_t File::write(const uint8_t *src, size_t n) {
   auto put = [&](size_t want) {
     size_t used = 0;
     for (auto &e : gFiles) used += e.second.d->bytes.size();
-    size_t fit = gRoom > used ? gRoom - used : 0, k = want < fit ? want : fit;
-    gFiles[p_->k].d->bytes.append((const char *)src, k);
+    std::string &b = gFiles[p_->k].d->bytes;
+    const size_t en = std::min(p_->pos, b.size()), encima = b.size() - en;  // tras un seek, encima de lo que habia
+    size_t fit = encima + (gRoom > used ? gRoom - used : 0), k = want < fit ? want : fit;
+    b.replace(en, k, (const char *)src, k);
+    p_->pos = en + k;
     return k;
   };
   return op((size_t)0, [&] { return put(n); }, [&] { return put(n / 2); });

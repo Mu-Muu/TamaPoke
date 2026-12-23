@@ -40,6 +40,7 @@ enum : uint8_t { FW_OK = 0, FW_NO, FW_BUSY, FW_CANT };  // respuesta a una invit
 
 #define FRIEND_TAP_MS 1000UL     // chocar los cinco: los dos toques con menos de esto
 #define FRIEND_ASK_MS 30000UL    // lo que se espera a que el otro conteste (regalo, invitacion)
+#define FRIEND_GIFT_IN_MS 25000UL  // el que recibe el regalo, algo menos: un si tarde llegaba cuando el otro ya se lo quedo
 #define FRIEND_PLAY_MS 18000UL   // lo que dura jugar juntos (tres juegos de 6 s: correr, pelota, bailar)
 #define FRIEND_TRADE_MS 60000UL  // intercambio: lo que espera quien ofrece a que el otro elija, y luego a los dos si
 #define FRIEND_TRADE_PICK_MS 55000UL  // el que elige, algo menos: asi su oferta llega antes de que el otro lo deje
@@ -121,15 +122,15 @@ struct HiFive {
   bool check();
 };
 
-// regalos: el que regala lo saca de la mochila al ofrecerlo (asi no se usa mientras) y lo
-// recupera si le dicen que no o no contestan; el que recibe apunta los txid ya cogidos para
-// no cogerlo dos veces si la respuesta se perdio y el otro repite
+// regalos: el que regala lo saca de la mochila cuando le dicen que si (mientras espera, el panel
+// tapa la pantalla y no se usa); si dicen que no o no contestan, se lo queda; el que recibe
+// apunta los txid ya cogidos para no cogerlo dos veces si la respuesta se perdio y el otro repite
 struct GiftOut {
   bool on = false;
   uint32_t tx = 0, until = 0;
   uint8_t item = 0;
   void start(uint32_t t, uint8_t it, uint32_t now) { on = true; tx = t; item = it; until = now + FRIEND_ASK_MS; }
-  // llega la respuesta: true si era la nuestra (si dice que no, quien llama devuelve item)
+  // llega la respuesta: true si era la nuestra (si dice que si, quien llama quita item)
   bool answer(uint32_t t) { if (!on || t != tx) return false; on = false; return true; }
   bool expired(uint32_t now) const { return on && (int32_t)(now - until) >= 0; }
 };

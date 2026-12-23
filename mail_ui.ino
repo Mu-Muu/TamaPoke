@@ -989,7 +989,7 @@ void mailVisitTick(uint32_t now) {
       }
       if (!mv.on && !pet.isEgg()) {
         for (uint8_t i = 0; mailPeekArrival(head, i); i++) {
-          if (muHeldBack(head, wall)) continue;
+          if (muHeldBack(head, wall) || (head.type == MT_GIFT && pet.sinBolsa())) continue;
           if (head.species < 1 || head.species > PET_DEX_MAX) mailPopArrivalId(head.id);
           else if (!yardFarmLeave()) mvStart(head, false, now);
           return;
@@ -1245,6 +1245,7 @@ bool mailVisitorTap(int16_t x, int16_t y) {
   if (!mvNear(x, y) || mvCovered(x, y)) return false;
   if (mv.phase == MV_WAIT) {  // abrirlo: lo que trae, ahora (un regalo, a la mochila)
     bool regalo = mv.m.type == MT_GIFT && mv.m.item < ITEM_COUNT && !friendTestMode();
+    if (regalo && pet.sinBolsa()) { tapGuard(600); return true; }  // se perderia al apagar: espera a otro arranque
     if (regalo) pet.give(mv.m.item, mv.m.qty ? (mv.m.qty > 5 ? 5 : mv.m.qty) : 1);
     // la mochila a la NVS antes de borrar la llegada: un corte entre las dos escrituras repite el
     // regalo (vuelve a llegar), al reves se perdia

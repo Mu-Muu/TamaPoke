@@ -12,6 +12,7 @@ static void ptAdd(uint16_t &v, int32_t n);
 static void ptLog(Pet &p, uint8_t src, int32_t n);
 #include <string.h>
 #include <time.h>
+#include <nvs.h>
 
 static_assert(PET_DEX_MAX == DEX_COUNT, "PET_DEX_MAX (pet.h) no coincide con DEX_COUNT (dex.h)");
 static_assert(PET_DEX_BYTES == DEX_BITMAP_BYTES, "bitmap de la pokedex desalineado");
@@ -41,9 +42,107 @@ static int freeTargets(const Pet &p, int16_t dex, int16_t *out) {
   return n;
 }
 
+// ---------- lo guardado, sin pisar lo que no se lee ----------
+#define TRIES 5  // un fallo al leer puede ser de una vez (como en blobsafe.cpp)
+// Lo que se tiene, lo que se pago y lo que dice que ya se cobro solo valen juntos: si falta uno, no se guarda ninguno
+static const char COSAS[] = " bag acco accw plot plotw qdex qend pts potx updat eggday eggtop rgegg rgdone stp stpd stpp stpj stoned "
+                            "grd grw grm gymb gyml gymt leagt coopd coopn hday hkday hkmin hkpts rwday rwpts dexreg nest ";
+static const char QUIEN[] = " dexn vac eggT2 eshy stpk ";  // quien hay: lo mismo
+static const char COMPA[] = " dexn vac eggT2 stpk eshy born mega nat lvf evoc evob gatk gdef gspe tatk tdef tspe shy age mist bond medal nick ";
+static bool es(const char *lista, const char *k) {
+  char t[18];
+  snprintf(t, sizeof(t), " %s ", k);
+  return strstr(lista, t);
+}
+
+// f lee de la NVS y da su error, que distingue "no esta" de "no se ha podido". true: leido
+template <class F> bool PetPrefs::lee(const char *k, F f) {
+  for (int i = 0; i < TRIES; i++) {
+    nvs_handle_t h;
+    esp_err_t e = nvs_open("tamapoke", NVS_READONLY, &h);
+    if (e == ESP_OK) {
+      e = f(h);
+      nvs_close(h);
+    }
+    if (e == ESP_OK) return true;
+    if (e == ESP_ERR_NVS_NOT_FOUND || e == ESP_ERR_NVS_INVALID_LENGTH) return false;
+#ifdef ESP_ERR_NVS_TYPE_MISMATCH  // la NVS de los tests no guarda el tipo
+    if (e == ESP_ERR_NVS_TYPE_MISMATCH) return false;
+#endif
+  }
+  Serial.printf("partida: \"%s\" sin leer, no se escribe hasta otro arranque\n", k);
+  if (!sinLeer(k)) mal[nMal++] = k;  // siempre cabe: con todas ocupadas, sinLeer
+  cosas |= es(COSAS, k);
+  return false;
+}
+#define LEE_NUM(get, T) \
+  T v = def;            \
+  return lee(k, [&](nvs_handle_t h) { return get(h, k, &v); }) ? v : def;
+uint8_t PetPrefs::getUChar(const char *k, uint8_t def) { LEE_NUM(nvs_get_u8, uint8_t) }
+bool PetPrefs::getBool(const char *k, bool def) { return getUChar(k, def) == 1; }
+int8_t PetPrefs::getChar(const char *k, int8_t def) { LEE_NUM(nvs_get_i8, int8_t) }
+int16_t PetPrefs::getShort(const char *k, int16_t def) { LEE_NUM(nvs_get_i16, int16_t) }
+uint16_t PetPrefs::getUShort(const char *k, uint16_t def) { LEE_NUM(nvs_get_u16, uint16_t) }
+int32_t PetPrefs::getInt(const char *k, int32_t def) { LEE_NUM(nvs_get_i32, int32_t) }
+uint32_t PetPrefs::getUInt(const char *k, uint32_t def) { LEE_NUM(nvs_get_u32, uint32_t) }
+size_t PetPrefs::getString(const char *k, char *d, size_t n) {
+  return lee(k, [&](nvs_handle_t h) { return nvs_get_str(h, k, d, &n); }) ? n : 0;
+}
+size_t PetPrefs::getBytes(const char *k, void *d, size_t max) {
+  size_t n = 0;
+  bool ok = lee(k, [&](nvs_handle_t h) {
+    n = max;
+    esp_err_t e = nvs_get_blob(h, k, d, &n);
+    if (e != ESP_ERR_NVS_NOT_FOUND) return e;
+    char copia[16];  // si esta su copia, es que blobRepair no pudo ponerla
+    snprintf(copia, sizeof(copia), "~%s", k);
+    size_t hay = 0;
+    return nvs_get_blob(h, copia, nullptr, &hay) == e ? e : (esp_err_t)ESP_FAIL;
+  });
+  if (!ok && sinLeer(k)) memset(d, 0, max);  // pudo quedar a medias
+  return ok ? n : 0;
+}
+
+bool PetPrefs::sinLeer(const char *k) const {
+  if (!nMal) return false;
+  if (nMal == sizeof(mal) / sizeof(mal[0]) || (cosas && es(COSAS, k))) return true;  // tantas: ya no se escribe nada
+  const bool quien = es(QUIEN, k);
+  for (int i = 0; i < nMal; i++)
+    if (!strcmp(mal[i], k) || (quien && es(QUIEN, mal[i]))) return true;
+  return false;
+}
+bool PetPrefs::compaSinLeer() const {
+  if (nMal == sizeof(mal) / sizeof(mal[0])) return true;
+  for (int i = 0; i < nMal; i++)
+    if (es(COMPA, mal[i])) return true;
+  return false;
+}
+void PetPrefs::olvidaCompa() {
+  if (nMal == sizeof(mal) / sizeof(mal[0])) return;
+  int n = 0;
+  for (int i = 0; i < nMal; i++)
+    if (!es(COMPA, mal[i])) mal[n++] = mal[i];
+  nMal = n;
+}
+size_t PetPrefs::cuenta(const char *k, size_t n) {  // los demas van sueltos: que no quepa la pokedex shiny no para la mochila
+  falloCompa |= !n && es(COMPA, k);
+  fallo |= !n && (es(COSAS, k) || es(COMPA, k) || es(" sick sickm ", k));  // la cura, con su medicina
+  return n;
+}
+bool PetPrefs::deja(const char *k) const { return !sinLeer(k) && !(fallo && es(COSAS, k)); }
+bool PetPrefs::putBlob(const char *k, const void *d, size_t n) { return deja(k) && cuenta(k, blobPut(*this, k, d, n) == n); }
+static bool blobPut(PetPrefs &p, const char *k, const void *d, size_t n) { return p.putBlob(k, d, n); }
+
 void Pet::begin() {
-  prefs.begin("tamapoke", false);
-  if (!prefs.getBool("init", false)) {
+  bool abre = false;
+  for (int i = 0; i < TRIES && !abre; i++) abre = prefs.begin("tamapoke", false);
+  if (!abre) {  // no se sabe que partida hay: no es una nueva, y no se guarda nada (tampoco en la granja) hasta otro arranque
+    Serial.println("partida: no se abre, no se guarda nada hasta otro arranque");
+    frozen = vacant = true;
+    lastTick = millis();
+    return;
+  }
+  if (!prefs.getBool("init", false) && !prefs.sinLeer("init")) {
     prefs.putBool("init", true);
     gUpdateAt = 1;  // partida nueva: sin regalo de la actualizacion
     newEgg();
@@ -62,6 +161,8 @@ void Pet::newEgg(uint8_t kind) {
   weight = 0;
   speciesId = -1;
   prevSpeciesId = -1;
+  evoCount = 0;  // guardados ya: con un corte al nacer, el nuevo tenia los del de antes
+  evoBoost = false;
   eggTarget = pickEggSpecies(kind);  // especie oculta segun rareza y pokedex
   starterPick = (registeredCount() == 0);  // primera partida: el jugador elige inicial
   eggShiny = eggShinyRoll(kind);
@@ -510,7 +611,10 @@ bool Pet::hatchRegionEgg() {
   while (!(regionEggs & (1 << r))) r++;
   regionEggs &= ~(1 << r);
   uint16_t charm = bag[ITEM_SHINY_CHARM];
+  bool f = frozen;
+  frozen = true;  // un solo guardado, el de abajo: un corte entre los dos dejaba un huevo cualquiera y ni premio ni amuleto
   newEgg(EGG_LEGEND);
+  frozen = f;
   bag[ITEM_SHINY_CHARM] = charm;  // ya sale shiny: el amuleto no se gasta
   eggTarget = regionLegend(*this, r);
   eggShiny = true;
@@ -731,7 +835,7 @@ uint8_t Pet::useMegaStone() {
   if (!megaFor(speciesId)) return MEGA_NO_FORM;
   if (isMega()) return MEGA_ALREADY;
   if (bag[ITEM_MEGA_STONE] == 0) return MEGA_NO_STONE;
-  if (isEgg() || vacant || sleeping || ceremony != CER_NONE || !lastSeenEpoch) return MEGA_BUSY;
+  if (isEgg() || vacant || sleeping || ceremony != CER_NONE || !lastSeenEpoch || aMedias()) return MEGA_BUSY;
   bag[ITEM_MEGA_STONE]--;
   megaUntil = lastSeenEpoch + MEGA_SECONDS;
   megaEvent = 1;
@@ -970,7 +1074,7 @@ bool recIsMega(const PetRec &r, uint32_t now) {
 void Pet::exportRec(PetRec &r) const {
   memset(&r, 0, sizeof(r));
   r.ver = PET_REC_VER;
-  r.speciesId = speciesId;
+  r.speciesId = prefs.compaSinLeer() ? -1 : speciesId;  // sin algo suyo no va a la granja: farmPut no lo coge
   r.shiny = shiny;
   r.fullness = fullness; r.joy = joy; r.energy = energy; r.hygiene = hygiene;
   r.poops = poops; r.weight = weight;
@@ -991,6 +1095,9 @@ void Pet::exportRec(PetRec &r) const {
 
 // vuelve como lo dejaste, pero crecido (despacio) y sano: ver farmAge
 void Pet::importRec(const PetRec &r, bool farm) {
+  // el de antes ya esta en la granja: con un corte a medias queda el hueco, y no uno mezcla de los dos. Si son de la misma
+  // especie, el que entra solo esta en /farm.old: con el hueco, farmSettle acaba el cambio
+  if (!vacant && !frozen) prefs.putBool("vac", true);
   speciesId = r.speciesId;
   megaUntil = recIsMega(r, lastSeenEpoch) ? r.megaUntil : 0;
   prevSpeciesId = -1;
@@ -1053,7 +1160,7 @@ int favFirst(const Pet &p, const int16_t *dex, int n, int *order) {
 }
 
 void Pet::release() {
-  if (isEgg() || ceremony != CER_NONE) return;
+  if (isEgg() || ceremony != CER_NONE || aMedias()) return;  // sin poder guardar la pokedex, la suya se iria con el
   lastEnd = CER_RELEASE;
   noteEnding(CER_RELEASE);
   ceremony = CER_RELEASE;
@@ -1064,6 +1171,7 @@ void Pet::release() {
 }
 
 void Pet::hatch() {
+  prefs.olvidaCompa();
   speciesId = eggTarget;
   megaUntil = 0;
   bornEpoch = lastSeenEpoch;
@@ -1096,7 +1204,7 @@ bool Pet::canEvolveNow() const { return evoBlock() == EVO_OK; }
 
 // el mismo examen, diciendo que falta (en el orden en que se lo diria la ficha)
 uint8_t Pet::evoBlock() const {
-  if (isEgg() || ceremony != CER_NONE) return EVO_BUSY;
+  if (isEgg() || ceremony != CER_NONE || aMedias()) return EVO_BUSY;
   if (DEX_TBL[speciesId].evolvesTo == 0) return EVO_FINAL;
   if (!evoBoost && ageMinutes < evoAgeNeeded()) return EVO_WAIT;
   if (lowestStat() < 40) return EVO_NEEDS;
@@ -1226,7 +1334,7 @@ void Pet::give(uint8_t item, uint16_t n) {
 }
 
 uint8_t Pet::eatFruit(uint8_t item) {
-  if (!isFruit(item) || bag[item] == 0 || ceremony != CER_NONE || isEgg() || sleeping) return FRUIT_NO;
+  if (!isFruit(item) || bag[item] == 0 || ceremony != CER_NONE || isEgg() || sleeping || aMedias()) return FRUIT_NO;
   uint16_t hoy = dayNow();
   if (fruitDay != hoy) { fruitDay = hoy; fruitCnt = 0; }
   uint8_t r = FRUIT_FULL;
@@ -1290,7 +1398,7 @@ bool Pet::buy(uint8_t item) {
 
 bool Pet::usePotion(uint8_t item) {
   if (item != ITEM_POTION_STR && item != ITEM_POTION_SPD && item != ITEM_POTION_END) return false;
-  if (ceremony != CER_NONE || isEgg() || bag[item] == 0) return false;
+  if (ceremony != CER_NONE || isEgg() || bag[item] == 0 || aMedias()) return false;
   uint8_t &tr = (item == ITEM_POTION_STR) ? trAtk : (item == ITEM_POTION_SPD) ? trSpe : trDef;
   if (tr >= 100) return false;  // ya al maximo: no se gasta
   bag[item]--;
@@ -1300,7 +1408,7 @@ bool Pet::usePotion(uint8_t item) {
 }
 
 bool Pet::useMint() {
-  if (bag[ITEM_MINT] == 0 || isEgg() || vacant || ceremony != CER_NONE) return false;
+  if (bag[ITEM_MINT] == 0 || isEgg() || vacant || ceremony != CER_NONE || aMedias()) return false;
   bag[ITEM_MINT]--;
   uint8_t n = (uint8_t)random(NAT_COUNT - 1);  // uno de los otros: se salta el de ahora
   if (n >= nature) n++;  // con uno fuera de rango n se queda por debajo: tambien vale
@@ -1310,7 +1418,7 @@ bool Pet::useMint() {
 }
 
 bool Pet::useShinyCandy() {
-  if (bag[ITEM_SHINY_CANDY] == 0 || isEgg() || vacant || ceremony != CER_NONE || shiny) return false;
+  if (bag[ITEM_SHINY_CANDY] == 0 || isEgg() || vacant || ceremony != CER_NONE || shiny || aMedias()) return false;
   bag[ITEM_SHINY_CANDY]--;
   shiny = true;
   registerSpecies(speciesId);  // ya registrado: ahora tambien en la pokedex shiny
@@ -1321,7 +1429,7 @@ bool Pet::useShinyCandy() {
 bool Pet::eggAtOnce() const {
   for (uint8_t b : farmReg)
     if (b) return false;
-  return vacant;
+  return vacant && !aMedias();
 }
 
 bool Pet::hatchEgg(uint8_t kind) {
@@ -1378,6 +1486,7 @@ uint8_t Pet::putNest(uint8_t kind, uint8_t region, const EggAt &at) {
   while (i < NEST_MAX && nest[i].ready) i++;
   if (i == NEST_MAX) return NEST_FULL;
   bool premio = kind == EGG_REGION;
+  const uint16_t charm = bag[ITEM_SHINY_CHARM];
   NestEgg e = {};
   e.kind = kind;
   e.region = region;
@@ -1388,10 +1497,16 @@ uint8_t Pet::putNest(uint8_t kind, uint8_t region, const EggAt &at) {
   e.seed = seedFn ? seedFn(*this) : (uint16_t)random(65536);
   e.at = at;
   nest[i] = e;
+  prefs.empieza();
+  const bool cabe = saveNest();  // antes que la mochila: con un corte en medio sobra un huevo, no falta
+  if (!cabe) {                   // no se pone
+    nest[i] = NestEgg();
+    bag[ITEM_SHINY_CHARM] = charm;
+    return NEST_BUSY;
+  }
   if (premio) regionEggs &= ~(1 << region);
   else bag[eggItem(kind)]--;
   if (kind == EGG_COMMON) lastEnd = CER_NONE;  // la despedida (o la escapada) ya ha contado
-  saveNest();  // antes que la mochila: con un corte en medio sobra un huevo, no falta
   save();
   return NEST_OK;
 }
@@ -1410,17 +1525,23 @@ uint8_t Pet::useHatchPotion(int i) {
   uint8_t n = eggDaysLeft(i);
   if (!n) return NEST_READY;
   if (nest[i].potion >= hoy) return NEST_TODAY;
+  const NestEgg antes = nest[i];
   nest[i].ready = hoy + n - 1;
   nest[i].potion = hoy;
+  prefs.empieza();
+  const bool cabe = saveNest();
+  if (!cabe) {
+    nest[i] = antes;
+    return NEST_BUSY;
+  }
   bag[ITEM_POTION_HATCH]--;
-  saveNest();
   save();
   return NEST_OK;
 }
 
 uint8_t Pet::hatchNest(int i, PetRec &baby, PetRec &old) {
   if (i < 0 || i >= NEST_MAX || !nest[i].ready) return NEST_NO_ITEM;
-  if (ceremony != CER_NONE || (isEgg() && !vacant) || questAway()) return NEST_BUSY;
+  if (ceremony != CER_NONE || (isEgg() && !vacant) || questAway() || aMedias()) return NEST_BUSY;
   if (eggDaysLeft(i)) return NEST_WAIT;
   const NestEgg &e = nest[i];
   int16_t d = e.kind == EGG_REGION ? regionLegend(*this, e.region) : eggPick(*this, e.kind, e.tier, e.at);
@@ -1491,11 +1612,11 @@ uint8_t Pet::openDay(bool clockOk) {
   return trae;
 }
 
-void Pet::saveNest() {
-  if (frozen) return;
+bool Pet::saveNest() {
+  if (frozen || !prefs.abierta) return true;  // no hay donde: no es que haya fallado
   uint8_t raw[1 + sizeof(nest)] = { NEST_VER };
   memcpy(raw + 1, nest, sizeof(nest));
-  blobPut(prefs, "nest", raw, sizeof(raw));
+  return blobPut(prefs, "nest", raw, sizeof(raw));
 }
 
 // ---------- libro de puntos ----------
@@ -1522,7 +1643,7 @@ void Pet::ptRoll() {
 
 // el libro guardado: el de ahora o el de antes del premio de casa (6 apartados, sin PT_REWARD en
 // medio), con cada numero en su sitio. Se mira cuanto ocupa: leido tal cual, se descolocaba
-static void ptLoad(Preferences &prefs, const char *key, PtsWeek &w) {
+static void ptLoad(PetPrefs &prefs, const char *key, PtsWeek &w) {
   struct V1 { uint16_t week, dayIn[7], dayOut[7], cat[6], wins; };
   static const uint8_t V1_CAT[6] = { PT_CHESS, PT_STEPS, PT_HOCKEY, PT_OTHER, PT_SHOP, PT_FUN };
   uint8_t raw[sizeof(PtsWeek) > sizeof(V1) ? sizeof(PtsWeek) : sizeof(V1)];
@@ -1595,6 +1716,8 @@ void Pet::addPoints(int32_t n) {
 
 // tras un final: sin compañero (ni bicho ni huevo) hasta abrir un huevo
 void Pet::becomeVacant() {
+  prefs.olvidaCompa();
+  if (!frozen) prefs.putBool("vac", true);  // lo primero: con un corte tras "dexn" salia un huevo de la nada
   ceremony = CER_NONE;
   neglectTicks = 0;
   speciesId = -1;
@@ -1832,6 +1955,7 @@ void Pet::save() {
   ticksSinceSave = 0;
   pendingSave = false;
   if (frozen) return;
+  prefs.empieza();
   // la partida ya existe: sin esto, una restauracion que fallo a medias (nvs_erase_all ya borro "init")
   // y luego guardo la de la RAM dejaba la NVS sin "init", y el siguiente arranque empezaba con un huevo
   prefs.putBool("init", true);
@@ -1842,22 +1966,53 @@ void Pet::save() {
   prefs.putUChar("poop", poops);
   prefs.putBool("sick", sick);
   prefs.putBool("memb", fromFarm);
+  // El orden cuenta: la luz se puede ir entre dos cualesquiera, y mejor uno de mas que uno de menos. Primero lo que da un
+  // objeto (el compañero y su huevo: quien es, tras lo suyo, y el hueco, lo ultimo), luego la mochila y lo comprado, luego
+  // los puntos, y despues lo que dice que algo ya se cobro
+  prefs.putUInt("mega", megaUntil);
+  prefs.putUChar("nat", nature);
+  prefs.putUShort("lvf", lvFloor);
+  prefs.putUInt("born", bornEpoch);
+  prefs.putUChar("gatk", geneAtk);
+  prefs.putUChar("gdef", geneDef);
+  prefs.putUChar("gspe", geneSpe);
+  prefs.putUChar("tatk", trAtk);
+  prefs.putUChar("tdef", trDef);
+  prefs.putUChar("tspe", trSpe);
+  prefs.putBool("shy", shiny);
+  prefs.putUInt("age", ageMinutes);
+  prefs.putUChar("mist", careMistakes);
+  prefs.putUChar("bond", bond);
+  prefs.putUShort("medal", medals);
+  prefs.putString("nick", nick);
+  prefs.putBool("eshy", eggShiny);
+  prefs.putShort("eggT2", eggTarget);
+  prefs.putUChar("crack", eggTaps);
+  prefs.putBool("stpk", starterPick);
+  prefs.putShort("dexn", speciesId);
+  prefs.putUChar("evoc", evoCount);
+  prefs.putBool("evob", evoBoost);
   prefs.putBool("vac", vacant);
-  blobPut(prefs, "bag", bag, sizeof(bag));  // antes que los puntos: si se va la luz al comprar, mejor uno de mas que uno de menos
+  blobPut(prefs, "dexsh", dexShinyReg, sizeof(dexShinyReg));
+  blobPut(prefs, "bag", bag, sizeof(bag));
+  prefs.putUChar("acco", accOwned);
+  prefs.putUChar("accw", accWorn);
+  blobPut(prefs, "plot", plotAt, sizeof(plotAt));
+  prefs.putUChar("plotw", plotWet);
+  prefs.putShort("qdex", questDex);
+  prefs.putUInt("qend", questEnd);
   prefs.putInt("pts", points);
   prefs.putUShort("potx", 1);  // las de evolucion ya son de incubar (ver load)
   prefs.putUInt("updat", gUpdateAt);
   prefs.putUShort("eggday", eggDay);
   prefs.putUShort("eggtop", eggTop);
+  prefs.putUShort("rgegg", regionEggs);
   prefs.putUShort("rgdone", regionDone);
   prefs.putBool("ezreg", easyRegions);
   prefs.putUChar("rgopen", regionsOpen);
-  prefs.putUShort("rgegg", regionEggs);
-  prefs.putUInt("born", bornEpoch);
   prefs.putUInt("stp", stepsToday);
   prefs.putUInt("stpd", stepsDay);
   prefs.putUChar("stpp", stepPts);
-  prefs.putUInt("mega", megaUntil);
   prefs.putUInt("stoned", stoneDay);
   prefs.putUInt("grd", grassDay);
   prefs.putUInt("grw", grassWeek);
@@ -1869,23 +2024,13 @@ void Pet::save() {
   prefs.putUShort("coopd", coopDay);
   prefs.putUChar("coopn", coopCount);
   prefs.putBool("stpj", stepJoy);
-  prefs.putUChar("nat", nature);
-  prefs.putUChar("acco", accOwned);
-  prefs.putUChar("accw", accWorn);
   prefs.putBool("asl", autoSlept);
   prefs.putBool("nap", napping);  // si no, tras un reinicio no despertaria al encender
   prefs.putUShort("gtk", goodTicks);  // la racha de la resistencia: un reinicio no la tira
-  prefs.putUShort("lvf", lvFloor);
   prefs.putUInt("hday", harvestDay);
-  prefs.putUChar("evoc", evoCount);
-  prefs.putBool("evob", evoBoost);
   prefs.putUShort("raised", raisedCount);
   prefs.putUInt("stpt", stepsTotal);
   prefs.putUInt("chst", chessPtsTotal);
-  blobPut(prefs, "plot", plotAt, sizeof(plotAt));
-  prefs.putUChar("plotw", plotWet);
-  prefs.putUInt("qend", questEnd);
-  prefs.putShort("qdex", questDex);
   prefs.putUShort("frday", fruitDay);
   prefs.putUChar("frcnt", fruitCnt);
   prefs.putUShort("chday", chessDay);
@@ -1902,23 +2047,8 @@ void Pet::save() {
   prefs.putBool("ptrep", ptReport);
   prefs.putUShort("sickm", sickMinutes);
   prefs.putUChar("wgt", weight);
-  prefs.putUChar("gatk", geneAtk);
-  prefs.putUChar("gdef", geneDef);
-  prefs.putUChar("gspe", geneSpe);
-  prefs.putUChar("tatk", trAtk);
-  prefs.putUChar("tdef", trDef);
-  prefs.putUChar("tspe", trSpe);
-  prefs.putBool("shy", shiny);
-  prefs.putBool("eshy", eggShiny);
-  prefs.putBool("stpk", starterPick);
-  blobPut(prefs, "dexsh", dexShinyReg, sizeof(dexShinyReg));
   blobPut(prefs, "dexfr", dexFriend, sizeof(dexFriend));
   blobPut(prefs, "fav", favReg, sizeof(favReg));
-  prefs.putUInt("age", ageMinutes);
-  prefs.putShort("dexn", speciesId);
-  prefs.putShort("eggT2", eggTarget);
-  prefs.putUChar("crack", eggTaps);
-  prefs.putUChar("mist", careMistakes);
   prefs.putBool("sleep", sleeping);
   prefs.putUChar("lend", lastEnd);
   if (lastSeenEpoch) prefs.putUInt("seen", lastSeenEpoch);
@@ -1926,11 +2056,8 @@ void Pet::save() {
   prefs.putUShort("strk", streak);
   prefs.putUShort("bstrk", bestStreak);
   prefs.putUInt("cday", lastCareDay);
-  prefs.putUChar("bond", bond);
-  prefs.putUShort("medal", medals);
   prefs.putUShort("tmedal", totalMedals);
   prefs.putUShort("mstone", lastMilestone);
-  prefs.putString("nick", nick);
   saveNest();  // lo ultimo: si la luz se va al abrir un huevo, sigue en el nido (commitHatch)
 }
 
@@ -1952,7 +2079,7 @@ void Pet::load() {
   // la pocion de evolucion es ahora la de incubar: cada una, HATCH_PER_EVO, una sola vez. "potx": 1 = hecho;
   // n + 2 = a medias, y habia n (un corte no las pierde ni las repite)
   uint16_t conv = prefs.getUShort("potx", 0);
-  if (conv != 1) {
+  if (conv != 1 && !prefs.cosasSinLeer()) {
     if (!conv) prefs.putUShort("potx", conv = bag[ITEM_POTION_HATCH] + 2);
     uint32_t n = (conv - 2) * HATCH_PER_EVO;
     bag[ITEM_POTION_HATCH] = n > 999 ? 999 : n;
@@ -2027,7 +2154,7 @@ void Pet::load() {
   geneAtk = prefs.getUChar("gatk", 0);
   geneDef = prefs.getUChar("gdef", 0);
   geneSpe = prefs.getUChar("gspe", 0);
-  if (geneAtk == 0) {  // mascota anterior a los genes: tirada unica ahora
+  if (geneAtk == 0 && !prefs.sinLeer("gatk")) {  // mascota anterior a los genes: tirada unica ahora
     geneAtk = 90 + random(21);
     geneDef = 90 + random(21);
     geneSpe = 90 + random(21);
@@ -2042,8 +2169,8 @@ void Pet::load() {
   prefs.getBytes("dexfr", dexFriend, sizeof(dexFriend));
   prefs.getBytes("fav", favReg, sizeof(favReg));
   ageMinutes = prefs.getUInt("age", 0);
-  if (prefs.isKey("dexn")) {
-    speciesId = prefs.getShort("dexn", -1);
+  speciesId = prefs.getShort("dexn", INT16_MIN);
+  if (speciesId != INT16_MIN || prefs.sinLeer("dexn")) {
     eggTarget = prefs.getShort("eggT2", 4);
   } else {
     // migracion desde la version con indices de flash (0-8)
@@ -2053,6 +2180,12 @@ void Pet::load() {
     int8_t oldT = prefs.getChar("eggT", 0);
     eggTarget = (oldT >= 0 && oldT < 9) ? OLD2DEX[oldT] : 4;
   }
+  // sin saber quien hay (o que huevo), hueco hasta otro arranque: si no, un huevo cualquiera naceria encima
+  if (isEgg() && prefs.sinLeer("dexn")) {
+    vacant = true;
+    starterPick = false;
+  }
+  if (vacant) speciesId = -1;  // un corte entre las dos: el que entraba sigue en la granja o en el nido
   // partidas de antes de contarlo: al menos el que hay
   if (raisedCount == 0 && speciesId >= 1) raisedCount = 1;
   eggTaps = prefs.getUChar("crack", 0);
@@ -2072,6 +2205,7 @@ void Pet::load() {
   totalMedals = prefs.getUShort("tmedal", 0);
   lastMilestone = prefs.getUShort("mstone", 0);
   prefs.getString("nick", nick, sizeof(nick));
+  if (vacant && !prefs.sinLeer("dexn")) prefs.olvidaCompa();  // no hay nadie: lo que falte era del que se fue
   // siembra: la mascota actual cuenta como criada (guardados antiguos)
   if (speciesId >= 1) registerSpecies(speciesId);
 }
