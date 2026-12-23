@@ -137,15 +137,6 @@ void circleTrack(int16_t x, int16_t y) {
   }
 }
 
-// lado de la pantalla hacia arriba: se aprende cada vez que la tocan (se toca de cara)
-void learnFaceUp() {
-  static AccelerometerData a;
-  if (imuOk && imu.readAccel(a)) {
-    float gz = a.mps2.z / 9.80665f;
-    if (fabsf(gz) > 0.7f) faceUpSign = gz > 0 ? 1 : -1;
-  }
-}
-
 // el toque se resuelve al LEVANTAR el dedo para distinguir tap de deslizar
 void handleTouch() {
   static uint32_t lastPoll = 0;
@@ -195,7 +186,7 @@ void handleTouch() {
     dragOn = dragFired = earlyMove = false;
     circHave = circFired = false;
     circAng = 0;
-    learnFaceUp();
+    faceDown.used(tStart);
     strokeTurns = 0;
     strokeDir = 0;
     strokeLastX = strokeExt = x;

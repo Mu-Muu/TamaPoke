@@ -104,28 +104,14 @@ void openClock();  // prototipo (consola CLOCK)
 // En esta placa el eje x va de abajo arriba de la pantalla (de pie en su soporte
 // marca x ~ 0,75) y el y de izquierda a derecha: el lado es el y.
 void orientation(float gy, float gz, uint32_t now) {
-  static uint32_t downSince = 0, tiltSince = 0, tiltWalkUntil = 0;
+  static uint32_t tiltSince = 0, tiltWalkUntil = 0;
   static bool tiltDone = false;
-  bool bocaAbajo = gz * faceUpSign < -0.75f;
-  if (bocaAbajo) {
-    if (!downSince) downSince = now;
-    if (now - downSince > 1500 && !screenOff) {
-      screenOff = true;
-      faceDownOff = true;
-      pet.screenNap(true);
-    }
-  } else {
-    downSince = 0;
-    if (faceDownOff && gz * faceUpSign > 0.3f) {  // otra vez de cara
-      faceDownOff = false;
-      if (screenOff) {
-        screenOff = false;
-        pet.screenNap(false);
-        wakeUI();
-      }
-    }
+  if (int8_t r = faceDown.feed(gz * FACE_UP_SIGN, now, screenOff)) {
+    screenOff = r < 0;
+    pet.screenNap(screenOff);
+    if (!screenOff) wakeUI();
   }
-  bool inclinada = fabsf(gy) > 0.42f && gz * faceUpSign > 0.2f;
+  bool inclinada = fabsf(gy) > 0.42f && gz * FACE_UP_SIGN > 0.2f;
   if (tiltWalkUntil && (int32_t)(now - tiltWalkUntil) > 0) {  // acabo la carrera cuesta abajo
     tiltWalkUntil = 0;
     if (!dragOn && walkSpeed > 30.0f) walkSpeed = 30.0f;

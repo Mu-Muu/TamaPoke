@@ -430,8 +430,7 @@ uint32_t lastPetTap = 0, tapTimes[16];
 uint8_t tapCount = 0;
 uint32_t lastTickle = 0, lastAnnoy = 0;
 // orientacion: boca abajo apaga y duerme; inclinado, el bicho va hacia abajo
-int8_t faceUpSign = -1;   // signo de z con la pantalla hacia arriba (se aprende al tocarla)
-bool faceDownOff = false; // la pantalla la apago ponerla boca abajo
+FaceDown faceDown;        // boca abajo se apaga la pantalla (power.h)
 #define TILT_SIGN 1       // si al inclinar va hacia el lado alto, cambiar a -1
 // celebraciones: subir de nivel y cosecha de la granja
 uint32_t levelUpUntil = 0, harvestUntil = 0, hockeyUntil = 0, weekUntil = 0;
@@ -706,6 +705,7 @@ void loop() {
     lastPwr = now;
     if (pwrShortPressed()) {
       screenOff = !screenOff;
+      faceDown.used(now);
       pet.screenNap(screenOff);  // pantalla apagada = a dormir; encendida = despierta
       if (!screenOff) wakeUI();
     }

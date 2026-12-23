@@ -1,5 +1,5 @@
 // Politica de consumo (power.h).
-#include "framework.h"
+#include "fuzz.h"
 #include "../flushswap.h"
 #include "../power.h"
 #include "../audio.h"
@@ -321,4 +321,96 @@ TEST(power, el_cambio_de_bytes_vale_para_todos_los_colores) {
       if (n < 1024) CHECK_EQ(b[2 * n], 0xEE);
     }
   }
+}
+
+// el programa entero alrededor de FaceDown: la pantalla, y una lectura cada 50 ms
+struct Mesa {
+  FaceDown f;
+  bool off = false;
+  uint32_t t = 1000;
+  void pasa(float z, uint32_t ms) {  // z del sensor, no `up`
+    for (uint32_t fin = t + ms; t < fin; t += 50)
+      if (int8_t r = f.feed(z * FACE_UP_SIGN, t, off)) off = r < 0;
+  }
+  void toca() { if (!off) f.used(t + 7); }  // apagada no se lee el tactil; el toque se mira con un reloj algo posterior
+  void pwr() { off = !off; f.used(t); }
+};
+
+TEST(power, boca_abajo_se_apaga_y_de_cara_se_enciende) {
+  Mesa m;
+  m.pasa(-0.95f, 5000);
+  CHECK(!m.off);
+  m.pasa(0.95f, 1400);
+  CHECK(!m.off);
+  m.pasa(0.95f, 300);
+  CHECK(m.off);
+  m.pasa(0.1f, 3000);  // de canto: aun no
+  CHECK(m.off);
+  m.pasa(-0.95f, 100);
+  CHECK(!m.off);
+  m.toca();  // acaba de jugar de cara y la deja boca abajo: igual de rapido
+  m.pasa(0.95f, 1700);
+  CHECK(m.off);
+}
+
+// lo que paso el 23-12: tocada del reves al ponerle la bateria, y luego de cara en la mesa (z = -0.95)
+TEST(power, un_toque_del_reves_no_la_apaga_luego_de_cara) {
+  Mesa m;
+  m.pasa(0.95f, 500);
+  m.toca();
+  m.pasa(0.95f, 500);
+  m.pasa(-0.95f, 60000);
+  CHECK(!m.off);
+  m.pwr();
+  CHECK(m.off);
+  m.pasa(-0.95f, 5000);
+  CHECK(m.off);  // apagada a mano se queda apagada
+  m.pwr();
+  m.pasa(-0.95f, 60000);
+  CHECK(!m.off);
+}
+
+TEST(power, tumbado_jugando_boca_abajo_no_se_apaga) {
+  Mesa m;
+  m.pasa(0.9f, 1000);
+  for (int i = 0; i < 10; i++) {
+    m.toca();
+    m.pasa(0.9f, 20000);
+    CHECK(!m.off);
+  }
+  m.pasa(0.9f, 11000);  // 30 s sin tocarla
+  CHECK(m.off);
+  m.pwr();  // el boton la enciende, y se queda encendida
+  m.pasa(0.9f, 20000);
+  CHECK(!m.off);
+  m.pwr();
+  m.pasa(-0.95f, 3000);  // apagada con el boton: darle la vuelta no la enciende
+  CHECK(m.off);
+}
+
+// al azar: posturas, toques y pulsaciones. De cara nunca se apaga sola, y encendida con el PWR se queda encendida
+TEST(power, de_cara_nunca_se_apaga_sola) {
+  fuzz("de_cara", 2000, 80, [](const FuzzSteps &s) -> std::string {
+    Mesa m;
+    float z = -1;
+    for (uint32_t x : s) {
+      uint32_t v = x >> 3;
+      bool antes = m.off;
+      if (x % 8 < 2) m.toca();
+      else if (x % 8 < 4) {
+        m.pwr();
+        if (m.off == antes) return "el PWR no cambia la pantalla";
+        m.pasa(z, 5000);
+        if (antes && m.off) return "encendida con el PWR y se apaga sola";
+      } else {
+        if (x % 8 < 6) z = (int)(v % 201 - 100) / 100.0f;
+        m.pasa(z, 50 * (1 + v / 256 % 1000));
+        if (!antes && m.off && z < 0.75f) return "se apaga sin estar boca abajo";
+      }
+    }
+    m.pasa(-1, 100);  // de cara
+    if (m.off) m.pwr();
+    m.pasa(-1, 600000);
+    return m.off ? "de cara se apaga sola" : "";
+  });
 }

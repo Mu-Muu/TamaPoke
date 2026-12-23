@@ -124,6 +124,45 @@ inline bool autoScreenOff(const PowerCtx &c, uint32_t noUsbMs) {
   return !c.usb && !c.screenOff && noUsbMs >= POWER_AUTO_OFF_BAT_MS && dimStageFor(c.idleMs) == DIM_OFF;
 }
 
+// boca abajo 1,5 s: se apaga la pantalla (como el boton PWR); al darle la vuelta se enciende.
+// `up` = lo que la gravedad dice de la pantalla: 1 g mirando arriba, -1 g mirando abajo. El signo del
+// sensor es fijo en esta placa (FACE_UP_SIGN). Antes se aprendia en cada toque, y un toque con la placa
+// del reves lo dejaba cambiado: puesta de cara se apagaba 1,5 s despues de cada pulsacion del PWR.
+// Tocarla (o encenderla con el PWR) estando boca abajo es usarla asi, tumbado: no se apaga hasta
+// pasados FACE_DOWN_USE_MS del ultimo toque
+#define FACE_UP_SIGN -1
+#define FACE_DOWN_MS 1500UL
+#define FACE_DOWN_USE_MS 30000UL
+struct FaceDown {
+  float up = 0;
+  uint32_t since = 0, usedAt = 0;
+  bool down = false, inUse = false;
+  bool off = false;  // la pantalla la apago ponerla boca abajo
+
+  // cada lectura del acelerometro. -1: apagar la pantalla; 1: encenderla; 0: nada
+  int8_t feed(float u, uint32_t now, bool screenOff) {
+    up = u;
+    if (up > -0.5f || idleSince(now, usedAt) > FACE_DOWN_USE_MS) inUse = false;
+    if (up < -0.75f) {
+      if (!down) since = now;
+      down = true;
+      if (screenOff || inUse || now - since <= FACE_DOWN_MS) return 0;
+      off = true;
+      return -1;
+    }
+    down = false;
+    if (!off || up <= 0.3f) return 0;
+    off = false;  // otra vez de cara
+    return screenOff ? 1 : 0;
+  }
+  // la han tocado, o han pulsado el PWR
+  void used(uint32_t now) {
+    off = false;
+    inUse = up < -0.5f;
+    usedAt = now;
+  }
+};
+
 // boton PWR: `reg` es el registro de avisos del PMU donde va la pulsacion corta (-1 si la lectura
 // por I2C fallo) y `mask` su bit. Una lectura fallida no es una pulsacion: la libreria la guardaba
 // como 0xFF, todos los avisos a la vez, y la pantalla se encendia (o se apagaba) sola
