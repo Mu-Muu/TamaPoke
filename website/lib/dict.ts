@@ -34,7 +34,7 @@ const en = {
 
   num_kicker: "By the numbers",
   num_title: "What lives on this small screen.",
-  num_lead: "Every number is counted from the project's files, version 2026.12.23.",
+  num_lead: "Every number is counted from the project's files, version 2026.12.24.",
   num_mons: "Pokémon in the Pokédex",
   num_mons_more: "983 are animated and can be raised; 973 have a shiny form and 41 a Mega form.",
   num_frames: "animation frames",
@@ -192,7 +192,7 @@ const zh: typeof en = {
 
   num_kicker: "项目数据",
   num_title: "小小圆屏里，装着这些。",
-  num_lead: "每个数字都是从 2026.12.23 版的文件里数出来的。",
+  num_lead: "每个数字都是从 2026.12.24 版的文件里数出来的。",
   num_mons: "种宝可梦收进图鉴",
   num_mons_more: "其中 983 种有动画，可以养；973 种有异色，41 种能 Mega 进化。",
   num_frames: "帧动画",
