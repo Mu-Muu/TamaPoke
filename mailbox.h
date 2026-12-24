@@ -45,6 +45,7 @@ uint32_t mailVoiceWanted();                      // el id de la que toca mandar 
 void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n);        // aqui esta
 bool mailVoiceTake(uint32_t &id, uint8_t *&buf, uint32_t &n);     // ha llegado una: guardala...
 void mailVoiceSaved(uint32_t id);                // ...y ya esta en la tarjeta: se puede enseñar, y sale el acuse
+void mailVoiceLost(uint32_t id);                    // no se pudo guardar: se baja otra vez, unas cuantas veces
 #define MAIL_VOICE_READY 1                       // MailMsg::sticker de una voz recibida: ya esta en la tarjeta
 #define MAIL_VOICE_TRIES 5                       // veces que se intenta bajar antes de esperar a que la repitan
 #define MAIL_VOICE_RETRY_MS 30000UL

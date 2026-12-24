@@ -20,10 +20,19 @@ static bool vzHayUltimo = false;  // hay uno suyo que volver a oir
 
 // ---------- la tarjeta ----------
 
+static void vzCarpetas() {
+  for (const char *c : { "/voice", "/voice/in", "/voice/out" })
+    if (!SD_MMC.exists(c)) SD_MMC.mkdir(c);
+}
+
 // sin renombrar: un corte a mitad de un renombrado deja en la FAT dos nombres para los mismos datos. Uno a medias
 // no vale (voxOk mira el largo), y hasta aqui nadie cuenta con el
 static bool voxGuarda(const char *path, const uint8_t *d, uint32_t n) {
   File f = SD_MMC.open(path, FILE_WRITE);
+  if (!f) {  // otra tarjeta, sin las carpetas
+    vzCarpetas();
+    f = SD_MMC.open(path, FILE_WRITE);
+  }
   if (!f) return false;
   bool ok = f.write(d, n) == n;
   f.close();
@@ -36,15 +45,18 @@ static bool voxGuarda(const char *path, const uint8_t *d, uint32_t n) {
   return ok;
 }
 
-// en PSRAM, con `antes` bytes libres delante y `detras` detras; nullptr si no esta o no vale. id 0: el que sea
-static uint8_t *voxLee(const char *path, uint32_t id, uint32_t &n, uint32_t antes = 0, uint32_t detras = 0) {
+// en PSRAM, con `antes` bytes libres delante y `detras` detras; nullptr si no se pudo. id 0: el que sea
+// mala: se leyo entera y no vale (si no, puede que otra vez si se deje)
+static uint8_t *voxLee(const char *path, uint32_t id, uint32_t &n, bool &mala, uint32_t antes = 0, uint32_t detras = 0) {
   n = 0;
+  mala = false;
   if (!sdReady || !SD_MMC.exists(path)) return nullptr;
   File f = SD_MMC.open(path, FILE_READ);
   if (!f) return nullptr;
   uint32_t b = (uint32_t)f.size();
-  uint8_t *p = b > VOX_HEAD && b <= VOX_MAX ? (uint8_t *)ps_malloc(antes + b + detras) : nullptr;
-  if (p && (f.read(p + antes, b) != b || !voxOk(p + antes, b, id ? id : linkGet32(p + antes + 4)))) {
+  mala = b <= VOX_HEAD || b > VOX_MAX;
+  uint8_t *p = mala ? nullptr : (uint8_t *)ps_malloc(antes + b + detras);
+  if (p && (f.read(p + antes, b) != b || (mala = !voxOk(p + antes, b, id ? id : linkGet32(p + antes + 4))))) {
     free(p);
     p = nullptr;
   }
@@ -91,7 +103,9 @@ static bool vzSuena(const uint8_t *vox) {
 
 static bool vzSuenaFichero(const char *path, uint32_t id) {
   uint32_t n;
-  uint8_t *v = voxLee(path, id, n);
+  bool mala;
+  uint8_t *v = voxLee(path, id, n, mala);
+  if (!v) toast(T(S_TRIP_CHECK_SD));
   bool ok = v && vzSuena(v);
   free(v);
   return ok;
@@ -100,30 +114,36 @@ static bool vzSuenaFichero(const char *path, uint32_t id) {
 // ---------- entre la tarjeta y la red (cada poco, este donde este) ----------
 
 static void vzCartero(uint32_t now) {
-  static uint32_t ult = 0;
-  static bool barrido = false;
-  if (now - ult < 250 || !sdReady) return;
+  static uint32_t ult = 0, cada = 250, barre = 10000;
+  if (now - ult < cada || !sdReady) return;
   ult = now;
+  cada = 250;
   char path[40];
-  if (!barrido && now > 10000) {
-    barrido = true;
-    for (const char *c : { "/voice", "/voice/in", "/voice/out" })
-      if (!SD_MMC.exists(c)) SD_MMC.mkdir(c);
+  if ((int32_t)(now - barre) >= 0) {
+    barre = now + 3600000;
+    vzCarpetas();
     voxBarre("/voice/out", mailOutHas);
     voxBarre("/voice/in", mailInHas);
   }
   uint32_t n, id = mailVoiceWanted();
   if (id) {
     voxPath(path, sizeof(path), true, id);
-    uint8_t *b = voxLee(path, id, n, VOX_PRE + MAIL_NONCE, MAIL_TAG);
+    bool mala;
+    uint8_t *b = voxLee(path, id, n, mala, VOX_PRE + MAIL_NONCE, MAIL_TAG);
     if (b) mailVoiceGive(id, b, n);
-    else if (voxFalta(path, "/voice/out") || SD_MMC.exists(path)) mailOutCancel(id);  // no esta, o esta estropeada: no hay que mandar
+    else if (mala || voxFalta(path, "/voice/out")) {  // no hay que mandar: se dice
+      mailOutCancel(id);
+      toast(T(S_TRIP_CHECK_SD));
+    } else cada = 10000;  // no se dejo leer: otra vez, con calma
   }
   uint8_t *b;
   if (mailVoiceTake(id, b, n)) {
     voxPath(path, sizeof(path), false, id);
     if (voxGuarda(path, b + VOX_PRE + MAIL_NONCE, n)) mailVoiceSaved(id);
-    else Serial.println("voz: no se pudo guardar en la tarjeta");  // sin acuse: se baja otra vez
+    else {
+      mailVoiceLost(id);
+      toast(T(S_TRIP_CHECK_SD));
+    }
     free(b);
   }
 }
@@ -200,8 +220,9 @@ void vozTick(uint32_t now) {
   }
   // el dedo acaba de apoyarse en el boton: a grabar ya, sin esperar a que lo levante
   if (vzSt != VZ_READY || !wasPressed || tStart == vzGesto) return;
+  if (tapGuarded()) return;  // si sigue puesto cuando acabe, vale
   vzGesto = tStart;
-  if (swallowGesture || tapGuarded() || !vzEnBoton(tX0, tY0) || vzPcm) return;
+  if (swallowGesture || !vzEnBoton(tX0, tY0) || vzPcm) return;
   vzPcm = (int16_t *)ps_malloc(VOX_MAX_N * 2);
   if (!vzPcm || !micStart(vzPcm, VOX_MAX_N)) {
     vzSuelta();
@@ -215,7 +236,7 @@ void vozTick(uint32_t now) {
 static void vzBoton(const char *t, int cx, int w, uint16_t c) {
   gfx->fillRoundRect(cx - w / 2, VZ_BTN_Y, w, VZ_BTN_H, 16, c);
   gfx->setTextColor(UI_WHITE);
-  fitText(t, cx, VZ_BTN_Y + 16, w - 20, 2);
+  fitText(t, cx, VZ_BTN_Y + 12, w - 20, 3);
 }
 
 static void vzPlay(int cx, int cy, int r) {  // triangulo de "oir", un poco a la derecha: se ve mas centrado
@@ -243,14 +264,14 @@ static void renderVoice() {
   if (vzSt == VZ_REC) {
     uint32_t ds = micCount() / (VOICE_RATE / 10);
     snprintf(t, sizeof(t), "%lu.%lu / %d", (unsigned long)(ds / 10), (unsigned long)(ds % 10), VOX_MAX_S);
-    fitText(t, CX, 88, 200, 2);
-    fitText(T(S_VZ_REC), CX, VZ_BTN_Y + 16, 300, 2);
+    fitText(t, CX, 84, 200, 3);
+    fitText(T(S_VZ_REC), CX, VZ_BTN_Y + 12, 300, 3);
   } else if (vzSt == VZ_REVIEW) {
-    fitText(T(S_VZ_TAP), CX, 100, 300, 2);
+    fitText(T(S_VZ_TAP), CX, 94, 320, 3);
     vzBoton(T(S_VZ_AGAIN), 150, 150, UI_HINT);
     vzBoton(T(S_VZ_SEND), 316, 150, UI_BAR_OK);
   } else {
-    fitText(T(S_VZ_HOLD), CX, 100, 300, 2);
+    fitText(T(S_VZ_HOLD), CX, 94, 320, 3);
     if (vzHayUltimo) vzBoton(T(S_VZ_LAST), CX, 220, UI_HINT);
   }
 }
@@ -301,10 +322,12 @@ static void vzTap(int16_t x, int16_t y) {
 
 // ---------- el mensajero trae una voz ----------
 
+static uint32_t vozAparte = 0, vozAparteAt = 0;  // la que la tarjeta no dejo leer: vuelve al rato, sin tapar a las demas
+
 // aun no se puede enseñar (se esta bajando) o ya no se puede oir (otra tarjeta): esa, fuera de la bandeja
 static bool vozEspera(const MailMsg &m) {
   if (m.type != MT_VOICE) return false;
-  if (m.sticker != MAIL_VOICE_READY || !sdReady) return true;
+  if (m.sticker != MAIL_VOICE_READY || !sdReady || (m.id == vozAparte && millis() - vozAparteAt < 600000)) return true;
   char path[40];
   voxPath(path, sizeof(path), false, m.id);
   if (!voxFalta(path, "/voice/in")) return false;
@@ -312,23 +335,29 @@ static bool vozEspera(const MailMsg &m) {
   return true;
 }
 
-static uint32_t mvVozMs(const MailMsg &m) { return (m.qty > VOX_MAX_S ? VOX_MAX_S : m.qty) * 1000UL + 8000; }
+static uint8_t mvSegundos(const MailMsg &m) { return m.qty > VOX_MAX_S ? VOX_MAX_S : m.qty; }
+static uint32_t mvVozMs(const MailMsg &m) { return mvSegundos(m) * 1000UL + 8000; }
 
 
 // se abre: suena, y pasa a ser la ultima de ese amigo (la que se puede volver a oir en su pagina). false: la tarjeta
-// no la deja leer, y el mensajero sigue esperando (a la tercera se da por perdida)
+// no la deja leer, y el mensajero se va y vuelve al rato (a la tercera que se lee y no vale, se da por perdida)
 static bool vozAbre(const MailMsg &m) {
   static uint8_t malas = 0;
   char path[40];
   uint32_t n;
   voxPath(path, sizeof(path), false, m.id);
   free(mvVox);
-  mvVox = voxLee(path, m.id, n);
+  bool mala;
+  mvVox = voxLee(path, m.id, n, mala);
   if (!mvVox) {
     toast(T(S_TRIP_CHECK_SD));
-    if (++malas < 3) return false;
-    malas = 0;
-    return true;
+    vozAparte = m.id;
+    vozAparteAt = millis();
+    if (mala && ++malas >= 3) {
+      malas = 0;
+      mailPopArrivalId(m.id);
+    }
+    return false;
   }
   malas = 0;
   char ult[40];
@@ -358,7 +387,7 @@ static void drawVozPanel() {
   gfx->fillCircle(CX, 222, 42, C565(0x38, 0x90, 0xe0));
   vzPlay(CX, 222, 26);
   char t[48];
-  snprintf(t, sizeof(t), "%u\"  %s", (unsigned)mv.m.qty, T(S_VZ_TAP));
+  snprintf(t, sizeof(t), "%u\"  %s", (unsigned)mvSegundos(mv.m), T(S_VZ_TAP));
   gfx->setTextColor(UI_INK);
   fitText(t, CX, 282, 330, 2);
 }

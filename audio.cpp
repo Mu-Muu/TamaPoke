@@ -259,6 +259,7 @@ void audioBegin() {
     return;
   }
   if (!es8311Init()) { Serial.println("ES8311 no responde (audio off)"); return; }
+  es7210Off();  // un reinicio en plena grabacion los dejaba encendidos
 
   Preferences p;
   p.begin("tamapoke", true);

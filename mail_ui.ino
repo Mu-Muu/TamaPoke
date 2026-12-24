@@ -278,6 +278,26 @@ static void renderFriendsList() {
   muFooter(T(S_ML_SYNC), true);
 }
 
+// un bocadillo con ondas: la fila de la voz
+static const char *const MU_ICON_VOICE[16] = {
+  "................",
+  ".kkkkkkkkkkkkkk.",
+  "kwwwwwwwwwwwwwwk",
+  "kwwwwwwwbwwwwwwk",
+  "kwwwwbwwbwwbwwwk",
+  "kwwwwbwwbwwbwwwk",
+  "kwbwwbwwbwwbwbwk",
+  "kwbwwbwwbwwbwbwk",
+  "kwwwwbwwbwwbwwwk",
+  "kwwwwbwwbwwbwwwk",
+  "kwwwwwwwbwwwwwwk",
+  "kwwwwwwwwwwwwwwk",
+  ".kkkwwwkkkkkkkk.",
+  "...kwwk.........",
+  "...kwk..........",
+  "...kk...........",
+};
+
 static void renderFriendMail() {
   muTitle(guestFriendName(muPid()));
   hubRow(MUR_VISIT, C565(0xf8, 0xd0, 0xc8), SPR_ICON_LINK, !pet.isEgg(), T(S_ML_VISIT), T(S_ML_VISIT_SUB));
@@ -288,7 +308,7 @@ static void renderFriendMail() {
   char t[40];
   if (enCamino) snprintf(t, sizeof(t), T(S_ML_ONWAY_FMT), (unsigned)enCamino);
   if (mailFriendVoice(muPid())) {  // la quinta fila ocupa el sitio de "en camino": lo dice ella
-    hubRow(MUR_VOICE, C565(0xd8, 0xd8, 0xf8), SPR_ICON_FUN, true, T(S_VZ_TITLE), enCamino ? t : T(S_VZ_HOLD));
+    hubRow(MUR_VOICE, C565(0xd8, 0xd8, 0xf8), MU_ICON_VOICE, true, T(S_VZ_TITLE), enCamino ? t : T(S_VZ_HOLD));
   } else if (enCamino) {
     gfx->setTextColor(UI_HINT);
     setSize(2);
@@ -1236,7 +1256,12 @@ bool mailVisitorTap(int16_t x, int16_t y) {
     // la mochila a la NVS antes de borrar la llegada: un corte entre las dos escrituras repite el
     // regalo (vuelve a llegar), al reves se perdia
     if (regalo) pet.flushSave();
-    if (mv.m.type == MT_VOICE && !vozAbre(mv.m)) return true;  // antes de salir de la bandeja: un corte la repite, no la pierde
+    if (mv.m.type == MT_VOICE && !vozAbre(mv.m)) {
+      mv.phase = MV_OUT;
+      mv.dir = mv.x < CX ? -1 : 1;
+      return true;
+    }
+    // (la voz, antes de salir de la bandeja: un corte la repite, no la pierde)
     if (!mv.invite) mailPopArrivalId(mv.m.id);
     if (mv.m.type == MT_VOICE) vozAbierta(mv.m);
     mv.phase = MV_OPEN;

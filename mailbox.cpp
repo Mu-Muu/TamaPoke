@@ -55,8 +55,10 @@ static uint32_t pideVoz = 0;     // la que sale y no esta en memoria
 static uint32_t fallaId = 0;     // la que no se deja bajar, cuantas veces y cuando fue la ultima
 static uint8_t fallaN = 0;
 static uint32_t fallaAt = 0;
-static uint32_t subeFallo = 0;   // cuando fallo la ultima subida (0: no): un minuto sin pedir otra, que con dos en cola
-                                 // cada una pedia la siguiente y la red no descansaba
+static uint32_t dejadas[4];      // a las que se renuncio: lo que se relee del buzon no las trae otra vez, solo si las repiten
+static uint8_t dejaN = 0;
+static uint32_t subeFallo = 0;   // cuando fallo la ultima subida (0: no): un rato sin pedir otra, que con dos en cola
+static uint32_t subeEspera = 0;  // cada una pedia la siguiente y la red no descansaba
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
@@ -436,6 +438,30 @@ static void ponAcuse(uint64_t to, uint32_t de) {  // con el cerrojo
   if (mailQueueAck(outq, MAIL_OUTQ, to, self, de, id, wallNow) > 0) saveOut();
 }
 
+static void popAt(int i);
+// una voz que no se deja bajar o guardar (con el cerrojo). A las MAIL_VOICE_TRIES, o `ya`, se olvida la carta como si no
+// hubiera llegado: sin acuse, el amigo la repite entera
+static void vozMal(uint32_t id, bool ya) {
+  if (fallaId != id) fallaN = 0;
+  fallaId = id;
+  fallaAt = millis();
+  if (++fallaN < MAIL_VOICE_TRIES && !ya) return;
+  fallaId = 0;
+  for (uint8_t k = 0; k < inN; k++)
+    if (inq[k].id == id) {
+      dejadas[dejaN++ % 4] = id;
+      seen.forget(id);
+      popAt(k);
+      break;
+    }
+  Serial.println("voz: no se deja bajar, se espera a que la repita");
+}
+void mailVoiceLost(uint32_t id) {
+  lock();
+  vozMal(id, false);
+  unlock();
+}
+
 void mailVoiceSaved(uint32_t id) {
   lock();
   for (uint8_t i = 0; i < inN; i++) {
@@ -444,8 +470,10 @@ void mailVoiceSaved(uint32_t id) {
     m.sticker = MAIL_VOICE_READY;
     if (!saveIn()) {  // no quedo apuntado: sin acuse. Se vuelve a bajar
       m.sticker = 0;
+      vozMal(id, false);
       break;
     }
+    fallaId = 0;
     for (uint8_t k = 0; k < frN; k++)
       if (fr[k].pid == m.from && fr[k].hasBox) ponAcuse(m.from, id);
     wantNow = true;  // que salga el acuse, y a por la siguiente
@@ -685,7 +713,7 @@ static int httpVoz(const char *metodo, const MailBox &b, uint32_t id, uint8_t *d
     int len = h.getSize();  // -1: hasta que cierren
     WiFiClient *st = h.getStreamPtr();
     uint32_t got = 0, ult = millis();
-    while (st && got < n && (len < 0 || got < (uint32_t)len) && millis() - ult < MAIL_BODY_MS) {
+    while (st && got < n && (len < 0 || got < (uint32_t)len) && millis() - ult < MAIL_BODY_MS && ult - t0 < 60000) {
       int k = st->available();
       if (k <= 0) {
         if (!st->connected()) break;
@@ -712,7 +740,7 @@ static int subeVoz(const Friend &f, uint32_t id) {
   if (vozSale.id == id && vozSale.buf) {
     v = vozSale;
     vozSale = Voz();
-  } else if (!subeFallo || millis() - subeFallo >= 60000) pideVoz = id;
+  } else if (!subeFallo || millis() - subeFallo >= subeEspera) pideVoz = id;
   unlock();
   if (!v.buf) return 0;
   uint8_t nonce[MAIL_NONCE];
@@ -721,11 +749,11 @@ static int subeVoz(const Friend &f, uint32_t id) {
   int code = httpVoz("POST", f.box, id, v.buf + VOX_PRE, n);
   free(v.buf);  // si hay que repetir, se vuelve a pedir
   subeFallo = code == 200 ? 0 : failNow();
+  subeEspera = code >= 400 && code < 500 ? 4 * 3600000UL : 60000;  // 4xx: ese buzon no las quiere (un Worker de antes)
   return code;
 }
 
-// baja la primera voz que falte (una por vuelta). Si su sitio en el buzon no la tiene, o no se deja, unas cuantas
-// veces, se olvida la carta como si no hubiera llegado: sin acuse, el amigo la repite entera
+// baja la primera voz que falte (una por vuelta)
 static void bajaVoz() {
   lock();
   int i = vozEntra.buf ? -1 : vozPendiente();
@@ -755,22 +783,9 @@ static void bajaVoz() {
     vozEntra.id = m.id;
     vozEntra.buf = buf;
     vozEntra.n = n;
-    fallaId = 0;
   } else {
     free(buf);
-    if (fallaId != m.id) fallaN = 0;
-    fallaId = m.id;
-    fallaAt = millis();
-    if (++fallaN >= MAIL_VOICE_TRIES || !amigo) {
-      fallaId = 0;
-      for (uint8_t k = 0; k < inN; k++)
-        if (inq[k].id == m.id) {
-          seen.forget(m.id);
-          popAt(k);
-          break;
-        }
-      Serial.println("voz: no se deja bajar, se espera a que la repita");
-    }
+    vozMal(m.id, !amigo);
   }
   unlock();
 }
@@ -839,8 +854,9 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
       }
       if (WiFi.status() != WL_CONNECTED) {  // sin red: nada mas en esta vuelta
         fallos = 0xFF;
-      } else if (code < 0) {  // el buzon de ese amigo no contesta: lo demas para el, la proxima vuelta
-        lock();             // (solo lo suyo: un buzon caido no deja sin correo a los otros amigos)
+      } else if (code < 0 && o.msg.type != MT_VOICE) {  // el buzon de ese amigo no contesta: lo demas para el, la proxima vuelta
+        lock();             // (solo lo suyo: un buzon caido no deja sin correo a los otros amigos; una voz que no
+                            // llega a pasar, con mala wifi, tampoco a las cartas de detras)
         for (int j = i + 1; j < MAIL_OUTQ; j++)
           if (outq[j].on && outq[j].to == o.to) fallos |= (uint8_t)(1u << j);
         unlock();
@@ -897,7 +913,9 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     }
     m.sticker = 0;  // aun no esta aqui (lo pone mailVoiceSaved, no quien manda)
   }
-  if (!nuevo && otraVez) {
+  bool dejada = false;
+  for (uint32_t d : dejadas) dejada |= d == m.id;
+  if (otraVez && (!nuevo || dejada)) {
     unlock();
     return;
   }
@@ -930,6 +948,7 @@ void mailNetSync() {
   bool inbox = myBox[0];
   uint32_t now = wallNow, lastCursor = cursor;
   const bool ciego = sinAmigos;  // el bucle puede volver a leerlos a mitad de la recogida
+  if (!ready) fallaId = 0;
   unlock();
   if (!ready || WiFi.status() != WL_CONNECTED) return;
   uint8_t fallos = 0;

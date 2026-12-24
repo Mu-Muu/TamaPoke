@@ -10,7 +10,8 @@ static int vocesEnBuzon() {
   for (auto &f : fsx::directory_iterator(gVocesDir, e)) (void)f, n++;
   return n;
 }
-static int vozFalla = 0;       // las proximas n peticiones de voz contestan 500
+static int vozFalla = 0;       // las proximas n peticiones de voz contestan vozCodigo
+static int vozCodigo = 500;
 static int vozPeticiones = 0;
 static Respuesta buzonVoces(const std::string &metodo, const std::string &url, const std::string &body) {
   const size_t b = url.find("/blob/");
@@ -21,7 +22,7 @@ static Respuesta buzonVoces(const std::string &metodo, const std::string &url, c
   }
   vozPeticiones++;
   if (gModoRed == RED_500) return { 500, "" };
-  if (vozFalla) { vozFalla--; return { 500, "" }; }
+  if (vozFalla) { vozFalla--; return { vozCodigo, "" }; }
   std::string caja = url.substr(0, b);
   caja = caja.substr(caja.rfind('/') + 1);
   const std::string f = gVocesDir + "/" + caja + "_" + url.substr(b + 6);
@@ -30,7 +31,7 @@ static Respuesta buzonVoces(const std::string &metodo, const std::string &url, c
     std::ofstream(f, std::ios::binary) << body;
     return { gModoRed == RED_SIN_RESPUESTA ? -11 : 200, "ok" };
   }
-  if (metodo == "DELETE") return { fsx::remove(f) ? 200 : 200, "ok" };
+  if (metodo == "DELETE") return fsx::remove(f), Respuesta{ 200, "ok" };
   std::ifstream i(f, std::ios::binary);
   if (!i) return { 404, "" };
   Respuesta r{ 200, std::string(std::istreambuf_iterator<char>(i), {}) };
@@ -53,7 +54,7 @@ static Par conVoz() {
   Par p = nuevas();
   std::error_code e;
   fsx::remove_all(gVocesDir, e);
-  vozFalla = 0;
+  vozFalla = 0, vozCodigo = 500;
   return p;
 }
 static void sesV(Placa &p, const std::function<void()> &que, bool corte = false) {
@@ -292,10 +293,167 @@ TEST(voz, una_que_no_baja_no_atasca) {
     tocaMensajero();
     toca(CX, 60);
     despideMensajero();
-    vozFalla = 0;
+    vozPeticiones = 0;
+    recoge(), recoge();  // la relectura del buzon (120 s antes) no la trae otra vez: solo si la repiten
+    CHECK_EQ(vozPeticiones, 0);
+  });
+  vozFalla = 0;
+  p.a.hora += 5 * 3600, p.b.hora += 5 * 3600;
+  sesV(p.a, [] { recoge(), recoge(); });
+  sesV(p.b, [] { recoge(); pasa(5000); oyeVoz(); });
+}
+
+// llego la carta y la voz no baja: sin acuse, que quien la manda la borraria del buzon
+TEST(voz, sin_la_voz_no_hay_acuse) {
+  Par p = conVoz();
+  sesV(p.a, [] { mandaVoz(1500); recoge(); });
+  vozFalla = 1000;
+  sesV(p.b, [] { recoge(); pasa(2000); });
+  vozFalla = 0;
+  sesV(p.a, [] {
     recoge();
-    pasa(5000);
+    CHECK_EQ(mailOutCount(linkFriendAt(0).pid), 1);
+    CHECK_EQ(vocesEnBuzon(), 1);
+  });
+  sesV(p.b, [] { recoge(); pasa(5000); oyeVoz(); });
+}
+
+static void postal() {
+  muFi = 0, muKind = MT_CARD, muPhrase = 1, muSticker = 1, muDex = pet.speciesId, muLevel = 1;
+  muSend();
+}
+static void otroDia(Par &p, int horas = 5) { p.a.hora += horas * 3600, p.b.hora += horas * 3600; }
+static std::string vozEn(const char *dir) {  // la unica que hay ahi
+  File d = SD_MMC.open(dir), f = d.openNextFile();
+  CHECK(f);
+  return std::string(dir) + "/" + (strrchr(f.name(), '/') ? strrchr(f.name(), '/') + 1 : f.name());
+}
+
+// abrirla con la tarjeta que no se deja leer: el mensajero se va, pasan los demas, y vuelve al rato con ella
+TEST(voz, no_se_deja_leer_al_abrir) {
+  Par p = conVoz();
+  sesV(p.a, [] { mandaVoz(1500); recoge(); postal(); recoge(); });
+  sesV(p.b, [] {
+    recoge(), pasa(5000);
+    CHECK(llegaMensajero());
+    int postales = 0;
+    for (int vez = 0; vez < 4; vez++) {
+      mockSdFaultAt(1, SDF_FAIL, 1000000);
+      const uint32_t v = gVoces;
+      CHECK_EQ((int)mv.m.type, (int)MT_VOICE);
+      tocaMensajero();
+      CHECK(dice(S_TRIP_CHECK_SD));
+      mockSdFaultAt(0, SDF_FAIL);
+      CHECK_EQ(gVoces, v);
+      CHECK(!mailPanelOpen());
+      if (llegaMensajero()) {  // se fue, y no vuelve enseguida: el siguiente es el de la postal
+        CHECK_EQ((int)mv.m.type, (int)MT_CARD);
+        postales++;
+        tocaMensajero(), toca(CX, 60), despideMensajero();
+      }
+      pasa(10 * 60000);
+      wakeUI(), pet.declineEvolve(), pasa(500);
+      if (vez < 3) CHECK(llegaMensajero());
+    }
+    CHECK_EQ(postales, 1);
     oyeVoz();
+  });
+}
+// estropeada de verdad: a la tercera se deja, y no vuelve
+TEST(voz, estropeada_en_la_tarjeta) {
+  Par p = conVoz();
+  sesV(p.a, [] { mandaVoz(1500); recoge(); });
+  sesV(p.b, [] {
+    recoge(), pasa(5000);
+    mockSdPut(vozEn("/voice/in"), std::string(12012, 'x'));
+    for (int vez = 0; vez < 3; vez++) {
+      CHECK(llegaMensajero());
+      tocaMensajero();
+      CHECK(dice(S_TRIP_CHECK_SD));
+      pasa(10 * 60000);
+      wakeUI(), pet.declineEvolve(), pasa(500);
+    }
+    CHECK(!llegaMensajero());
+    CHECK_EQ(mailInHas(1), false);
+  });
+}
+// quien la manda: un fallo de la tarjeta la retrasa; estropeada, no sale y se dice
+TEST(voz, la_tarjeta_falla_al_mandar) {
+  for (int rota : { 0, 1 }) {
+    Par p = conVoz();
+    gModoRed = RED_CAIDA;
+    sesV(p.a, [rota] {
+      abreVoz();
+      habla(1500);
+      pasa(700);
+      apunta(0) = suma(gVozOida);
+      toca(316, VZ_BTN_Y + 20);
+      if (rota) mockSdPut(vozEn("/voice/out"), std::string(12012, 'x'));
+      else mockSdFaultAt(1, SDF_FAIL, 1000000);
+      pasa(15000);
+      mockSdFaultAt(0, SDF_FAIL);
+      CHECK_EQ(mailOutCount(linkFriendAt(0).pid), rota ? 0 : 1);
+    });
+    gModoRed = RED_BIEN;
+    otroDia(p);
+    sesV(p.a, [] { recoge(), pasa(12000), recoge(); });
+    sesV(p.b, [rota] { recoge(), pasa(5000); if (rota) CHECK(!llegaMensajero()); else oyeVoz(); });
+  }
+}
+// quien la recibe tiene la tarjeta llena: se dice, no se baja sin parar, lo demas llega, y con sitio se oye
+TEST(voz, no_cabe_al_recibir) {
+  Par p = conVoz();
+  sesV(p.a, [] { mandaVoz(1500); recoge(); postal(); recoge(); });
+  vozFalla = 1000000;  // al arrancar aun no
+  sesV(p.b, [] {
+    mockSdRoom(1);
+    vozFalla = 0, vozPeticiones = 0;
+    bool dicho = false;
+    recoge();
+    pasaHasta(5 * 60000, [&] { dicho |= dice(S_TRIP_CHECK_SD); return false; });
+    CHECK(dicho);
+    CHECK(vozPeticiones <= MAIL_VOICE_TRIES);
+    for (int k = 0; k < 5; k++) recoge();
+    CHECK(vozPeticiones <= MAIL_VOICE_TRIES);
+    wakeUI(), pet.declineEvolve(), pasa(500);
+    CHECK(llegaMensajero());
+    CHECK_EQ((int)mv.m.type, (int)MT_CARD);
+    tocaMensajero(), toca(CX, 60), despideMensajero();
+    mockSdRoom((size_t)-1);
+  });
+  vozFalla = 0;
+  otroDia(p);
+  sesV(p.a, [] { recoge(), recoge(); });
+  sesV(p.b, [] { recoge(), pasa(5000), oyeVoz(); });
+}
+// la voz no pasa (mala wifi, o un buzon que no las conoce): las cartas de detras, si; y no se insiste sin parar
+TEST(voz, la_que_no_sube_no_tapa_a_las_demas) {
+  for (int codigo : { -11, 404 }) {
+    Par p = conVoz();
+    vozCodigo = codigo, vozFalla = 1000000, vozPeticiones = 0;
+    sesV(p.a, [codigo] {
+      mandaVoz(1500);
+      postal();
+      for (int k = 0; k < 6; k++) recoge(), pasa(20 * 60000);
+      if (codigo == 404) CHECK_EQ(vozPeticiones, 1);
+      CHECK(vozPeticiones <= 12);
+    });
+    sesV(p.b, [] { recoge(); CHECK(llegaMensajero()); CHECK_EQ((int)mv.m.type, (int)MT_CARD); });
+  }
+}
+// el dedo ya puesto cuando acaba el freno de los toques: empieza entonces
+TEST(voz, pulsar_nada_mas_entrar) {
+  Par p = conVoz();
+  sesV(p.a, [] {
+    abreAmigos(0);
+    fila(MUR_VOICE);
+    pasa(60);
+    dedo(VZ_X, VZ_Y);
+    pasa(1500);
+    CHECK(vzSt == VZ_REC);
+    levanta();
+    pasa(100);
+    CHECK(vzSt == VZ_REVIEW);
   });
 }
 
@@ -303,10 +461,10 @@ TEST(voz, una_que_no_baja_no_atasca) {
 TEST(voz, dos_seguidas) {
   Par p = conVoz();
   sesV(p.a, [] {
+    vozFalla = 1000, vozPeticiones = 0;
     mandaVoz(1000);
     mandaVoz(1200);
-    vozFalla = 1000;
-    vozPeticiones = 0;
+    CHECK(vozPeticiones > 0);
     pasa(5 * 60000);
     CHECK(vozPeticiones <= 6);
     vozFalla = 0;

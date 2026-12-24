@@ -16,6 +16,7 @@
 #include "wifipick.h"
 #include "phonesteps.h"  // pasos del movil (servidor en la red de casa)
 #include "mailbox.h"     // correo con amigos lejos
+#include "audio.h"       // micOn: guardar en la NVS para la placa un momento, y se oiria en la grabacion
 #include <mbedtls/platform.h>
 #include <esp_heap_caps.h>
 
@@ -985,7 +986,7 @@ static void netTask(void *) {
         if (!ws) mcpStart();
         if (ws) ws->loop();
         phoneStepsLoop();
-        if (mailSyncDue(true)) {  // correo: cada 15 min con USB (o si lo piden)
+        if (!micOn() && mailSyncDue(true)) {  // correo: cada 15 min con USB (o si lo piden)
           if (!ntpCount) pedirHora();  // la hora antes que el correo: las estancias la esperan (clockUnsure)
           mailNetSync();
         }
@@ -1003,7 +1004,7 @@ static void netTask(void *) {
       if (u > 1700000000) madrugada = (wallFromUtc((uint32_t)u) / 3600) % 24 < WX_BATT_QUIET_UNTIL;
     }
     if (!wxNow && madrugada && (int32_t)(now - nextWx) >= 0) nextWx = now + 30UL * 60 * 1000;
-    if (!keep && mailSyncWanted()) {  // con bateria y piden el correo ya ("立即收发" o algo que sale)
+    if (!keep && !micOn() && mailSyncWanted()) {  // con bateria y piden el correo ya ("立即收发" o algo que sale)
       if (conectar()) {
         if (!ntpCount) pedirHora();
         mailNetSync();

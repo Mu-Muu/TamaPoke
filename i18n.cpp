@@ -3968,7 +3968,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Toque para ouvir",  // S_VZ_TAP
     "Refazer",  // S_VZ_AGAIN
     "Enviar",  // S_VZ_SEND
-    "Mensagem anterior",  // S_VZ_LAST
+    "Voz anterior",  // S_VZ_LAST
     "Ligue o som",  // S_VZ_MUTE
     "Falha no microfone",  // S_VZ_NOMIC
     "Voz de %s",  // S_VZ_FROM_FMT
