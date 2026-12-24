@@ -371,7 +371,10 @@ void mailForget(uint64_t pid) {  // ya no es amigo: su buzon no se queda ocupand
   p.remove(k);
   p.end();
   for (uint8_t i = 0; i < frN; i++)
-    if (fr[i].pid == pid) fr[i].caps = 0;
+    if (fr[i].pid == pid) {  // ni se le escribe ni se le apunta nada mas
+      fr[i] = fr[--frN];
+      break;
+    }
   unlock();
 }
 

@@ -53,7 +53,7 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
 | **11** | languages, with 666 on-screen texts in each |
-| **1,247** | automated tests that check the game's rules |
+| **1,248** | automated tests that check the game's rules |
 
 Counted by script from the files of version 2026.12.25. The other 42 Pokémon have no
 animated sprites yet: they only have a number and a name in the Pokédex.

@@ -53,7 +53,7 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
 | **11** | Sprachen, mit jeweils 666 Bildschirmtexten |
-| **1.247** | automatisierte Tests, die die Spielregeln prüfen |
+| **1.248** | automatisierte Tests, die die Spielregeln prüfen |
 
 Per Skript aus den Dateien von Version 2026.12.25 gezählt. Die übrigen 42 Pokémon haben noch
 keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.

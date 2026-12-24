@@ -53,7 +53,7 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
 | **11** | talen, met elk 666 teksten op het scherm |
-| **1.247** | automatische tests die de spelregels controleren |
+| **1.248** | automatische tests die de spelregels controleren |
 
 Met een script geteld uit de bestanden van versie 2026.12.25. De overige 42 Pokémon hebben nog
 geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
@@ -655,7 +655,7 @@ voordat er post was), dan is eerst nog één keer **ONTMOET** nodig. Tik op de v
   Gefeliciteerd! · Wat een fijne dag! · Ik won met schaken! · Pokémon geëvolueerd!
 - **CADEAU**: kies een postbode en dan iets uit de tas. Het gaat uit je tas zodra je het verstuurt.
 - **Uitnodigen**: nodig de Pokémon van je vriend uit om bij jou te blijven voor een hele dag, een logeerpartij of een werkdag (zie hieronder).
-- **STEM**: houd de knop ingedrukt en praat, maximaal 10 seconden. Als je loslaat, hoor je het terug: tik op **Stuur**, of op **Opnieuw** om het over te doen. Een postbode brengt het net als een postkaart, en je vriend kan het laatste bericht op dezelfde pagina nog eens beluisteren. Deze regel zie je alleen als het bordje van je vriend versie 2026.12.25 of nieuwer heeft en een eigen brievenbus gebruikt (zie hieronder): het gratis ntfy.sh is te klein voor spraak. Beide bordjes hebben een microSD-kaart nodig.
+- **STEM**: houd de knop ingedrukt en praat, maximaal 10 seconden. Als je loslaat, hoor je het terug: tik op **Stuur**, of op **Opnieuw** om het over te doen. Een postbode brengt het net als een postkaart, en je vriend kan het laatste bericht op dezelfde pagina nog eens beluisteren. Deze regel zie je alleen als het bord van je vriend versie 2026.12.25 of nieuwer heeft en een eigen brievenbus gebruikt (zie hieronder): het gratis ntfy.sh is te klein voor spraak. Beide borden hebben een microSD-kaart nodig.
 
 Het bord vraagt het eerst voordat er iets weggaat, en zegt daarna "Verstuurd! Komt na het bijwerken aan". Beide borden hebben wifi nodig. Post
 gaat weg en komt binnen bij het volgende bijwerken: elke 15 minuten op USB, samen met het weer op de batterij, of eerder met

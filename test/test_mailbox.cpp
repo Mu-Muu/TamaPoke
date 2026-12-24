@@ -203,6 +203,30 @@ TEST(mailbox, la_voz_solo_a_quien_la_sabe_recibir) {
   CHECK_EQ((int)fr[0].caps, 0);
 }
 
+TEST(mailbox, al_olvidado_no_se_le_escribe_mas) {  // ni queda su clave en la NVS
+  empieza();
+  self = 0x99;
+  int cartas = 0;
+  gMockHttp = [&](const std::string &m, const std::string &) { return m == "POST" ? cartas++, 200 : 500; };
+  const uint8_t antes = mailMyCaps, n = frN;
+  mailMyCaps = MAIL_CAP_VOICE;
+  for (uint8_t i = 0; i < n; i++) capsPon(fr[i], MAIL_CAP_VOICE | CAPS_DICHO);
+  mailForget(amigos[0].pid);
+  CHECK_EQ((int)frN, n - 1);
+  CHECK(!mailFriendReady(amigos[0].pid) && mailFriendVoice(amigos[1].pid));
+  mailNetSync();
+  CHECK_EQ(cartas, 0);
+  char k[16];
+  boxKey(amigos[0].pid, k);
+  k[0] = 'c';
+  Preferences p;
+  p.begin("mail", true);
+  CHECK(!p.isKey(k));
+  mailMyCaps = antes;
+  gMockHttp = nullptr;
+  self = 0;
+}
+
 TEST(mailbox, un_amigo_recien_hecho_tambien_lo_dice) {  // al verse aun no esta en la lista del correo
   empieza();
   const MailBox b = fr[0].box;
@@ -279,7 +303,7 @@ TEST(mailbox, un_buzon_que_rechaza_la_voz_solo_para_a_ese_amigo) {
   empieza();
   self = 0x99;
   const uint64_t uno = amigos[0].pid, dos = amigos[1].pid;
-  for (auto &f : fr) mailSetFriendCaps(f.pid, MAIL_CAP_VOICE);
+  for (uint8_t i = 0; i < frN; i++) mailSetFriendCaps(fr[i].pid, MAIL_CAP_VOICE);
   MailBox b = fr[1].box;
   strcpy(b.url, "https://otro.test");
   mailSetFriendBox(dos, b);
