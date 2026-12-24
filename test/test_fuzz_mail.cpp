@@ -279,7 +279,7 @@ static void seVen() {  // "见面": si hace falta se hacen amigos (otra clave), 
         for (int i = 0; i < 2; i++) actual = i, placas[i].empareja(n[!i], (const uint8_t *)k.data());
       }
       for (int i = 0; i < 2; i++) {
-        uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX];
+        uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1];
         actual = i;
         size_t wn = placas[i].miBuzon(w, sizeof(w));
         actual = !i;
@@ -984,7 +984,10 @@ static size_t miBuzon(uint8_t *w, size_t cap) {
 }
 static void suBuzon(uint64_t pid, const uint8_t *w, size_t n) {
   MailBox b;
-  if (tiene(pid) && mailBoxFromWire(w, n, b)) mailSetFriendBox(pid, b);
+  uint8_t caps;
+  if (!tiene(pid) || !mailBoxFromWire(w, n, b, &caps)) return;
+  mailSetFriendBox(pid, b);
+  mailSetFriendCaps(pid, caps);
 }
 
 static void manda(uint8_t tipo, uint64_t pid) {  // muSend

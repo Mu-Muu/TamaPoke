@@ -50,6 +50,7 @@ static void buzonPropio() {  // el amigo tiene su Worker, no ntfy.sh
   strcpy(b.url, "https://buzon.test");
   mailSetFriendBox(pid, b);
 }
+static void yaSeSabe() { mailSetFriendCaps(linkFriendAt(0).pid, MAIL_CAP_VOICE); }
 static Par conVoz() {
   Par p = nuevas();
   std::error_code e;
@@ -61,7 +62,8 @@ static void sesV(Placa &p, const std::function<void()> &que, bool corte = false)
   gBuzonDe = buzonVoces;
   ses(p, [&] {
     linkFriendsLoad();
-    if (!mailFriendVoice(linkFriendAt(0).pid)) buzonPropio();
+    mailMyCaps = MAIL_CAP_VOICE;
+    if (!mailFriendVoice(linkFriendAt(0).pid)) buzonPropio(), yaSeSabe();
     audioSetEnabled(true);
     que();
   }, corte);
@@ -234,6 +236,38 @@ TEST(voz, lo_que_falta_se_dice) {
   });
 }
 
+// las dos se ponen al dia: la fila sale sola en las dos, sin que nadie escriba y sin que se note nada
+TEST(voz, al_ponerse_al_dia_sale_la_fila_sola) {
+  Par p = conVoz();
+  const auto dia = [&](Placa &q, const std::function<void()> &que) {
+    gBuzonDe = buzonVoces;
+    ses(q, [&] {
+      linkFriendsLoad();
+      mailMyCaps = MAIL_CAP_VOICE;
+      que();
+    });
+    gBuzonDe = buzonFichero;
+  };
+  const auto hayFila = [](bool si) {
+    CHECK_EQ(mailFriendVoice(linkFriendAt(0).pid), si);
+    abreAmigos(0);
+    fila(MUR_VOICE);
+    espera();
+    CHECK(muStage == (si ? MU_VOICE : MU_FRIEND));
+    if (si) atras();
+    atras(), atras(), atras();
+    pasa(500);
+  };
+  const auto nadaRaro = [] {
+    CHECK(!llegaMensajero());
+    CHECK_EQ(mailOutCount(linkFriendAt(0).pid), 0);
+  };
+  dia(p.a, [&] { buzonPropio(), hayFila(false), recoge(); });
+  dia(p.b, [&] { buzonPropio(), recoge(), hayFila(true), nadaRaro(), recoge(); });
+  dia(p.a, [&] { recoge(), hayFila(true), nadaRaro(); });
+  dia(p.b, [&] { hayFila(true); });  // apagada y encendida
+}
+
 TEST(voz, con_ntfy_no_se_ofrece) {
   Par p = nuevas();
   ses(p.a, [] {
@@ -382,6 +416,7 @@ TEST(voz, estropeada_en_la_tarjeta) {
 TEST(voz, la_tarjeta_falla_al_mandar) {
   for (int rota : { 0, 1 }) {
     Par p = conVoz();
+    sesV(p.a, [] { recoge(); });  // el saludo (saluda), antes de quedarse sin red
     gModoRed = RED_CAIDA;
     sesV(p.a, [rota] {
       abreVoz();

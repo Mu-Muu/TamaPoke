@@ -27,9 +27,12 @@ void mailBegin();                                // en setup (despues de la NVS)
 void mailTick(uint32_t wallEpoch);               // el bucle principal: la hora de pared (sin I2C en la red)
 void mailRefreshFriends();                       // amigos y claves (link.h) para la tarea de red
 void mailMyBox(MailBox &b);                      // el mio, para decirselo a un amigo al verse
-bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out);  // lo que llega por "见面"
+// lo que llega por "见面": su buzon y, detras, lo que sabe recibir (0 si es un programa de antes)
+bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps = nullptr);
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
+extern uint8_t mailMyCaps;                       // lo que se puede mandar a esta placa (MAIL_CAP_*)
+void mailSetFriendCaps(uint64_t pid, uint8_t caps);  // lo que se le puede mandar a el
 void mailForget(uint64_t pid);                   // deja de ser amigo: se borra su buzon
 bool mailFriendReady(uint64_t pid);              // ya sabemos su buzon
 int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada de ese amigo
@@ -39,7 +42,7 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId = nullptr, bool control =
 #define MAIL_OUT_RESERVE 2
 // mensajes de voz (voicemsg.h). La tarjeta solo la toca el bucle principal, asi que la voz pasa de uno a otra por
 // memoria: buf es de PSRAM (malloc) con el vox en buf + VOX_PRE + MAIL_NONCE, y cambia de dueño al darlo o tomarlo
-bool mailFriendVoice(uint64_t pid);              // su buzon guarda voces (un Worker propio; ntfy.sh no)
+bool mailFriendVoice(uint64_t pid);              // se le puede mandar una voz: lo sabe recibir, y su buzon no acaba de rechazar otra
 uint32_t mailNewId();                            // para un MT_VOICE: su fichero va antes que la carta (mailSend no se lo cambia)
 uint32_t mailVoiceWanted();                      // el id de la que toca mandar y hay que traer de la tarjeta; 0: ninguna
 void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n);        // aqui esta

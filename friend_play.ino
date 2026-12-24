@@ -510,7 +510,11 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     }
     case FM_MAILBOX: {  // su buzon: desde ahora se le puede escribir de lejos
       MailBox mb;
-      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb)) mailSetFriendBox(linkFriendAt(fi).pid, mb);
+      uint8_t caps;
+      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb, &caps)) {
+        mailSetFriendBox(linkFriendAt(fi).pid, mb);
+        mailSetFriendCaps(linkFriendAt(fi).pid, caps);
+      }
       break;
     }
     case FM_TRADE:
@@ -612,7 +616,7 @@ void friendLoop(uint32_t now) {
     if (!fpBoxSent[fi] && (p.caps & CAP_MAIL) && !linkFriendRam(fi)) {  // mi buzon, para el correo de lejos
       MailBox mb;
       mailMyBox(mb);
-      uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX];
+      uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1];
       size_t wn = mailBoxToWire(mb, w, sizeof(w));
       if (wn) fpBoxSent[fi] = linkSendGame(fi, FM_MAILBOX, w, wn, true);
     }

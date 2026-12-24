@@ -1,6 +1,8 @@
 // Shim de la red para probar mailbox.cpp sin radio: todo compila y nunca hay conexion.
 #pragma once
 #include "Arduino.h"
+#include <functional>
+#include <string>
 
 struct WiFiClient {
   int available() { return 0; }
@@ -8,22 +10,25 @@ struct WiFiClient {
   int read(uint8_t *, int) { return 0; }
 };
 struct WiFiClientSecure : WiFiClient { void setInsecure() {} };
+// lo que contesta la red (metodo, url); sin poner, no hay
+inline std::function<int(const std::string &, const std::string &)> gMockHttp;
 struct HTTPClient {
+  std::string url;
   void setTimeout(int) {}
   void setUserAgent(const char *) {}
   void useHTTP10(bool) {}
-  bool begin(WiFiClient &, const String &) { return false; }
+  bool begin(WiFiClient &, const String &u) { url = u.c_str(); return (bool)gMockHttp; }
   void addHeader(const char *, const char *) {}
-  int POST(const String &) { return -1; }
-  int GET() { return -1; }
-  int sendRequest(const char *, uint8_t *, size_t) { return -1; }
+  int POST(const String &) { return gMockHttp("POST", url); }
+  int GET() { return gMockHttp("GET", url); }
+  int sendRequest(const char *m, uint8_t *, size_t) { return gMockHttp(m, url); }
   int getSize() { return 0; }
   WiFiClient *getStreamPtr() { return nullptr; }
   void end() {}
 };
 enum { WL_CONNECTED = 3 };
 struct MockWiFi {
-  int status() { return 0; }
+  int status() { return gMockHttp ? WL_CONNECTED : 0; }
   void setSleep(bool) {}
   void mode(int) {}
   void disconnect(bool, bool) {}

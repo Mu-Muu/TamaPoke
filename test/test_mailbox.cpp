@@ -161,3 +161,152 @@ TEST(mailbox, si_no_cabe_no_se_reescribe_enseguida) {
   }
   mockSetMillis(0);
 }
+
+// ---- lo que sabe recibir cada amigo (la fila "语音") ----
+
+static bool escribe(uint32_t id, int caps, bool otraVez = false, uint8_t tipo = MT_ACK) {  // una carta del primer amigo; caps -1: de un programa de antes
+  MailMsg m;
+  m.type = tipo, m.id = id, m.from = amigos[0].pid, m.species = 25, m.phrase = 1;
+  uint8_t claro[MAIL_MSG_LEN + 1], nonce[MAIL_NONCE] = { (uint8_t)id }, cerrado[MAIL_SEALED_MAX];
+  mailEncode(claro, m);
+  claro[MAIL_MSG_LEN] = (uint8_t)caps;
+  char b64[(MAIL_SEALED_MAX + 2) / 3 * 4 + 1];
+  b64Encode(cerrado, mailSeal(amigos[0].key, nonce, claro, caps < 0 ? MAIL_MSG_LEN : MAIL_MSG_LEN + 1, cerrado), b64, sizeof(b64));
+  received(1000, b64, otraVez);
+  return mailFriendVoice(amigos[0].pid);
+}
+
+TEST(mailbox, la_voz_solo_a_quien_la_sabe_recibir) {
+  empieza();
+  const uint64_t uno = amigos[0].pid, dos = amigos[1].pid;
+  CHECK(!mailFriendVoice(uno));  // aun no se sabe
+  CHECK(!escribe(1, -1));
+  CHECK(!escribe(2, 0));
+  CHECK(escribe(3, MAIL_CAP_VOICE));
+  CHECK(!mailFriendVoice(dos));  // solo el
+  enciende();
+  CHECK(mailFriendVoice(uno));  // y se recuerda
+  CHECK(escribe(4, -1, true));  // una de antes que se relee no cuenta
+  CHECK(!escribe(5, -1));       // volvio a un programa de antes
+  CHECK(escribe(6, 0xFF) && fr[0].caps == 0x7F);  // lo de mas adelante no se confunde con "ya dicho"
+  MailBox b = fr[0].box;
+  strcpy(b.url, "https://ntfy.sh");
+  mailSetFriendBox(uno, b);
+  CHECK(!mailFriendVoice(uno));
+  mailForget(uno);
+  enciende();
+  CHECK_EQ((int)fr[0].caps, 0);
+}
+
+TEST(mailbox, al_verse_se_dice_lo_que_se_sabe_recibir) {
+  empieza();
+  MailBox b = fr[0].box, r;
+  uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1], caps = 9;
+  mailMyCaps = MAIL_CAP_VOICE;
+  size_t n = mailBoxToWire(b, w, sizeof(w));
+  mailMyCaps = 0;
+  CHECK(mailBoxFromWire(w, n, r, &caps) && !strcmp(r.url, b.url) && !strcmp(r.box, b.box));
+  CHECK_EQ((int)caps, MAIL_CAP_VOICE);
+  CHECK(mailBoxFromWire(w, n - 1, r, &caps));  // de un programa de antes
+  CHECK_EQ((int)caps, 0);
+  memset(b.url, 'a', sizeof(b.url) - 1), memcpy(b.url, "https://", 8);  // lo mas largo tambien cabe
+  memset(b.box, 'b', sizeof(b.box) - 1), memset(b.auth, 'c', sizeof(b.auth) - 1);
+  CHECK_EQ(mailBoxToWire(b, w, sizeof(w)), sizeof(w));
+  CHECK(mailBoxFromWire(w, sizeof(w), r, &caps));
+  mailSetFriendCaps(amigos[1].pid, MAIL_CAP_VOICE);
+  CHECK(mailFriendVoice(amigos[1].pid) && !mailFriendVoice(amigos[0].pid));
+}
+
+TEST(mailbox, saluda_una_vez_y_solo_con_buzon_propio) {
+  empieza();
+  self = 0x99;
+  int cartas = 0, codigo = 200;
+  gMockHttp = [&](const std::string &m, const std::string &) {
+    if (m != "POST") return 500;
+    cartas += codigo == 200;
+    return codigo;
+  };
+  mailNetSync();
+  CHECK_EQ(cartas, 0);  // con ntfy, nada
+  mailMyCaps = MAIL_CAP_VOICE;
+  MailMsg m;
+  m.type = MT_CARD, m.species = 25;
+  for (int k = 0; k < MAIL_OUTQ - MAIL_OUT_RESERVE; k++) CHECK(mailSend(amigos[0].pid, m));
+  codigo = 500;
+  mailNetSync();
+  CHECK_EQ(acuses(), 0);  // llena y sin salir: no quita el sitio de las estancias
+  codigo = 200;
+  memset(outq, 0, sizeof(outq));
+  mailNetSync();
+  CHECK_EQ(cartas, 2);  // una a cada uno
+  CHECK_EQ(acuses(), 0);
+  mailNetSync();
+  enciende();
+  self = 0x99;
+  mailNetSync();
+  CHECK_EQ(cartas, 2);
+  escribe(8, -1);  // y su carta no hace que se repita
+  mailNetSync();
+  CHECK_EQ(cartas, 2);
+  mailMyCaps = 0;
+  gMockHttp = nullptr;
+}
+
+TEST(mailbox, un_buzon_que_rechaza_la_voz_solo_para_a_ese_amigo) {
+  empieza();
+  self = 0x99;
+  const uint64_t uno = amigos[0].pid, dos = amigos[1].pid;
+  for (auto &f : fr) mailSetFriendCaps(f.pid, MAIL_CAP_VOICE);
+  MailBox b = fr[1].box;
+  strcpy(b.url, "https://otro.test");
+  mailSetFriendBox(dos, b);
+  int codigo = 404, aUno = 0, aDos = 0;
+  gMockHttp = [&](const std::string &m, const std::string &u) {
+    if (m != "POST" || u.find("/blob/") == std::string::npos) return m == "POST" ? 200 : 500;
+    if (u.find("ejemplo.test") != std::string::npos) return aUno++, codigo;
+    return aDos++, 200;
+  };
+  uint32_t ids[3] = { 11, 12, 13 };
+  auto manda = [&](int k, uint64_t a) {
+    MailMsg m;
+    m.type = MT_VOICE, m.id = ids[k], m.species = 25;
+    CHECK(mailSend(a, m));
+  };
+  auto vueltas = [&](int n) {  // la red y, como el bucle, la tarjeta
+    while (n--) {
+      mailNetSync();
+      const uint32_t id = mailVoiceWanted();
+      if (id) mailVoiceGive(id, (uint8_t *)calloc(1, VOX_PRE + VOX_SEAL + VOX_BYTES(100)), VOX_BYTES(100));
+    }
+  };
+  manda(0, uno);
+  vueltas(4);
+  CHECK_EQ(aUno, 1);
+  CHECK(!mailFriendVoice(uno) && mailFriendVoice(dos));
+  manda(1, dos);  // al otro sale ya
+  vueltas(4);
+  CHECK_EQ(aDos, 1);
+  mailRefreshFriends();  // la espera no se pierde
+  mockAdvanceMillis(4 * 3600000UL - 1000);
+  vueltas(3);
+  CHECK_EQ(aUno, 1);
+  mockAdvanceMillis(2000);
+  CHECK(mailFriendVoice(uno));
+  codigo = -11;  // ahora es la red: al minuto otra vez, y la fila sigue
+  vueltas(3);
+  CHECK_EQ(aUno, 2);
+  CHECK(mailFriendVoice(uno));
+  mockAdvanceMillis(61000);
+  codigo = 200;
+  vueltas(3);
+  CHECK_EQ(aUno, 3);
+  CHECK(mailFriendVoice(uno));
+  codigo = 404;
+  manda(2, uno);
+  vueltas(3);
+  CHECK(!mailFriendVoice(uno));
+  strcpy(b.url, "https://nuevo.test");  // estrena buzon: se le vuelve a ofrecer
+  mailSetFriendBox(uno, b);
+  CHECK(mailFriendVoice(uno));
+  gMockHttp = nullptr;
+}

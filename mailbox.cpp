@@ -20,7 +20,11 @@ struct Friend {
   MailBox box;
   bool hasBox;
   int8_t guestCaps;
+  uint8_t caps;      // lo que sabe recibir (MAIL_CAP_*), de su ultima carta, y CAPS_DICHO. En la NVS: "c" + 12 hex
+  uint32_t subeFallo, subeEspera;  // cuando fallo la ultima voz que se le subio (0: no), y cuanto se espera
 };
+#define CAPS_DICHO 0x80  // ya se le ha dicho lo que sabe recibir esta placa
+uint8_t mailMyCaps = strstr(MAILBOX_URL, "//ntfy.sh") ? 0 : MAIL_CAP_VOICE;
 
 static SemaphoreHandle_t mx = nullptr;
 static Friend fr[MAIL_FRIENDS];
@@ -57,8 +61,6 @@ static uint8_t fallaN = 0;
 static uint32_t fallaAt = 0;
 static uint32_t dejadas[4];      // a las que se renuncio: lo que se relee del buzon no las trae otra vez, solo si las repiten
 static uint8_t dejaN = 0;
-static uint32_t subeFallo = 0;   // cuando fallo la ultima subida (0: no): un rato sin pedir otra, que con dos en cola
-static uint32_t subeEspera = 0;  // cada una pedia la siguiente y la red no descansaba
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
@@ -67,6 +69,17 @@ void mailUnlock() { unlock(); }
 
 static void boxKey(uint64_t pid, char *k) {  // clave NVS (15 como mucho): "b" + 12 hex
   snprintf(k, 15, "b%012llx", (unsigned long long)(pid & 0xFFFFFFFFFFFFull));
+}
+static void capsPon(Friend &f, uint8_t caps) {  // con el cerrojo; solo si cambia (la NVS congela al escribir)
+  if (f.caps == caps) return;
+  f.caps = caps;
+  char k[16];
+  boxKey(f.pid, k);
+  k[0] = 'c';
+  Preferences p;
+  p.begin("mail", false);
+  p.putUChar(k, caps);
+  p.end();
 }
 
 // si guardar la cola falla (NVS llena), no se vuelve a intentar enseguida: las respuestas de estancias se
@@ -208,11 +221,17 @@ void mailRefreshFriends() {
     d.pid = f.pid;
     d.guestCaps = -1;
     for (int j = 0; j < frN; j++)
-      if (fr[j].pid == d.pid) d.guestCaps = fr[j].guestCaps;
+      if (fr[j].pid == d.pid) {
+        d.guestCaps = fr[j].guestCaps;
+        d.subeFallo = fr[j].subeFallo;
+        d.subeEspera = fr[j].subeEspera;
+      }
     memcpy(d.key, f.key, LINK_KEY);
     char k[16];
     boxKey(f.pid, k);
     d.hasBox = p.getBytes(k, &d.box, sizeof(d.box)) == sizeof(d.box) && mailBoxValid(d.box.box);
+    k[0] = 'c';
+    d.caps = p.getUChar(k, 0);
   }
   p.end();
   // otra clave con un amigo (se volvieron a emparejar): lo que aun no confirmo iba cerrado con la vieja y alli
@@ -275,10 +294,11 @@ size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap) {
     memcpy(out + n, s, l);
     n += l;
   }
+  if (n < cap) out[n++] = mailMyCaps;
   return n;
 }
 
-bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out) {
+bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps) {
   memset(&out, 0, sizeof(out));
   char *dst[3] = { out.url, out.box, out.auth };
   size_t cap[3] = { sizeof(out.url), sizeof(out.box), sizeof(out.auth) };
@@ -290,6 +310,7 @@ bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out) {
     memcpy(dst[f], b + pos, l);
     pos += l + 1;
   }
+  if (caps) *caps = pos < n ? b[pos] : 0;
   bool http = !strncmp(out.url, "https://", 8) || !strncmp(out.url, "http://", 7);
   return http && mailBoxValid(out.box);
 }
@@ -308,10 +329,18 @@ void mailSetFriendBox(uint64_t pid, const MailBox &b) {
     if (fr[i].pid == pid) {
       fr[i].box = b;
       fr[i].hasBox = true;
+      if (!igual) fr[i].subeFallo = 0;  // otro buzon: a este no se le ha preguntado
     }
   unlock();
   // sin la direccion: la de un Worker propio es de ese amigo (MAIL INFO la enseña si hace falta)
   if (!igual) Serial.printf("correo: buzon de un amigo apuntado (%s)\n", strncmp(b.url, "https://ntfy.sh", 15) ? "propio" : "ntfy.sh");
+}
+
+void mailSetFriendCaps(uint64_t pid, uint8_t caps) {
+  lock();
+  for (uint8_t i = 0; i < frN; i++)
+    if (fr[i].pid == pid) capsPon(fr[i], (caps & ~CAPS_DICHO) | (fr[i].caps & CAPS_DICHO));
+  unlock();
 }
 
 void mailForget(uint64_t pid) {  // ya no es amigo: su buzon no se queda ocupando sitio
@@ -320,6 +349,8 @@ void mailForget(uint64_t pid) {  // ya no es amigo: su buzon no se queda ocupand
   boxKey(pid, k);
   Preferences p;
   p.begin("mail", false);
+  p.remove(k);
+  k[0] = 'c';
   p.remove(k);
   p.end();
   unlock();
@@ -385,11 +416,16 @@ uint32_t mailNewId() {
   return id;
 }
 
+#define VOZ_NO_MS (4 * 3600000UL)  // su buzon la rechazo (4xx: un Worker de antes)
+static bool vozEsperando(const Friend &f) { return f.subeFallo && millis() - f.subeFallo < f.subeEspera; }
+
 bool mailFriendVoice(uint64_t pid) {
   lock();
   bool ok = false;
   for (uint8_t i = 0; i < frN; i++)
-    if (fr[i].pid == pid) ok = fr[i].hasBox && !strstr(fr[i].box.url, "//ntfy.sh");
+    if (fr[i].pid == pid)
+      ok = fr[i].hasBox && !strstr(fr[i].box.url, "//ntfy.sh") && (fr[i].caps & MAIL_CAP_VOICE) &&
+           !(fr[i].subeEspera == VOZ_NO_MS && vozEsperando(fr[i]));
   unlock();
   return ok;
 }
@@ -743,7 +779,7 @@ static int subeVoz(const Friend &f, uint32_t id) {
   if (vozSale.id == id && vozSale.buf) {
     v = vozSale;
     vozSale = Voz();
-  } else if (!subeFallo || millis() - subeFallo >= subeEspera) pideVoz = id;
+  } else if (!vozEsperando(f)) pideVoz = id;  // con dos en cola, cada una pedia la siguiente y la red no descansaba
   unlock();
   if (!v.buf) return 0;
   uint8_t nonce[MAIL_NONCE];
@@ -751,8 +787,13 @@ static int subeVoz(const Friend &f, uint32_t id) {
   uint32_t n = voxSeal(f.key, nonce, v.buf, v.n);
   int code = httpVoz("POST", f.box, id, v.buf + VOX_PRE, n);
   free(v.buf);  // si hay que repetir, se vuelve a pedir
-  subeFallo = code == 200 ? 0 : failNow();
-  subeEspera = code >= 400 && code < 500 ? 4 * 3600000UL : 60000;  // 4xx: ese buzon no las quiere (un Worker de antes)
+  lock();
+  for (uint8_t k = 0; k < frN; k++)
+    if (fr[k].pid == f.pid) {
+      fr[k].subeFallo = code == 200 ? 0 : failNow();
+      fr[k].subeEspera = code >= 400 && code < 500 ? VOZ_NO_MS : 60000;
+    }
+  unlock();
   return code;
 }
 
@@ -836,9 +877,10 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     if (!due || !found) continue;
     int voz = o.msg.type == MT_VOICE ? subeVoz(f, o.msg.id) : 200;  // primero la voz; con ella alli, la carta
     if (!voz) continue;
-    uint8_t plain[MAIL_MSG_LEN], nonce[MAIL_NONCE], sealed[MAIL_SEALED_MAX];
+    uint8_t plain[MAIL_MSG_LEN + 1], nonce[MAIL_NONCE], sealed[MAIL_SEALED_MAX];
     o.msg.from = mailSelf();  // pudo entrar en la cola sin saberse aun
     mailEncode(plain, o.msg);
+    plain[MAIL_MSG_LEN] = mailMyCaps;
     for (int k = 0; k < MAIL_NONCE; k += 4) linkPut32(nonce + k, esp_random());
     size_t sn = mailSeal(f.key, nonce, plain, sizeof(plain), sealed);
     char b64[(MAIL_SEALED_MAX + 2) / 3 * 4 + 1];
@@ -891,6 +933,8 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     return;
   }
   fr[who].guestCaps = (m.gx & 0x80) ? 1 : 0;
+  // (lo que se relee del buzon ya se apunto: una carta de antes de ponerse al dia no lo quita)
+  if (!otraVez) capsPon(fr[who], (mailCaps(plain, pn) & ~CAPS_DICHO) | (fr[who].caps & CAPS_DICHO));
   if (!mailMsgUsable(m, ITEM_COUNT, PET_DEX_MAX)) {  // de un firmware mas nuevo: sin acuse, que no se pierda
     unlock();
     Serial.printf("correo: tipo %u de %08lx con algo que esta placa no tiene: no se confirma\n", m.type,
@@ -940,6 +984,21 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
   unlock();
 }
 
+// a cada amigo, una vez: lo que sabe recibir esta placa, en un acuse de nada (alli no se ve). Asi, con las dos al
+// dia, la voz se ofrece sin esperar a la primera carta
+static void saluda() {
+  if (!mailMyCaps) return;
+  lock();
+  for (uint8_t k = 0; k < frN; k++) {
+    uint8_t libres = 0;
+    for (auto &o : outq) libres += !o.on;
+    if (!fr[k].hasBox || (fr[k].caps & CAPS_DICHO) || libres <= MAIL_OUT_RESERVE) continue;
+    ponAcuse(fr[k].pid, 0);
+    capsPon(fr[k], fr[k].caps | CAPS_DICHO);
+  }
+  unlock();
+}
+
 void mailNetSync() {
   lock();
   wantNow = false;
@@ -955,6 +1014,7 @@ void mailNetSync() {
   unlock();
   if (!ready || WiFi.status() != WL_CONNECTED) return;
   uint8_t fallos = 0;
+  saluda();
   sendDue(now, fallos);
   // lo mio: lo que haya en mi buzon desde la ultima vez (incluida esa hora: los repetidos se reconocen)
   if (inbox) {

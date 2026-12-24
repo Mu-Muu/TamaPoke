@@ -388,3 +388,19 @@ TEST(mail, la_bandeja_guarda_sitio_a_las_estancias) {
   odd.gx = 0x80 | 5;
   CHECK(!mailInboxRoom(6, 8, odd));
 }
+
+// lo que sabe recibir quien manda va detras de la carta: los programas de antes leen la misma carta
+TEST(mail, lo_que_sabe_recibir_va_detras) {
+  MailMsg m, r;
+  m.type = MT_CARD, m.id = 77, m.from = 5, m.species = 25, m.phrase = 3;
+  uint8_t b[MAIL_MSG_LEN + 1], clave[16] = { 9 }, nonce[MAIL_NONCE] = {}, sellado[MAIL_SEALED_MAX], claro[64];
+  mailEncode(b, m);
+  b[MAIL_MSG_LEN] = MAIL_CAP_VOICE;
+  size_t n = 0;
+  CHECK(mailOpen(clave, sellado, mailSeal(clave, nonce, b, sizeof(b), sellado), claro, n));
+  CHECK_EQ(n, sizeof(b));
+  CHECK(mailDecode(claro, n, r));  // como la leia ya la version de antes: el mismo mailDecode
+  CHECK(r.id == 77 && r.phrase == 3 && r.from == 5);
+  CHECK_EQ((int)mailCaps(claro, n), MAIL_CAP_VOICE);
+  CHECK_EQ((int)mailCaps(claro, MAIL_MSG_LEN), 0);
+}

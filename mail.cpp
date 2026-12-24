@@ -38,6 +38,8 @@ bool mailDecode(const uint8_t *b, size_t n, MailMsg &m) {
   return true;
 }
 
+uint8_t mailCaps(const uint8_t *b, size_t n) { return n > MAIL_MSG_LEN ? b[MAIL_MSG_LEN] : 0; }
+
 bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {
   if (m.type == MT_ACK) return true;
   if (m.species < 1 || m.species > dexMax) return false;

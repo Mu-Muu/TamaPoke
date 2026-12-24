@@ -35,6 +35,10 @@ static_assert(sizeof(MailMsg) == 32, "tamano del correo en NVS");
 static_assert(offsetof(MailMsg, gx) == 26, "byte libre del correo en NVS");
 #define MAIL_MSG_LEN 28
 size_t mailEncode(uint8_t *b, const MailMsg &m);
+// detras de la carta va un byte con lo que sabe recibir quien la manda. Los programas de antes leen solo los
+// MAIL_MSG_LEN primeros, y lo que mandan ellos no lo trae: 0
+#define MAIL_CAP_VOICE 1  // mensajes de voz: su programa los conoce y su buzon los guarda
+uint8_t mailCaps(const uint8_t *b, size_t n);
 bool mailDecode(const uint8_t *b, size_t n, MailMsg &m);  // false: version o tipo que no se conoce
 // ¿se puede enseñar tal cual? (un objeto o una frase que esta placa no tiene, de un amigo con un
 // firmware mas nuevo, o un mensajero que no existe). Si no, ni se guarda ni se confirma: quien lo
