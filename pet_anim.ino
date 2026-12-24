@@ -276,7 +276,7 @@ void behNext() {
   for (int v : w) total += v;
   int r = random(total > 0 ? total : 1), a = 0;
   while (a < ACT_COUNT - 1 && r >= w[a]) r -= w[a++];
-  if (forceAct >= 0 && forceAct < ACT_COUNT) a = forceAct;
+  if (forceAct >= 0 && forceAct < ACT_COUNT && (forceAct != ACT_GESTURE || nGestos)) a = forceAct;
   forceAct = -1;
 
   beh.activity = a;
@@ -465,18 +465,17 @@ static void drawFood(int cx, uint32_t now) {
 void drawPetPMD() {
   uint32_t now = millis();
 
-  if (pet.evolving()) {
-    drawEvolveFX(now);
-    return;
-  }
-  if (evoPmd.loaded) evoPmd.unload();  // termino la evolucion: libera la forma anterior
-
   bool yard = yardOn();
   if (yard) {  // tambien si viene del paisaje, de un arrastre o de una carrera
     yardClamp(beh.x, beh.y);
     yardClamp(beh.targetX, beh.targetY);
     if (!duosOn()) eggsMakeRoom();
   }
+  if (pet.evolving()) {
+    drawEvolveFX(now);
+    return;
+  }
+  if (evoPmd.loaded) evoPmd.unload();  // termino la evolucion: libera la forma anterior
   PetMood m = pet.mood();
   uint8_t act;
   bool loop = true;
@@ -711,8 +710,8 @@ void drawBar(int x, int y, const char *label, uint8_t val) {
   if (fw > 0) gfx->fillRoundRect(bx + 2, y + 2, fw, bh - 4, 3, fill);
 }
 
-// durmiendo solo LUZ; enfermo no juega
-bool buttonOff(int i) { return (pet.sleeping && i != 2) || (pet.sick && i == 1); }
+// durmiendo solo LUZ; enfermo no juega; en una despedida, ninguno
+bool buttonOff(int i) { return pet.ceremony || (pet.sleeping && i != 2) || (pet.sick && i == 1); }
 
 void drawButtons() {
   for (int i = 0; i < 4; i++) {

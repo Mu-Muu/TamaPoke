@@ -273,7 +273,7 @@ void eggsTalk() {
 
 // ¿el dedo cae en un huevo, y no mas cerca de alguien? Su numero, o -1
 int eggsTouchAt(int16_t x, int16_t y) {
-  if (!eggsDown() || !yardOn() || !mainScreenFree() || mailPanelOpen() || gvOnCta(x, y) || grassHitAt(x, y)) return -1;
+  if (!eggsDown() || !yardOn() || pet.evolving() || !mainScreenFree() || mailPanelOpen() || gvOnCta(x, y) || grassHitAt(x, y)) return -1;
   for (const auto &b : buttons)
     if (hypotf(x - b.cx, y - b.cy) <= BTN_HIT) return -1;
   const EggSpot *e = eggSpots();

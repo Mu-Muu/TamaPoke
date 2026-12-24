@@ -291,14 +291,11 @@ TEST(i18n, las_medallas_estan_en_todos_los_idiomas) {
       return ru ? (int)letrasUtf8(t) * 5 <= tope * 6 : (int)strlen(t) <= tope;
     };
     for (int m = 0; m < MED_COUNT; m++) {
-      const char *n = medalName(m), *l = medalLabel(m), *d = medalDesc(m);
+      const char *n = medalName(m), *d = medalDesc(m);
       char where[64];
       snprintf(where, sizeof(where), "[%s][medalla %d]", LANG_NAME[lang], m);
       CHECK_MSG(n && n[0], std::string("medalName vacio ") + where);
-      CHECK_MSG(l && l[0], std::string("medalLabel vacio ") + where);
       CHECK_MSG(d && d[0], std::string("medalDesc vacio ") + where);
-      // la etiqueta corta va en una casilla de la cuadricula de medallas
-      if (!cjk && l) CHECK_MSG(cabe(l, 6), std::string("etiqueta demasiado larga ") + where + ": " + l);
       if (!cjk && n) CHECK_MSG(cabe(n, 12), std::string("nombre demasiado largo ") + where + ": " + n);
       // la descripcion va en el boton de la ficha (renderCardMedals): 196 px con el
       // texto desde x+44 dejan 12 letras de 12 px
@@ -313,10 +310,8 @@ TEST(i18n, las_medallas_no_llevan_acentos) {
     if (LANG_IS_UTF8(lang)) continue;  // CJK y ruso van en UTF-8 con fuente U8g2
     gLang = (Lang)lang;
     for (int m = 0; m < MED_COUNT; m++) {
-      const char *tab[3] = { medalName(m), medalLabel(m), medalDesc(m) };
-      for (int t = 0; t < 3; t++)
-        for (const char *c = tab[t]; c && *c; c++)
-          CHECK_MSG((unsigned char)*c < 128, std::string("no ASCII: ") + tab[t]);
+      for (const char *t : { medalName(m), medalDesc(m) })
+        for (const char *c = t; c && *c; c++) CHECK_MSG((unsigned char)*c < 128, std::string("no ASCII: ") + t);
     }
   }
   gLang = LANG_DEFAULT;
@@ -435,7 +430,7 @@ TEST(i18n, el_ruso_solo_usa_letras_de_su_fuente) {
     CHECK_MSG(rusoPintable(s, malo), std::string("[RU][id ") + std::to_string(id) + "] \"" + s + "\": " + malo);
   }
   for (int m = 0; m < MED_COUNT; m++) {
-    const char *tab[3] = { medalName(m), medalLabel(m), medalDesc(m) };
+    const char *tab[2] = { medalName(m), medalDesc(m) };
     for (const char *t : tab) {
       std::string malo;
       CHECK_MSG(rusoPintable(t, malo), std::string("[RU][medalla ") + std::to_string(m) + "] " + t + ": " + malo);
@@ -487,6 +482,21 @@ TEST(i18n, ruso_y_neerlandes_no_son_mas_anchos_que_el_latino_mas_ancho) {
     tope = std::max(tope, (strlen(T(S_TRIP_PACKS)) + strlen(T(S_TRIP_MISSING))) * 6);
   }
   CHECK(linea(LANG_RU) <= tope && linea(LANG_NL) <= tope);
+  gLang = LANG_DEFAULT;
+}
+
+// la suerte del ajedrez va bajo el titulo de ocio (funHeader, y=66, tamano 2): a esa altura el cristal mide 319 px
+TEST(i18n, la_suerte_del_ajedrez_cabe_en_el_cristal) {
+  for (int l = 0; l < LANG_COUNT; l++) {
+    gLang = (Lang)l;
+    for (StrId id : { S_LUCK_NONE, S_LUCK_PLAYED, S_LUCK_WON }) {
+      const char *t = T(id);
+      size_t px = 0;  // en CJK, 16 px las suyas (3 bytes) y 8 el ASCII
+      if (LANG_IS_CJK(l)) for (const char *c = t; *c; c++) px += (*c & 0xC0) == 0x80 ? 0 : *c & 0x80 ? 16 : 8;
+      else px = LANG_IS_CYR(l) ? letrasUtf8(t) * 10 : strlen(t) * 12;
+      CHECK_MSG(px && px <= 319, std::string("[") + LANG_NAME[l] + "] " + t + ": " + std::to_string(px) + " px");
+    }
+  }
   gLang = LANG_DEFAULT;
 }
 

@@ -164,11 +164,24 @@ void printT(const char *s) {
   gfx->print(s);
 }
 
+// el papel de cada pagina: el circulo claro, y fuera de el, negro
+void pageBlank() {
+  gfx->fillScreen(RGB565_BLACK);
+  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+}
+void pageTitle(const char *t, int size, int y) {  // y su titulo, centrado
+  pageBlank();
+  gfx->setTextColor(UI_INK);
+  setSize(size);
+  setCur(centerX(t, size), y);
+  printT(t);
+}
+
 // Pantallas que solo cambian con un toque (o con un dato que cambia muy de vez en cuando):
 // mientras su "clave" no cambie no se repintan ni se vuelcan por QSPI.
 static bool staticScreen() {
   if (pet.awaitingStarter()) return true;
-  if (galleryOpen || farmOpen || hubOpen || chOpen || gymsOpen || funOpen || mapbookOpen || linkOpen || friendsOpen || shopOpen) return false;  // gestionan su propio repintado
+  if (pageOn() >= 0) return false;  // gestionan su propio repintado
   if (kbOpen || clockOpen) return true;
   return cardOpen && cardPage != 0;  // la pagina 0 tiene el retrato animado
 }

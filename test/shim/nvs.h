@@ -37,6 +37,7 @@ esp_err_t nvs_set_str(nvs_handle_t h, const char *key, const char *v);
 esp_err_t nvs_set_blob(nvs_handle_t h, const char *key, const void *v, size_t len);
 esp_err_t nvs_erase_all(nvs_handle_t h);
 esp_err_t nvs_commit(nvs_handle_t h);
+esp_err_t nvs_get_used_entry_count(nvs_handle_t h, size_t *n);
 const char *esp_err_to_name(esp_err_t e);
 // el sitio que queda (blobsafe.cpp): el de mockNvsCap; sin limite, de sobra
 struct nvs_stats_t { size_t used_entries, free_entries, available_entries, total_entries, namespace_count; };

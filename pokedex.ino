@@ -93,8 +93,7 @@ void renderGallery() {
   if (!galleryDirty) return;  // la rejilla es estatica
   galleryDirty = false;
 
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   drawRegionDots();
   if (!galleryGrid) {
     renderRegionCover();

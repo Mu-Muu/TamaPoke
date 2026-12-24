@@ -22,6 +22,18 @@ if [[ "${1:-}" == "--asan" ]]; then
   make --no-print-directory asan || fail=1
 fi
 
+libs="${ARDUINO_LIBS:-$HOME/Documents/Arduino/libraries}"
+[[ -d "$libs" ]] || libs="$HOME/Arduino/libraries"
+echo
+echo "== el juego entero en una placa de mentira (whole/) =="
+if [[ -d "$libs/GFX_Library_for_Arduino" && -d "$libs/U8g2" ]]; then
+  make --no-print-directory whole ARDUINO_LIBS="$libs" || fail=1
+  [[ "${1:-}" != "--asan" ]] || make --no-print-directory whole-asan ARDUINO_LIBS="$libs" || fail=1
+else
+  echo "NO SE HA CORRIDO: faltan GFX_Library_for_Arduino o U8g2 en $libs"
+  [[ -z "${CI:-}" ]] || fail=1
+fi
+
 echo
 echo "== herramientas y ficheros generados (tools/) =="
 python3 test_tools.py || fail=1

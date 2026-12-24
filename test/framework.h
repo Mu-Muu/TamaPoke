@@ -44,7 +44,11 @@ struct TestRegistrar {
   static void suite##_##name##_body()
 
 void testFail(const char *file, int line, const std::string &msg);
+void testFailRaw(const std::string &msg);  // tal cual (los de otro proceso: test/whole)
+std::vector<std::string> testFailures();   // los de la prueba en curso
+void testFailuresClear();
 extern int gAssertCount;
+extern void (*gAntesDeCada)();  // lo que cada bateria tenga que dejar limpio antes de cada prueba
 
 static inline std::string testStr(uint8_t v) { return std::to_string((int)v); }
 static inline std::string testStr(int8_t v) { return std::to_string((int)v); }
@@ -87,11 +91,9 @@ static inline std::string testStr(const T &v) {
       testFail(__FILE__, __LINE__, std::string(#v " in [" #lo "," #hi "] -> ") + testStr(_v)); \
   } while (0)
 
-#define CHECK_STREQ(a, b)                                                        \
-  do {                                                                           \
-    gAssertCount++;                                                              \
-    const char *_sa = (a);                                                       \
-    const char *_sb = (b);                                                       \
-    if (!_sa || !_sb || strcmp(_sa, _sb) != 0)                                   \
-      testFail(__FILE__, __LINE__, std::string(#a " == " #b " -> ") + testStr(_sa) + " vs " + testStr(_sb)); \
-  } while (0)
+// en una funcion: lo que devuelva un temporal (x.c_str()) sigue ahi hasta que acaba la comparacion
+inline void checkStr(const char *a, const char *b, const char *file, int line, const char *que) {
+  gAssertCount++;
+  if (!a || !b || strcmp(a, b) != 0) testFail(file, line, std::string(que) + testStr(a) + " vs " + testStr(b));
+}
+#define CHECK_STREQ(a, b) checkStr((a), (b), __FILE__, __LINE__, #a " == " #b " -> ")

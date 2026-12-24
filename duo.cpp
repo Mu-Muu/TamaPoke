@@ -930,11 +930,6 @@ void duoPlay(const DuoCast &c, const Script &s, uint32_t t, DuoFrame &f) {
 uint32_t duoMs(uint8_t scene, uint8_t step) { return script(scene, step).ms; }
 bool duoDone(uint8_t scene, uint8_t step, uint32_t t) { return t * 10 >= duoMs(scene, step) * 6; }
 
-void duoStop(DuoFrame &f) {
-  for (DuoActor &o : f.a) o = { o.x, o.y, PMD_IDLE, o.ms, 0, 0, 0, 0, DP_NONE };
-  f.n = 0;
-}
-
 bool duoDaily(uint8_t scene) {
   switch (scene) {  // las nuevas de cada dia, aqui
     case DS_BALL: case DS_NAP: case DS_SKY: case DS_SNOWMAN: case DS_LEAF: case DS_PUDDLE: case DS_HUDDLE: case DS_STROLL: return true;

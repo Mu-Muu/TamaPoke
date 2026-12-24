@@ -209,8 +209,6 @@ def main():
     errors += check_table(
         source, 'MED_NAME', med_count, lambda i: f'medal {i}')
     errors += check_table(
-        source, 'MED_LBL', med_count, lambda i: f'medal {i}')
-    errors += check_table(
         source, 'MED_DSC', med_count, lambda i: f'medal {i}')
 
     if errors:
@@ -220,7 +218,7 @@ def main():
         return 1
 
     print(
-        f'OK: STRINGS ({str_count} ids) and the 3 medal tables '
+        f'OK: STRINGS ({str_count} ids) and the 2 medal tables '
         f'({med_count} medals) are consistent across all '
         f'{len(LANGS)} languages.')
     return 0

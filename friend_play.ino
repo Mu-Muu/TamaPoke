@@ -786,8 +786,7 @@ static void fpMenuRow(int row, uint16_t fill, const char *const *icon, bool on, 
 }
 
 static void renderFriendMenu() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   gfx->setTextColor(UI_INK);
   setSize(3);
   const char *n = friendName(fpFi);
@@ -956,12 +955,7 @@ static int fpGiftItems(uint8_t out[ITEM_COUNT]) {
 }
 
 static void renderFriendGift() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(T(S_FR_GIFT_PICK), 2), 56);
-  printT(T(S_FR_GIFT_PICK));
+  pageTitle(T(S_FR_GIFT_PICK), 2, 56);
   uint8_t its[ITEM_COUNT];
   int n = fpGiftItems(its);
   if (!n) {
@@ -990,12 +984,7 @@ static void renderFriendGift() {
 }
 
 static void renderFriendPhotos() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_FR_PHOTO), 3), 44);
-  printT(T(S_FR_PHOTO));
+  pageTitle(T(S_FR_PHOTO), 3, 44);
   if (!fpPhotoN) {
     gfx->setTextColor(UI_HINT);
     setSize(2);
@@ -1039,12 +1028,7 @@ static void renderFriendPhotos() {
 #define FPT_BTN_H 52
 
 static void renderFriendTradePick() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(T(S_PICK_ONE), 2), 40);
-  printT(T(S_PICK_ONE));
+  pageTitle(T(S_PICK_ONE), 2, 40);
   if (fpTr.st == TR_PICK) {  // lo que me ofrece, debajo
     PetRec r = fpRecOf(fpTr.theirRec, fpTr.theirLen);
     char nm[24], lv[12], l[40];
@@ -1119,12 +1103,7 @@ static void fpTradeThumb(const PetRec &r, int cx) {
 }
 
 static void renderFriendTrade(uint32_t now) {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_FR_TRADE), 3), 44);
-  printT(T(S_FR_TRADE));
+  pageTitle(T(S_FR_TRADE), 3, 44);
   const int xl = CX - 96, xr = CX + 96;
   bool sabe = fpTr.theirLen > 0 && (fpTr.st == TR_PAIR || fpTrDoneAt);
   PetRec mio = fpRecOf(fpTr.mineRec, fpTr.mineLen), suyo = fpRecOf(fpTr.theirRec, fpTr.theirLen);

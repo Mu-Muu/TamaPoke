@@ -705,21 +705,12 @@ TEST(duo, c6_acaban_bien) {  // las paces terminan juntos, mirando al niño y co
   }
 }
 
-TEST(duo, c6_cortada) {
+TEST(duo, c6_cuenta_como_vista_desde_el_60_por_ciento) {
   for (const Show &s : SHOWS) {
     DuoCast c;
     c.step = s.step;
     const uint32_t ms = duoMs(s.scene, s.step);
     CHECK(!duoDone(s.scene, s.step, 0) && !duoDone(s.scene, s.step, ms * 59 / 100) && duoDone(s.scene, s.step, ms * 60 / 100 + 1));
-    for (uint32_t t = 0; t < ms; t += 290) {
-      DuoFrame f, g;
-      duoAt(c, s.scene, t, f);
-      g = f;
-      duoStop(g);
-      CHECK_EQ(g.n, 0);
-      for (int i = 0; i < 2; i++)
-        CHECK(g.a[i].x == f.a[i].x && g.a[i].y == DUO_GROUND && g.a[i].act == PMD_IDLE && !g.a[i].lift && !g.a[i].lean && !g.a[i].sink && g.a[i].emote == DP_NONE);
-    }
   }
 }
 

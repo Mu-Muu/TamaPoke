@@ -18,6 +18,11 @@ void testFail(const char *file, int line, const std::string &msg) {
   os << (base ? base + 1 : file) << ":" << line << ": " << msg;
   gFailures.push_back(os.str());
 }
+void testFailRaw(const std::string &msg) { gFailures.push_back(msg); }
+std::vector<std::string> testFailures() { return gFailures; }
+void testFailuresClear() { gFailures.clear(); }
+
+void (*gAntesDeCada)() = nullptr;
 
 int main(int argc, char **argv) {
   const char *filter = argc > 1 ? argv[1] : 0;
@@ -50,6 +55,7 @@ int main(int argc, char **argv) {
     mockSetMillis(0);
     mockClearForcedRandom();
     randomSeed(0xC0FFEE);
+    if (gAntesDeCada) gAntesDeCada();
     tc.fn();
     if (tc.knownIssue) {
       if (gFailures.empty()) {

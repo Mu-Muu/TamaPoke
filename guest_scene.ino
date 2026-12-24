@@ -356,8 +356,14 @@ static void gvDrawReport(uint32_t now) {
 void drawGuestVisitor(uint32_t now) {
   gv.drawn = false;
   gvSay[0] = 0;
-  if ((!gv.dex && !guestReportOn()) || gs.on || !gvCanShow()) return;
   int oldX = gPmdTopX, oldY = gPmdTopY;
+  if (pet.ceremony) {  // en una despedida en el patio, quieto, mirando
+    if (gv.dex && !gv.leaving) gvSprite(guestPmd, gv.dex, PMD_IDLE, (int)gv.x, visitorGround(4), now, visitorScale(guestPmd));
+    gPmdTopX = oldX;
+    gPmdTopY = oldY;
+    return;
+  }
+  if ((!gv.dex && !guestReportOn()) || gs.on || !gvCanShow()) return;
   if (guestReportOn()) {
     gvDrawReport(now);
   } else if (gv.dex && (gv.leaving || guestHost().on)) {

@@ -308,8 +308,7 @@ void renderStandby() {
 
 // la pantalla principal esta libre (sin otras pantallas ni dialogos encima)
 static bool mainScreenUncovered() {
-  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
-         !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !tripAsking() && !pet.awaitingStarter() && !eggsAsking() && !hatchOn();
+  return !mainCovered() && !feedMenuUntil && !actionUntil && !confirmUntil && !choiceKind && !reportPending && !tripAsking() && !pet.awaitingStarter() && !eggsAsking() && !hatchOn();
 }
 
 bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
@@ -317,8 +316,7 @@ bool mainScreenFree() { return mainScreenUncovered() && !guestSceneOn(); }
 // la principal se esta dibujando, aunque este atenuada o con un menu o un dialogo encima: el
 // invitado sigue en ella (no se va ni vuelve a entrar por abrir la comida)
 bool guestMainDrawn() {
-  return !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !shopOpen && !cardOpen && !kbOpen && !clockOpen && !wifiPortalActive() &&
-         !pet.awaitingStarter() && !hatchOn() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
+  return !mainCovered() && !pet.awaitingStarter() && !hatchOn() && !screenOff && !pet.ceremony && !standbyClock(powerCtx(millis()));
 }
 
 bool guestMainVisible() {
@@ -982,8 +980,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
 
 // primera partida: elige inicial entre Bulbasaur / Charmander / Squirtle
 void renderStarterSelect() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   const char *t = T(S_CHOOSE_STARTER);
   gfx->setTextColor(UI_INK);
   setSize(2);

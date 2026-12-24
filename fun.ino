@@ -260,8 +260,7 @@ static void timeLeftText(char *b, size_t n, uint32_t secs, bool corto = false) {
 #define FL_W 168
 #define FL_H 124
 static void renderFunList() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   char t[40];
   snprintf(t, sizeof(t), T(S_FUN_TITLE_FMT), (long)pet.points);
   funHeader(t, UI_INK);
@@ -345,12 +344,7 @@ static void funListTap(int16_t x, int16_t y) {
 #define FP_Y0 120
 #define FP_CELL 92
 static void renderFunPick() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_WHO_GOES), 3), 40);
-  printT(T(S_WHO_GOES));
+  pageTitle(T(S_WHO_GOES), 3, 40);
   setSize(2);
   setCur(centerX(T(FUN_NAME[fnAct]), 2), 84);
   printT(T(FUN_NAME[fnAct]));
@@ -727,8 +721,7 @@ static void doQuest() {
 // ---------- lo que salio ----------
 
 static void renderFunLoot() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   gfx->setTextColor(UI_INK);
   setSize(3);
   setCur(centerX(T(fnLootTitle), 3), 70);

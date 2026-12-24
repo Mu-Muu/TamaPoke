@@ -85,8 +85,13 @@ jobs:
       # logica pura y estos tests los pillan sin tocar la placa.
       # chess.cpp, weather.cpp y stackchan.cpp usan ArduinoJson (solo cabeceras); el
       # Makefile la busca en ~/Arduino/libraries, como la deja arduino-cli
-      - name: ArduinoJson headers
-        run: git clone --quiet --depth 1 --branch v7.4.3 https://github.com/bblanchon/ArduinoJson.git ~/Arduino/libraries/ArduinoJson
+      # Las de la pantalla y las letras son para test/whole/: el juego entero en una placa de mentira
+      - name: Library sources (same versions as the firmware job)
+        run: |
+          lib() { git clone --quiet --depth 1 --branch "$2" "https://github.com/$1.git" ~/Arduino/libraries/"$3"; }
+          lib bblanchon/ArduinoJson v7.4.3 ArduinoJson
+          lib moononournation/Arduino_GFX v1.6.9 GFX_Library_for_Arduino
+          lib olikraus/U8g2_Arduino 2.36.19 U8g2
       - name: Run the suite (plus AddressSanitizer + UBSan)
         run: ./test/run_tests.sh --asan
 

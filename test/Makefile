@@ -54,4 +54,40 @@ asan:
 	  CXXFLAGS="$(CXXFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=all"
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(BUILD) whole/build
+
+# El juego entero: el sketch de verdad con la placa de mentira (whole/). Pide las librerias de la pantalla y de las letras
+ARDUINO_LIBS ?= $(firstword $(wildcard $(HOME)/Documents/Arduino/libraries $(HOME)/Arduino/libraries))
+GFX := $(firstword $(wildcard $(ARDUINO_LIBS)/GFX_Library_for_Arduino/src))
+WB := whole/build
+WOBJ := $(WB)/obj
+WBIN := $(WB)/tamapoke_whole
+# char sin signo, como en la placa; los avisos de las librerias no son nuestros
+WFLAGS := -funsigned-char -DSDCARD_DIR='"$(abspath $(SRC_DIR))/tools/sdcard"' \
+          -DMAPS_FILE='"$(abspath $(SRC_DIR))/web/firmware/places.bin"' -I whole/shim -I shim -I . -I $(SRC_DIR) \
+          -I $(ARDUINOJSON) -isystem $(GFX) -isystem $(ARDUINO_LIBS)/U8g2/src -Wno-unused-function -Wno-unused-variable
+WSRC := main.cpp shim/shim.cpp shim/sd.cpp $(wildcard whole/*.cpp) $(filter-out $(SRC_DIR)/audio.cpp,$(wildcard $(SRC_DIR)/*.cpp)) \
+        $(addprefix $(GFX)/,Arduino_G.cpp Arduino_GFX.cpp Arduino_TFT.cpp Arduino_OLED.cpp Arduino_DataBus.cpp canvas/Arduino_Canvas.cpp display/Arduino_CO5300.cpp)
+WOBJS = $(addprefix $(WOBJ)/,$(notdir $(WSRC:.cpp=.o)))
+vpath %.cpp whole $(GFX) $(GFX)/canvas $(GFX)/display
+
+$(WB)/sketch.cpp: whole/join.py $(wildcard $(SRC_DIR)/*.ino)
+	@mkdir -p $(WB)
+	@python3 whole/join.py $(SRC_DIR) $@ $(JOINFLAGS)
+	@touch $@
+$(WOBJ)/whole.o: $(WB)/sketch.cpp
+# (lo que haga la libreria con sus enteros no es cosa nuestra)
+$(WOBJ)/%.o: %.cpp Makefile
+	@mkdir -p $(WOBJ)
+	@$(CXX) $(CXXFLAGS) $(if $(filter Arduino_%,$*),-fno-sanitize=undefined) $(WFLAGS) -MMD -MP -c -o $@ $<
+$(WBIN): $(WOBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $(WOBJS) $(LDFLAGS) -lpthread
+-include $(WOBJS:.o=.d)
+.PHONY: whole whole-build whole-asan
+whole-build: $(WBIN)
+whole:
+	@$(MAKE) --no-print-directory -j$(JOBS) whole-build
+	@$(if $(FILTER),./$(WBIN) $(FILTER),./run_parts.sh ./$(WBIN))
+whole-asan:
+	@$(MAKE) --no-print-directory whole WBIN=$(WB)/tamapoke_whole_asan WOBJ=$(WB)/obj_asan \
+	  CXXFLAGS="$(CXXFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=all"

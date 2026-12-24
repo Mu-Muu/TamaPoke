@@ -2,6 +2,8 @@
 // del final de un nombre, no renombra encima de otro fichero y no crea carpetas al escribir.
 #pragma once
 #include "FS.h"
+#include <map>
+#include <set>
 
 struct MockSd {
   void setPins(int, int, int) {}
@@ -21,9 +23,13 @@ extern MockSd SD_MMC;
 void mockSdReset();  // vacia, con /mons, sin fallos y con luz
 // sin pasar por las operaciones (no cuentan ni fallan)
 void mockSdPut(const std::string &path, const std::string &bytes);
+void mockSdHost(const std::string &path, const std::string &file);  // el contenido es el de ese fichero del ordenador, leido al abrirlo
 bool mockSdHas(const std::string &path);
 std::string mockSdBytes(const std::string &path);
 int mockSdNames(const std::string &path);  // cuantos nombres tienen sus mismos datos (con el)
+struct MockSdCopy { struct F { std::string bytes, host; }; std::map<std::string, F> files; std::set<std::string> dirs; };
+MockSdCopy mockSdCopy();  // la tarjeta entera, para la placa que venga detras (test/whole)
+void mockSdPaste(const MockSdCopy &c);
 size_t mockSdCount();       // cuantos ficheros hay
 void mockSdRoom(size_t n);  // bytes que caben en total
 

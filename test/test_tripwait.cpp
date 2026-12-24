@@ -193,7 +193,8 @@ int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAscCyr = 0;
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
 #define CYR_FONT u8g2_font_tp_cyr
 #define CYR_ADV 5
-bool galleryOpen, farmOpen, hubOpen, chOpen, gymsOpen, funOpen, linkOpen, friendsOpen, shopOpen, kbOpen, clockOpen, cardOpen, statsOpen;
+bool kbOpen, clockOpen, cardOpen, statsOpen;
+int pageOn() { return -1; }
 bool starterAskRestore, userDim, tempF, clock12, yardView, batAlways, mapbookOpen, mapbookDirty;
 uint8_t cardPage, nameLen, backupAsk;
 char nameBuf[12];

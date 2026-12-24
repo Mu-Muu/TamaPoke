@@ -12,6 +12,7 @@
 // ---------------- reloj falso ----------------
 static uint32_t gMillis = 0;
 uint32_t gMockDelay = 0;
+void (*gMockOnDelay)(uint32_t) = nullptr;
 uint32_t millis() { return gMillis; }
 void mockSetMillis(uint32_t ms) { gMillis = ms; }
 void mockAdvanceMillis(uint32_t ms) { gMillis += ms; }
@@ -67,6 +68,19 @@ size_t MockSerial::readBytes(uint8_t *dst, size_t n) {
   return n;
 }
 
+int MockSerial::available() { return (int)mockSerialPending(); }
+uint32_t gMockSerialLineMs = 0;
+std::string MockSerial::readStringUntil(char fin) {
+  gMillis += gMockSerialLineMs;
+  size_t a = gInPos, b = gIn.find(fin, a);
+  gInPos = b == std::string::npos ? gIn.size() : b + 1;
+  return gIn.substr(a, b == std::string::npos ? b : b - a);
+}
+size_t MockSerial::write(const uint8_t *src, size_t n) {
+  if (gCapture) gOut.append((const char *)src, n);
+  return n;
+}
+
 static char gSerialLast[256] = "";
 const char *mockSerialLast() { return gSerialLast; }
 int MockSerial::printf(const char *fmt, ...) {
@@ -99,6 +113,7 @@ void MockSerial::begin(unsigned long) {}
 
 // ---------------- memoria ----------------
 MockEsp ESP;
+void MockEsp::restart() { throw MockReboot(); }
 static int gPsFail = 0;
 void mockPsFailAt(int n) { gPsFail = n; }
 void *ps_malloc(size_t n) { return gPsFail && !--gPsFail ? nullptr : malloc(n); }
@@ -107,15 +122,20 @@ int gMockTaken = 0;
 static std::vector<void *> gHeld;                     // los cogidos, en orden
 static std::set<std::pair<void *, void *> > gOrder;  // (a, b): alguna vez se cogio b teniendo a
 SemaphoreHandle_t xSemaphoreCreateMutex() { return new char(0); }
-void xSemaphoreTake(SemaphoreHandle_t m, int) {
+int (*gMockTake)(SemaphoreHandle_t, uint32_t) = nullptr;
+void (*gMockGive)(SemaphoreHandle_t) = nullptr;
+int xSemaphoreTake(SemaphoreHandle_t m, uint32_t ms) {
+  if (gMockTake) return gMockTake(m, ms);
   for (void *h : gHeld) {
     if (h == m || gOrder.count(std::make_pair(m, h))) abort();
     gOrder.insert(std::make_pair(h, m));
   }
   gHeld.push_back(m);
   gMockTaken++;
+  return 1;
 }
 void xSemaphoreGive(SemaphoreHandle_t m) {
+  if (gMockGive) return gMockGive(m);
   gHeld.erase(std::find(gHeld.begin(), gHeld.end(), m));
   gMockTaken--;
 }
@@ -123,7 +143,8 @@ void xSemaphoreGive(SemaphoreHandle_t m) {
 // ---------------- audio (stubs) ----------------
 static bool gAudioOn = true;
 void audioBegin() {}
-void sfxPlay(uint8_t) {}
+int gMockSfx = -1;  // el ultimo sonido pedido
+void sfxPlay(uint8_t id) { gMockSfx = id; }
 void audioSetEnabled(bool on) { gAudioOn = on; }
 bool audioEnabled() { return gAudioOn; }
 
@@ -302,6 +323,11 @@ size_t Preferences::getString(const char *k, char *buf, size_t maxLen) {
   return strlen(buf);
 }
 
+String Preferences::getString(const char *k, const char *def) {
+  if (!open_ || !gStore[ns_].count(k) || falla(k)) return def;
+  return (const char *)gStore[ns_][k].data();
+}
+
 // ---------------- recorrer la NVS (nvs.h) ----------------
 struct nvs_opaque_iterator_t { const char *ns; std::map<std::string, KV>::iterator s; KV::iterator k; };
 // sin copiar nada: hay tests que guardan cientos de miles de partidas. La primera desde k, o la del espacio que siga
@@ -336,6 +362,16 @@ esp_err_t nvs_entry_next(nvs_iterator_t *it) {
 esp_err_t nvs_entry_info(nvs_iterator_t it, nvs_entry_info_t *o) {
   strcpy(o->namespace_name, it->s->first.c_str());
   strcpy(o->key, it->k->first.c_str());
+  // el tipo no se guarda: texto si lo parece; si no, el del tamaño
+  const std::vector<uint8_t> &v = it->k->second;
+  if (v.size() > 1 && !v.back() && std::all_of(v.begin(), v.end() - 1, [](uint8_t c) { return c >= ' '; })) o->type = NVS_TYPE_STR;
+  else switch (v.size()) {
+    case 1: o->type = NVS_TYPE_U8; break;
+    case 2: o->type = NVS_TYPE_U16; break;
+    case 4: o->type = NVS_TYPE_U32; break;
+    case 8: o->type = NVS_TYPE_U64; break;
+    default: o->type = NVS_TYPE_BLOB;
+  }
   return ESP_OK;
 }
 void nvs_release_iterator(nvs_iterator_t it) { delete it; }
@@ -391,4 +427,9 @@ esp_err_t nvs_erase_all(nvs_handle_t h) {
   return ESP_OK;
 }
 esp_err_t nvs_commit(nvs_handle_t) { return ESP_OK; }
+esp_err_t nvs_get_used_entry_count(nvs_handle_t h, size_t *n) {
+  *n = 0;
+  for (auto &k : gStore[gHandles[h - 1]]) *n += entries(k.second.size());
+  return ESP_OK;
+}
 const char *esp_err_to_name(esp_err_t) { return "error"; }

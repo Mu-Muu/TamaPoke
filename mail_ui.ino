@@ -220,8 +220,7 @@ static int muItems(uint8_t out[ITEM_COUNT]) {
 // ---------- dibujar la pagina ----------
 
 static void muTitle(const char *t) {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   gfx->setTextColor(UI_INK);
   uint8_t ts = textW(t, 3) <= 260 ? 3 : 2;  // arriba el circulo es estrecho: si no cabe, mas pequeño
   setSize(ts);

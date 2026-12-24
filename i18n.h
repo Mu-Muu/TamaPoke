@@ -264,7 +264,6 @@ enum StrId : uint16_t {  // mas de 256 textos
 
 const char *T(StrId id);       // texto en el idioma activo (o el ingles si no esta traducido)
 const char *medalName(int i);  // banner de medalla (MED_COUNT)
-const char *medalLabel(int i); // etiqueta corta de medalla
 const char *medalDesc(int i);  // descripcion larga de medalla
 
 void loadLang();             // lee el idioma de NVS (llamar en setup)

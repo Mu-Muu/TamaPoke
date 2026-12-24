@@ -636,11 +636,14 @@ void ensureMon() {
   monFor = pet.speciesId;
   monShinyFor = pet.shiny;
   monMegaFor = pet.isMega();
+  const bool aqui = pet.evolving() && yardOn();  // evoluciona donde esta
   mon.unload();
   pmd.unload();
-  beh.x = 233;
-  beh.y = YARD_CY;
-  eggsStand(beh.x, beh.y);
+  if (!aqui) {
+    beh.x = 233;
+    beh.y = YARD_CY;
+    eggsStand(beh.x, beh.y);
+  }
   beh.targetX = beh.x;
   beh.targetY = beh.y;
   beh.mode = 0;
@@ -763,11 +766,9 @@ void loop() {
     // la pregunta de amistad sale sola (o al volver de la pagina de un amigo) bajo el dedo: el toque
     // que iba a una fila la contestaba, casi siempre que no
     static bool promptVisto = false;
-    // tapada aun no se ve: lo que render() dibuja antes que la pagina (una carrera a la que se fue desde la
-    // lista, la tienda...), la pagina de un amigo o una pregunta suya encima
-    bool tapada = shopOpen || farmOpen || chOpen || gymsOpen || funOpen || mapbookOpen || wifiPortalActive() || friendScreenOpen() ||
-                  friendOverlay();
-    bool prompt = linkOpen && !tapada && st == LP_PROMPT;
+    // tapada aun no se ve: otra pagina encima (una carrera a la que se fue desde la lista, la tienda...), la de un
+    // amigo o una pregunta suya
+    bool prompt = pageSeen(linkOpen) && !wifiPortalActive() && !friendScreenOpen() && !friendOverlay() && st == LP_PROMPT;
     if (prompt && !promptVisto) tapGuard(600);
     promptVisto = prompt;
   }

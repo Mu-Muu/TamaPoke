@@ -18,16 +18,17 @@ void tapGuard(uint32_t ms) {
 // seguido no cae en lo que aparece (cerrar la ficha con un doble toque jugaba o apagaba la luz; "换" en la
 // granja, lo mismo con el compañero nuevo). Lo que pone su propia espera (tapGuard) manda
 static uint32_t tapLayers() {
-  return (uint32_t)friendsOpen | (uint32_t)farmOpen << 1 | (uint32_t)hubOpen << 2 | (uint32_t)chOpen << 3 |
-         (uint32_t)gymsOpen << 4 | (uint32_t)funOpen << 5 | (uint32_t)linkOpen << 6 | (uint32_t)galleryOpen << 7 |
-         (uint32_t)kbOpen << 8 | (uint32_t)clockOpen << 9 | (uint32_t)cardOpen << 10 | (uint32_t)shopOpen << 11 |
-         (uint32_t)(choiceKind != 0) << 12 | (uint32_t)(actionUntil != 0) << 13 | (uint32_t)(confirmUntil != 0) << 14 |
-         (uint32_t)(feedMenuUntil != 0) << 15 | (uint32_t)mailPanelOpen() << 16 | (uint32_t)reportPending << 17 |
-         (uint32_t)statsOpen << 18 | (uint32_t)(backupAsk != BK_NONE) << 19 |  // ajustes: bajo, idioma y Wi-Fi
-         (uint32_t)friendOverlay() << 20 |  // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
-         (uint32_t)eggsAsking() << 22 | (uint32_t)hatchOn() << 23 | (uint32_t)tripAsking() << 24 |
-         (uint32_t)mapbookOpen << 25 |
-         (uint32_t)friendScreenOpen() << 21;  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
+  uint32_t v = 0;
+  for (int i = 0; i < PAGE_COUNT; i++) v |= (uint32_t)*PAGES[i].open << i;
+  const bool otras[] = {
+    cardOpen, kbOpen, clockOpen, choiceKind != 0, actionUntil != 0, confirmUntil != 0, feedMenuUntil != 0, mailPanelOpen(),
+    reportPending, statsOpen, backupAsk != BK_NONE,  // ajustes: bajo, idioma y Wi-Fi
+    friendOverlay(),     // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
+    friendScreenOpen(),  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
+    eggsAsking(), hatchOn(), tripAsking(),
+  };
+  for (int i = 0; i < (int)sizeof(otras); i++) v |= (uint32_t)otras[i] << (PAGE_COUNT + i);
+  return v;
 }
 
 static bool tapGuarded() {
@@ -51,11 +52,11 @@ bool inPetZone(int16_t x, int16_t y) {
 // no debe accionar botones, pero sostenerlo 3 s sobre el bicho es a proposito
 // (antes se tragaba y "la pulsacion larga no hacia nada" al volver a la placa).
 bool holdOnPet() {
-  return !guestSceneOn() && !holdFired && !gestureMoved && !strokeFired && !dragFired && !galleryOpen && !farmOpen && !hubOpen && !chOpen && !gymsOpen && !funOpen && !mapbookOpen && !linkOpen && !friendsOpen && !cardOpen && !pet.questAway() && !kbOpen && !clockOpen &&
+  return !holdFired && !gestureMoved && !strokeFired && !dragFired && !pet.questAway() &&
          abs(tXl - tX0) < 30 && abs(tYl - tY0) < 30 && inPetZone(tX0, tY0) &&
          !pet.isEgg() && !confirmUntil && !actionUntil && !pet.ceremony && !touchOnGuest && !touchInScene && !touchOnMail &&
          !guestCompanionAbroad() &&  // de visita en casa de un amigo: no se suelta ni se recoge
-         mainScreenFree();           // ni debajo de la tienda, el resumen o la comida
+         mainScreenFree();           // ni debajo de otra pagina, el resumen o la comida
 }
 
 // caricia: el dedo empezo sobre el bicho y va y viene en horizontal; cada dos
@@ -246,7 +247,7 @@ void onSwipeV(int dir) {
     gallerySwipeV(dir);
     return;
   }
-  if (farmOpen || hubOpen || chOpen || gymsOpen || funOpen || mapbookOpen || linkOpen || friendsOpen || shopOpen || kbOpen || pet.ceremony) return;
+  if (pageOn() >= 0 || kbOpen || pet.ceremony) return;
   if (clockOpen) { clockOpen = statsOpen = false; return; }
   if (cardOpen) {
     if (dir < 0) cardOpen = false;  // arriba cierra la ficha
@@ -261,71 +262,7 @@ void onSwipeV(int dir) {
   }
 }
 
-// deslizar: dir +1 = hacia la derecha
-void onSwipe(int dir) {
-  if (guestSceneOn()) { guestStopScene(); return; }
-  if (hatchOn()) return;
-  if (eggsAsking()) { eggsCancel(); return; }
-  if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
-  if (kbOpen || clockOpen) return;
-  if (shopOpen) {
-    shopSwipe(dir);
-    return;
-  }
-  if (farmOpen) {
-    farmSwipe(dir);
-    return;
-  }
-  if (chOpen) {
-    sportsSwipe(dir);
-    return;
-  }
-  if (gymsOpen) {
-    gymsSwipe(dir);
-    return;
-  }
-  if (mapbookOpen) {
-    mapbookSwipe(dir);
-    return;
-  }
-  if (funOpen) {
-    funSwipe(dir);
-    return;
-  }
-  if (linkOpen) {
-    linkSwipe(dir);
-    return;
-  }
-  if (friendsOpen) {
-    friendsSwipe(dir);
-    return;
-  }
-  if (hubOpen) {
-    hubSwipe(dir);
-    return;
-  }
-  if (cardOpen) {  // dentro de la ficha: cambiar entre las CARD_PAGES paginas
-    int p = (int)cardPage + (dir > 0 ? -1 : 1);  // izquierda avanza
-    cardPage = p < 0 ? 0 : (p > CARD_PAGES - 1 ? CARD_PAGES - 1 : p);
-    return;
-  }
-  // desde la pantalla principal: derecha = pokedex, izquierda = actividades (granja y pruebas)
-  // (como tres paginas en fila: [pokedex] [principal] [actividades])
-  if (!galleryOpen) {
-    if (!pet.ceremony && !confirmUntil && !actionUntil && !feedMenuUntil && !tripAsking() && !choiceKind && !reportPending && !mailPanelOpen()) {
-      if (dir > 0) {
-        galleryOpen = true;
-        galleryRegion = 0;  // la portada de Kanto, la que esta al lado de la principal
-        galleryGrid = false;
-        galleryPage = 0;
-        galleryDetail = 0;
-        galleryDirty = true;
-      } else {
-        openHub();
-      }
-    }
-    return;
-  }
+void gallerySwipe(int dir) {
   if (galleryDetail) {  // en detalle: volver a la rejilla
     galleryDetail = 0;
     galleryPmd.unload();
@@ -348,6 +285,38 @@ void onSwipe(int dir) {
   galleryRegion = nr;
   galleryPage = 0;
   galleryDirty = true;
+}
+
+// deslizar: dir +1 = hacia la derecha
+void onSwipe(int dir) {
+  if (guestSceneOn()) { guestStopScene(); return; }
+  if (hatchOn()) return;
+  if (eggsAsking()) { eggsCancel(); return; }
+  if (pet.awaitingStarter()) return;  // bloqueado durante la eleccion de inicial
+  if (kbOpen || clockOpen) return;
+  if (pageOn() >= 0) {
+    PAGES[pageOn()].swipe(dir);
+    return;
+  }
+  if (cardOpen) {  // dentro de la ficha: cambiar entre las CARD_PAGES paginas
+    int p = (int)cardPage + (dir > 0 ? -1 : 1);  // izquierda avanza
+    cardPage = p < 0 ? 0 : (p > CARD_PAGES - 1 ? CARD_PAGES - 1 : p);
+    return;
+  }
+  // desde la pantalla principal: derecha = pokedex, izquierda = actividades (granja y pruebas)
+  // (como tres paginas en fila: [pokedex] [principal] [actividades])
+  if (!pet.ceremony && !confirmUntil && !actionUntil && !feedMenuUntil && !tripAsking() && !choiceKind && !reportPending && !mailPanelOpen()) {
+    if (dir > 0) {
+      galleryOpen = true;
+      galleryRegion = 0;  // la portada de Kanto, la que esta al lado de la principal
+      galleryGrid = false;
+      galleryPage = 0;
+      galleryDetail = 0;
+      galleryDirty = true;
+    } else {
+      openHub();
+    }
+  }
 }
 
 // dentro de una region (rejilla), arriba/abajo pasa sus paginas
@@ -414,44 +383,8 @@ static void onTapRoute(int16_t x, int16_t y) {
     tapGuard(600);  // la principal sale bajo el dedo
     return;
   }
-  if (shopOpen) {
-    shopTap(x, y);
-    return;
-  }
-  if (farmOpen) {
-    farmTap(x, y);
-    return;
-  }
-  if (chOpen) {
-    sportsTap(x, y);
-    return;
-  }
-  if (gymsOpen) {
-    gymsTap(x, y);
-    return;
-  }
-  if (mapbookOpen) {
-    mapbookTap(x, y);
-    return;
-  }
-  if (funOpen) {
-    funTap(x, y);
-    return;
-  }
-  if (linkOpen) {
-    linkTap(x, y);
-    return;
-  }
-  if (friendsOpen) {
-    friendsTap(x, y);
-    return;
-  }
-  if (hubOpen) {
-    hubTap(x, y);
-    return;
-  }
-  if (galleryOpen) {
-    galleryTap(x, y);
+  if (pageOn() >= 0) {
+    PAGES[pageOn()].tap(x, y);
     return;
   }
   if (kbOpen) {

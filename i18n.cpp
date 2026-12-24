@@ -953,9 +953,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Vol El\202c Ps\241q Fantasma Sinies.",  // S_NEED_QUEST
     "%u pueden ir",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Ajedrez ganado: doble suerte!",  // S_LUCK_WON
+    "Ajedrez: doble suerte!",  // S_LUCK_WON
     "Ajedrez jugado: +1 premio",  // S_LUCK_PLAYED
-    "Juega al ajedrez: da suerte",  // S_LUCK_NONE
+    "El ajedrez da suerte",  // S_LUCK_NONE
     "QUI\220N VA?",  // S_WHO_GOES
     "Buscando tesoros",  // S_AWAY
     "Faltan %u min",  // S_MIN_LEFT_FMT
@@ -1609,9 +1609,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Vol \220lec Psy Spectre T\202n\212bres",  // S_NEED_QUEST
     "%u dispo",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Gagn\202 aux \202checs: double chance!",  // S_LUCK_WON
+    "\220checs: double chance!",  // S_LUCK_WON
     "Jou\202 aux \202checs: +1 butin",  // S_LUCK_PLAYED
-    "Joue aux \202checs pour la chance",  // S_LUCK_NONE
+    "Les \202checs portent chance",  // S_LUCK_NONE
     "QUI Y VA?",  // S_WHO_GOES
     "Parti chercher un tr\202sor",  // S_AWAY
     "Encore %u min",  // S_MIN_LEFT_FMT
@@ -2265,9 +2265,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Flug Elektro Psy Geist Unlicht",  // S_NEED_QUEST
     "%u passen",  // S_FUN_WHO_FMT
     "%u Pkt.",  // S_PTS_COST_FMT
-    "Schachsieg: doppeltes Gl\201ck!",  // S_LUCK_WON
+    "Schach: doppeltes Gl\201ck!",  // S_LUCK_WON
     "Schach gespielt: +1 Beute",  // S_LUCK_PLAYED
-    "Schach spielen bringt Gl\201ck",  // S_LUCK_NONE
+    "Schach bringt Gl\201ck",  // S_LUCK_NONE
     "WER GEHT?",  // S_WHO_GOES
     "Auf Schatzsuche",  // S_AWAY
     "noch %u Min.",  // S_MIN_LEFT_FMT
@@ -2921,9 +2921,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Norm. Vol. Elettro Psico Spettro Buio",  // S_NEED_QUEST
     "%u adatti",  // S_FUN_WHO_FMT
     "%u punti",  // S_PTS_COST_FMT
-    "Vinto a scacchi: doppia fortuna!",  // S_LUCK_WON
+    "Scacchi: doppia fortuna!",  // S_LUCK_WON
     "Scacchi giocati: +1 premio",  // S_LUCK_PLAYED
-    "Gli scacchi portano fortuna",  // S_LUCK_NONE
+    "Gioca a scacchi: fortuna!",  // S_LUCK_NONE
     "CHI VA?",  // S_WHO_GOES
     "A caccia di tesori",  // S_AWAY
     "Mancano %u min",  // S_MIN_LEFT_FMT
@@ -3577,7 +3577,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Normal Voador El\202t Ps\241q Fant Sombrio",  // S_NEED_QUEST
     "Podem ir: %u",  // S_FUN_WHO_FMT
     "%u pts",  // S_PTS_COST_FMT
-    "Ganhou no xadrez: sorte dupla!",  // S_LUCK_WON
+    "Xadrez: sorte dupla!",  // S_LUCK_WON
     "Jogou xadrez: +1 pr\210mio",  // S_LUCK_PLAYED
     "Jogue xadrez e tenha sorte",  // S_LUCK_NONE
     "QUEM VAI?",  // S_WHO_GOES
@@ -6207,7 +6207,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Norm. Vlieg Elektro Psy Geest Duister",  // S_NEED_QUEST
     "Keuze uit %u",  // S_FUN_WHO_FMT
     "%u pt",  // S_PTS_COST_FMT
-    "Winst met schaken: dubbel geluk!",  // S_LUCK_WON
+    "Schaak: dubbel geluk!",  // S_LUCK_WON
     "Geschaakt: 1 extra prijs",  // S_LUCK_PLAYED
     "Schaak voor extra geluk",  // S_LUCK_NONE
     "WIE GAAT?",  // S_WHO_GOES
@@ -6531,21 +6531,6 @@ static const char *const MED_NAME[LANG_COUNT][MED_COUNT] = {
   { "Ур.10", "Ур.20", "Ур.30", "7 ДНЕЙ", "ДРУЖБА", "ФИНАЛ. ФОРМА", "В ФОРМЕ", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛАЧ", "БЫСТРЫЙ", "30 ДНЕЙ", "ШАХ И МАТ", "НОВЫЙ РЕКОРД" },
   { "Lv.10", "Lv.20", "Lv.30", "7 OP RIJ", "BAND", "TOPVORM", "IN VORM", "WEER BETER", "SHINY", "LEGENDE", "STERK", "SNEL", "30 OP RIJ", "SCHAAKWINST", "SCHAAKRECORD" },
 };
-static const char *const MED_LBL[LANG_COUNT][MED_COUNT] = {
-  { "Lv10", "Lv20", "Lv30", "7DAYS", "BOND", "TOP", "FIT",
-    "CURED", "SHINY", "LEGEND", "STR", "SPD", "30DAYS", "WIN", "RECORD" },
-  { "Lv10", "Lv20", "Lv30", "7天", "羁绊", "最终", "健康",
-    "康复", "异色", "传说", "力量", "速度", "30天", "胜利", "新高" },
-  { "Nv10", "Nv20", "Nv30", "7DIAS", "VINC", "TOPE", "SANO", "CURA", "SHINY", "LEYEN", "FUE", "VEL", "30DIAS", "MATE", "RECORD" },
-  { "Niv10", "Niv20", "Niv30", "7JRS", "LIEN", "MAX", "FORME", "GUERI", "SHINY", "LEGEND", "FOR", "VIT", "30JRS", "MAT", "RECORD" },
-  { "Lv10", "Lv20", "Lv30", "7TAGE", "BND", "END", "FIT", "GESUND", "SHINY", "LEGEND", "KRA", "INI", "30TAGE", "SIEG", "REKORD" },
-  { "Lv10", "Lv20", "Lv30", "7GG", "LEG", "MAX", "FIT", "SANO", "SHINY", "LEGG.", "FOR", "VEL", "30GG", "VINTO", "RECORD" },
-  { "Niv10", "Niv20", "Niv30", "7DIAS", "LACO", "MAX", "FIT", "CURA", "SHINY", "LENDA", "FOR", "VEL", "30DIAS", "MATE", "MARCA" },
-  { "Lv10", "Lv20", "Lv30", "7にち", "なかよし", "しんか", "げんき", "なおった", "キラキラ", "でんせつ", "ちから", "はやさ", "30にち", "かち", "きろく" },
-  { "Lv10", "Lv20", "Lv30", "7일", "유대", "최고", "건강", "완치", "이로치", "전설", "힘", "속도", "30일", "승리", "신기록" },
-  { "Ур10", "Ур20", "Ур30", "7ДНЕЙ", "ДРУЖБА", "ФИНАЛ", "ФОРМА", "ЗДОРОВ", "ШАЙНИ", "ЛЕГЕНДА", "СИЛ", "СКР", "30ДНЕЙ", "МАТ", "РЕКОРД" },
-  { "Lv.10", "Lv.20", "Lv.30", "1 WEEK", "BAND", "TOP", "FIT", "BETER", "SHINY", "LEG.", "STERK", "SNEL", "30 DGN", "WINST", "RECORD" },
-};
 static const char *const MED_DSC[LANG_COUNT][MED_COUNT] = {
   { "LEVEL 10", "LEVEL 20", "LEVEL 30", "7 DAY STREAK", "MAX BOND", "FINAL FORM", "IN SHAPE",
     "GOT CURED", "SHINY FORM", "LEGENDARY", "STRENGTH 50", "SPEED 50",
@@ -6569,7 +6554,6 @@ static inline const char *oIngles(const char *s, const char *en) { return s ? s 
 
 const char *T(StrId id) { return oIngles(STRINGS[gLang][id], STRINGS[LANG_EN][id]); }
 const char *medalName(int i)  { return oIngles(MED_NAME[gLang][i], MED_NAME[LANG_EN][i]); }
-const char *medalLabel(int i) { return oIngles(MED_LBL[gLang][i], MED_LBL[LANG_EN][i]); }
 const char *medalDesc(int i)  { return oIngles(MED_DSC[gLang][i], MED_DSC[LANG_EN][i]); }
 
 // La clave es "lang2" y no "lang": con 9 idiomas el ingles era el 1 y el chino

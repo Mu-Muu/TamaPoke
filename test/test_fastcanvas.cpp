@@ -2,6 +2,7 @@
 #include "framework.h"
 #include "shim/Arduino.h"
 #include <algorithm>
+#include <set>
 #include <vector>
 
 namespace volcado {
@@ -42,12 +43,18 @@ static int cs = 1, cogido = 0, reservas = 0, sinMemoria = 0, fallaEn = 0, envios
 static const spi_transaction_t *saliendo = nullptr;
 static int elDispositivo;
 
+// en la placa el lienzo vive siempre y no devuelve lo suyo; aqui se suelta entre pruebas
+static struct Reservado {
+  std::set<void *> v;
+  void suelta() { for (void *p : v) free(p); v.clear(); }
+  ~Reservado() { suelta(); }
+} reservado;
 static void *heap_caps_aligned_alloc(size_t, size_t n, int) {
   if (sinMemoria && !--sinMemoria) return nullptr;
   reservas++;
-  return malloc(n);
+  return *reservado.v.insert(malloc(n)).first;
 }
-static void heap_caps_free(void *p) { if (p) { reservas--; free(p); } }
+static void heap_caps_free(void *p) { if (p) { reservas--; CHECK(reservado.v.erase(p)); free(p); } }
 static esp_err_t spi_bus_add_device(int, const spi_device_interface_config_t *c, spi_device_handle_t *d) {
   CHECK(c->command_bits == 8 && c->address_bits == 24 && c->clock_speed_hz == 80000000 && c->spics_io_num == -1);
   *d = &elDispositivo;
@@ -78,7 +85,7 @@ static esp_err_t spi_device_polling_end(spi_device_handle_t, uint32_t) {
 }  // namespace volcado
 using namespace volcado;
 
-static void limpia() { cable.clear(); cs = 1; cogido = reservas = sinMemoria = fallaEn = envios = 0; saliendo = nullptr; }
+static void limpia() { reservado.suelta(); cable.clear(); cs = 1; cogido = reservas = sinMemoria = fallaEn = envios = 0; saliendo = nullptr; }
 
 static std::vector<uint16_t> dibujo() {
   std::vector<uint16_t> px(466 * 466);

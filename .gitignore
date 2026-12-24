@@ -2,7 +2,7 @@
 build/
 
 # cacheas y artefactos regenerables del taller
-tools/downloads/
+tools/downloads
 tools/__pycache__/
 __pycache__/
 tools/sheet.png

@@ -334,7 +334,7 @@ def used_chars(langs=('ZH', 'JA', 'KO')):
     with open(os.path.join(ROOT, 'i18n.cpp'), encoding='utf-8') as fh:
         src = fh.read()
     textos = []
-    for tabla in ('STRINGS', 'MED_NAME', 'MED_LBL', 'MED_DSC'):
+    for tabla in ('STRINGS', 'MED_NAME', 'MED_DSC'):
         filas = fmt.extract_table(src, tabla, len(fmt.LANGS))
         for lang in langs:  # nullptr: sale el ingles, que es ASCII
             textos += [lit[1:-1] for lit in filas[fmt.LANGS.index(lang)] if lit]

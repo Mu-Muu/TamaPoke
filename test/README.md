@@ -1,9 +1,11 @@
 # Tests
 
-Bateria de tests que corre **en el PC, sin placa**: compila la logica pura del
-firmware (`pet.cpp`, `i18n.cpp`, `dex.h`) contra unos shims de Arduino y la
-ejecuta con un reloj y un `random()` falsos, asi que los resultados son
-deterministas y tardan menos de un segundo.
+Bateria de tests que corre **en el PC, sin placa**, con un reloj y un `random()` falsos: los resultados son siempre los
+mismos. Son dos:
+
+- **Por piezas** (`test_*.cpp`): cada modulo solo, contra unos shims de Arduino.
+- **El juego entero** (`whole/`): el sketch de verdad, con todas sus pantallas, en una placa de mentira. Se juega con el
+  dedo, la consola, la red, la tarjeta y otra placa al lado, y se mira lo que queda en el panel y en la memoria.
 
 ```bash
 ./test/run_tests.sh           # todo
@@ -16,8 +18,12 @@ O por partes:
 cd test && make               # solo la logica del firmware
 cd test && make FILTER=evolve # solo los tests con "evolve" en el nombre
 cd test && make asan          # con sanitizers
+cd test && make whole         # el juego entero; con FILTER=mono, solo las partidas al azar
+cd test && make whole-asan    # el juego entero, con sanitizers
 python3 test/test_tools.py    # solo las herramientas de tools/
 ```
+
+`make whole` pide tener instaladas las librerias `GFX Library for Arduino` y `U8g2` (las mismas que para compilar el sketch).
 
 ## Que se cubre
 
@@ -50,9 +56,21 @@ python3 test/test_tools.py    # solo las herramientas de tools/
   **correcto** de algo que hoy falla: no rompen la bateria, salen listados
   aparte, y avisan si algun dia empiezan a pasar (para poder quitar la marca).
 
+## El juego entero (`whole/`)
+
+- `join.py` une los `.ino` como `arduino-cli`, y `whole.cpp` compila el resultado junto con las pruebas (`test_*.inc`): por
+  eso ven, y pueden tocar, cualquier variable del juego.
+- `board.h` es lo que se le puede hacer a una placa. Cada `enciende()` es un proceso nuevo, como un arranque de verdad; de
+  uno a otro solo pasan la NVS, la tarjeta y la hora. `enciendeDos()` pone dos placas una al lado de la otra.
+- `panel.cpp` es el controlador de la pantalla por dentro: solo sabe lo que le llega por el cable. `net.cpp`, la radio, la
+  wifi y los servidores.
+- `play.inc`: lo que se repite al jugar, y `vigila()`, lo que se comprueba tras cada vuelta de `loop()` en todas las pruebas.
+- `test_monkey.inc` juega al azar, con cortes de luz. Si falla, dice con que semilla se repite:
+  `WHOLE_SEED=7 WHOLE_N=1 make whole FILTER=mono` (`WHOLE_TRACE=1` cuenta cada toque).
+- `coverage.sh` dice que lineas recorren (`--lines eggs.ino`, cuales no).
+
+Al arreglar un fallo: primero una prueba que lo repita, y comprobar que sin el arreglo falla.
+
 ## Que NO se cubre
 
-Todo lo que necesita la placa: pantalla y tactil (`TamaPoke.ino` y sus pestañas `.ino`), audio
-(`audio.cpp`), la carga de sprites de la SD (el resto de `sdmon.cpp`) y RTC/bateria (`rtcbat.cpp`). El
-sketch (`.ino`) tampoco se compila aqui: hace falta `arduino-cli` con el core de ESP32.
-Las excepciones, con la pantalla de mentira: `travel_ui.ino` (`test_tripui.cpp` y `test_tripwait.cpp`), y `mapbook_ui.ino` y `text.ino` (`test_mapbookui.cpp`).
+El sonido (`audio.cpp`) y lo que solo pasa en una placa de verdad: tiempos, consumo, la radio y los fallos electricos.

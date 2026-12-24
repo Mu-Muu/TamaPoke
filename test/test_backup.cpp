@@ -16,14 +16,7 @@
 namespace copiasd {
 static bool sdReady = true;
 static void *ps_malloc(size_t n) { return malloc(n); }
-static esp_err_t entrada(nvs_iterator_t it, nvs_entry_info_t *o) {  // la NVS de mentira no guarda el tipo
-  nvs_entry_info(it, o);
-  o->type = strcmp(o->key, "box") ? NVS_TYPE_BLOB : NVS_TYPE_STR;
-  return ESP_OK;
-}
-#define nvs_entry_info entrada
 #include "../backup.cpp"
-#undef nvs_entry_info
 }  // namespace copiasd
 
 static const uint8_t TAMAPOKE = 0, MAIL = 4;  // su puesto en NS

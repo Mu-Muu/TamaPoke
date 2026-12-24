@@ -9,7 +9,7 @@
 
 // los datos van aparte del nombre: tras un renombrado a medias, dos nombres tienen los mismos
 struct Data { std::string bytes; bool freed = false; };
-struct Node { std::string path; std::shared_ptr<Data> d; };
+struct Node { std::string path; std::shared_ptr<Data> d; std::string host; };
 static std::map<std::string, Node> gFiles;  // por su nombre para la FAT (ver key)
 static std::set<std::string> gDirs;
 static std::set<MockFile *> gOpen;
@@ -39,7 +39,18 @@ static std::string key(const std::string &p) {
   out.pop_back();
   return out;
 }
+static void traer(Node &n) {  // un fichero del ordenador, la primera vez que se abre
+  if (n.host.empty()) return;
+  if (FILE *f = fopen(n.host.c_str(), "rb")) {
+    char b[65536];
+    for (size_t k; (k = fread(b, 1, sizeof(b), f)) > 0;) n.d->bytes.append(b, k);
+    fclose(f);
+  }
+  n.host.clear();
+}
 static std::string parent(const std::string &k) { return k.substr(0, k.rfind('/')); }
+// la raiz existe siempre, como en la FAT
+static bool hayDir(const std::string &k) { return k.empty() || gDirs.count(k); }
 static bool busy(const std::string &k) {
   for (MockFile *f : gOpen)
     if (f->k == k) { gMisuse++; return true; }
@@ -129,8 +140,8 @@ bool MockSd::remove(const String &path) {
 bool MockSd::rename(const String &from, const String &to) {
   std::string a = key(from), b = key(to);
   return op(false, [&] {
-    if (busy(a) || !gFiles.count(a) || gFiles.count(b) || gDirs.count(b) || !gDirs.count(parent(b))) return false;
-    gFiles[b] = Node{ to, gFiles[a].d };
+    if (busy(a) || !gFiles.count(a) || gFiles.count(b) || gDirs.count(b) || !hayDir(parent(b))) return false;
+    gFiles[b] = Node{ to, gFiles[a].d, gFiles[a].host };
     if (gFault != SDF_CUT_SHARED || gOps != gAt) gFiles.erase(a);
     return true;
   });
@@ -139,17 +150,18 @@ File MockSd::open(const String &path, const char *mode) {
   std::string k = key(path);
   return op(File(), [&] {
     bool out = mode[0] != 'r', dir = gDirs.count(k);
-    if (out ? dir || !gDirs.count(parent(k)) || busy(k) : !dir && !gFiles.count(k)) return File();
+    if (out ? dir || !hayDir(parent(k)) || busy(k) : !dir && !gFiles.count(k)) return File();
     if (out && (mode[0] == 'w' || !gFiles.count(k))) {
       gEmptied += gFiles.count(k);
       drop(k);
-      gFiles[k] = Node{ path, room() };
+      gFiles[k] = Node{ path, room(), "" };
     }
     std::shared_ptr<MockFile> f = std::make_shared<MockFile>();
     f->k = k;
     f->path = path;
     f->out = out;
     f->dir = dir;
+    if (!dir) traer(gFiles[k]);
     if (out) f->pos = gFiles[k].d->bytes.size();
     for (auto &e : gFiles)
       if (dir && parent(e.first) == k) f->list.push_back(e.second.path);
@@ -218,10 +230,12 @@ void mockSdReset() {
   gMounts = MockSdMounts();
   mockSdFaultAt(0, SDF_FAIL);
 }
-void mockSdPut(const std::string &path, const std::string &bytes) { gFiles[key(path)] = Node{ path, std::make_shared<Data>(Data{ bytes }) }; }
+void mockSdPut(const std::string &path, const std::string &bytes) { gFiles[key(path)] = Node{ path, std::make_shared<Data>(Data{ bytes }), "" }; }
+void mockSdHost(const std::string &path, const std::string &file) { gFiles[key(path)] = Node{ path, std::make_shared<Data>(), file }; }
 bool mockSdHas(const std::string &path) { return gFiles.count(key(path)); }
 std::string mockSdBytes(const std::string &path) {
   if (!mockSdHas(path)) return "";
+  traer(gFiles[key(path)]);
   Data &d = *gFiles[key(path)].d;
   return d.freed ? "(roto)" : d.bytes;
 }
@@ -234,3 +248,14 @@ void mockSdPowerOn() { gOff = false; mockSdFaultAt(0, SDF_FAIL); }
 int mockSdOpen() { return (int)gOpen.size(); }
 int mockSdMisuse() { return gMisuse; }
 int mockSdEmptied() { return gEmptied; }
+MockSdCopy mockSdCopy() {
+  MockSdCopy c;
+  for (auto &e : gFiles) c.files[e.second.path] = { e.second.d->freed ? "" : e.second.d->bytes, e.second.host };
+  c.dirs = gDirs;
+  return c;
+}
+void mockSdPaste(const MockSdCopy &c) {
+  mockSdReset();
+  gDirs = c.dirs;
+  for (auto &f : c.files) gFiles[key(f.first)] = Node{ f.first, std::make_shared<Data>(Data{ f.second.bytes }), f.second.host };
+}

@@ -3,6 +3,7 @@
 // a si mismo), cada una con su NVS, y entre las dos un buzon que pierde, repite, retrasa y desordena.
 #ifndef PLACA
 #include "fuzz.h"
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>

@@ -83,7 +83,7 @@ void handleShake(uint32_t now) {
   }
   orientation(gy, gz, now);
   if (!ev || screenOff || pet.awaitingStarter() || pet.ceremony) return;
-  if (galleryOpen || farmOpen || hubOpen || chOpen || gymsOpen || funOpen || mapbookOpen || linkOpen || friendsOpen || shopOpen || cardOpen || kbOpen || clockOpen || wifiPortalActive()) return;
+  if (mainCovered()) return;
   wakeUI();
   if (pet.isEgg()) {
     if (!pet.vacant && (ev & SHAKE_SOFT)) {
@@ -267,7 +267,7 @@ void handleSerial() {
     tripShow(line.length() > 9 ? (int)line.substring(9).toInt() : -1);
     Serial.println("DONE");
   } else if (line.startsWith("PHASE ")) {  // forzar 0 dia, 1 amanecer/atardecer, 2 noche (-1 = real)
-    gPhaseForce = line.substring(6).toInt();
+    gPhaseForce = constrain(line.substring(6).toInt(), -1L, (long)PH_NIGHT);
     Serial.println("DONE");
   } else if (line.startsWith("BDAY ")) {  // cumpleaños del dueño: BDAY mes dia (BDAY 0 0 = ninguno)
     int sp = line.indexOf(' ', 5);
@@ -467,7 +467,7 @@ void handleSerial() {
     Serial.println("DONE");
   } else if (line.startsWith("CARD ")) {  // abre la ficha en la pagina n (pruebas; -1 la cierra)
     int n = line.substring(5).toInt();
-    cardOpen = n >= 0 && n < CARD_PAGES;
+    cardOpen = n >= 0 && n < CARD_PAGES && !pet.isEgg();  // sin compañero no hay ficha
     if (cardOpen) cardPage = n;
     Serial.println("DONE");
   } else if (line == "STEPS") {

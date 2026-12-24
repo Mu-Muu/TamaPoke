@@ -22,10 +22,10 @@ void yardFreeBuf() {
   yardKey = 0xFFFFFFFF;
 }
 
-// el huevo, la evolucion y las despedidas siguen con el paisaje
+// el huevo y el hueco sin compañero siguen con el paisaje
 // (con huevos puestos, siempre el patio: eggsHome; de viaje, siempre el mapa de alli)
 bool yardOn() {
-  if (!(yardView || eggsHome() || tripOn()) || !pmd.loaded || pet.isEgg() || pet.vacant || pet.ceremony || pet.evolving()) return false;
+  if (!(yardView || eggsHome() || tripOn()) || !pmd.loaded || pet.isEgg() || pet.vacant) return false;
   if (!yardPx) yardPx = (uint16_t *)ps_malloc(YARD_N * YARD_N * 2);
   return yardPx;
 }
@@ -222,7 +222,7 @@ void yardFront(int y0, int y1) {
 
 // arriba: la hora y las monedas; un rato despues de tocar al compañero, la cabecera de siempre
 void drawYardHud(const char *name, uint16_t nameColor) {
-  if (timeLeft(yardInfoUntil)) {
+  if (timeLeft(yardInfoUntil) || pet.evolving()) {
     drawHeader(name, nameColor, statusMsg());
     return;
   }
@@ -558,11 +558,24 @@ float yardFarmDist(int16_t x, int16_t y) { return yf.dex ? hypotf(x - yf.x, y - 
 void drawYardFarm(uint32_t now) {
   int oldX = gPmdTopX, oldY = gPmdTopY;
   const DuoActor *duo = duosActor(1);
-  const uint8_t act = duo ? duo->act : yf.act;
+  const uint8_t act = duo ? duo->act : pet.ceremony ? (uint8_t)PMD_IDLE : yf.act;  // en una despedida, quieto, mirando
   drawPmdActM(farmPmd, farmPmd.has(act) ? act : PMD_IDLE, (int)yf.x, (int)yf.y - (duo ? duo->lift : 0), duo ? duo->ms : now, true, false, yardScale(farmPmd));
   yf.topY = gPmdTopY;
   gPmdTopX = oldX;
   gPmdTopY = oldY;
+}
+
+// lo que va por detras de quien pisa en suelo, con el de la granja si esta mas atras; y lo de delante
+void yardBehind(int suelo) {
+  const int otro = yardFarmY();
+  if (otro && otro <= suelo) { yardFront(visitorGround(0), otro); drawYardFarm(millis()); }
+  yardFront(otro && otro <= suelo ? otro : visitorGround(0), suelo);
+}
+void yardAhead(int suelo) {
+  const int otro = yardFarmY();
+  if (otro > suelo) { yardFront(suelo, otro); drawYardFarm(millis()); }
+  yardFront(max(suelo, otro), LCD_HEIGHT);
+  drawGrassPrize();
 }
 
 void drawYardFarmName() {  // al tocarlo, quien es
@@ -576,7 +589,7 @@ void drawYardFarmName() {  // al tocarlo, quien es
 
 // el dedo cae sobre el, y no mas cerca del compañero o del invitado
 bool yardFarmAt(int16_t x, int16_t y) {
-  if (!yf.dex || !yardOn() || !mainScreenFree() || mailPanelOpen() || gvOnCta(x, y) || grassHitAt(x, y)) return false;
+  if (!yf.dex || !yardOn() || pet.evolving() || !mainScreenFree() || mailPanelOpen() || gvOnCta(x, y) || grassHitAt(x, y)) return false;
   int w = constrain(farmPmd.acts[PMD_IDLE].w * yardScale(farmPmd) / 2, 45, 80);
   if (abs(x - (int)yf.x) > w || y <= 120 || y < min(yf.topY - 12, (int)yf.y - 78) || y > yf.y + 12) return false;
   float d = hypotf(x - yf.x, y - (yf.y + yf.topY) / 2);

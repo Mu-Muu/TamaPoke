@@ -806,7 +806,7 @@ class TestFuenteCirilica(unittest.TestCase):
         with open(os.path.join(ROOT, 'i18n.cpp'), encoding='utf-8') as fh:
             src = fh.read()
         letras = set()
-        for tabla in ('STRINGS', 'MED_NAME', 'MED_LBL', 'MED_DSC'):
+        for tabla in ('STRINGS', 'MED_NAME', 'MED_DSC'):
             fila = fmt.extract_table(src, tabla, len(fmt.LANGS))[fmt.LANGS.index('RU')]
             for lit in fila:
                 self.assertIsNotNone(lit, f'{tabla}: el ruso esta entero, sin nullptr')

@@ -172,12 +172,7 @@ static void hubRow6(int row, uint16_t fill, const char *const *icon, bool on, co
 }
 
 void renderHub() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_HUB_TITLE), 3), 46);
-  printT(T(S_HUB_TITLE));
+  pageTitle(T(S_HUB_TITLE), 3, 46);
   char n[24];
   snprintf(n, sizeof(n), T(S_FARM_SUB_FMT), (unsigned)farmCount());
   hubRow6(HUB_FARM, 0xB6F2, SPR_ICON_FARM, true, T(S_HUB_FARM), farmReady() ? n : T(S_NEED_SD));
@@ -510,8 +505,7 @@ void renderFarm() {
   farmDirty = avisando;  // repinta una vez mas al apagarse el aviso
   farmGridRefresh();  // la granja pudo cambiar (cambio de compañero, regalos): el orden, al dia en cada repintado
   if (farmPage >= farmPages()) farmPage = farmPages() - 1;
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   char head[24];
   snprintf(head, sizeof(head), T(S_FARM_FMT), (unsigned)farmCount());
   gfx->setTextColor(UI_INK);
@@ -590,8 +584,7 @@ void renderAlbum() {
   bool avisando = toastMsg && timeLeft(toastUntil);
   if (!farmDirty && !avisando) return;
   farmDirty = avisando;
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   int n = memoirCount();
   char head[24];
   snprintf(head, sizeof(head), T(S_ALBUM_FMT), n);

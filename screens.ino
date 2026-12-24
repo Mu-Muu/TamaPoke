@@ -110,12 +110,7 @@ bool backupDateText(char *out, size_t n) {
 }
 
 void renderClock() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_SET_TIME), 3), 40);
-  printT(T(S_SET_TIME));
+  pageTitle(T(S_SET_TIME), 3, 40);
 
   // la hora de ahora, en grande (se corrige sola por Wi-Fi)
   uint32_t ahora = shownClock(pet.lastSeenEpoch ? pet.lastSeenEpoch : rtcEpoch());
@@ -284,12 +279,7 @@ static void statRow(int y, StrId label, const char *val) {
 }
 
 void renderStats() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(T(S_STATS), 3), 40);
-  printT(T(S_STATS));
+  pageTitle(T(S_STATS), 3, 40);
   unsigned shiny = 0;
   for (int d = 1; d <= PET_DEX_MAX; d++)
     if (pet.isShinyRegistered(d)) shiny++;
@@ -340,12 +330,7 @@ void restartRestored() {
 }
 
 void restoreBackupNow() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(T(S_RESTORING), 2), CY - 8);
-  printT(T(S_RESTORING));
+  pageTitle(T(S_RESTORING), 2, CY - 8);
   gfx->flush();
 
   PetRec b;
@@ -538,17 +523,6 @@ void drawCelebration() {
   setSize(2);
   setCur(centerX(l2, 2), 212);
   printT(l2);
-}
-
-// medallas en la ficha: badge con etiqueta, color si conseguida
-void drawMedalBadge(int x, int y, int i) {
-  bool got = pet.hasMedal(medalBit(i));
-  gfx->fillRoundRect(x, y, 100, 24, 6, got ? UI_BAR_OK : UI_TRACK);
-  if (!got) gfx->drawRoundRect(x, y, 100, 24, 6, UI_TRACK);
-  gfx->setTextColor(got ? UI_BG_DAY : 0x9492);
-  setSize(2);
-  setCur(x + (100 - textW(medalLabel(i), 2)) / 2, y + 5);
-  printT(medalLabel(i));
 }
 
 // pagina 0: perfil (retrato grande, identidad, racha, vinculo, edad)
@@ -751,8 +725,7 @@ void renderCardProgress() {
 }
 
 void renderCard() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   if (cardPage == 0) renderCardProfile();
   else if (cardPage == 1) renderCardStats();
   else if (cardPage == 2) renderCardMedals(0);
@@ -789,12 +762,7 @@ void openKeyboard() {
 }
 
 void renderKeyboard() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
-  gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(T(S_NAME), 2), 56);
-  printT(T(S_NAME));
+  pageTitle(T(S_NAME), 2, 56);
   // buffer actual
   gfx->fillRoundRect(83, 84, 300, 40, 8, UI_WHITE);
   gfx->drawRoundRect(83, 84, 300, 40, 8, UI_INK);

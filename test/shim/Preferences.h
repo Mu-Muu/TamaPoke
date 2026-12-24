@@ -7,6 +7,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "Arduino.h"
 
 class Preferences {
 public:
@@ -26,6 +27,7 @@ public:
   size_t putULong64(const char *k, uint64_t v);
   size_t putBytes(const char *k, const void *v, size_t len);
   size_t putString(const char *k, const char *v);
+  size_t putString(const char *k, const String &v) { return putString(k, v.c_str()); }
 
   bool getBool(const char *k, bool def = false);
   uint8_t getUChar(const char *k, uint8_t def = 0);
@@ -38,6 +40,7 @@ public:
   size_t getBytesLength(const char *k);
   size_t getBytes(const char *k, void *buf, size_t maxLen);
   size_t getString(const char *k, char *buf, size_t maxLen);
+  String getString(const char *k, const char *def = "");
 
 private:
   std::string ns_;

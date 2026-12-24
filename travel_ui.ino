@@ -23,7 +23,7 @@ static uint32_t tripTryAt = 0;  // millis() de la ultima
 static bool tripMute = false;  // contestando a un PUT: nada mas por el cable
 
 bool tripOn() { return placeMap && travelPlace(tripNow); }  // hay mapa de alli que enseñar
-bool tripView() { return tripOn() && yardOn(); }  // y se ve (el huevo, la evolucion y las despedidas van con el paisaje)
+bool tripView() { return tripOn() && yardOn(); }  // y se ve (el huevo va con el paisaje)
 bool tripAway() { return trip.mode != TRIP_HOME && tripOn(); }  // de viaje de verdad, no TRIPTEST
 bool tripAsking() { return tripAsk; }
 bool tripSeeing() { return tripSight != SCN_NONE; }
@@ -244,7 +244,7 @@ void tripTick(uint32_t now) {
     tripBackSay = false;
     toast(T(S_TRIP_BACK));
   }
-  bool libre = tripPlace() >= 0 && yardOn() && guestMainVisible() && !guestSceneOn();
+  bool libre = tripPlace() >= 0 && yardOn() && !pet.evolving() && guestMainVisible() && !guestSceneOn();
   if (libre && trip.card && !wasPressed && !bannerOn() && !guestReportOn() && !guestFarewellOn() && !mailVisitorBusy()) tripOpen(TA_CARD);
   static uint32_t lastSight = 0;  // lo que se ve hoy: se mira una vez por segundo, y si algo lo tapa, otra vez sera
   if (tripSight != SCN_NONE) {
@@ -402,7 +402,7 @@ bool tripButtonTap(int16_t x, int16_t y) {
 
 // lo que distingue al sitio: el sello. Cada dia, la primera vez con su animacion; luego solo lo dice
 bool tripMarkTap(int16_t x, int16_t y) {
-  if (tripPlace() < 0 || !yardOn()) return false;
+  if (tripPlace() < 0 || !yardOn() || pet.evolving()) return false;
   const uint8_t *m = placeMap->landmark;
   if (x < 2 * m[0] || x > 2 * m[2] + 1 || y < 2 * m[1] || y > 2 * m[3] + 1) return false;
   if (tripNoLee(tripNow < 256 ? NO_UNO : NO_DOS)) return true;

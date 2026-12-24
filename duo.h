@@ -84,7 +84,6 @@ struct DuoFrame {
 void duoAt(const DuoCast &c, uint8_t scene, uint32_t t, DuoFrame &f);  // con t = 0, donde tienen que ponerse antes
 uint32_t duoMs(uint8_t scene, uint8_t step);
 bool duoDone(uint8_t scene, uint8_t step, uint32_t t);  // aunque la corten, con el 60 % ya cuenta
-void duoStop(DuoFrame &f);                              // cortada: cada uno de pie donde esta y sin cosas
 inline bool duoSkips(uint8_t scene) { return scene == DS_BABY; }  // un toque la da por vista
 bool duoDaily(uint8_t scene);                     // las de cada dia: las prepara duoSet
 bool duoIsQuarrel(uint8_t scene, uint8_t level);  // si es una riña de verdad, de las que acaban en enfado

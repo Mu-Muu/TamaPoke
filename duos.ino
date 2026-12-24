@@ -564,7 +564,7 @@ static void duSettle() {
 
 static bool duCan() {  // para seguir
   return yardOn() && yf.dex && yf.phase == YR_STAY && guestMainDrawn() && mainScreenFree() && !pet.questAway() && !guestCompanionAbroad() &&
-         !guestReportOn() && !guestFarewellOn() && !mailVisitorOn() && pet.mood() == MOOD_HAPPY && !bathUntil && !dragOn &&
+         !guestReportOn() && !guestFarewellOn() && !mailVisitorOn() && !pet.evolving() && pet.mood() == MOOD_HAPPY && !bathUntil && !dragOn &&
          !timeLeft(dizzyUntil);
 }
 
@@ -903,7 +903,7 @@ bool duosGoal(uint32_t now, float &gx, float &gy, float &vel) {
 static void duPose(uint32_t now) {
   du.on[0] = du.on[1] = du.flip[0] = du.flip[1] = false;
   du.f.n = 0;
-  if (!yf.dex || yf.phase != YR_STAY || pet.questAway() || !du.me.dex) return;
+  if (!yf.dex || yf.phase != YR_STAY || pet.questAway() || pet.ceremony || !du.me.dex) return;
   const bool quieto = yf.act != PMD_WALKL && yf.act != PMD_WALKR;
   if (!quieto) return;
   duWhere();
@@ -1066,7 +1066,7 @@ void duosTick(uint32_t now) {
   if (!drawn) {
     if (du.mode != DU_FREE) duEnd(now, false);
     duSettle();
-    if (yf.dex && (yf.phase >= YR_LEAVE || (int32_t)(now - yf.change) >= 0 || du.day != duToday()) && (!yf.slow || du.slept)) yfEnd(now);  // nadie lo ve irse
+    if (yf.dex && !pet.ceremony && (yf.phase >= YR_LEAVE || (int32_t)(now - yf.change) >= 0 || du.day != duToday()) && (!yf.slow || du.slept)) yfEnd(now);  // nadie lo ve irse
   }
   if (!seen) du.slept |= dimStage || off;
   if (duTrioOld() && (!seen || !yf.dex)) duTrio();
@@ -1117,7 +1117,7 @@ void duosTick(uint32_t now) {
 
   // en escena
   nextBubble = max(nextBubble, now + 4000);
-  if (!duCan() && !(du.test && pet.mood() != MOOD_SLEEPING && yardOn() && yf.phase == YR_STAY && mainScreenFree())) { duEnd(now, false); return; }
+  if (!duCan() && !(du.test && !pet.evolving() && pet.mood() != MOOD_SLEEPING && yardOn() && yf.phase == YR_STAY && mainScreenFree())) { duEnd(now, false); return; }
   if (timeLeft(reactUntil)) {  // lo han tocado
     if (duChain()) { du.touched |= 1; reactUntil = 0; }
     else if (du.scene != DS_BABY) { duEnd(now, false); return; }

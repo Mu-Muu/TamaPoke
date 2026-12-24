@@ -71,6 +71,8 @@ void drawToast() {}
 void drawGymHelperWin() {}
 int textW(const char *, int) { return 0; }
 int centerX(const char *, int) { return 0; }
+void pageBlank() {}
+void pageTitle(const char *, int, int) {}
 void toast(const char *) {}
 void tapGuard(uint32_t) {}
 void wakeScreen(uint32_t) {}
@@ -114,7 +116,8 @@ struct Placa {
   PetRec comp;
   bool diaJugado = false;
   int juegos = 0;
-} placas[2];
+};
+Placa *const placas = new Placa[2];  // no se destruyen: dentro de ram va el puntero a su granja
 int yo = 0;  // la que corre
 
 struct Paquete {

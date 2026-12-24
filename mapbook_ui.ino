@@ -115,8 +115,7 @@ static void drawTodayFlag(int x, int y) {
 }
 
 static void renderMapPage() {
-  gfx->fillScreen(RGB565_BLACK);
-  gfx->fillCircle(CX, CY, 231, UI_BG_DAY);
+  pageBlank();
   const MapZone *z = mapbookZone(mbZone);
   if (!z) { gfx->flush(); return; }
   bool open = mapbookZoneOpen(mbZone, pet.unlockedRegions());
