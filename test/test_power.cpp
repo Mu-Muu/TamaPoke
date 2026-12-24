@@ -274,6 +274,13 @@ TEST(power, los_niveles_de_volumen_bajan_y_el_alto_es_el_de_siempre) {
   CHECK(sfxAmp(2) < sfxAmp(1));
   CHECK(sfxAmp(2) > 0);
   CHECK_EQ((int)sfxAmp(7), (int)sfxAmp(2));  // un valor raro guardado no sube el volumen
+  CHECK_EQ((int)sfxAmp(1), 2000);
+  CHECK_EQ((int)sfxAmp(2), 700);
+  // un mensaje de voz: entero en el alto, y baja a cada paso, pero siempre mas alto que los efectos
+  CHECK_EQ((int)msgAmp(0), 5000);
+  CHECK(msgAmp(1) < msgAmp(0) && msgAmp(2) < msgAmp(1));
+  CHECK(msgAmp(1) >= 2 * sfxAmp(1) && msgAmp(2) >= 3 * sfxAmp(2));
+  CHECK_EQ((int)msgAmp(7), (int)msgAmp(2));
 }
 
 // el boton de sonido cicla alto, medio, bajo y apagado (VOL_LEVELS = apagado)

@@ -29,6 +29,7 @@ void enciendeDos(Placa &a, const std::function<void()> &fa, Placa &b, const std:
 // ---- dentro de un encendido ----
 extern uint32_t gVoces;  // grabaciones de amigos que han sonado
 extern std::vector<int16_t> gVozOida;  // lo ultimo que ha sonado
+extern bool gVozMensaje;  // y si pidio el volumen de los mensajes
 extern bool gMicRoto;  // los microfonos no contestan
 extern uint32_t gVueltas;
 void vuelta();              // una del loop(), 20 ms o lo que tarde

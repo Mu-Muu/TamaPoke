@@ -110,6 +110,7 @@ static void oyeVoz() {
   const uint32_t antes = gVoces;
   tocaMensajero();
   CHECK_EQ(gVoces, antes + 1);
+  CHECK(gVozMensaje);
   CHECK_EQ(suma(gVozOida), apunta(0));
 }
 

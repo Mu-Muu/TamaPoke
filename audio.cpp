@@ -34,6 +34,7 @@ struct AudioReq {
   int16_t *pcm;  // o una voz: muestras mono en PSRAM, que se liberan al acabar
   uint32_t n;
   uint32_t voz;  // la cuenta de voiceStop al pedirla: si ya es otra, no suena
+  bool mensaje;  // un mensaje grabado: con su volumen (msgAmp)
   bool graba;    // al reves: llenar pcm con los microfonos (y no es suyo: no lo libera)
 };
 static volatile uint32_t gVoz = 0;
@@ -183,10 +184,9 @@ static void playTone(uint16_t f, uint16_t ms) {
   }
 }
 
-// una voz grabada (16 kHz mono): al volumen de ajustes (el mismo escalon que los efectos, sfxAmp
-// sobre el alto) y con rampa al principio y al final, que no chasque. Se corta si se silencia
-static void playPcm(const int16_t *s, uint32_t total, uint32_t voz) {
-  const int32_t amp = sfxAmp(gVol);
+// una voz grabada (16 kHz mono): al volumen de ajustes (amp: sfxAmp, o msgAmp si es un mensaje;
+// 5000 es entera) y con rampa al principio y al final, que no chasque. Se corta si se silencia
+static void playPcm(const int16_t *s, uint32_t total, uint32_t voz, int32_t amp) {
   for (uint32_t done = 0; done < total && gOn && gVoz == voz;) {
     uint32_t n = total - done;
     if (n > 256) n = 256;
@@ -239,7 +239,7 @@ static void audioTask(void *) {
       // el NS4150B tarda mas de 8 ms en estabilizarse: si se acaba de encender, el efecto espera
       int32_t since = (int32_t)(millis() - gAmpOnAt);
       if (since >= 0 && since < 50) vTaskDelay(pdMS_TO_TICKS(50 - since));
-      if (r.pcm) playPcm(r.pcm, r.n, r.voz);
+      if (r.pcm) playPcm(r.pcm, r.n, r.voz, r.mensaje ? msgAmp(gVol) : sfxAmp(gVol));
       else
         for (uint8_t i = 0; i < SFX[r.id].len; i++) playTone(SFX[r.id].n[i].f, SFX[r.id].n[i].ms);
     }
@@ -291,7 +291,7 @@ void sfxPlay(uint8_t id) {
   }
 }
 
-bool voicePlay(int16_t *pcm, uint32_t n) {
+bool voicePlay(int16_t *pcm, uint32_t n, bool mensaje) {
   if (!pcm || !n || !gReady || !gOn || !gQ || gMic) return false;
   // en reposo, o con la mascota dormida, el amplificador esta apagado: que se encienda lo que dura
   // la voz, contando desde lo que ya tenga por delante (otra voz en cola: nunca se acorta)
@@ -300,7 +300,7 @@ bool voicePlay(int16_t *pcm, uint32_t n) {
   gVoiceUntil = (habia ? gVoiceUntil : now) + n / (SAMPLE_RATE / 1000) + 1500;
   gVoiceHold = true;
   updateAmplifierPower();
-  AudioReq r = { 0, pcm, n, gVoz, false };
+  AudioReq r = { 0, pcm, n, gVoz, mensaje, false };
   if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
   gVoiceUntil = antes;  // no entro en la cola: lo de antes, como estaba
   gVoiceHold = habia;

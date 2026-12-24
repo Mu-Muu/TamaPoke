@@ -271,7 +271,8 @@ bool audioBusy() { return false; }
 void audioSetIdle(bool) {}
 uint32_t gVoces = 0;
 std::vector<int16_t> gVozOida;
-bool voicePlay(int16_t *pcm, uint32_t n) { gVozOida.assign(pcm, pcm + n); free(pcm); gVoces++; return true; }
+bool gVozMensaje = false;  // la ultima pidio el volumen de los mensajes
+bool voicePlay(int16_t *pcm, uint32_t n, bool mensaje) { gVozMensaje = mensaje; gVozOida.assign(pcm, pcm + n); free(pcm); gVoces++; return true; }
 uint32_t gVozCortes = 0;
 void voiceStop() { gVozCortes++; }
 // el microfono: un tono que cambia con cada grabacion, al ritmo del reloj

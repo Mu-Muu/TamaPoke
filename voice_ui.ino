@@ -96,7 +96,7 @@ static bool vzSuena(const uint8_t *vox) {
   if (!pcm) return false;
   voxUnpack(vox, pcm);
   voiceStop();  // la de antes, si aun sonaba
-  if (voicePlay(pcm, n)) return true;
+  if (voicePlay(pcm, n, true)) return true;
   free(pcm);
   return false;
 }

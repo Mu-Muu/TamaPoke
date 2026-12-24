@@ -61,6 +61,57 @@ TEST(voicemsg, un_susurro_sube_y_un_grito_no_se_corta) {
   CHECK_EQ(voxPack(nada.data(), VOX_MAX_N + 1, 1, vox.data()), 0u);
 }
 
+// lo fuerte que suena (rms) entre dos muestras de lo que se oira
+static double fuerza(const std::vector<int16_t> &v, uint32_t a, uint32_t b) {
+  double e = 0;
+  for (uint32_t i = a; i < b; i++) e += (double)v[i] * v[i];
+  return sqrt(e / (b - a));
+}
+static std::vector<int16_t> alAmigo(const std::vector<int16_t> &pcm) {
+  std::vector<uint8_t> vox(VOX_BYTES(pcm.size()));
+  std::vector<int16_t> out(pcm.size());
+  voxPack(pcm.data(), (uint32_t)pcm.size(), 1, vox.data());
+  voxUnpack(vox.data(), out.data());
+  return out;
+}
+
+TEST(voicemsg, un_golpe_no_deja_la_voz_baja) {
+  const auto pcm = habla(48000, 2500);
+  const double sola = fuerza(alAmigo(pcm), 0, 14000);
+  CHECK(sola > 6500);
+  uint32_t r = 9;
+  for (uint32_t donde : { 16000u, 30123u, 46400u }) {
+    auto con = pcm;
+    for (uint32_t i = donde; i < donde + 1600; i++) {  // 0,1 s de golpe, hasta el tope
+      r = r * 1103515245u + 12345u;
+      con[i] = (int16_t)((int)(r >> 16 & 0xFFFF) - 32768);
+    }
+    const auto out = alAmigo(con);
+    CHECK(fabs(20 * log10(fuerza(out, 0, 14000) / sola)) < 1);
+    for (int16_t s : out) CHECK(abs((int)s) < 32000);
+  }
+}
+
+TEST(voicemsg, nunca_mas_baja_que_llevando_el_pico_al_tope) {
+  uint32_t r = 5;
+  for (int k = 0; k < 60; k++) {
+    r = r * 1103515245u + 12345u;
+    const uint32_t n = 1000 + (r >> 8) % 40000;
+    auto pcm = habla(n, 40 + (r >> 4) % 26000);
+    if (k & 1) for (uint32_t i = 0; i < n; i++) pcm[i] = (int16_t)(pcm[i] * (i * 8 / n % 3) / 2);  // con pausas
+    double m = 0;
+    int top = 1;
+    for (int16_t s : pcm) m += s;
+    m /= n;
+    for (int16_t s : pcm) top = std::max(top, (int)fabs(s - m));
+    std::vector<int16_t> antes(n);
+    for (uint32_t i = 0; i < n; i++) antes[i] = (int16_t)((pcm[i] - m) * std::min(16.0, 26000.0 / top));
+    const auto out = alAmigo(pcm);
+    CHECK(fuerza(out, 0, n) >= fuerza(antes, 0, n) * 0.97);
+    for (int16_t s : out) CHECK(abs((int)s) < 32000);
+  }
+}
+
 TEST(voicemsg, un_fichero_a_medias_o_de_otro_no_vale) {
   const auto pcm = habla(999, 5000);
   std::vector<uint8_t> vox(VOX_BYTES(999));

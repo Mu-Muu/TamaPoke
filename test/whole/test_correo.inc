@@ -1071,6 +1071,7 @@ TEST(correo, la_voz_del_amigo_suena_una_vez_por_visita) {
       toca(mv.x, visitorGround(0) - 40);
       pasa(1500);
       CHECK_EQ(gVoces, 1u);
+      CHECK(!gVozMensaje);  // esta, al volumen de siempre
     }
   });
 }

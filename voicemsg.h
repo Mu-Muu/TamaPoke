@@ -25,7 +25,8 @@ struct Adpcm {
   int16_t dec(uint8_t n);
   uint8_t enc(int16_t s);
 };
-// deja lo grabado en un vox (out: VOX_BYTES(n)): sin continua y subido hasta casi el tope (como mucho x16). Los bytes, o 0
+// deja lo grabado en un vox (out: VOX_BYTES(n)): sin continua y con la
+// voz bien alta (como mucho x16), aunque haya un golpe, y sin que nada se corte. Los bytes, o 0
 uint32_t voxPack(const int16_t *pcm, uint32_t n, uint32_t id, uint8_t *out);
 bool voxOk(const uint8_t *vox, uint32_t bytes, uint32_t id);  // es un vox entero y es ese
 void voxSetId(uint8_t *vox, uint32_t id);

@@ -1,6 +1,12 @@
 #include "voicemsg.h"
 #include "linkproto.h"  // linkSha256, linkPut/Get
+#include <stdlib.h>
 #include <string.h>
+#include <algorithm>
+#include <functional>
+
+using std::max;
+using std::min;
 
 static const int16_t PASO[89] = { 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80,
   88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060,
@@ -33,26 +39,41 @@ uint8_t Adpcm::enc(int16_t s) {
   return n;
 }
 
+static const uint32_t TROZO = VOICE_RATE / 50;
+static const int32_t VOX_TOPE = 26000;
+
 uint32_t voxPack(const int16_t *pcm, uint32_t n, uint32_t id, uint8_t *out) {
   if (!n || n > VOX_MAX_N) return 0;
   int64_t suma = 0;
   for (uint32_t k = 0; k < n; k++) suma += pcm[k];
   const int32_t m = (int32_t)(suma / (int64_t)n);
-  int32_t top = 1;
-  for (uint32_t k = 0; k < n; k++) {
-    int32_t a = pcm[k] - m;
-    if (a < 0) a = -a;
-    if (a > top) top = a;
+  // la ganancia lleva al tope el pico de la voz: por trozos de 20 ms, el que solo pasa medio segundo
+  // de lo grabado (asi un golpe, que es corto, no la deja baja). Como mucho x16
+  static uint16_t pico[VOX_MAX_N / TROZO + 1], orden[VOX_MAX_N / TROZO + 1];  // solo la llama el bucle
+  const uint32_t nt = (n + TROZO - 1) / TROZO, puesto = min((uint32_t)25, nt / 4);
+  for (uint32_t t = 0; t < nt; t++) {
+    int32_t p = 1;
+    for (uint32_t k = t * TROZO; k < min((t + 1) * TROZO, n); k++) p = max(p, abs(pcm[k] - m));
+    pico[t] = orden[t] = (uint16_t)p;  // cabe: 65535 como mucho
   }
-  int32_t g = 26000L * 256 / top;
-  if (g > 16 * 256) g = 16 * 256;
+  std::nth_element(orden, orden + puesto, orden + nt, std::greater<uint16_t>());
+  const int32_t g = min(VOX_TOPE * 256 / orden[puesto], (int32_t)(16 * 256));
+  // y el trozo que con ella se pasaria del tope, menos; entre trozo y trozo cambia poco a poco
+  auto gt = [&](uint32_t t) { return min(g, VOX_TOPE * 256 / pico[t]); };
   memcpy(out, "TPV1", 4);
   linkPut32(out + 4, id);
   linkPut32(out + 8, n);
   uint8_t *p = out + VOX_HEAD;
   Adpcm c;
+  int32_t g0 = 0, g1 = 0;  // al empezar y al acabar el trozo: la menor de las dos que se tocan
   for (uint32_t k = 0; k < n; k++) {
-    uint8_t x = c.enc((int16_t)tope16((pcm[k] - m) * g / 256));
+    const uint32_t t = k / TROZO, i = k % TROZO;
+    if (!i) {
+      g0 = t ? g1 : gt(0);
+      g1 = t + 1 < nt ? min(gt(t), gt(t + 1)) : gt(t);
+    }
+    const int32_t gk = g0 + (g1 - g0) * (int32_t)i / (int32_t)TROZO;
+    uint8_t x = c.enc((int16_t)tope16((pcm[k] - m) * gk / 256));
     if (k & 1) p[k / 2] |= x << 4;
     else p[k / 2] = x;
   }

@@ -28,6 +28,8 @@ void audioSetVolume(uint8_t level);  // guarda el nivel en NVS
 uint8_t audioVolume();
 // amplitud de la onda cuadrada para cada nivel: unos -8 dB y -17 dB respecto al alto
 inline int16_t sfxAmp(uint8_t level) { return level == 1 ? 2000 : level >= 2 ? 700 : 5000; }
+// un mensaje de voz, sobre 5000: baja menos que los pitidos, que al mismo numero se oyen mucho mas
+inline int16_t msgAmp(uint8_t level) { return level == 1 ? 4000 : level >= 2 ? 2200 : 5000; }
 // el boton de sonido cicla alto, medio, bajo y apagado: el siguiente (VOL_LEVELS = apagado)
 inline uint8_t volCycle(uint8_t cur) { return cur >= VOL_LEVELS ? 0 : cur + 1; }
 void audioSetSleeping(bool sleeping);  // dormida: amplificador apagado
@@ -37,7 +39,7 @@ void audioSetIdle(bool idle);          // sin uso reciente: amplificador apagado
 // efectos pendientes, con el volumen de ajustes, tambien con la mascota dormida (la pide quien abre
 // el correo), y la tarea de audio la libera al acabar. false si ahora no puede sonar (sin sonido,
 // cola llena): entonces la libera quien llama
-bool voicePlay(int16_t *pcm, uint32_t n);
+bool voicePlay(int16_t *pcm, uint32_t n, bool mensaje = false);  // mensaje: con msgAmp
 void voiceStop();  // calla las voces que suenan o esperan (los efectos no)
 // los microfonos (ES7210), para los mensajes de voz (voice_ui.ino). Todo desde el bucle principal: los enciende por
 // I2C y la tarea de audio va dejando en pcm (PSRAM, de quien llama) hasta cap muestras mono a 16 kHz. Mientras graba,
