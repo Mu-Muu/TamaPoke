@@ -16,7 +16,7 @@ SOURCES += test_rel.cpp $(SRC_DIR)/rel.cpp test_duo.cpp test_duo_script.cpp test
 SOURCES += test_sdbench.cpp test_hud.cpp
 SOURCES += shim/sd.cpp test_tripfile.cpp $(SRC_DIR)/tripfile.cpp test_sdmon.cpp $(SRC_DIR)/sdmon.cpp
 SOURCES += test_tripdata.cpp $(SRC_DIR)/tripdata.cpp test_mapbookui.cpp test_tripwait.cpp $(SRC_DIR)/cardwait.cpp
-SOURCES += test_rules.cpp
+SOURCES += test_rules.cpp test_audio.cpp
 
 # ArduinoJson (solo cabeceras): la libreria que instala arduino-cli
 ARDUINOJSON ?= $(firstword $(wildcard $(HOME)/Documents/Arduino/libraries/ArduinoJson/src \

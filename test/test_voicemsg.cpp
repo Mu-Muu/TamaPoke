@@ -92,6 +92,15 @@ TEST(voicemsg, un_golpe_no_deja_la_voz_baja) {
   }
 }
 
+TEST(voicemsg, de_cualquier_largo_sin_cortarse) {
+  for (uint32_t n : { 1u, 2u, 319u, 320u, 321u, 639u, 641u, 8000u, VOX_MAX_N - 1, VOX_MAX_N })
+    for (double f : { 20.0, 9000.0, 30000.0 }) {
+      auto pcm = habla(n, f);
+      pcm[n - 1] = 32767;  // un chasquido al final
+      for (int16_t s : alAmigo(pcm)) CHECK(abs((int)s) < 32000);
+    }
+}
+
 TEST(voicemsg, nunca_mas_baja_que_llevando_el_pico_al_tope) {
   uint32_t r = 5;
   for (int k = 0; k < 60; k++) {

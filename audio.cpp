@@ -34,8 +34,8 @@ struct AudioReq {
   int16_t *pcm;  // o una voz: muestras mono en PSRAM, que se liberan al acabar
   uint32_t n;
   uint32_t voz;  // la cuenta de voiceStop al pedirla: si ya es otra, no suena
-  bool mensaje;  // un mensaje grabado: con su volumen (msgAmp)
   bool graba;    // al reves: llenar pcm con los microfonos (y no es suyo: no lo libera)
+  bool mensaje;  // un mensaje grabado: con su volumen (msgAmp)
 };
 static volatile uint32_t gVoz = 0;
 static volatile bool gMic = false, gMicStop = false;  // grabando (o a punto); que pare
@@ -286,7 +286,7 @@ void sfxPlay(uint8_t id) {
       gAmpHold = true;
       updateAmplifierPower();
     }
-    AudioReq r = { id, nullptr, 0, 0, false };
+    AudioReq r = { id, nullptr, 0, 0, false, false };
     xQueueSend(gQ, &r, 0);  // descarta si la cola esta llena
   }
 }
@@ -300,7 +300,7 @@ bool voicePlay(int16_t *pcm, uint32_t n, bool mensaje) {
   gVoiceUntil = (habia ? gVoiceUntil : now) + n / (SAMPLE_RATE / 1000) + 1500;
   gVoiceHold = true;
   updateAmplifierPower();
-  AudioReq r = { 0, pcm, n, gVoz, mensaje, false };
+  AudioReq r = { 0, pcm, n, gVoz, false, mensaje };
   if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
   gVoiceUntil = antes;  // no entro en la cola: lo de antes, como estaba
   gVoiceHold = habia;
@@ -322,7 +322,7 @@ bool micStart(int16_t *pcm, uint32_t cap) {
   gMicPeak = 0;
   gMic = true;
   updateAmplifierPower();  // el altavoz, callado
-  AudioReq r = { 0, pcm, cap, 0, true };
+  AudioReq r = { 0, pcm, cap, 0, true, false };
   if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
   gMic = false;
   es7210Off();
