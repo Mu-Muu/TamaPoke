@@ -10,7 +10,8 @@ agreed on when they met, so the mailbox never sees names or contents.
 
 Voice messages between friends need this Worker (ntfy.sh is too small for them):
 the board only offers them when the friend's mailbox is one. They are deleted as
-soon as the friend's board has them, or after 15 days.
+soon as the friend's board has them, or after 15 days. If you deployed the Worker
+before version 2026.12.25, deploy it again: the old one refuses voices.
 
 ```bash
 npx wrangler login                        # once, opens the browser
