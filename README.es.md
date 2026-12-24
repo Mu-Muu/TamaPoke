@@ -52,10 +52,10 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.275 aspectos distintos. |
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
-| **11** | idiomas, con 655 textos en pantalla en cada uno |
-| **1.204** | pruebas automáticas que comprueban las reglas del juego |
+| **11** | idiomas, con 666 textos en pantalla en cada uno |
+| **1.247** | pruebas automáticas que comprueban las reglas del juego |
 
-Contado con un script a partir de los archivos de la versión 2026.12.24. Los otros 42 Pokémon todavía
+Contado con un script a partir de los archivos de la versión 2026.12.25. Los otros 42 Pokémon todavía
 no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
@@ -96,7 +96,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
 | Torneo | — | once pruebas contra dos Pokémon al azar (atletismo, piscina, saltos, pesas, escalada, trampolín, patinaje, antorcha, cross), según estadísticas y tipo, sin peleas |
 | Gimnasios | — | 8 gimnasios por región (72), pruebas por equipos 3 contra 3 contra los líderes y sus Pokémon del anime, medallas, Alto Mando y Campeón |
 | Juegos | — | huerto, pesca, mina y búsqueda de tesoros según el tipo; cuestan puntos de ajedrez y dan frutas que mejoran el entrenamiento, huevos y megafragmentos |
-| Amigos | — | pon dos placas una al lado de la otra para haceros amigos: jugar juntos, regalos, cambios de Pokémon de la granja, fotos, carreras y gimnasios juntos; a distancia, visitas, postales, regalos e invitaciones para pasar un día entero, una pijamada o un día de trabajo (todo cifrado) |
+| Amigos | — | pon dos placas una al lado de la otra para haceros amigos: jugar juntos, regalos, cambios de Pokémon de la granja, fotos, carreras y gimnasios juntos; a distancia, visitas, postales, regalos, mensajes de voz (con vuestro propio buzón) e invitaciones para pasar un día entero, una pijamada o un día de trabajo (todo cifrado) |
 | Por su cuenta | — | planificador de comportamiento, bocadillos de diálogo, se cuida solo cuando está enchufado |
 | Colección | galería Pokédex, racha, vínculo, medallas | añade granja, álbum, página de datos, accesorios |
 | Puntos | — | partidas de chess.com, pasos (también desde un iPhone), entrenamiento de hockey, premios de región → tienda y juegos |
@@ -655,6 +655,7 @@ antes de que existiera el correo) necesita antes otro **QUEDAR**. Toca al amigo 
   cumpleaños! · Hoy fue genial! · Hoy gané al ajedrez! · Mi Pokémon evolucionó!
 - **REGALO**: elige un mensajero y luego un objeto de la bolsa. Sale de tu bolsa al enviarlo.
 - **Invitar a casa**: invita al Pokémon del amigo a quedarse contigo un día entero, una pijamada o un día de trabajo (ver abajo).
+- **VOZ**: mantén pulsado el botón y habla, hasta 10 segundos. Al soltarlo, escuchas la grabación: toca **Enviar**, o **Repetir** para grabarla de nuevo. Un mensajero la lleva como si fuera una postal, y tu amigo puede volver a escuchar la última en esa misma página. Esta fila solo aparece si la placa de tu amigo tiene la versión 2026.12.25 o posterior y su propio buzón (mira abajo): el gratuito de ntfy.sh se queda pequeño para las voces. Las dos placas necesitan una tarjeta microSD.
 
 La placa pregunta antes de enviar nada y luego dice "Enviado! Llega en la próxima sincro". Las dos placas necesitan Wi-Fi. El correo
 sale y llega en la próxima sincronización: cada 15 minutos con USB, junto con el tiempo si va con batería, o antes con

@@ -538,6 +538,7 @@ export const GUIDE: Chapter[] = [
           t("**Postcard**: a messenger (your companion or a farm Pokémon) carries one of 12 phrases and one of 8 pictures.", "**明信片**：挑一只宝可梦当信使（伙伴或农场里的），从 12 句话和 8 张图里各选一个。"),
           t("**Gift**: an item from the bag, taken out when it is sent.", "**礼物**：背包里的一样东西，寄出时从背包里扣掉。"),
           t("**Invite over**: invite your friend's Pokémon to stay for a whole day, a sleepover or a work day (see below).", "**邀请做客**：请好友的宝可梦来家里玩一天、过一夜或上一天班（见下面）。"),
+          t("**Voice**: hold the button and talk, up to 10 seconds, then send it. It only appears when your friend has version 2026.12.25 or newer and their own mailbox instead of the free ntfy.sh.", "**语音**：按住按钮说话，最长 10 秒，再寄出去。只有好友用的是 2026.12.25 或更新的版本，并且用自己的信箱（不是免费的 ntfy.sh），才会出现。"),
         ],
       },
       { k: "p", t: t("Mail arrives at the next sync: every 15 minutes when plugged in, with the weather on battery, or right away with **Sync now** on the friend's page. The messenger walks onto your friend's main screen and waits with an envelope or a gift box until it is tapped. A gift that never arrives comes back after 14 days. Everything is encrypted with the key the two boards made when they paired.", "信件在下次同步时送到：插着电时每 15 分钟一次，用电池时跟天气一起更新，也可以在好友页点**立即收发**。信使会走到好友的主屏幕上，拿着信封或礼物盒等对方点开。礼物 14 天还没送到会退回背包。所有内容都用两块板子配对时生成的密钥加密。") },

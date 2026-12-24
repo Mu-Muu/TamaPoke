@@ -52,10 +52,10 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **201** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.275 verschillende aanzichten. |
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
-| **11** | talen, met elk 655 teksten op het scherm |
-| **1.204** | automatische tests die de spelregels controleren |
+| **11** | talen, met elk 666 teksten op het scherm |
+| **1.247** | automatische tests die de spelregels controleren |
 
-Met een script geteld uit de bestanden van versie 2026.12.24. De overige 42 Pokémon hebben nog
+Met een script geteld uit de bestanden van versie 2026.12.25. De overige 42 Pokémon hebben nog
 geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
 
 ## Waarom dit project
@@ -96,7 +96,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 | Toernooi | — | elf onderdelen tegen twee willekeurige Pokémon (atletiekbaan, zwembad, springen, tillen, klimmen, duiken, schaatsen, fakkelloop, veldloop), beslist door stats en type, zonder vechten |
 | Gyms | — | 8 gyms per regio (72), 3-tegen-3 teamwedstrijden tegen de leiders en hun Pokémon uit de anime, badges, Elite Four en Kampioen |
 | Spelen | — | boomgaard, vissen, mijn en schatzoeken per type; kosten schaakpunten, leveren fruit op om mee te trainen, eieren en Mega-steenscherven |
-| Vrienden | — | zet twee bordjes naast elkaar om vrienden te worden: samen spelen, cadeaus, Pokémon uit de wei ruilen, foto's, samen racen en gyms doen; uit elkaars buurt: bezoekjes, postkaarten, cadeaus en uitnodigingen om een hele dag, een logeerpartij of een werkdag te blijven (alles versleuteld) |
+| Vrienden | — | zet twee bordjes naast elkaar om vrienden te worden: samen spelen, cadeaus, Pokémon uit de wei ruilen, foto's, samen racen en gyms doen; uit elkaars buurt: bezoekjes, postkaarten, cadeaus, spraakberichten (met een eigen brievenbus) en uitnodigingen om een hele dag, een logeerpartij of een werkdag te blijven (alles versleuteld) |
 | Op zichzelf | — | gedragsplanner, tekstballonnen, zorgt voor zichzelf als het aan de lader hangt |
 | Verzameling | Pokédex-galerij, reeks, band, medailles | plus wei, album, cijferpagina, accessoires |
 | Punten | — | chess.com-potjes, stappen (ook van een iPhone), hockeytraining, regiobeloningen → winkel en spelen |
@@ -655,6 +655,7 @@ voordat er post was), dan is eerst nog één keer **ONTMOET** nodig. Tik op de v
   Gefeliciteerd! · Wat een fijne dag! · Ik won met schaken! · Pokémon geëvolueerd!
 - **CADEAU**: kies een postbode en dan iets uit de tas. Het gaat uit je tas zodra je het verstuurt.
 - **Uitnodigen**: nodig de Pokémon van je vriend uit om bij jou te blijven voor een hele dag, een logeerpartij of een werkdag (zie hieronder).
+- **STEM**: houd de knop ingedrukt en praat, maximaal 10 seconden. Als je loslaat, hoor je het terug: tik op **Stuur**, of op **Opnieuw** om het over te doen. Een postbode brengt het net als een postkaart, en je vriend kan het laatste bericht op dezelfde pagina nog eens beluisteren. Deze regel zie je alleen als het bordje van je vriend versie 2026.12.25 of nieuwer heeft en een eigen brievenbus gebruikt (zie hieronder): het gratis ntfy.sh is te klein voor spraak. Beide bordjes hebben een microSD-kaart nodig.
 
 Het bord vraagt het eerst voordat er iets weggaat, en zegt daarna "Verstuurd! Komt na het bijwerken aan". Beide borden hebben wifi nodig. Post
 gaat weg en komt binnen bij het volgende bijwerken: elke 15 minuten op USB, samen met het weer op de batterij, of eerder met

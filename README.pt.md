@@ -52,10 +52,10 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.275 visuais diferentes. |
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
-| **11** | idiomas, com 655 textos na tela em cada um |
-| **1.204** | testes automatizados que verificam as regras do jogo |
+| **11** | idiomas, com 666 textos na tela em cada um |
+| **1.247** | testes automatizados que verificam as regras do jogo |
 
-Contado por script a partir dos arquivos da versão 2026.12.24. Os outros 42 Pokémon ainda não têm
+Contado por script a partir dos arquivos da versão 2026.12.25. Os outros 42 Pokémon ainda não têm
 sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto
@@ -96,7 +96,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
 | Torneio | — | onze provas contra dois Pokémon aleatórios (pista, piscina, saltos, pesos, escalada, mergulho, patinação, corrida da tocha, corrida de trilha), decididas por atributos e tipo, sem lutas |
 | Ginásios | — | 8 ginásios por região (72), provas de equipe 3 contra 3 contra os líderes e os seus Pokémon do anime, insígnias, Elite dos 4 e Campeão |
 | Lazer | — | pomar, pesca, mina e caça ao tesouro por tipo; custam pontos de xadrez e dão frutas que reforçam o treino, ovos e fragmentos de Megapedra |
-| Amigos | — | ponha duas placas lado a lado para ficarem amigos: brincar juntos, presentes, troca de Pokémon da fazenda, fotos, corridas e ginásios juntos; à distância, visitas, cartas, presentes e convites para ficar um dia inteiro, uma noite fora ou um dia de trabalho (tudo cifrado) |
+| Amigos | — | ponha duas placas lado a lado para ficarem amigos: brincar juntos, presentes, troca de Pokémon da fazenda, fotos, corridas e ginásios juntos; à distância, visitas, cartas, presentes, mensagens de voz (com uma caixa postal própria) e convites para ficar um dia inteiro, uma noite fora ou um dia de trabalho (tudo cifrado) |
 | Por conta própria | — | agenda de comportamentos, balões de fala, cuida de si quando está ligado ao carregador |
 | Coleção | galeria da Pokédex, sequência, laço, medalhas | acrescenta fazenda, álbum, página de números, acessórios |
 | Pontos | — | partidas do chess.com, passos (também de um iPhone), treino de hóquei, prêmios de região → loja e lazer |
@@ -655,6 +655,7 @@ antes de existirem as cartas) precisa de mais um **JUNTOS** antes. Toque no amig
   aniversário! · Tive um dia ótimo! · Ganhei no xadrez hoje! · Meu Pokémon evoluiu!
 - **MIMO**: escolha um mensageiro e depois um item da bolsa. Ele sai da sua bolsa quando você o envia.
 - **Convidar**: convide o Pokémon do amigo para ficar com você um dia inteiro, uma noite fora ou um dia de trabalho (veja abaixo).
+- **VOZ**: segure o botão e fale, por até 10 segundos. Ao soltar, você ouve a gravação: toque em **Enviar**, ou em **Refazer** para gravar de novo. Um mensageiro leva a mensagem como se fosse um cartão-postal, e seu amigo pode ouvir a mais recente de novo na mesma página. Esta linha só aparece quando a placa do seu amigo tem a versão 2026.12.25 ou mais nova e uma caixa postal própria (veja abaixo): o ntfy.sh gratuito é pequeno demais para mensagens de voz. As duas placas precisam de um cartão microSD.
 
 O aparelho pergunta antes de enviar qualquer coisa e depois mostra "Enviado! Chega na próxima conexao". Os dois aparelhos precisam de Wi-Fi. As cartas
 saem e chegam na próxima sincronização: a cada 15 minutos no USB, junto com o clima na bateria, ou antes com

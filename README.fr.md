@@ -52,10 +52,10 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 275 apparences différentes. |
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
-| **11** | langues, avec 655 textes à l'écran dans chacune |
-| **1 204** | tests automatisés qui vérifient les règles du jeu |
+| **11** | langues, avec 666 textes à l'écran dans chacune |
+| **1 247** | tests automatisés qui vérifient les règles du jeu |
 
-Compté par script à partir des fichiers de la version 2026.12.24. Les 42 autres Pokémon n'ont pas
+Compté par script à partir des fichiers de la version 2026.12.25. Les 42 autres Pokémon n'ont pas
 encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet
@@ -96,7 +96,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
 | Tournoi | — | onze épreuves contre deux Pokémon au hasard (piste, piscine, sauts, haltères, escalade, plongeon, patinage, flambeau, cross), jouées selon les stats et le type, sans combat |
 | Arènes | — | 8 arènes par région (72), épreuves d'équipe à 3 contre 3 face aux champions d'arène et à leurs Pokémon de l'anime, badges, Conseil 4 et Maître |
 | Jeux | — | verger, pêche, mine et chasse au trésor selon le type ; coûtent des points d'échecs, donnent des fruits qui renforcent l'entraînement, des œufs et des éclats de Méga-Gemme |
-| Amis | — | posez deux cartes côte à côte pour devenir amis : jouer ensemble, cadeaux, échanges de Pokémon de la ferme, photos, courses et arènes ensemble ; à distance, visites, cartes postales, cadeaux et invitations pour toute la journée, une soirée pyjama ou une journée au chantier (tout est chiffré) |
+| Amis | — | posez deux cartes côte à côte pour devenir amis : jouer ensemble, cadeaux, échanges de Pokémon de la ferme, photos, courses et arènes ensemble ; à distance, visites, cartes postales, cadeaux, messages vocaux (avec ta propre boîte aux lettres) et invitations pour toute la journée, une soirée pyjama ou une journée au chantier (tout est chiffré) |
 | Autonome | — | planificateur de comportement, bulles de dialogue, prend soin de lui quand il est branché |
 | Collection | galerie Pokédex, série, lien, médailles | ajoute ferme, album, page de stats, accessoires |
 | Points | — | parties chess.com, pas (aussi depuis un iPhone), entraînement de hockey, bonus de région → magasin et jeux |
@@ -655,6 +655,7 @@ avant l'arrivée du courrier), il faut d'abord un nouveau **SE VOIR**. Touchez l
   anniversaire! · Super journée! · J'ai gagné aux échecs! · Mon Pokémon a évolué!
 - **CADEAU** : choisissez un messager, puis un objet du sac. Il quitte votre sac au moment de l'envoi.
 - **Inviter** : invitez le Pokémon de l'ami à séjourner chez vous pour toute une journée, une soirée pyjama ou une journée au chantier (voir plus bas).
+- **VOIX** : garde le bouton appuyé et parle, 10 secondes au maximum. Quand tu relâches, tu entends ton message : touche **Envoyer**, ou **Refaire** pour recommencer. Un messager l'apporte comme une carte, et ton ami peut réécouter le dernier message sur la même page. Cette ligne n'apparaît que si le TamaPoke de ton ami a la version 2026.12.25 ou une version plus récente, et sa propre boîte aux lettres (voir plus bas) : le service gratuit ntfy.sh est trop limité pour les messages vocaux. Il faut une carte microSD dans les deux TamaPoke.
 
 L'appareil demande confirmation avant tout envoi, puis affiche « Envoyé! Arrive à la prochaine synchro ». Les deux appareils ont besoin du Wi-Fi. Le courrier
 part et arrive à la prochaine synchro : toutes les 15 minutes sur USB, avec la météo sur batterie, ou plus tôt avec

@@ -23,6 +23,8 @@ struct Friend {
   uint8_t caps;      // lo que sabe recibir (MAIL_CAP_*), de su ultima carta, y CAPS_DICHO. En la NVS: "c" + 12 hex
   uint32_t subeFallo, subeEspera;  // cuando fallo la ultima voz que se le subio (0: no), y cuanto se espera
 };
+#define VOZ_NO_MS (4 * 3600000UL)  // su buzon la rechazo (4xx: un Worker de antes)
+static bool vozEsperando(const Friend &f) { return f.subeFallo && millis() - f.subeFallo < f.subeEspera; }
 #define CAPS_DICHO 0x80  // ya se le ha dicho lo que sabe recibir esta placa
 uint8_t mailMyCaps = strstr(MAILBOX_URL, "//ntfy.sh") ? 0 : MAIL_CAP_VOICE;
 
@@ -193,6 +195,8 @@ void mailBegin() {
 void mailTick(uint32_t wall) {
   lock();
   wallNow = wall;
+  for (uint8_t k = 0; k < frN; k++)
+    if (!vozEsperando(fr[k])) fr[k].subeFallo = 0;  // ya paso (y millis() da la vuelta)
   if ((!loaded || outPend || inPend) && (!outFailAt || millis() - outFailAt >= (loaded ? 60000u : 10000u))) {
     if (!loaded) {
       load();
@@ -223,6 +227,7 @@ void mailRefreshFriends() {
     for (int j = 0; j < frN; j++)
       if (fr[j].pid == d.pid) {
         d.guestCaps = fr[j].guestCaps;
+        d.caps = fr[j].caps;
         d.subeFallo = fr[j].subeFallo;
         d.subeEspera = fr[j].subeEspera;
       }
@@ -231,7 +236,7 @@ void mailRefreshFriends() {
     boxKey(f.pid, k);
     d.hasBox = p.getBytes(k, &d.box, sizeof(d.box)) == sizeof(d.box) && mailBoxValid(d.box.box);
     k[0] = 'c';
-    d.caps = p.getUChar(k, 0);
+    d.caps = p.getUChar(k, d.caps);  // si no se deja leer, lo que se sabia
   }
   p.end();
   // otra clave con un amigo (se volvieron a emparejar): lo que aun no confirmo iba cerrado con la vieja y alli
@@ -338,8 +343,20 @@ void mailSetFriendBox(uint64_t pid, const MailBox &b) {
 
 void mailSetFriendCaps(uint64_t pid, uint8_t caps) {
   lock();
+  Friend nuevo = {}, *f = &nuevo;  // recien hecho amigo aun no esta en fr: solo se guarda
   for (uint8_t i = 0; i < frN; i++)
-    if (fr[i].pid == pid) capsPon(fr[i], (caps & ~CAPS_DICHO) | (fr[i].caps & CAPS_DICHO));
+    if (fr[i].pid == pid) f = &fr[i];
+  if (f == &nuevo) {
+    f->pid = pid;
+    char k[16];
+    boxKey(pid, k);
+    k[0] = 'c';
+    Preferences p;
+    p.begin("mail", true);
+    f->caps = p.getUChar(k, 0);
+    p.end();
+  }
+  capsPon(*f, (caps & ~CAPS_DICHO) | (f->caps & CAPS_DICHO));
   unlock();
 }
 
@@ -353,6 +370,8 @@ void mailForget(uint64_t pid) {  // ya no es amigo: su buzon no se queda ocupand
   k[0] = 'c';
   p.remove(k);
   p.end();
+  for (uint8_t i = 0; i < frN; i++)
+    if (fr[i].pid == pid) fr[i].caps = 0;
   unlock();
 }
 
@@ -415,9 +434,6 @@ uint32_t mailNewId() {
   do id = esp_random(); while (!id);
   return id;
 }
-
-#define VOZ_NO_MS (4 * 3600000UL)  // su buzon la rechazo (4xx: un Worker de antes)
-static bool vozEsperando(const Friend &f) { return f.subeFallo && millis() - f.subeFallo < f.subeEspera; }
 
 bool mailFriendVoice(uint64_t pid) {
   lock();
@@ -933,8 +949,8 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
     return;
   }
   fr[who].guestCaps = (m.gx & 0x80) ? 1 : 0;
-  // (lo que se relee del buzon ya se apunto: una carta de antes de ponerse al dia no lo quita)
-  if (!otraVez) capsPon(fr[who], (mailCaps(plain, pn) & ~CAPS_DICHO) | (fr[who].caps & CAPS_DICHO));
+  // (lo que se relee del buzon solo añade: puede ser una que llego tarde, o una de antes de ponerse al dia)
+  capsPon(fr[who], (mailCaps(plain, pn) & ~CAPS_DICHO) | (fr[who].caps & (otraVez ? 0xFF : CAPS_DICHO)));
   if (!mailMsgUsable(m, ITEM_COUNT, PET_DEX_MAX)) {  // de un firmware mas nuevo: sin acuse, que no se pierda
     unlock();
     Serial.printf("correo: tipo %u de %08lx con algo que esta placa no tiene: no se confirma\n", m.type,

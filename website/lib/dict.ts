@@ -34,7 +34,7 @@ const en = {
 
   num_kicker: "By the numbers",
   num_title: "What lives on this small screen.",
-  num_lead: "Every number is counted from the project's files, version 2026.12.24.",
+  num_lead: "Every number is counted from the project's files, version 2026.12.25.",
   num_mons: "Pokémon in the Pokédex",
   num_mons_more: "983 are animated and can be raised; 973 have a shiny form and 41 a Mega form.",
   num_frames: "animation frames",
@@ -44,7 +44,7 @@ const en = {
   num_gyms: "gyms",
   num_gyms_more: "Eight in each of nine regions, plus an Elite Four and a Champion in every one.",
   num_langs: "languages",
-  num_langs_more: "655 on-screen texts in each.",
+  num_langs_more: "666 on-screen texts in each.",
   num_tests: "automated tests",
   num_tests_more: "They check the game's rules at every code change.",
 
@@ -192,7 +192,7 @@ const zh: typeof en = {
 
   num_kicker: "项目数据",
   num_title: "小小圆屏里，装着这些。",
-  num_lead: "每个数字都是从 2026.12.24 版的文件里数出来的。",
+  num_lead: "每个数字都是从 2026.12.25 版的文件里数出来的。",
   num_mons: "种宝可梦收进图鉴",
   num_mons_more: "其中 983 种有动画，可以养；973 种有异色，41 种能 Mega 进化。",
   num_frames: "帧动画",
@@ -202,7 +202,7 @@ const zh: typeof en = {
   num_gyms: "个道馆",
   num_gyms_more: "九个地区各 8 个，每个地区还有四天王和冠军。",
   num_langs: "种语言",
-  num_langs_more: "每种 655 条界面文字。",
+  num_langs_more: "每种 666 条界面文字。",
   num_tests: "项自动测试",
   num_tests_more: "每次改代码都会自动检查游戏规则。",
 

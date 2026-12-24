@@ -52,10 +52,10 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,275 different looks. |
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
-| **11** | languages, with 655 on-screen texts in each |
-| **1,204** | automated tests that check the game's rules |
+| **11** | languages, with 666 on-screen texts in each |
+| **1,247** | automated tests that check the game's rules |
 
-Counted by script from the files of version 2026.12.24. The other 42 Pokémon have no
+Counted by script from the files of version 2026.12.25. The other 42 Pokémon have no
 animated sprites yet: they only have a number and a name in the Pokédex.
 
 ## Why this project
@@ -96,7 +96,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Tournament | — | eleven events against two random Pokémon (track, pool, jumps, weights, climbing, diving, skating, torch run, trail run), played by stats and type, no fighting |
 | Gyms | — | 8 gyms per region (72), 3-on-3 team events against the leaders and their anime Pokémon, badges, Elite Four and Champion |
 | Fun | — | orchard, fishing, mining and treasure hunts by type; cost chess points, give fruits that raise training, eggs and Mega Stone shards |
-| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards, gifts and invites to stay for a whole day, a sleepover or a work day (all encrypted) |
+| Friends | — | put two boards side by side to become friends: play together, gifts, trading farm Pokémon, photos, races and gyms together; when apart, visits, postcards, gifts, voice messages (with your own mailbox) and invites to stay for a whole day, a sleepover or a work day (all encrypted) |
 | On its own | — | behaviour planner, speech bubbles, self-care when plugged in |
 | Collection | Pokédex gallery, streak, bond, medals | adds farm, album, stats page, accessories |
 | Points | — | chess.com games, steps (also from an iPhone), hockey practice, region rewards → shop and fun |
@@ -655,6 +655,7 @@ before mail existed) needs one more **MEET** first. Tap the friend and pick:
   birthday! · Had a great day! · Won at chess today! · My Pokemon evolved!
 - **GIFT**: pick a messenger, then an item from the bag. It leaves your bag when you send it.
 - **Invite over**: invite the friend's Pokémon to stay with you for a whole day, a sleepover or a work day (see below).
+- **VOICE**: hold the button and talk, up to 10 seconds. It plays back when you let go: tap **Send**, or **Again** to redo it. A messenger brings it like a postcard, and your friend can hear the latest one again on the same page. This row only appears when your friend's board has version 2026.12.25 or newer and their own mailbox (see below): the free ntfy.sh is too small for voices. Both boards need a microSD card.
 
 The board asks before anything goes, then says "Sent! Arrives at the next sync". Both boards need Wi-Fi. Mail
 goes out and comes in at the next sync: every 15 minutes on USB, with the weather on battery, or sooner with

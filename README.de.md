@@ -52,10 +52,10 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.275 verschiedene Ansichten. |
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
-| **11** | Sprachen, mit jeweils 655 Bildschirmtexten |
-| **1.204** | automatisierte Tests, die die Spielregeln prüfen |
+| **11** | Sprachen, mit jeweils 666 Bildschirmtexten |
+| **1.247** | automatisierte Tests, die die Spielregeln prüfen |
 
-Per Skript aus den Dateien von Version 2026.12.24 gezählt. Die übrigen 42 Pokémon haben noch
+Per Skript aus den Dateien von Version 2026.12.25 gezählt. Die übrigen 42 Pokémon haben noch
 keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.
 
 ## Warum dieses Projekt
@@ -96,7 +96,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
 | Turnier | — | elf Disziplinen gegen zwei zufällige Pokémon (Bahn, Becken, Sprünge, Gewichte, Klettern, Tauchen, Eislauf, Fackellauf, Crosslauf), entschieden nach Werten und Typ, ohne Kämpfe |
 | Arenen | — | 8 Arenen pro Region (72), 3-gegen-3-Teamwettkämpfe gegen die Arenaleiter und ihre Anime-Pokémon, Orden, Top Vier und Champ |
 | Spaß | — | Obstgarten, Angeln, Mine und Schatzsuche nach Typ; kosten Schachpunkte, bringen Früchte fürs Training, Eier und Mega-Stein-Splitter |
-| Freunde | — | zwei Geräte nebeneinanderlegen und Freunde werden: zusammen spielen, Geschenke, Farm-Pokémon tauschen, Fotos, Rennen und Arenen zusammen; getrennt: Besuche, Postkarten, Geschenke und Einladungen für einen ganzen Tag, eine Übernachtung oder einen Arbeitstag (alles verschlüsselt) |
+| Freunde | — | zwei Geräte nebeneinanderlegen und Freunde werden: zusammen spielen, Geschenke, Farm-Pokémon tauschen, Fotos, Rennen und Arenen zusammen; getrennt: Besuche, Postkarten, Geschenke, Sprachnachrichten (mit eigenem Postfach) und Einladungen für einen ganzen Tag, eine Übernachtung oder einen Arbeitstag (alles verschlüsselt) |
 | Eigenständig | — | Verhaltensplaner, Sprechblasen, Selbstpflege beim Laden |
 | Sammlung | Pokédex-Galerie, Serie, Bindung, Medaillen | dazu Farm, Album, Statistikseite, Accessoires |
 | Punkte | — | chess.com-Partien, Schritte (auch vom iPhone), Hockeytraining, Regionsbelohnungen → Shop und Spaß |
@@ -655,6 +655,7 @@ vor der Post-Funktion), braucht es zuerst noch ein **TREFFEN**. Tippe auf den Fr
   Geburtstag! · Toller Tag heute! · Heute Schach gewonnen! · Entwicklung geschafft!
 - **PAKET**: Wähle einen Boten, dann einen Gegenstand aus dem Beutel. Er verlässt deinen Beutel beim Absenden.
 - **Einladen**: Lade das Pokémon des Freundes für einen ganzen Tag, zum Übernachten oder für einen Arbeitstag zu dir ein (siehe unten).
+- **STIMME**: Halte die Taste gedrückt und sprich, bis zu 10 Sekunden lang. Beim Loslassen hörst du die Aufnahme: Tippe auf **Senden** oder auf **Nochmal**, um sie neu aufzunehmen. Ein Bote bringt sie wie eine Postkarte, und dein Freund kann sich die neueste auf derselben Seite noch einmal anhören. Diese Zeile erscheint nur, wenn das Gerät deines Freundes Version 2026.12.25 oder neuer und ein eigenes Postfach hat (siehe unten): Das kostenlose ntfy.sh ist für Sprachnachrichten zu klein. Beide Geräte brauchen eine microSD-Karte.
 
 Das Gerät fragt nach, bevor etwas losgeht, und zeigt dann „Gesendet! Kommt beim nächsten Sync“. Beide Geräte brauchen WLAN. Post
 geht beim nächsten Sync raus und kommt dann an: alle 15 Minuten am USB, mit dem Wetter im Akkubetrieb, oder früher mit

@@ -164,6 +164,8 @@ TEST(mailbox, si_no_cabe_no_se_reescribe_enseguida) {
 
 // ---- lo que sabe recibir cada amigo (la fila "语音") ----
 
+static const uint8_t DE_FABRICA = mailMyCaps;  // con el buzon de config.h (ntfy.sh)
+
 static bool escribe(uint32_t id, int caps, bool otraVez = false, uint8_t tipo = MT_ACK) {  // una carta del primer amigo; caps -1: de un programa de antes
   MailMsg m;
   m.type = tipo, m.id = id, m.from = amigos[0].pid, m.species = 25, m.phrase = 1;
@@ -186,16 +188,36 @@ TEST(mailbox, la_voz_solo_a_quien_la_sabe_recibir) {
   CHECK(!mailFriendVoice(dos));  // solo el
   enciende();
   CHECK(mailFriendVoice(uno));  // y se recuerda
-  CHECK(escribe(4, -1, true));  // una de antes que se relee no cuenta
+  CHECK(escribe(4, -1, true));  // una de antes que se relee no lo quita
   CHECK(!escribe(5, -1));       // volvio a un programa de antes
+  CHECK(escribe(7, MAIL_CAP_VOICE, true));  // una que llego tarde al buzon si cuenta
   CHECK(escribe(6, 0xFF) && fr[0].caps == 0x7F);  // lo de mas adelante no se confunde con "ya dicho"
   MailBox b = fr[0].box;
   strcpy(b.url, "https://ntfy.sh");
   mailSetFriendBox(uno, b);
   CHECK(!mailFriendVoice(uno));
   mailForget(uno);
+  mailRefreshFriends();
+  CHECK_EQ((int)fr[0].caps, 0);
   enciende();
   CHECK_EQ((int)fr[0].caps, 0);
+}
+
+TEST(mailbox, un_amigo_recien_hecho_tambien_lo_dice) {  // al verse aun no esta en la lista del correo
+  empieza();
+  const MailBox b = fr[0].box;
+  mockNvsReset();
+  enciende();
+  frN = 0;
+  mailSetFriendBox(amigos[0].pid, b);
+  mailSetFriendCaps(amigos[0].pid, MAIL_CAP_VOICE);
+  mailRefreshFriends();
+  CHECK(mailFriendVoice(amigos[0].pid) && !mailFriendVoice(amigos[1].pid));
+  capsPon(fr[0], fr[0].caps | CAPS_DICHO);
+  frN = 0;
+  mailSetFriendCaps(amigos[0].pid, MAIL_CAP_VOICE);  // verse otra vez no repite el saludo
+  mailRefreshFriends();
+  CHECK_EQ((int)fr[0].caps, MAIL_CAP_VOICE | CAPS_DICHO);
 }
 
 TEST(mailbox, al_verse_se_dice_lo_que_se_sabe_recibir) {
@@ -226,6 +248,7 @@ TEST(mailbox, saluda_una_vez_y_solo_con_buzon_propio) {
     cartas += codigo == 200;
     return codigo;
   };
+  mailMyCaps = DE_FABRICA;
   mailNetSync();
   CHECK_EQ(cartas, 0);  // con ntfy, nada
   mailMyCaps = MAIL_CAP_VOICE;
@@ -308,5 +331,12 @@ TEST(mailbox, un_buzon_que_rechaza_la_voz_solo_para_a_ese_amigo) {
   strcpy(b.url, "https://nuevo.test");  // estrena buzon: se le vuelve a ofrecer
   mailSetFriendBox(uno, b);
   CHECK(mailFriendVoice(uno));
+  fr[0].subeFallo = millis(), fr[0].subeEspera = VOZ_NO_MS;
+  mockAdvanceMillis(VOZ_NO_MS + 1000);
+  mailTick(1000);
+  mockAdvanceMillis((uint32_t)(0u - VOZ_NO_MS - 500));  // casi 50 dias despues, millis() ha dado la vuelta
+  CHECK(mailFriendVoice(uno));
   gMockHttp = nullptr;
+  self = 0;
+  mockSetMillis(0);
 }

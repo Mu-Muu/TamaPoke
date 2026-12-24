@@ -311,6 +311,7 @@ static const char *const MAIL_KEEP[] = { "cur", "seen", "in", "inN", "out", "gk"
 
 static bool mailKeepKey(const char *k) {
   if (*k == '~') k++;  // su copia a medio guardar (blobsafe.h): al arrancar pasaria a ser la clave
+  if (*k == 'c' && strlen(k) == 13) return true;  // lo que sabe recibir un amigo (capsPon): no lo repite
   for (const char *m : MAIL_KEEP)
     if (!strcmp(k, m)) return true;
   return false;

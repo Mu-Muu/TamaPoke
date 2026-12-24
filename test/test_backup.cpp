@@ -124,3 +124,19 @@ TEST(backup, de_otro_buzon_vale_todo_lo_del_fichero) {
   blobRepair();
   CHECK(lee("mail", "out") == "de antes" && lee("mail", "in").empty());
 }
+
+// lo que sabe recibir cada amigo lo dice una vez: el de ahora se queda, este o no en la copia
+TEST(backup, lo_que_sabe_recibir_un_amigo_se_queda) {
+  for (bool enCopia : { false, true }) {
+    empieza("tpbuzon");
+    Preferences p;
+    p.begin("mail");
+    p.putUChar("c0000000012ab", 0x81);
+    Fichero f;
+    f.pon(MAIL, NVS_TYPE_STR, "box", std::string("tpbuzon", 8));
+    if (enCopia) f.pon(MAIL, NVS_TYPE_U8, "c0000000012ab", std::string(1, '\0'));
+    f.graba();
+    CHECK(copiasd::backupRestore());
+    CHECK_EQ((int)p.getUChar("c0000000012ab", 9), 0x81);
+  }
+}
