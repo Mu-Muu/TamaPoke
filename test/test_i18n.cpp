@@ -120,6 +120,7 @@ static const ExpectedFmt EXPECTED[] = {
   { S_ML_CARRIES_FMT,  "%s" },
   { S_ML_VISIT_Q_FMT,  "%s" },
   { S_ML_FROM_CARD_FMT, "%s" },
+  { S_VZ_FROM_FMT,      "%s" },
   { S_ML_FROM_GIFT_FMT, "%s" },
   { S_ML_VISITED_FMT,  "%s,%s" },
   { S_BOOK_OUT_FMT,    "%u,%u" },

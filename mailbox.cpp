@@ -50,7 +50,7 @@ struct Voz {
   uint32_t id = 0, n = 0;
   uint8_t *buf = nullptr;
 };
-static Voz sale, entra;
+static Voz vozSale, vozEntra;
 static uint32_t pideVoz = 0;     // la que sale y no esta en memoria
 static uint32_t fallaId = 0;     // la que no se deja bajar, cuantas veces y cuando fue la ultima
 static uint8_t fallaN = 0;
@@ -401,10 +401,10 @@ uint32_t mailVoiceWanted() {
 
 void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n) {
   lock();
-  free(sale.buf);
-  sale.id = id;
-  sale.buf = buf;
-  sale.n = n;
+  free(vozSale.buf);
+  vozSale.id = id;
+  vozSale.buf = buf;
+  vozSale.n = n;
   if (pideVoz == id) pideVoz = 0;
   wantNow = true;
   unlock();
@@ -412,12 +412,12 @@ void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n) {
 
 bool mailVoiceTake(uint32_t &id, uint8_t *&buf, uint32_t &n) {
   lock();
-  bool hay = entra.buf;
+  bool hay = vozEntra.buf;
   if (hay) {
-    id = entra.id;
-    buf = entra.buf;
-    n = entra.n;
-    entra = Voz();
+    id = vozEntra.id;
+    buf = vozEntra.buf;
+    n = vozEntra.n;
+    vozEntra = Voz();
   }
   unlock();
   return hay;
@@ -699,7 +699,7 @@ static int httpVoz(const char *metodo, const MailBox &b, uint32_t id, uint8_t *d
     }
     if (len > (int)n || (len >= 0 && got < (uint32_t)len)) code = -1;  // demasiado larga, o cortada
     n = got;
-  }
+  } else if (baja) n = 0;
   h.end();
   Serial.printf("voz: %s http %d, %lu B en %lu ms\n", metodo, code, (unsigned long)(n), (unsigned long)(millis() - t0));
   return code;
@@ -709,9 +709,9 @@ static int httpVoz(const char *metodo, const MailBox &b, uint32_t id, uint8_t *d
 static int subeVoz(const Friend &f, uint32_t id) {
   lock();
   Voz v;
-  if (sale.id == id && sale.buf) {
-    v = sale;
-    sale = Voz();
+  if (vozSale.id == id && vozSale.buf) {
+    v = vozSale;
+    vozSale = Voz();
   } else if (!subeFallo || millis() - subeFallo >= 60000) pideVoz = id;
   unlock();
   if (!v.buf) return 0;
@@ -728,7 +728,7 @@ static int subeVoz(const Friend &f, uint32_t id) {
 // veces, se olvida la carta como si no hubiera llegado: sin acuse, el amigo la repite entera
 static void bajaVoz() {
   lock();
-  int i = entra.buf ? -1 : vozPendiente();
+  int i = vozEntra.buf ? -1 : vozPendiente();
   MailMsg m;
   if (i >= 0) m = inq[i];
   uint8_t key[LINK_KEY];
@@ -752,9 +752,9 @@ static void bajaVoz() {
   }
   lock();
   if (n) {
-    entra.id = m.id;
-    entra.buf = buf;
-    entra.n = n;
+    vozEntra.id = m.id;
+    vozEntra.buf = buf;
+    vozEntra.n = n;
     fallaId = 0;
   } else {
     free(buf);

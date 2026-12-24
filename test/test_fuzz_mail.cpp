@@ -40,6 +40,8 @@
 #include "../link.h"
 #include "../pet.h"
 #include "../rtcbat.h"
+#include "../sdmon.h"
+#include "../voicemsg.h"
 #include "../wifisync.h"
 #if defined(__linux__) && defined(__SANITIZE_ADDRESS__)
 #include <sanitizer/lsan_interface.h>
@@ -770,6 +772,7 @@ struct HTTPClient {
   void addHeader(const char *, const char *) {}
   int POST(const String &b);
   int GET() { return redGet(url, cuerpo.d, largo); }
+  int sendRequest(const char *, uint8_t *, size_t) { return 500; }  // las voces, en whole/test_voz.inc
   int getSize() { return largo; }
   WiFiClient *getStreamPtr() { return &cuerpo; }
   void end() {}

@@ -9,6 +9,7 @@
 #include <WiFiClientSecure.h>
 #include <map>
 #include "../backup.h"
+#include "../voicemsg.h"
 #include "../blit.h"
 #include "../blobsafe.h"
 #include "../chess.h"
@@ -77,6 +78,7 @@ struct HTTPClient {  // como el buzon: da lo que tiene desde "since", esa hora i
   }
   int POST(const String &) { return 200; }
   int GET() { return 200; }
+  int sendRequest(const char *, uint8_t *, size_t) { return 500; }
   int getSize() { return st.s.size(); }
   WiFiClient *getStreamPtr() { return &st; }
   void end() {}

@@ -16,6 +16,7 @@ struct HTTPClient {
   void addHeader(const char *, const char *) {}
   int POST(const String &) { return -1; }
   int GET() { return -1; }
+  int sendRequest(const char *, uint8_t *, size_t) { return -1; }
   int getSize() { return 0; }
   WiFiClient *getStreamPtr() { return nullptr; }
   void end() {}

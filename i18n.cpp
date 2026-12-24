@@ -5977,7 +5977,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Держи подольше",  // S_VZ_SHORT
     "Нажми и слушай",  // S_VZ_TAP
     "Заново",  // S_VZ_AGAIN
-    "Отправить",  // S_VZ_SEND
+    "Послать",  // S_VZ_SEND
     "Прошлое письмо",  // S_VZ_LAST
     "Включи звук",  // S_VZ_MUTE
     "Сбой микрофона",  // S_VZ_NOMIC
@@ -6644,15 +6644,15 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Op!",  // S_NONE
     "Vandaag vol",  // S_FRUIT_FULL_FARM
     "STEM",  // S_VZ_TITLE
-    "Houd vast en praat",  // S_VZ_HOLD
-    "Laat los om te stoppen",  // S_VZ_REC
+    "Houd en praat",  // S_VZ_HOLD
+    "Loslaten = klaar",  // S_VZ_REC
     "Houd langer vast",  // S_VZ_SHORT
     "Tik om te luisteren",  // S_VZ_TAP
     "Opnieuw",  // S_VZ_AGAIN
     "Stuur",  // S_VZ_SEND
     "Vorig bericht",  // S_VZ_LAST
     "Zet het geluid aan",  // S_VZ_MUTE
-    "Microfoon werkt niet",  // S_VZ_NOMIC
+    "Microfoon defect",  // S_VZ_NOMIC
     "Stem van %s",  // S_VZ_FROM_FMT
   },
 };
