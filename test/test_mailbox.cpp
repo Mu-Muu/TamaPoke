@@ -222,6 +222,7 @@ TEST(mailbox, al_olvidado_no_se_le_escribe_mas) {  // ni queda su clave en la NV
   Preferences p;
   p.begin("mail", true);
   CHECK(!p.isKey(k));
+  p.end();
   mailMyCaps = antes;
   gMockHttp = nullptr;
   self = 0;

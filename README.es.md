@@ -655,7 +655,7 @@ antes de que existiera el correo) necesita antes otro **QUEDAR**. Toca al amigo 
   cumpleaños! · Hoy fue genial! · Hoy gané al ajedrez! · Mi Pokémon evolucionó!
 - **REGALO**: elige un mensajero y luego un objeto de la bolsa. Sale de tu bolsa al enviarlo.
 - **Invitar a casa**: invita al Pokémon del amigo a quedarse contigo un día entero, una pijamada o un día de trabajo (ver abajo).
-- **VOZ**: mantén pulsado el botón y habla, hasta 10 segundos. Al soltarlo, escuchas la grabación: toca **Enviar**, o **Repetir** para grabarla de nuevo. Un mensajero la lleva como si fuera una postal, y tu amigo puede volver a escuchar la última en esa misma página. Esta fila solo aparece si la placa de tu amigo tiene la versión 2026.12.25 o posterior y su propio buzón (ver abajo): el gratuito de ntfy.sh se queda pequeño para las voces. Las dos placas necesitan una tarjeta microSD.
+- **VOZ**: mantén pulsado el botón y habla, hasta 10 segundos. Al soltarlo, escuchas la grabación: toca **Enviar**, o **Repetir** para grabarla de nuevo. Un mensajero la lleva como si fuera una postal. Esta fila solo aparece si la placa de tu amigo tiene la versión 2026.12.25 o posterior y su propio buzón (ver abajo): el gratuito de ntfy.sh se queda pequeño para las voces. Las dos placas necesitan una tarjeta microSD.
 
 La placa pregunta antes de enviar nada y luego dice "Enviado! Llega en la próxima sincro". Las dos placas necesitan Wi-Fi. El correo
 sale y llega en la próxima sincronización: cada 15 minutos con USB, junto con el tiempo si va con batería, o antes con

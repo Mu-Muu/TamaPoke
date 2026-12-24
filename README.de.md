@@ -655,7 +655,7 @@ vor der Post-Funktion), braucht es zuerst noch ein **TREFFEN**. Tippe auf den Fr
   Geburtstag! · Toller Tag heute! · Heute Schach gewonnen! · Entwicklung geschafft!
 - **PAKET**: Wähle einen Boten, dann einen Gegenstand aus dem Beutel. Er verlässt deinen Beutel beim Absenden.
 - **Einladen**: Lade das Pokémon des Freundes für einen ganzen Tag, zum Übernachten oder für einen Arbeitstag zu dir ein (siehe unten).
-- **STIMME**: Halte die Taste gedrückt und sprich, bis zu 10 Sekunden lang. Beim Loslassen hörst du die Aufnahme: Tippe auf **Senden** oder auf **Nochmal**, um sie neu aufzunehmen. Ein Bote bringt sie wie eine Postkarte, und dein Freund kann sich die neueste auf derselben Seite noch einmal anhören. Diese Zeile erscheint nur, wenn das Gerät deines Freundes Version 2026.12.25 oder neuer und ein eigenes Postfach hat (siehe unten): Das kostenlose ntfy.sh ist für Sprachnachrichten zu klein. Beide Geräte brauchen eine microSD-Karte.
+- **STIMME**: Halte die Taste gedrückt und sprich, bis zu 10 Sekunden lang. Beim Loslassen hörst du die Aufnahme: Tippe auf **Senden** oder auf **Nochmal**, um sie neu aufzunehmen. Ein Bote bringt sie wie eine Postkarte. Diese Zeile erscheint nur, wenn das Gerät deines Freundes Version 2026.12.25 oder neuer und ein eigenes Postfach hat (siehe unten): Das kostenlose ntfy.sh ist für Sprachnachrichten zu klein. Beide Geräte brauchen eine microSD-Karte.
 
 Das Gerät fragt nach, bevor etwas losgeht, und zeigt dann „Gesendet! Kommt beim nächsten Sync“. Beide Geräte brauchen WLAN. Post
 geht beim nächsten Sync raus und kommt dann an: alle 15 Minuten am USB, mit dem Wetter im Akkubetrieb, oder früher mit

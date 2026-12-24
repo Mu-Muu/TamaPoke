@@ -655,7 +655,7 @@ before mail existed) needs one more **MEET** first. Tap the friend and pick:
   birthday! · Had a great day! · Won at chess today! · My Pokemon evolved!
 - **GIFT**: pick a messenger, then an item from the bag. It leaves your bag when you send it.
 - **Invite over**: invite the friend's Pokémon to stay with you for a whole day, a sleepover or a work day (see below).
-- **VOICE**: hold the button and talk, up to 10 seconds. It plays back when you let go: tap **Send**, or **Again** to redo it. A messenger brings it like a postcard, and your friend can hear the latest one again on the same page. This row only appears when your friend's board has version 2026.12.25 or newer and their own mailbox (see below): the free ntfy.sh is too small for voices. Both boards need a microSD card.
+- **VOICE**: hold the button and talk, up to 10 seconds. It plays back when you let go: tap **Send**, or **Again** to redo it. A messenger brings it like a postcard. This row only appears when your friend's board has version 2026.12.25 or newer and their own mailbox (see below): the free ntfy.sh is too small for voices. Both boards need a microSD card.
 
 The board asks before anything goes, then says "Sent! Arrives at the next sync". Both boards need Wi-Fi. Mail
 goes out and comes in at the next sync: every 15 minutes on USB, with the weather on battery, or sooner with

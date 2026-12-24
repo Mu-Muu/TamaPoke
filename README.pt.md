@@ -655,7 +655,7 @@ antes de existirem as cartas) precisa de mais um **JUNTOS** antes. Toque no amig
   aniversário! · Tive um dia ótimo! · Ganhei no xadrez hoje! · Meu Pokémon evoluiu!
 - **MIMO**: escolha um mensageiro e depois um item da bolsa. Ele sai da sua bolsa quando você o envia.
 - **Convidar**: convide o Pokémon do amigo para ficar com você um dia inteiro, uma noite fora ou um dia de trabalho (veja abaixo).
-- **VOZ**: segure o botão e fale, por até 10 segundos. Ao soltar, você ouve a gravação: toque em **Enviar**, ou em **Refazer** para gravar de novo. Um mensageiro leva a mensagem como se fosse uma carta, e seu amigo pode ouvir a mais recente de novo na mesma página. Esta linha só aparece quando o aparelho do seu amigo tem a versão 2026.12.25 ou mais nova e uma caixa postal própria (veja abaixo): o ntfy.sh gratuito é pequeno demais para mensagens de voz. Os dois aparelhos precisam de um cartão microSD.
+- **VOZ**: segure o botão e fale, por até 10 segundos. Ao soltar, você ouve a gravação: toque em **Enviar**, ou em **Refazer** para gravar de novo. Um mensageiro leva a mensagem como se fosse uma carta. Esta linha só aparece quando o aparelho do seu amigo tem a versão 2026.12.25 ou mais nova e uma caixa postal própria (veja abaixo): o ntfy.sh gratuito é pequeno demais para mensagens de voz. Os dois aparelhos precisam de um cartão microSD.
 
 O aparelho pergunta antes de enviar qualquer coisa e depois mostra "Enviado! Chega na próxima conexao". Os dois aparelhos precisam de Wi-Fi. As cartas
 saem e chegam na próxima sincronização: a cada 15 minutos no USB, junto com o clima na bateria, ou antes com

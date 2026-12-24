@@ -653,7 +653,7 @@ prima che esistesse la posta), serve prima un altro incontro in **VICINI**. Tocc
   compleanno! · Che bella giornata! · Vinto a scacchi oggi! · Ho un Pokémon evoluto!
 - **REGALO**: scegli un postino, poi un oggetto dallo zaino. Esce dallo zaino quando lo spedisci.
 - **Invita a casa**: invita il Pokémon dell'amico a stare da te per un giorno intero, un pigiama party o una giornata di lavoro (vedi sotto).
-- **VOCE**: tieni premuto il pulsante e parla, fino a 10 secondi. Quando lo lasci, riascolti il messaggio: tocca **Invia**, oppure **Rifai** per registrarlo di nuovo. Un postino lo porta come una cartolina, e il tuo amico può riascoltare l'ultimo nella stessa pagina. Questa riga appare solo se il dispositivo del tuo amico ha la versione 2026.12.25 o successiva e una casella di posta privata (vedi sotto): ntfy.sh, che è gratuito, è troppo piccolo per le voci. Entrambi i dispositivi devono avere una microSD.
+- **VOCE**: tieni premuto il pulsante e parla, fino a 10 secondi. Quando lo lasci, riascolti il messaggio: tocca **Invia**, oppure **Rifai** per registrarlo di nuovo. Un postino lo porta come una cartolina. Questa riga appare solo se il dispositivo del tuo amico ha la versione 2026.12.25 o successiva e una casella di posta privata (vedi sotto): ntfy.sh, che è gratuito, è troppo piccolo per le voci. Entrambi i dispositivi devono avere una microSD.
 
 Il dispositivo chiede conferma prima di spedire, poi dice "Spedito! Arriva al prossimo invio". Entrambi i dispositivi devono avere il Wi-Fi. La posta
 parte e arriva al prossimo aggiornamento: ogni 15 minuti con l'USB, insieme al meteo a batteria, o prima con

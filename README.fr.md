@@ -655,7 +655,7 @@ avant l'arrivée du courrier), il faut d'abord un nouveau **SE VOIR**. Touchez l
   anniversaire! · Super journée! · J'ai gagné aux échecs! · Mon Pokémon a évolué!
 - **CADEAU** : choisissez un messager, puis un objet du sac. Il quitte votre sac au moment de l'envoi.
 - **Inviter** : invitez le Pokémon de l'ami à séjourner chez vous pour toute une journée, une soirée pyjama ou une journée au chantier (voir plus bas).
-- **VOIX** : gardez le bouton appuyé et parlez, 10 secondes au maximum. Quand vous relâchez, vous entendez votre message : touchez **Envoyer**, ou **Refaire** pour recommencer. Un messager l'apporte comme une carte, et votre ami peut réécouter le dernier message sur la même page. Cette ligne n'apparaît que si l'appareil de votre ami a la version 2026.12.25 ou une version plus récente, et sa propre boîte aux lettres (voir plus bas) : le service gratuit ntfy.sh est trop limité pour les messages vocaux. Il faut une carte microSD dans les deux appareils.
+- **VOIX** : gardez le bouton appuyé et parlez, 10 secondes au maximum. Quand vous relâchez, vous entendez votre message : touchez **Envoyer**, ou **Refaire** pour recommencer. Un messager l'apporte comme une carte. Cette ligne n'apparaît que si l'appareil de votre ami a la version 2026.12.25 ou une version plus récente, et sa propre boîte aux lettres (voir plus bas) : le service gratuit ntfy.sh est trop limité pour les messages vocaux. Il faut une carte microSD dans les deux appareils.
 
 L'appareil demande confirmation avant tout envoi, puis affiche « Envoyé! Arrive à la prochaine synchro ». Les deux appareils ont besoin du Wi-Fi. Le courrier
 part et arrive à la prochaine synchro : toutes les 15 minutes sur USB, avec la météo sur batterie, ou plus tôt avec
