@@ -132,8 +132,8 @@ static void vzCartero(uint32_t now) {
     uint8_t *b = voxLee(path, id, n, mala, VOX_PRE + MAIL_NONCE, MAIL_TAG);
     if (b) mailVoiceGive(id, b, n);
     else if (mala || voxFalta(path, "/voice/out")) {  // no hay que mandar: se dice
-      mailOutCancel(id);
-      toast(T(S_TRIP_CHECK_SD));
+      if (mailOutCancel(id)) toast(T(S_TRIP_CHECK_SD));
+      else cada = 10000;
     } else cada = 10000;  // no se dejo leer: otra vez, con calma
   }
   uint8_t *b;

@@ -390,9 +390,13 @@ TEST(voz, la_tarjeta_falla_al_mandar) {
       toca(316, VZ_BTN_Y + 20);
       if (rota) mockSdPut(vozEn("/voice/out"), std::string(12012, 'x'));
       else mockSdFaultAt(1, SDF_FAIL, 1000000);
-      pasa(15000);
+      bool dicho = false;
+      pasaHasta(5000, [&] { dicho |= dice(S_TRIP_CHECK_SD); return false; });
+      CHECK_EQ(dicho, (bool)rota);
+      pasa(10000);
       mockSdFaultAt(0, SDF_FAIL);
       CHECK_EQ(mailOutCount(linkFriendAt(0).pid), rota ? 0 : 1);
+      CHECK(!dice(S_TRIP_CHECK_SD));  // se dijo, y ya
     });
     gModoRed = RED_BIEN;
     otroDia(p);

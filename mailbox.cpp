@@ -396,6 +396,9 @@ bool mailFriendVoice(uint64_t pid) {
 
 uint32_t mailVoiceWanted() {
   lock();
+  bool sigue = !loaded;  // confirmada, caducada o anulada: ya no hace falta
+  for (auto &o : outq) sigue |= o.on && o.msg.id == pideVoz;
+  if (!sigue) pideVoz = 0;
   uint32_t id = pideVoz;
   unlock();
   return id;
@@ -766,7 +769,7 @@ static void bajaVoz() {
       memcpy(key, fr[k].key, LINK_KEY);
       amigo = true;
     }
-  if (i < 0) fallaId = 0;
+  if (i < 0 && !vozEntra.buf) fallaId = 0;
   unlock();
   if (i < 0) return;
   uint32_t n = 0;
@@ -783,6 +786,7 @@ static void bajaVoz() {
     vozEntra.id = m.id;
     vozEntra.buf = buf;
     vozEntra.n = n;
+    fallaAt = millis();  // falta guardarla: la cuenta sigue hasta mailVoiceSaved
   } else {
     free(buf);
     vozMal(m.id, !amigo);
@@ -854,9 +858,8 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
       }
       if (WiFi.status() != WL_CONNECTED) {  // sin red: nada mas en esta vuelta
         fallos = 0xFF;
-      } else if (code < 0 && o.msg.type != MT_VOICE) {  // el buzon de ese amigo no contesta: lo demas para el, la proxima vuelta
-        lock();             // (solo lo suyo: un buzon caido no deja sin correo a los otros amigos; una voz que no
-                            // llega a pasar, con mala wifi, tampoco a las cartas de detras)
+      } else if (code < 0) {  // el buzon de ese amigo no contesta: lo demas para el, la proxima vuelta
+        lock();             // (solo lo suyo: un buzon caido no deja sin correo a los otros amigos)
         for (int j = i + 1; j < MAIL_OUTQ; j++)
           if (outq[j].on && outq[j].to == o.to) fallos |= (uint8_t)(1u << j);
         unlock();
