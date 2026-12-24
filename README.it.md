@@ -52,10 +52,10 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 | **201** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.275 aspetti diversi. |
 | **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
 | **11** | prove sportive, 13 feste e 15 medaglie |
-| **11** | lingue, con 653 testi a schermo in ciascuna |
-| **956** | test automatici che controllano le regole del gioco |
+| **11** | lingue, con 655 testi a schermo in ciascuna |
+| **1.204** | test automatici che controllano le regole del gioco |
 
-Contati tramite script dai file della versione 2026.12.23. Gli altri 42 Pokémon non hanno
+Contati tramite script dai file della versione 2026.12.24. Gli altri 42 Pokémon non hanno
 ancora sprite animati: hanno solo un numero e un nome nel Pokédex.
 
 ## Perché questo progetto

@@ -11,7 +11,7 @@ const NUMS = [
   ["places", 201, "--color-cblue"],
   ["gyms", 72, "--color-cgreen"],
   ["langs", 11, "--color-clav"],
-  ["tests", 956, "--color-paper"],
+  ["tests", 1204, "--color-paper"],
 ] as const;
 
 export default function Numbers() {

@@ -44,7 +44,7 @@ const en = {
   num_gyms: "gyms",
   num_gyms_more: "Eight in each of nine regions, plus an Elite Four and a Champion in every one.",
   num_langs: "languages",
-  num_langs_more: "653 on-screen texts in each.",
+  num_langs_more: "655 on-screen texts in each.",
   num_tests: "automated tests",
   num_tests_more: "They check the game's rules at every code change.",
 
@@ -202,7 +202,7 @@ const zh: typeof en = {
   num_gyms: "个道馆",
   num_gyms_more: "九个地区各 8 个，每个地区还有四天王和冠军。",
   num_langs: "种语言",
-  num_langs_more: "每种 653 条界面文字。",
+  num_langs_more: "每种 655 条界面文字。",
   num_tests: "项自动测试",
   num_tests_more: "每次改代码都会自动检查游戏规则。",
 

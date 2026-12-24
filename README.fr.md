@@ -52,10 +52,10 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 275 apparences différentes. |
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
-| **11** | langues, avec 653 textes à l'écran dans chacune |
-| **956** | tests automatisés qui vérifient les règles du jeu |
+| **11** | langues, avec 655 textes à l'écran dans chacune |
+| **1 204** | tests automatisés qui vérifient les règles du jeu |
 
-Compté par script à partir des fichiers de la version 2026.12.23. Les 42 autres Pokémon n'ont pas
+Compté par script à partir des fichiers de la version 2026.12.24. Les 42 autres Pokémon n'ont pas
 encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet

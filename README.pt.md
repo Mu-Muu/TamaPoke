@@ -52,10 +52,10 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.275 visuais diferentes. |
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
-| **11** | idiomas, com 653 textos na tela em cada um |
-| **956** | testes automatizados que verificam as regras do jogo |
+| **11** | idiomas, com 655 textos na tela em cada um |
+| **1.204** | testes automatizados que verificam as regras do jogo |
 
-Contado por script a partir dos arquivos da versão 2026.12.23. Os outros 42 Pokémon ainda não têm
+Contado por script a partir dos arquivos da versão 2026.12.24. Os outros 42 Pokémon ainda não têm
 sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto

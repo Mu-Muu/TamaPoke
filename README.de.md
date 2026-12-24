@@ -52,10 +52,10 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.275 verschiedene Ansichten. |
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
-| **11** | Sprachen, mit jeweils 653 Bildschirmtexten |
-| **956** | automatisierte Tests, die die Spielregeln prüfen |
+| **11** | Sprachen, mit jeweils 655 Bildschirmtexten |
+| **1.204** | automatisierte Tests, die die Spielregeln prüfen |
 
-Per Skript aus den Dateien von Version 2026.12.23 gezählt. Die übrigen 42 Pokémon haben noch
+Per Skript aus den Dateien von Version 2026.12.24 gezählt. Die übrigen 42 Pokémon haben noch
 keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.
 
 ## Warum dieses Projekt

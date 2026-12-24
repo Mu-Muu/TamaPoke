@@ -52,10 +52,10 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,275 different looks. |
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
-| **11** | languages, with 653 on-screen texts in each |
-| **956** | automated tests that check the game's rules |
+| **11** | languages, with 655 on-screen texts in each |
+| **1,204** | automated tests that check the game's rules |
 
-Counted by script from the files of version 2026.12.23. The other 42 Pokémon have no
+Counted by script from the files of version 2026.12.24. The other 42 Pokémon have no
 animated sprites yet: they only have a number and a name in the Pokédex.
 
 ## Why this project
