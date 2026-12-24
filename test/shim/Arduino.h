@@ -2,6 +2,7 @@
 // Solo cubre lo que usan pet.cpp / i18n.cpp. El reloj es falso y controlable
 // para que los tests sean deterministas.
 #pragma once
+#include <math.h>  // el Arduino.h de verdad lo trae: con GCC en Linux nadie mas lo mete
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
