@@ -16,3 +16,4 @@
 #include "test_viaje.inc"
 #include "test_juegos.inc"
 #include "test_correo.inc"
+#include "test_textos.inc"

@@ -242,13 +242,13 @@ bool render() {
       setSize(2);
       setCur(centerX(nm, 2), 196);
       printT(nm);
-      gfx->fillRoundRect(118, 252, 100, 52, 12, farmReady() ? UI_BAR_OK : UI_TRACK);
+      gfx->fillRoundRect(ACT_X0, 252, ACT_W, 52, 12, farmReady() ? UI_BAR_OK : UI_TRACK);
       gfx->setTextColor(farmReady() ? UI_WHITE : UI_HINT);
-      setCur(118 + (100 - textW(T(S_COLLECT), 2)) / 2, 270);
+      setCur(ACT_X0 + (ACT_W - textW(T(S_COLLECT), 2)) / 2, 270);
       printT(T(S_COLLECT));
       gfx->setTextColor(UI_WHITE);
-      gfx->fillRoundRect(248, 252, 100, 52, 12, UI_BAR_BAD);
-      setCur(248 + (100 - textW(T(S_RELEASE), 2)) / 2, 270);
+      gfx->fillRoundRect(ACT_X1, 252, ACT_W, 52, 12, UI_BAR_BAD);
+      setCur(ACT_X1 + (ACT_W - textW(T(S_RELEASE), 2)) / 2, 270);
       printT(T(S_RELEASE));
     }
   }
@@ -258,18 +258,14 @@ bool render() {
     if (!timeLeft(confirmUntil)) {
       confirmUntil = 0;
     } else {
-      gfx->fillRoundRect(94, 168, 278, 152, 16, UI_WHITE);
-      gfx->drawRoundRect(94, 168, 278, 152, 16, UI_INK);
-      // 48 y no 28: el buffer se dimensiono cuando toda cadena era de un byte
-      // por caracter. Con una fila UTF-8, "%s 놓아줄까요?" mas el nombre pasa
-      // de 28 y snprintf corta a mitad de una secuencia de 3 bytes, que la
-      // fuente ya no sabe dibujar.
-      char q[48];
+      char q[48];  // en coreano, con el nombre, pasa de 28 bytes
       snprintf(q, sizeof(q), T(S_RELEASE_FMT), dexName(pet.speciesId));
+      const int w = boxFor(278, textW(q, 2));
+      gfx->fillRoundRect(CX - w / 2, 168, w, 152, 16, UI_WHITE);
+      gfx->drawRoundRect(CX - w / 2, 168, w, 152, 16, UI_INK);
       gfx->setTextColor(UI_INK);
+      fitText(q, CX, 196, w - 20, 2);
       setSize(2);
-      setCur(centerX(q, 2), 196);
-      printT(q);
       gfx->fillRoundRect(118, 252, 100, 52, 12, UI_BAR_OK);
       gfx->setTextColor(UI_WHITE);
       setCur(118 + (100 - textW(T(S_YES), 2)) / 2, 270);

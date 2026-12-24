@@ -105,14 +105,8 @@ static void gvBubble(const char *s, int cx, int top) {
   const char *second = nullptr;
   if (textW(s, 2) > 360) {
     snprintf(first, sizeof(first), "%s", s);
-    int mid = strlen(first) / 2, best = -1;
-    for (int i = 1; first[i]; i++)
-      if (first[i] == ' ' && (best < 0 || abs(i - mid) < abs(best - mid))) best = i;
-    if (best > 0) {
-      first[best] = 0;
-      second = first + best + 1;
-      s = first;
-    }
+    second = splitText(first);
+    if (second) s = first;
   }
   int sz = textW(s, 2) <= 360 && (!second || textW(second, 2) <= 360) ? 2 : 1;
   int w = textW(s, sz) + 18;

@@ -1,5 +1,8 @@
 // Lo que se hace al jugar, y lo que tiene que cumplirse siempre
 
+#include <set>
+#include "textos.inc"
+
 // tras cada vuelta: nada de lo que se ve o se guarda puede salirse de lo suyo
 static void vigila() {
   static uint32_t malos = 0;
@@ -17,6 +20,7 @@ static void vigila() {
   static uint32_t volcados = 0;
   if (gPanel.volcados == volcados) return;
   volcados = gPanel.volcados;
+  textosMira();
   // en el panel esta lo mismo que en el lienzo
   if (memcmp(gPanel.px, gfx->getFramebuffer(), sizeof(gPanel.px))) mal("el panel no es como el lienzo", volcados);
 }

@@ -3,28 +3,30 @@
 
 // ---------- granja: compañeros guardados en la SD ----------
 
+#define TOAST_W 356
 // aviso breve arriba (lo usan la pantalla principal y la granja)
 void drawToast() {
   if (!toastMsg || !timeLeft(toastUntil)) return;
-  setSize(2);
-  int w = textW(toastMsg, 2) + 32;
-  gfx->fillRoundRect(CX - w / 2, 92, w, 40, 12, UI_INK);
+  char l1[128];
+  snprintf(l1, sizeof(l1), "%s", toastMsg);
+  const char *l2 = textW(l1, 2) > TOAST_W ? splitText(l1) : nullptr;  // el que no cabe, en dos lineas
+  int w = min(TOAST_W, (int)max(textW(l1, 2), l2 ? textW(l2, 2) : (uint16_t)0)) + 32;
+  gfx->fillRoundRect(CX - w / 2, 92, w, l2 ? 62 : 40, 12, UI_INK);
   gfx->setTextColor(UI_WHITE);
-  setCur(CX - w / 2 + 16, 104);
-  printT(toastMsg);
+  fitText(l1, CX, 104, TOAST_W, 2);
+  if (l2) fitText(l2, CX, 126, TOAST_W, 2);
 }
 
 // Confirmar antes de gastar puntos (tienda, ocio): que (l1) y cuanto (l2), SI / NO. Como el
 // de restaurar la copia. askTap: 1 = SI, 0 = NO o fuera (se cancela)
 void drawAskBox(const char *l1, const char *l2) {
-  gfx->fillRoundRect(64, 160, 338, 160, 16, UI_WHITE);
-  gfx->drawRoundRect(64, 160, 338, 160, 16, UI_INK);
+  const int w = boxFor(338, max(textW(l1, 2), textW(l2, 2)));
+  gfx->fillRoundRect(CX - w / 2, 160, w, 160, 16, UI_WHITE);
+  gfx->drawRoundRect(CX - w / 2, 160, w, 160, 16, UI_INK);
   gfx->setTextColor(UI_INK);
+  fitText(l1, CX, 184, w - 20, 2);
+  fitText(l2, CX, 214, w - 20, 2);
   setSize(2);
-  setCur(centerX(l1, 2), 184);
-  printT(l1);
-  setCur(centerX(l2, 2), 214);
-  printT(l2);
   gfx->fillRoundRect(118, 252, 100, 52, 12, UI_BAR_OK);
   gfx->fillRoundRect(248, 252, 100, 52, 12, UI_BAR_BAD);
   gfx->setTextColor(UI_WHITE);
@@ -148,19 +150,16 @@ const char *sportsBlocked() {
   return nullptr;
 }
 
+// donde empieza el titulo en una fila de alto h: el (21 px) y lo de debajo (14 px, 26 mas abajo), centrados en la fila
+static int hubTextY(int h) { return (h - 39) / 2; }
 // una fila de alto h en y (la pagina del amigo tiene una fila mas y las pone mas juntas)
 static void hubRowAt(int y, int h, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
   gfx->fillRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, on ? fill : UI_TRACK);
   gfx->drawRoundRect(HUB_ROW_X, y, HUB_ROW_W, h, 18, UI_INK);
   drawMap(icon, 16, HUB_ROW_X + 14, y + (h - 48) / 2, 3, !on);
-  int dy = (h - HUB_ROW_H) / 2;  // una fila mas baja: el texto, centrado igual
   gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(HUB_ROW_X + 76, y + 5 + dy);
-  printT(title);
-  setSize(2);
-  setCur(HUB_ROW_X + 76, y + 34 + dy);
-  printT(sub);
+  fitLeft(title, HUB_ROW_X + 76, y + hubTextY(h), HUB_ROW_W - 84, 3);
+  fitLeft(sub, HUB_ROW_X + 76, y + hubTextY(h) + 26, HUB_ROW_W - 84, 2);
 }
 
 static void hubRow(int row, uint16_t fill, const char *const *icon, bool on, const char *title, const char *sub) {
@@ -355,12 +354,12 @@ static bool hasStatFruit() {
 static void feedFarmFruit(int idx, uint8_t item) {
   if (idx < 0 || idx >= farmCount()) return;
   if (guestAbroad(farmAt(idx).speciesId)) { toast(guestAbroadText(farmAt(idx).speciesId)); return; }
-  if (pet.bag[item] == 0) { toast(T(S_NONE_LEFT)); return; }
+  if (pet.bag[item] == 0) { toast(noneLeft(item)); return; }
   PetRec r;
   if (!farmPeek(farmAt(idx).speciesId, r)) return;
   uint8_t hoy = (uint8_t)(pet.dayNow() & 0xFF);
   if (r.fruitDay8 != hoy) { r.fruitDay8 = hoy; r.fruitCnt = 0; }
-  if (r.fruitCnt >= FRUITS_PER_DAY) { toast(T(S_FRUIT_FULL)); return; }
+  if (r.fruitCnt >= FRUITS_PER_DAY) { toast(T(S_FRUIT_FULL_FARM)); return; }
   if (!fruitRaise(item, r.trAtk, r.trDef, r.trSpe)) { toast(T(S_MAXED)); return; }
   farmUndo = farmRec;  // como estaba (farmRec: leida al abrir la ficha)
   farmUndoOk = farmRecOk;
@@ -609,20 +608,18 @@ void renderAlbum() {
     char l1[48];
     snprintf(l1, sizeof(l1), "%s%s Lv.%u", r.shiny ? "*" : "", r.nick[0] ? r.nick : dexName(r.speciesId), r.level);
     gfx->setTextColor(DEX_TBL[r.speciesId].accent);
-    setSize(2);
-    setCur(ALBUM_X + 76, y + 6);
-    printT(l1);
+    fitLeft(l1, ALBUM_X + 76, y + 6, ALBUM_W - 84, 2);
     uint8_t e = (r.endType >= CER_FAREWELL && r.endType <= CER_COLLECT) ? r.endType : CER_FAREWELL;
     gfx->setTextColor(END_COL[e - CER_FAREWELL]);
-    setCur(ALBUM_X + 76, y + 28);
-    printT(T((StrId)(S_END_FAREWELL + e - CER_FAREWELL)));
+    fitLeft(T((StrId)(S_END_FAREWELL + e - CER_FAREWELL)), ALBUM_X + 76, y + 28, ALBUM_W - 84, 2);
+    setSize(2);
     int medals = __builtin_popcount(r.medals & ~MED_RETIRED);
     if (medals) {  // estrella + numero de medallas
-      drawMap(SPR_ICON_STAR, 16, ALBUM_X + ALBUM_W - 64, y + 26, 1, false);
+      drawMap(SPR_ICON_STAR, 16, ALBUM_X + ALBUM_W - 64, y + 45, 1, false);  // en el renglon de las fechas, que es corto
       char m[8];
       snprintf(m, sizeof(m), "%d", medals);
       gfx->setTextColor(UI_INK);
-      setCur(ALBUM_X + ALBUM_W - 44, y + 28);
+      setCur(ALBUM_X + ALBUM_W - 44, y + 47);
       printT(m);
     }
     char d0[16], d1[16], l3[40];

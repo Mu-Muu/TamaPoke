@@ -71,6 +71,8 @@ void drawToast() {}
 void drawGymHelperWin() {}
 int textW(const char *, int) { return 0; }
 int centerX(const char *, int) { return 0; }
+int roomAt(int, int) { return 0; }
+template <class... A> void fitText(A...) {}
 void pageBlank() {}
 void pageTitle(const char *, int, int) {}
 void toast(const char *) {}

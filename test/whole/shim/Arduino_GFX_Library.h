@@ -2,7 +2,7 @@
 #pragma once
 #include <Arduino_DataBus.h>
 #include <Arduino_GFX.h>
-#include <canvas/Arduino_Canvas.h>
+#include "textspy.h"  // Arduino_Canvas, apuntando lo que se pinta
 #include <display/Arduino_CO5300.h>
 
 class Arduino_ESP32QSPI : public Arduino_DataBus {

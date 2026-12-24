@@ -213,7 +213,7 @@ TEST(stackchan, la_mochila_nombra_todos_los_objetos) {
   for (int i = 0; i < ITEM_COUNT; i++) p.bag[i] = 1;
   std::string r = usar(p, MCP_STATUS);
   CHECK_MSG(!tiene(r, "(null)"), r);
-  CHECK_MSG(tiene(r, "Mega石"), r);
+  CHECK_MSG(tiene(r, "超级石"), r);
   CHECK_MSG(tiene(r, "金果"), r);
   CHECK_MSG(tiene(r, "化石蛋"), r);
 }

@@ -321,7 +321,7 @@ struct Espia : FastCanvas {
     const size_t n = FastCanvas::write(c);
     const int x1 = getCursorX() - gTextSize;  // la columna de separacion no pinta
     if (c == ' ' || c == '\n' || getCursorY() != y || x1 <= x0) return n;
-    const int arriba = gFontAscent ? y - gFontAscent * gTextSize : y;
+    const int arriba = gFontAscent ? y - gFontAscent : y;
     const int abajo = gFontAscent ? y : y + 7 * gTextSize;
     gLetras++;
     for (int px : { (int)x0, x1 - 1 })

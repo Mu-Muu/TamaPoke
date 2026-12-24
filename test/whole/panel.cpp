@@ -38,7 +38,7 @@ static void dato(uint8_t d) {
 static void ponOrden(uint8_t c) {
   orden = c;
   nDatos = 0;
-  if (c == 0x2C) cx = win[0], cy = win[2], gPanel.volcados++;
+  if (c == 0x2C) cx = win[0], cy = win[2], gPanel.volcados++, gVolcado.swap(gPintado), gPintado.clear();
 }
 void Arduino_ESP32QSPI::writeCommand(uint8_t c) { ponOrden(c); }
 void Arduino_ESP32QSPI::write(uint8_t d) { dato(d); }

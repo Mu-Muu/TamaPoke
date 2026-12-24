@@ -242,7 +242,7 @@ const zh: typeof en = {
   tour_p1: "金牌！",
   tour_p2: "银牌",
   tour_p3: "铜牌",
-  tour_gold: "金牌！在板子上，拿到金牌能得一颗Mega石（每天一颗）。",
+  tour_gold: "金牌！在板子上，拿到金牌能得一颗超级石（每天一颗）。",
   tour_silver: "银牌，就差一点！",
   tour_bronze: "铜牌。再比一次，或者换个项目试试。",
   tour_bonus: "{n}是{t}属性，这个项目 {p}。",
@@ -296,7 +296,7 @@ const zh: typeof en = {
   new_friends_garden: "一起种菜",
   friends_kicker: "和朋友一起更好玩",
   friends_title: "两块板子，一段友谊。",
-  friends_lead: "两块板子放在一起，用无线电成为好友。一起玩、互送礼物、交换农场里的宝可梦、组队比赛。分开以后还能寄明信片，信使宝可梦会把它送到好友的屏幕上；还能邀请好友的宝可梦来家里常驻一天、过夜或上班。",
+  friends_lead: "两块板子放在一起，用无线电成为好友。一起玩、互送礼物、交换农场里的宝可梦、组队比赛。分开以后还能寄明信片，信使宝可梦会把它送到好友的屏幕上；还能邀请好友的宝可梦来家里玩一天、过夜或上班。",
   friends_play: "一起玩",
   friends_card: "收到一张明信片",
 
@@ -370,7 +370,7 @@ export const STORY = [
     shots: ["tournament_menu", "tournament_race", "tournament_podium"],
     sky: ["#6bbcff", "#c9e9ff", "#6fb85c"],
     en: { title: "Sports, not fights.", text: "Eleven tournament events against two random Pokémon: track, pool, jumps, weights, climbing, diving, skating… Stats and type decide who wins. A gold medal brings a Mega Stone." },
-    zh: { title: "比运动，不打架。", text: "锦标赛有 11 个项目，对手是随机的两只宝可梦：跑道、泳池、跳跃、举重、攀岩、跳水、滑冰……名次由能力和属性决定。拿到金牌能得一颗Mega石。" },
+    zh: { title: "比运动，不打架。", text: "锦标赛有 11 个项目，对手是随机的两只宝可梦：跑道、泳池、跳跃、举重、攀岩、跳水、滑冰……名次由能力和属性决定。拿到金牌能得一颗超级石。" },
   },
   {
     id: "gyms", time: "14:00",
@@ -384,7 +384,7 @@ export const STORY = [
     shots: ["fun_list", "fun_orchard", "fun_fishing"],
     sky: ["#f08a5d", "#ffd28f", "#5f9a52"],
     en: { title: "An afternoon outdoors.", text: "Orchard, fishing, mining and treasure hunts, picked by your Pokémon's type. They cost chess points and bring back fruits that raise training, eggs and Mega Stone shards." },
-    zh: { title: "下午出去玩。", text: "果园、钓鱼、挖矿、寻宝，按宝可梦的属性选玩法。要花下棋赚的积分，带回能加训练值的果子、蛋和Mega石碎片。" },
+    zh: { title: "下午出去玩。", text: "果园、钓鱼、挖矿、寻宝，按宝可梦的属性选玩法。要花下棋赚的积分，带回能加训练值的果子、蛋和超级石碎片。" },
   },
   {
     id: "night", time: "23:00",

@@ -949,7 +949,7 @@ TEST(viaje, granja_paginas_frutas_y_sin_tarjeta) {
     CHECK(r.trAtk + r.trDef + r.trSpe < suma);
     pet.bag[ITEM_FRUIT_STA] = 0;
     toca(233 - 96, FF_Y);
-    CHECK_STREQ(toastMsg, T(S_NONE_LEFT));
+    CHECK_STREQ(toastMsg, T(S_NONE));
     toca(233, 160);  // fuera: a la rejilla
     CHECK_EQ(farmDetail, -1);
     // sin tarjeta no se saca ni se guarda a nadie

@@ -92,18 +92,17 @@ static void lkRow(int row, const LinkPeer &p) {
 
 // caja en medio (como la de preguntar), con 1-3 lineas (tambien la usa friend_play.ino)
 void lkPanel(const char *l1, const char *l2, const char *big) {
-  gfx->fillRoundRect(64, 160, 338, 160, 16, UI_WHITE);
-  gfx->drawRoundRect(64, 160, 338, 160, 16, UI_INK);
+  const int w = boxFor(338, max(l1 ? textW(l1, 2) : (uint16_t)0, l2 ? textW(l2, 2) : (uint16_t)0));
+  gfx->fillRoundRect(CX - w / 2, 160, w, 160, 16, UI_WHITE);
+  gfx->drawRoundRect(CX - w / 2, 160, w, 160, 16, UI_INK);
   gfx->setTextColor(UI_INK);
-  setSize(2);
-  if (l1) { setCur(centerX(l1, 2), 182); printT(l1); }
+  if (l1) fitText(l1, CX, 182, w - 20, 2);
   if (big) {
     setSize(4);
     setCur(centerX(big, 4), 214);
     printT(big);
-    setSize(2);
   }
-  if (l2) { setCur(centerX(l2, 2), big ? 276 : 222); printT(l2); }
+  if (l2) fitText(l2, CX, big ? 276 : 222, w - 20, 2);
 }
 
 // ondas que salen del centro (buscando)

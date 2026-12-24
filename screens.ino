@@ -117,15 +117,16 @@ void renderClock() {
   char t[8];
   const char *ap = clockHHMM(ahora, clock12, t, sizeof(t));
   // con AM/PM detras, mas pequeño si no cabe (12:59 PM) en lo alto del circulo
-  int cs = 10, aw = *ap ? 8 + textW(ap, 3) : 0;
+  int cs = 10, aw = *ap ? 14 + textW(ap, 3) : 0;
   if (textW(t, cs) + aw > 320) cs = 9;
   int cx0 = CX - (textW(t, cs) + aw) / 2;
   setSize(cs);
   setCur(cx0, 78);  // algo subido: debajo van las pildoras de la temperatura y del reloj
   printT(t);
   if (*ap) {
+    const int x = gfx->getCursorX() + 6;  // donde acaban de verdad las cifras
     setSize(3);
-    setCur(cx0 + textW(t, cs) + 8, 78 + 7 * cs - 21);  // abajo, a la altura del pie de las cifras
+    setCur(x, 78 + 7 * cs - 21);  // abajo, a la altura del pie de las cifras
     printT(ap);
   }
 
@@ -514,15 +515,12 @@ void drawCelebration() {
     l2 = wk;
   }
   if (!l1) return;
-  gfx->fillRoundRect(73, 150, 320, 96, 16, UI_BAR_WARN);
-  gfx->drawRoundRect(73, 150, 320, 96, 16, UI_INK);
+  const int w = boxFor(320, max(textW(l1, 3), textW(l2, 2)));
+  gfx->fillRoundRect(CX - w / 2, 150, w, 96, 16, UI_BAR_WARN);
+  gfx->drawRoundRect(CX - w / 2, 150, w, 96, 16, UI_INK);
   gfx->setTextColor(UI_INK);
-  setSize(3);
-  setCur(centerX(l1, 3), 176);
-  printT(l1);
-  setSize(2);
-  setCur(centerX(l2, 2), 212);
-  printT(l2);
+  fitText(l1, CX, 176, w - 20, 3);
+  fitText(l2, CX, 212, w - 20, 2);
 }
 
 // pagina 0: perfil (retrato grande, identidad, racha, vinculo, edad)

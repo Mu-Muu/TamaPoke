@@ -65,7 +65,7 @@ struct Compa : Pet {
 static Compa pet;
 bool gCjkFont = false, gCyrFont = false;
 uint8_t gTextSize = 1, gReqSize = 1;
-int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAscCyr = 0;
+int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAlt16 = 0, gAlt12 = 0, gAscCyr = 0;
 #define CJK_FONT_ZH u8g2_font_tp_zh16
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
 #define CYR_FONT u8g2_font_tp_cyr

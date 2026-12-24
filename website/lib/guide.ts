@@ -288,14 +288,14 @@ export const GUIDE: Chapter[] = [
           [t("Speed potion", "速度药剂"), t("5", "5"), t("Raises speed: joy drops more slowly", "提高速度：心情掉得更慢")],
           [t("Common / rare / legendary egg", "普通蛋 / 稀有蛋 / 传说蛋"), t("10 / 50 / 300", "10 / 50 / 300"), t("Your next companion, after 1 / 3 / 7 days in the yard", "下一位伙伴，在院子里等 1 / 3 / 7 天")],
           [t("Shiny charm", "异色符"), t("50", "50"), t("A better chance of a shiny from the next egg you put down", "下一颗放下的蛋更容易出异色")],
-          [t("Hatch potion", "孵蛋药水"), t("20", "20"), t("An egg in the yard waits one day less (one a day per egg)", "院子里的一颗蛋少等 1 天（每颗蛋每天最多一瓶）")],
-          [t("Mega Stone", "Mega石"), t("150", "150"), t("Mega Evolution for 24 hours, including on the farm and on your gym team", "超级进化 24 小时，在农场和道馆队伍里也有效")],
+          [t("Hatch potion", "孵蛋药剂"), t("20", "20"), t("An egg in the yard waits one day less (one a day per egg)", "院子里的一颗蛋少等 1 天（每颗蛋每天最多一瓶）")],
+          [t("Mega Stone", "超级石"), t("150", "150"), t("Mega Evolution for 24 hours, including on the farm and on your gym team", "超级进化 24 小时，在农场和道馆队伍里也有效")],
           [t("Mint", "薄荷"), t("50", "50"), t("Gives your companion a new random nature", "让伙伴随机换一种新性格")],
-          [t("Shiny Candy", "闪光糖"), t("500", "500"), t("Makes your companion shiny right away (not the few species without shiny colours)", "让伙伴马上变成异色（少数没有异色样子的宝可梦不行）")],
+          [t("Shiny Candy", "异色糖"), t("500", "500"), t("Makes your companion shiny right away (not the few species without shiny colours)", "让伙伴马上变成异色（少数没有异色样子的宝可梦不行）")],
           [t("Accessories", "饰品"), t("15-80", "15-80"), t("Bow, flower, cap, witch hat, top hat, crown", "蝴蝶结、小花、棒球帽、巫师帽、礼帽、皇冠")],
         ],
       },
-      { k: "tip", t: t("One win at chess is 10 points: five candies, or three medicines and a candy. A Mega Stone is also the prize for the first tournament gold of the day, so you rarely need to buy one.", "赢一盘棋是 10 分：能买五颗糖果，或者三颗药加一颗糖果。每天第一块锦标赛金牌也送 Mega石，一般不用花积分买。") },
+      { k: "tip", t: t("One win at chess is 10 points: five candies, or three medicines and a candy. A Mega Stone is also the prize for the first tournament gold of the day, so you rarely need to buy one.", "赢一盘棋是 10 分：能买五颗糖果，或者三颗药加一颗糖果。每天第一块锦标赛金牌也送 超级石，一般不用花积分买。") },
       { k: "tip", t: t("Tap an egg in the bag to put it down in the yard, up to **three at a time**. The moons next to it are the days left; days change at 7 in the morning. A ready egg hops and never spoils: tap it. The baby becomes your companion, and the old one plays with it for a while and then goes to the farm. The first time you turn the board on each day you find a common egg.", "在背包里点一颗蛋，就能把它放到院子里，**最多同时放三颗**。蛋旁边的月亮是还要等的天数，每天早上 7 点换日。好了的蛋会一跳一跳，放多久都不会坏，点一下就孵出来。宝宝会成为新伙伴，原来的伙伴陪它玩一会儿，再去农场。每天第一次打开板子，会捡到一颗普通蛋。") },
       {
         k: "shots",
@@ -337,7 +337,7 @@ export const GUIDE: Chapter[] = [
       },
       { k: "p", t: t("Good care of your companion raises the common egg's chance of a rare species. Eggs only bring species from regions you have opened, never one that is already in your farm, and the ones you haven't registered come first. Every day an egg has to wait gives it about a 1 in 48 chance of being **shiny**, so the eggs with a longer wait are shiny more often; a shiny charm in the bag is used on the next egg you put down and makes one of those days four times as likely.", "伙伴照顾得好，普通蛋更容易出稀有。蛋里只会孵出已开放地区的宝可梦，不会和农场里已有的重复，还没登记过的先出。蛋每要等一天，就多一次约 1/48 的**异色**机会，所以等得越久的蛋越容易出异色；背包里有异色符时，下一颗放下的蛋会用掉它，其中一天的机会变成四倍。") },
       { k: "h", t: t("Mega Evolution", "超级进化") },
-      { k: "p", t: t(`Use a **Mega Stone** from the bag: ${MEGAS.length} species (Charizard X, Mewtwo Y, Gengar, Lucario, Rayquaza...) Mega Evolve for 24 hours and then change back. They stay Mega on the farm and when you pick them from there for your gym team. It adds 15% in the tournament and the gyms. If your companion has no Mega form, the stone is greyed out in the bag and can't be tapped.`, `在背包里用一颗 **Mega石**：${MEGAS.length} 种宝可梦（喷火龙 X、超梦 Y、耿鬼、路卡利欧、烈空坐……）会超级进化 24 小时，然后变回来。这期间，送去农场的宝可梦会保持超级进化形态，选进道馆队伍时也一样。超级进化在锦标赛和道馆里有 15% 的加成。伙伴没有超级进化形态时，背包里的 Mega石是灰的，点不了。`) },
+      { k: "p", t: t(`Use a **Mega Stone** from the bag: ${MEGAS.length} species (Charizard X, Mewtwo Y, Gengar, Lucario, Rayquaza...) Mega Evolve for 24 hours and then change back. They stay Mega on the farm and when you pick them from there for your gym team. It adds 15% in the tournament and the gyms. If your companion has no Mega form, the stone is greyed out in the bag and can't be tapped.`, `在背包里用一颗 **超级石**：${MEGAS.length} 种宝可梦（喷火龙 X、超梦 Y、耿鬼、路卡利欧、烈空坐……）会超级进化 24 小时，然后变回来。这期间，送去农场的宝可梦会保持超级进化形态，选进道馆队伍时也一样。超级进化在锦标赛和道馆里有 15% 的加成。伙伴没有超级进化形态时，背包里的 超级石是灰的，点不了。`) },
       {
         k: "p",
         t: t(
@@ -419,7 +419,7 @@ export const GUIDE: Chapter[] = [
           [t("Trail run", "越野障碍"), t("A bit of everything", "什么都比一点"), t("Dark, Ghost +15%, Poison, Grass +10% (Steel, Rock -10%)", "恶、幽灵 +15%、毒、草 +10%（钢、岩石 -10%）")],
         ],
       },
-      { k: "tip", t: t("Pick the event that suits its type: a Water type in the pool, a Fire type in the torch run. The first **gold** of the day gives a **Mega Stone**.", "选适合它属性的项目：水属性去游泳，火属性去火炬长跑。每天第一块**金牌**送一颗 **Mega石**。") },
+      { k: "tip", t: t("Pick the event that suits its type: a Water type in the pool, a Fire type in the torch run. The first **gold** of the day gives a **Mega Stone**.", "选适合它属性的项目：水属性去游泳，火属性去火炬长跑。每天第一块**金牌**送一颗 **超级石**。") },
       { k: "p", t: t("Competing tires it a little. It can't take part while asleep, sick or very tired.", "比赛会消耗一点精力。睡觉、生病或太累时不能参加。") },
       {
         k: "shots",
@@ -480,7 +480,7 @@ export const GUIDE: Chapter[] = [
         rows: [
           [t("Orchard", "果园"), t("Grass, Bug, Ground, Poison, Fairy", "草、虫、地面、毒、妖精"), t("8 per plot", "每块地 8 分"), t("3 plots in real time: plant, water once (ripe in 12 h, or 24 h without water), harvest", "3 块地，按真实时间长：种下、浇一次水（浇了 12 小时熟，不浇 24 小时），熟了收获"), t("2-3 fruits", "2-3 个果子")],
           [t("Fishing", "钓鱼"), t("Water, Ice, Dragon", "水、冰、龙"), t("5", "5 分"), t("Cast, then tap when the float dips", "抛竿，浮漂沉下去时点屏幕"), t("Fish, pearls, now and then a water-type egg", "鱼、珍珠，偶尔钓到水属性蛋")],
-          [t("Mining", "挖矿"), t("Rock, Steel, Fighting, Fire", "岩石、钢、格斗、火"), t("10", "10 分"), t("Tap the rock until it breaks", "一直点石头直到敲开"), t("Mega Stone shards (10 make a stone), sometimes a fossil egg", "Mega石碎片（10 片合成 1 颗），有时是化石蛋")],
+          [t("Mining", "挖矿"), t("Rock, Steel, Fighting, Fire", "岩石、钢、格斗、火"), t("10", "10 分"), t("Tap the rock until it breaks", "一直点石头直到敲开"), t("Mega Stone shards (10 make a stone), sometimes a fossil egg", "超级石碎片（10 片合成 1 颗），有时是化石蛋")],
           [t("Treasure", "寻宝"), t("Normal, Flying, Electric, Psychic, Ghost, Dark", "一般、飞行、电、超能力、幽灵、恶"), t("8", "8 分"), t("It sets off for an hour, then you collect", "出门 1 小时，回来后领取"), t("Candy, medicine, potions, an accessory, rarely a shiny charm", "糖果、药、药剂、饰品，极少数时候是异色符")],
         ],
       },
@@ -537,7 +537,7 @@ export const GUIDE: Chapter[] = [
           t("**Visit**: your companion goes to their screen, says hello and stays a few minutes.", "**串门**：伙伴去对方的屏幕上打个招呼，待几分钟。"),
           t("**Postcard**: a messenger (your companion or a farm Pokémon) carries one of 12 phrases and one of 8 pictures.", "**明信片**：挑一只宝可梦当信使（伙伴或农场里的），从 12 句话和 8 张图里各选一个。"),
           t("**Gift**: an item from the bag, taken out when it is sent.", "**礼物**：背包里的一样东西，寄出时从背包里扣掉。"),
-          t("**Invite over**: invite your friend's Pokémon to stay for a whole day, a sleepover or a work day (see below).", "**邀请做客**：请好友的宝可梦来家里常驻一天、过一夜或上一天班（见下面）。"),
+          t("**Invite over**: invite your friend's Pokémon to stay for a whole day, a sleepover or a work day (see below).", "**邀请做客**：请好友的宝可梦来家里玩一天、过一夜或上一天班（见下面）。"),
         ],
       },
       { k: "p", t: t("Mail arrives at the next sync: every 15 minutes when plugged in, with the weather on battery, or right away with **Sync now** on the friend's page. The messenger walks onto your friend's main screen and waits with an envelope or a gift box until it is tapped. A gift that never arrives comes back after 14 days. Everything is encrypted with the key the two boards made when they paired.", "信件在下次同步时送到：插着电时每 15 分钟一次，用电池时跟天气一起更新，也可以在好友页点**立即收发**。信使会走到好友的主屏幕上，拿着信封或礼物盒等对方点开。礼物 14 天还没送到会退回背包。所有内容都用两块板子配对时生成的密钥加密。") },
@@ -547,7 +547,7 @@ export const GUIDE: Chapter[] = [
         k: "table",
         head: [t("Stay", "方式"), t("Invite between", "可以邀请"), t("Friend answers by", "好友最晚答复"), t("Goes home", "回家时间")],
         rows: [
-          [t("**A whole day**", "**常驻**"), t("7:00 and 20:00", "7:00–20:00"), t("12 hours later", "邀请后 12 小时"), t("24 hours after saying yes", "答应后 24 小时")],
+          [t("**A whole day**", "**玩一天**"), t("7:00 and 20:00", "7:00–20:00"), t("12 hours later", "邀请后 12 小时"), t("24 hours after saying yes", "答应后 24 小时")],
           [t("**A sleepover**", "**过夜**"), t("12:00 and 21:30", "12:00–21:30"), t("22:00", "22:00"), t("9:00 the next morning", "第二天早上 9:00")],
           [t("**A work day**", "**上班**"), t("6:00 and 14:00", "6:00–14:00"), t("15:00", "15:00"), t("17:00, or 2 hours after saying yes if later", "17:00；答应得晚的话，答应后 2 小时")],
         ],
@@ -557,7 +557,7 @@ export const GUIDE: Chapter[] = [
         items: [
           t("The invite travels like a postcard. On your friend's board a messenger brings it: they tap **Pick one** to choose who goes (the companion or a farm Pokémon), or **Next time**.", "邀请像明信片一样寄过去。好友的板子上会有信使送来邀请：对方点**选一只**挑谁去（伙伴或农场里的），或者点**下次吧**。"),
           t("If the companion goes, they pick a new companion from the farm. Pokémon on a treasure hunt can't go, and one that is away can't be traded.", "如果去的是伙伴，要从农场里选一只新伙伴。出去寻宝的宝可梦不能去，出门做客的也不能拿去交换。"),
-          t("The guest arrives at the next sync and wanders around your main screen. Tap it to play: a ball game on a whole day, building a wall on a work day, two little beds by a lamp at a sleepover.", "客人在下次收发时到达，在你的主屏幕上走来走去。点它就一起玩：常驻时踢球，上班时砌墙，过夜时睡在灯旁的小床上。"),
+          t("The guest arrives at the next sync and wanders around your main screen. Tap it to play: a ball game on a whole day, building a wall on a work day, two little beds by a lamp at a sleepover.", "客人在下次收发时到达，在你的主屏幕上走来走去。点它就一起玩：玩一天时踢球，上班时砌墙，过夜时睡在灯旁的小床上。"),
           t("When the time is up it says **Bye!** and goes home. Back on its own board it says **I'm back!** and what it did.", "时间到了客人说**再见啦！**就回家。回到自己的板子上，它会说**我回来啦！**，再讲讲玩了什么。"),
         ],
       },
@@ -592,7 +592,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "h", t: t("Surprises in the grass", "草丛彩蛋") },
-      { k: "p", t: t("Now and then a tuft of grass rustles on the main screen. Tap it. There is one a day (two candies, a medicine, a potion or a common egg), one a week from Monday (a rare egg, a shiny charm or two potions, endurance plus strength or speed; blue sparkles) and one a month (a legendary egg, a Mega Stone or five hatch potions; gold sparkles). They never give points.", "主屏幕地上有时会有一丛草在晃，点它。每天一个（两颗糖果、一颗药、一瓶药剂或一个普通蛋），每周一个（从周一算起；稀有蛋、异色符或两瓶药剂（耐力药剂加一瓶力量或速度药剂），闪蓝光），每月一个（传说蛋、Mega石或五瓶孵蛋药水，闪金光）。彩蛋不送积分。") },
+      { k: "p", t: t("Now and then a tuft of grass rustles on the main screen. Tap it. There is one a day (two candies, a medicine, a potion or a common egg), one a week from Monday (a rare egg, a shiny charm or two potions, endurance plus strength or speed; blue sparkles) and one a month (a legendary egg, a Mega Stone or five hatch potions; gold sparkles). They never give points.", "主屏幕地上有时会有一丛草在晃，点它。每天一个（两颗糖果、一颗药、一瓶药剂或一个普通蛋），每周一个（从周一算起；稀有蛋、异色符或两瓶药剂（耐力药剂加一瓶力量或速度药剂），闪蓝光），每月一个（传说蛋、超级石或五瓶孵蛋药剂，闪金光）。彩蛋不送积分。") },
       { k: "h", t: t("Weather, seasons and holidays", "天气、季节和节日") },
       {
         k: "list",

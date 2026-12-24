@@ -149,9 +149,12 @@ void shopSwipe(int dir) {
   if (np != shopPage) { shopPage = np; shopDirty = true; }
 }
 
+// no queda: solo se manda a la tienda a por lo que se vende
+const char *noneLeft(int item) { return T(ITEM_PRICE[item] ? S_NONE_LEFT : S_NONE); }
+
 // usar algo de la mochila
 void useItem(int item) {
-  if (pet.bag[item] == 0) { toast(T(S_NONE_LEFT)); return; }
+  if (pet.bag[item] == 0) { toast(noneLeft(item)); return; }
   if (pet.questAway() && eggKindOfItem(item) < 0 && item != ITEM_POTION_HATCH) { toast(T(S_AWAY)); return; }  // de expedicion
   if (item >= ITEM_FRUIT_STA && item <= ITEM_FRUIT_GOLD) {
     uint8_t r = pet.eatFruit(item);
@@ -364,9 +367,8 @@ void renderShop() {
     gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, puesto ? UI_BAR_OK : UI_INK);
     drawAccessory(i, x + 30, y + 44);
     gfx->setTextColor(UI_INK);
+    fitLeft(T((StrId)(S_ACC_BOW + i)), x + 58, y + 8, SHOP_W - 64, 2);
     setSize(2);
-    setCur(x + 58, y + 8);
-    printT(T((StrId)(S_ACC_BOW + i)));
     char l2[20];
     if (tiene) snprintf(l2, sizeof(l2), "%s", T(puesto ? S_WEARING : S_OWNED));
     else snprintf(l2, sizeof(l2), "%u", ACC_PRICE[i]);
@@ -493,14 +495,14 @@ void drawVacant() {
       gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, UI_WHITE);
       gfx->drawRoundRect(VAC_X, y, VAC_W, h, 12, UI_BAR_WARN);
       eggArt(EGG_REGION, VAC_X + 11, y + h / 2 - 19, 2, 0, false, 0);
-      snprintf(l, sizeof(l), "%s  x%u", T(S_ITEM_EGG_REGION), (unsigned)__builtin_popcount(pet.regionEggs));
+      snprintf(l, sizeof(l), "%s x%u", T(S_ITEM_EGG_REGION), (unsigned)__builtin_popcount(pet.regionEggs));
     } else {
       int item = eggItem(rows[i]);
       bool hay = pet.bag[item] > 0;
       gfx->fillRoundRect(VAC_X, y, VAC_W, h, 12, hay ? UI_WHITE : UI_TRACK);
       gfx->drawRoundRect(VAC_X, y, VAC_W, h, 12, inkColor());
       drawItemIcon(item, VAC_X + 2, y + h / 2 - 23);
-      snprintf(l, sizeof(l), "%s  x%u", T(ITEM_NAME[item]), pet.bag[item]);
+      snprintf(l, sizeof(l), "%s x%u", T(ITEM_NAME[item]), pet.bag[item]);
     }
     gfx->setTextColor(UI_INK);
     setSize(2);
@@ -520,6 +522,6 @@ void vacantTap(int16_t x, int16_t y) {
   else if (rows[i] == VAC_SHOP && x >= CX && farmReady() && farmCount()) openFarm();
   else if (rows[i] == VAC_SHOP) openShop(0);
   else if (rows[i] == VAC_REGION) eggAskLay(EGG_REGION);
-  else if (pet.bag[eggItem(rows[i])] == 0) toast(T(S_NONE_LEFT));
+  else if (pet.bag[eggItem(rows[i])] == 0) toast(noneLeft(eggItem(rows[i])));
   else eggAskLay(rows[i]);
 }

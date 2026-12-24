@@ -5,7 +5,7 @@
 // repositorio (esta en .gitignore): copia config_private.example.h como
 // config_private.h y rellenalo. Sin ese archivo se compila con estos valores de
 // ejemplo.
-#if __has_include("config_private.h")
+#if __has_include("config_private.h") && !defined(SIN_CONFIG_PRIVADA)  // las pruebas, siempre con los de ejemplo
 #include "config_private.h"
 #endif
 

@@ -63,7 +63,7 @@ WB := whole/build
 WOBJ := $(WB)/obj
 WBIN := $(WB)/tamapoke_whole
 # char sin signo, como en la placa; los avisos de las librerias no son nuestros
-WFLAGS := -funsigned-char -DSDCARD_DIR='"$(abspath $(SRC_DIR))/tools/sdcard"' \
+WFLAGS := -funsigned-char -DSIN_CONFIG_PRIVADA -DSDCARD_DIR='"$(abspath $(SRC_DIR))/tools/sdcard"' \
           -DMAPS_FILE='"$(abspath $(SRC_DIR))/web/firmware/places.bin"' -I whole/shim -I shim -I . -I $(SRC_DIR) \
           -I $(ARDUINOJSON) -isystem $(GFX) -isystem $(ARDUINO_LIBS)/U8g2/src -Wno-unused-function -Wno-unused-variable
 WSRC := main.cpp shim/shim.cpp shim/sd.cpp $(wildcard whole/*.cpp) $(filter-out $(SRC_DIR)/audio.cpp,$(wildcard $(SRC_DIR)/*.cpp)) \

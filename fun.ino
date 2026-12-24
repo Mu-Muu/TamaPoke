@@ -197,12 +197,12 @@ static void drawFunIcon(uint8_t a, int x, int y) {
 void drawAwaySign() {
   uint16_t madera = C565(0xc0, 0x90, 0x58);
   gfx->fillRect(CX - 5, 236, 10, 70, C565(0x7a, 0x50, 0x30));
-  gfx->fillRoundRect(CX - 120, 166, 240, 76, 12, madera);
-  gfx->drawRoundRect(CX - 120, 166, 240, 76, 12, UI_INK);
+  const int w = boxFor(240, textW(T(S_AWAY), 2));
+  gfx->fillRoundRect(CX - w / 2, 166, w, 76, 12, madera);
+  gfx->drawRoundRect(CX - w / 2, 166, w, 76, 12, UI_INK);
   gfx->setTextColor(UI_INK);
+  fitText(T(S_AWAY), CX, 182, w - 20, 2);
   setSize(2);
-  setCur(centerX(T(S_AWAY), 2), 182);
-  printT(T(S_AWAY));
   uint32_t now = rtcEpoch() ? rtcEpoch() : pet.lastSeenEpoch;
   char t[32];
   snprintf(t, sizeof(t), T(S_MIN_LEFT_FMT), (unsigned)((pet.questEnd > now ? pet.questEnd - now : 0) + 59) / 60);

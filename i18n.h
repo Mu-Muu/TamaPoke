@@ -259,6 +259,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_VIEW_EGGS, S_VIEW_TRIP,  // ajustes: por que se sigue viendo el patio al elegir el paisaje (hud.h)
   // la tarjeta de los viajes (travel_ui.ino): los avisos, y la linea de los ajustes
   S_TRIP_CHECK_SD, S_TRIP_RESTART, S_TRIP_PACKS, S_TRIP_MISSING, S_TRIP_UPDATE,
+  S_NONE,             // no queda, y en la tienda no lo hay (noneLeft, shop.ino)
+  S_FRUIT_FULL_FARM,  // a los de la granja no les llena la barriga
   STR_COUNT
 };
 

@@ -344,6 +344,9 @@ bool swallowGesture = false; // el toque que despierta no acciona nada
 uint32_t holdStart = 0;     // pulsacion larga sobre el bicho
 uint32_t confirmUntil = 0;  // dialogo "soltar?" activo hasta este millis
 uint32_t actionUntil = 0;   // dialogo de pulsacion larga: recoger (granja) / soltar
+#define ACT_X0 100  // sus dos botones
+#define ACT_X1 238
+#define ACT_W 128
 // aviso breve sobre cualquier pantalla ("primero el huevo", "falta la SD")
 const char *toastMsg = nullptr;
 uint32_t toastUntil = 0;
@@ -463,12 +466,12 @@ static int feedExtras(uint8_t out[5]) {
 #define C_RED C565(0xe0, 0x22, 0x22)
 bool gNight = false;  // noche real (por hora) o durmiendo: lo fija render()
 uint8_t gTextSize = 1;
-int gFontAscent = 0;  // px del borde superior a la linea base, 0 = fuente clasica
+int gFontAscent = 0;  // px de la Y de setCur() a la linea base con el tamano activo, 0 = fuente clasica
 #define CJK_FONT_ZH u8g2_font_tp_zh16
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
 #define CYR_FONT u8g2_font_tp_cyr  // ruso: la 5x8 de U8g2 con otro punto (cyrfont.h)
 #define CYR_ADV 5                          // avance fijo de la 5x8 (la latina, 6)
-int gAsc16 = 0, gAsc12 = 0;  // ascenso medido de cada fuente china
+int gAsc16 = 0, gAsc12 = 0, gAlt16 = 0, gAlt12 = 0;  // de cada fuente china, medidos: ascenso y alto de sus letras
 int gAscCyr = 0;             // y el de la cirilica
 uint8_t gReqSize = 1;        // ultimo tamano pedido (textW lo restaura)
 bool screenKeyValid = false;  // (el renderer del host lo invalida entre escenas)

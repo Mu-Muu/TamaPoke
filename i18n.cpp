@@ -281,6 +281,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Travel maps %d/%d",  // S_TRIP_PACKS
     "missing %s",  // S_TRIP_MISSING
     "update %s",  // S_TRIP_UPDATE
+    "None left",  // S_NONE
+    "Full for today",  // S_FRUIT_FULL_FARM
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -333,7 +335,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
 
     "生病了...",
 
-    "收藏", "放生", "农场 %u", "农场还是空的", "换出来", "先把蛋孵出来",
+    "去农场", "放生", "农场 %u", "农场还是空的", "换出来", "先把蛋孵出来",
     "去农场啦！",
 
     "需要SD卡",
@@ -386,7 +388,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
 
     "好吃！", "好开心！", "伸个懒腰～", "自己吃了药！",
 
-    "孵蛋药水", "现在用不上",
+    "孵蛋药剂", "现在用不上",
 
     "未解锁", "集齐上一地区蛋里能孵的宝可梦", "新地区解锁！",
 
@@ -400,12 +402,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "立即同步", "没有新对局",
     "还能设置 chess.com 名字", "先在 Wi-Fi 里设置 chess.com 名字",
     "走满一万步！+10 分",
-    "活动", "锦标赛", "赢了得Mega石", "在睡觉...", "右滑：返回",
-    "Mega石", "超级%s%s", "它没有超级进化", "已经是超级形态", "超级进化！", "变回来了",
+    "活动", "锦标赛", "赢了得超级石", "在睡觉...", "右滑：返回",
+    "超级石", "超级%s%s", "它没有超级进化", "已经是超级形态", "超级进化！", "变回来了",
     "100米短跑", "跨栏", "50米游泳", "跳远", "跳高",
     "比速度", "比速度和弹跳", "比速度和耐力", "比力量和速度", "比力量",
     "点一下：开始", "开始！", "金牌！", "银牌", "铜牌",
-    "获得Mega石！", "今天的Mega石已拿过", "%u.%u 秒", "%u.%02u 米", "对手：%s、%s", "太累了", "你",
+    "获得超级石！", "今天的超级石已拿过", "%u.%u 秒", "%u.%02u 米", "对手：%s、%s", "太累了", "你",
     "电、格斗属性有加成", "格斗、虫属性有加成", "水、冰属性有加成", "格斗、飞行属性有加成",
     "飞行、超能力属性有加成", "你 +%u%%", "你 -%u%%",
     "草丛里有：",
@@ -419,7 +421,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "联盟大赛", "冠军", "左右滑：换地区", "先集齐 8 枚徽章",
     "今天已经挑战过了", "先拿到上一枚徽章", "农场里要有 2 只宝可梦", "四天王",
     "冠军", "挑战", "再挑战", "选两只队友",
-    "下一步", "排阵容", "点自己的宝可梦换人", "开始",
+    "下一步", "排阵容", "点自己的宝可梦换顺序", "开始",
     "%s  第 %u/3 局", "赢了！", "输了", "点一下：继续",
     "获得%s！", "还得到：%s", "这次输了，明天再来", "你是冠军！",
     "联盟挑战结束，明天再来", "一般属性", "火属性", "水属性",
@@ -428,39 +430,39 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "虫属性", "岩石属性", "幽灵属性", "龙属性",
     "恶属性", "钢属性", "妖精属性",
     "已有 %u 枚徽章",
-    "趣玩", "钓鱼、种果子、挖宝……", "趣玩  %ld分", "果园",
+    "趣玩", "钓鱼、种果子、挖矿……", "趣玩  %ld分", "果园",
     "钓鱼", "挖矿", "寻宝", "要草、虫、地面、毒、妖精属性",
-    "要水、冰、龙属性", "要岩石、钢、格斗、火属性", "要一般、飞行、电、超能力、幽灵、恶属性", "%u 只能去",
+    "要水、冰、龙属性", "要岩石、钢、格斗、火属性", "要一般、飞行、电、超能力、幽灵、恶属性", "能去 %u 只",
     "%u 分", "下棋赢了：好运翻倍！", "下了棋：收获多 1 个", "下盘棋会带来好运",
     "派谁去？", "出门寻宝去了", "还要 %u 分钟", "还要 %u 小时",
     "%u 块熟了", "回来了，快领取", "种下", "浇水",
     "收获", "浇过水了", "熟了！", "时间还没同步",
-    "抛竿", "等鱼上钩……", "快点屏幕收竿！", "钓得好！",
+    "抛竿", "等鱼上钩……", "上钩了！快点一下！", "钓得好！",
     "只钓到一条小鱼", "开挖", "点石头把它敲开！", "出发",
     "1 小时后回来", "领取", "已经有宝可梦出门了", "收获",
     "力量果", "耐力果", "速度果", "金果",
-    "鱼", "珍珠", "Mega石碎片", "水属性蛋",
-    "化石蛋", "今天吃够了，只填饱肚子", "集齐 10 片自动变成 Mega石", "力量 +3",
+    "鱼", "珍珠", "超级石碎片", "水属性蛋",
+    "化石蛋", "今天吃够了，只填饱肚子", "集齐 10 片自动变成超级石", "力量 +3",
     "耐力 +3", "速度 +3", "三项都 +3，好开心！", "好开心！",
     "好吃，吃得好饱！",
     "农场", "%u 只宝可梦", "恢复备份", "有 %u",
     "擅长：%s、%s", "HP %u  攻 %u  防 %u  速 %u", "力量 %u  耐力 %u  速度 %u", "试试换别的队友，",
-    "或者吃果子练训练值", "徽章总数", "联盟冠军", "趣玩收获",
+    "或者喂果子练能力", "徽章总数", "联盟冠军", "趣玩收获",
     "%u 小时", "%u 分钟",
     "花 %u 分购买？", "花 %u 分？",
     "积分本  %ld分", "本周", "下棋 +%u（赢 %u 盘）", "走路 +%u  其他 +%u", "商店 -%u  趣玩 -%u",
     "上周：赚 %u  花 %u", "积分大多来自下棋，加油！", "多下几盘棋，积分会更多", "上周积分", "下棋赚 %u 分，花了 %u 分",
     "冰球练习", "今天 %u 分钟，+%u 分", "今天 %u 分钟，今天的分已拿满",
-    "好友", "两块板子放在一起", "正在等好友…", "还没有看到别人", "点一下成好友",
+    "好友", "两台机器放在一起", "正在等好友…", "还没有看到别人", "点一下成好友",
     "好友，已连上", "好友", "要重新配对", "离得远", "要更新",
     "%s的主人", "要成好友吗？", "想和你成好友", "等对面点\"是\"…",
     "两边一样才对", "和%s成好友了！", "没成功，再试一次", "对面说不要", "要重新配对吗？",
     "好友满了",
     "一起玩", "一起跳一跳", "送礼物", "背包里的东西", "一起比赛",
-    "锦标赛的项目", "一起去道馆", "你出两只，好友出一只", "合照", "%u 次",
+    "锦标赛的项目", "一起去道馆", "你出两只，好友出一只", "合照", "%u 张",
     "好友要更新", "两人一起点自己的宝可梦！", "击掌！", "挑一样礼物", "背包是空的",
     "要送出去吗？", "等对面收下…", "%s送你", "%s，收下吗？", "礼物送到了！",
-    "对面没收，放回背包了", "收到%s！", "%s想一起比赛", "%s想一起去道馆", "%s，去吗？",
+    "对面没要，放回背包了", "收到%s！", "%s想一起比赛", "%s想一起去道馆", "%s，去吗？",
     "等好友…", "好友现在没空", "好友的宝可梦现在不能去", "好友走了", "农场里选1只",
     "一起赢了！", "这次输了", "还没有合照", "一起跑！", "传球！",
     "一起跳舞！",
@@ -491,7 +493,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "这次没换成",
     "%s 已经有这种了",
     "换一只不一样的",
-    "闪光糖",
+    "异色糖",
     "%s 变成异色了！",
     "它没有异色的样子",
     "邀请做客",  // S_G_INVITE
@@ -502,9 +504,9 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s说下次吧",  // S_G_DECLINED_FMT
     "%u小时后可再邀请",  // S_G_AGAIN_FMT
     "%s在路上",  // S_G_TRAVEL_FMT
-    "%s还剩%u小时",  // S_G_AT_FMT
+    "%s%u小时后回家",  // S_G_AT_FMT
     "%s在%s家做客",  // S_G_AWAY_FMT
-    "常驻",  // S_G_STAY
+    "玩一天",  // S_G_STAY
     "过夜",  // S_G_NIGHT
     "上班",  // S_G_WORK
     "今天%u点回家",  // S_G_TODAY_FMT
@@ -538,7 +540,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "还要等 %u 天",  // S_NEST_DAYS_FMT
     "孵好了！点一下蛋",  // S_NEST_READY
     "已经放了 3 颗蛋",  // S_NEST_FULL
-    "没有新的了，开了新地区再用",  // S_NEST_LOCKED
+    "没有新的了，先开新地区",  // S_NEST_LOCKED
     "找到 1 颗普通蛋！",  // S_NEST_FOUND
     "少等 1 天",  // S_NEST_POTION
     "这颗蛋今天已经用过了",  // S_NEST_TODAY
@@ -598,6 +600,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "旅行地图 %d/%d",  // S_TRIP_PACKS
     "缺 %s",  // S_TRIP_MISSING
     "%s 要更新",  // S_TRIP_UPDATE
+    "没有了",  // S_NONE
+    "今天吃够了",  // S_FRUIT_FULL_FARM
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -614,7 +618,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Est\240 rellenito...",  // S_CHUBBY
     "Es SHINY!!",  // S_IS_SHINY
     "Est\240 feliz",  // S_HAPPY
-    "GRACIAS! Nos vemos en la granja",  // S_FAREWELL
+    "GRACIAS! Te veo en la granja",  // S_FAREWELL
     "Se ha escapado...",  // S_RUNAWAY
     "Adi\242s! Se despide...",  // S_GOODBYE
     "HUEVO",  // S_EGG_HDR
@@ -825,7 +829,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Puntos ajedrez",  // S_ST_CHESS
     "Granja",  // S_ST_FARM
     "toca: abrir",  // S_TAP_OPEN
-    "SINCRONIZAR",  // S_SYNC_NOW
+    "SINCRO",  // S_SYNC_NOW
     "No hay partidas",  // S_SYNC_NONE
     "y tu nombre de chess.com",  // S_WIFI_HINT3
     "Pon tu nombre chess.com en WI-FI",  // S_NEED_CHESS
@@ -941,7 +945,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Hada",  // S_TY_FAIRY
     "%u medallas",  // S_BADGES_TOTAL_FMT
     "JUEGOS",  // S_HUB_FUN
-    "Pesca, planta, cava...",  // S_HUB_FUN_HINT
+    "Pesca, planta, cava",  // S_HUB_FUN_HINT
     "JUEGOS  %ld",  // S_FUN_TITLE_FMT
     "HUERTO",  // S_FUN_GARDEN
     "PESCA",  // S_FUN_FISH
@@ -1257,6 +1261,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Mapas de viaje %d/%d",  // S_TRIP_PACKS
     "falta %s",  // S_TRIP_MISSING
     "cambiar %s",  // S_TRIP_UPDATE
+    "No quedan",  // S_NONE
+    "Lleno por hoy",  // S_FRUIT_FULL_FARM
   },
   // ---------------- FR ----------------
   {
@@ -1597,7 +1603,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "F\202e",  // S_TY_FAIRY
     "%u badges",  // S_BADGES_TOTAL_FMT
     "JEUX",  // S_HUB_FUN
-    "P\210che, verger, mine...",  // S_HUB_FUN_HINT
+    "P\210che, verger, mine",  // S_HUB_FUN_HINT
     "JEUX  %ld",  // S_FUN_TITLE_FMT
     "VERGER",  // S_FUN_GARDEN
     "PECHE",  // S_FUN_FISH
@@ -1613,7 +1619,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Jou\202 aux \202checs: +1 butin",  // S_LUCK_PLAYED
     "Les \202checs portent chance",  // S_LUCK_NONE
     "QUI Y VA?",  // S_WHO_GOES
-    "Parti chercher un tr\202sor",  // S_AWAY
+    "En qu\210te de tr\202sors",  // S_AWAY
     "Encore %u min",  // S_MIN_LEFT_FMT
     "Encore %u h",  // S_HOURS_LEFT_FMT
     "M\226rs: %u",  // S_RIPE_FMT
@@ -1675,7 +1681,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pas +%u  Autre +%u",  // S_BOOK_IN_FMT
     "Magasin -%u  Jeux -%u",  // S_BOOK_OUT_FMT
     "Sem. pass\202e: +%u  -%u",  // S_BOOK_LAST_FMT
-    "Points surtout gagn\202s aux \202checs!",  // S_BOOK_CHESS_TOP
+    "Surtout gagn\202s aux \202checs!",  // S_BOOK_CHESS_TOP
     "Joue aux \202checs, gagne plus",  // S_BOOK_MORE_CHESS
     "SEM. PASS\220E",  // S_WEEK_BANNER
     "\220checs +%u, d\202pens\202 %u",  // S_WEEK_SUM_FMT
@@ -1683,7 +1689,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u min auj., +%u pts",  // S_HOCKEY_FMT
     "%u min aujourd'hui (max atteint)",  // S_HOCKEY_MAX_FMT
     "AMIS",  // S_HUB_LINK
-    "Rapproche les TamaPoke",  // S_HUB_LINK_HINT
+    "Approche les TamaPoke",  // S_HUB_LINK_HINT
     "Recherche d'amis...",  // S_LINK_WAITING
     "Encore personne",  // S_LINK_NOBODY
     "Touche: \210tre amis",  // S_LINK_TAP
@@ -1913,6 +1919,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Cartes de voyage %d/%d",  // S_TRIP_PACKS
     "manque %s",  // S_TRIP_MISSING
     "%s \205 changer",  // S_TRIP_UPDATE
+    "Plus rien",  // S_NONE
+    "Assez pour aujourd'hui",  // S_FRUIT_FULL_FARM
   },
   // ---------------- DE ----------------
   {
@@ -2137,7 +2145,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Schachpunkte",  // S_ST_CHESS
     "Farm",  // S_ST_FARM
     "tipp: \224ffnen",  // S_TAP_OPEN
-    "JETZT SYNC",  // S_SYNC_NOW
+    "SYNC",  // S_SYNC_NOW
     "Nichts Neues",  // S_SYNC_NONE
     "auch deinen chess.com-Namen",  // S_WIFI_HINT3
     "chess.com-Name in WI-FI eintragen",  // S_NEED_CHESS
@@ -2253,12 +2261,12 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Fee",  // S_TY_FAIRY
     "%u Orden",  // S_BADGES_TOTAL_FMT
     "SPASS",  // S_HUB_FUN
-    "Angeln, Ernten, Graben",  // S_HUB_FUN_HINT
+    "Angeln, Garten, Mine",  // S_HUB_FUN_HINT
     "SPASS  %ld",  // S_FUN_TITLE_FMT
-    "OBSTGARTEN",  // S_FUN_GARDEN
+    "GARTEN",  // S_FUN_GARDEN
     "ANGELN",  // S_FUN_FISH
     "MINE",  // S_FUN_MINE
-    "SCHATZSUCHE",  // S_FUN_QUEST
+    "SCH\216TZE",  // S_FUN_QUEST
     "Pflanze K\204fer Boden Gift Fee",  // S_NEED_GARDEN
     "Braucht Wasser Eis Drache",  // S_NEED_FISH
     "Braucht Gestein Stahl Kampf Feuer",  // S_NEED_MINE
@@ -2404,7 +2412,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BESUCH",  // S_ML_VISIT
     "Schick deinen Partner",  // S_ML_VISIT_SUB
     "POSTKARTE",  // S_ML_CARD
-    "Ein Bote bringt sie hin",  // S_ML_CARD_SUB
+    "Ein Bote bringt sie",  // S_ML_CARD_SUB
     "PAKET",  // S_ML_GIFT
     "%u unterwegs",  // S_ML_ONWAY_FMT
     "W\204hle einen Boten",  // S_ML_PICK_MSGR
@@ -2569,6 +2577,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Reisekarten %d/%d",  // S_TRIP_PACKS
     "%s fehlt",  // S_TRIP_MISSING
     "%s ist veraltet",  // S_TRIP_UPDATE
+    "Keins mehr",  // S_NONE
+    "Heute satt",  // S_FRUIT_FULL_FARM
   },
   // ---------------- IT ----------------
   {
@@ -3225,6 +3235,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Mappe di viaggio %d/%d",  // S_TRIP_PACKS
     "manca %s",  // S_TRIP_MISSING
     "aggiorna %s",  // S_TRIP_UPDATE
+    "Finito",  // S_NONE
+    "Pieno per oggi",  // S_FRUIT_FULL_FARM
   },
   // ---------------- PT ----------------
   {
@@ -3881,6 +3893,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Mapas de viagem %d/%d",  // S_TRIP_PACKS
     "falta %s",  // S_TRIP_MISSING
     "atualizar %s",  // S_TRIP_UPDATE
+    "Acabou",  // S_NONE
+    "Cheio hoje",  // S_FRUIT_FULL_FARM
   },
   // ---------------- JA ----------------
   {
@@ -4537,6 +4551,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "りょこうの ちず %d/%d",  // S_TRIP_PACKS
     "%s が ない",  // S_TRIP_MISSING
     "%s が ふるい",  // S_TRIP_UPDATE
+    "もう ないよ",  // S_NONE
+    "きょうは まんぷく",  // S_FRUIT_FULL_FARM
   },
   // ---------------- KO ----------------
   {
@@ -5193,6 +5209,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "여행 지도 %d/%d",  // S_TRIP_PACKS
     "%s 없음",  // S_TRIP_MISSING
     "%s 업데이트 필요",  // S_TRIP_UPDATE
+    "다 썼어요",  // S_NONE
+    "오늘은 배불러요",  // S_FRUIT_FULL_FARM
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5852,6 +5870,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Карты путешествий %d/%d",  // S_TRIP_PACKS
     "нет %s",  // S_TRIP_MISSING
     "обновить %s",  // S_TRIP_UPDATE
+    "Больше нет",  // S_NONE
+    "Сегодня уже сыт",  // S_FRUIT_FULL_FARM
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6197,10 +6217,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SPELEN",  // S_HUB_FUN
     "Vis, plant, graaf...",  // S_HUB_FUN_HINT
     "SPELEN  %ld",  // S_FUN_TITLE_FMT
-    "BOOMGAARD",  // S_FUN_GARDEN
+    "TUIN",  // S_FUN_GARDEN
     "VISSEN",  // S_FUN_FISH
     "MIJN",  // S_FUN_MINE
-    "SCHATZOEKEN",  // S_FUN_QUEST
+    "SCHATTEN",  // S_FUN_QUEST
     "Gras, Insect, Grond, Gif of Fee",  // S_NEED_GARDEN
     "Kies Water, IJs of Draak",  // S_NEED_FISH
     "Kies Steen, Staal, Vechten of Vuur",  // S_NEED_MINE
@@ -6255,7 +6275,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%u Pok\202mon",  // S_FARM_SUB_FMT
     "HERSTELLEN",  // S_RESTORE
     "x%u",  // S_OWN_FMT
-    "Goed in: %s, %s",  // S_GOOD_AT_FMT
+    "Goed: %s, %s",  // S_GOOD_AT_FMT
     "HP %u  AAN %u  VER %u  SNL %u",  // S_BASE_FMT
     "KRA %u  FIT %u  SNL %u",  // S_TRAIN_FMT
     "Kies een ander team",  // S_GYM_TIP1
@@ -6511,6 +6531,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Reiskaarten %d/%d",  // S_TRIP_PACKS
     "%s ontbreekt",  // S_TRIP_MISSING
     "%s is te oud",  // S_TRIP_UPDATE
+    "Op!",  // S_NONE
+    "Vandaag vol",  // S_FRUIT_FULL_FARM
   },
 };
 

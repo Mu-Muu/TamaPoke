@@ -785,8 +785,8 @@ static void renderPodium() {
 // gimnasio: quien gano esta ronda (y gyms.ino pinta el marcador de la serie encima)
 static void renderRound() {
   pageBlank();
-  int ts = textW(chTitle, 2) <= 276 ? 2 : 1;  // arriba el circulo es estrecho: "Professor Kukui  Round 1/3"
-  label(chTitle, ts == 2 ? 40 : 44, ts, UI_INK);
+  gfx->setTextColor(UI_INK);
+  fitText(chTitle, CX, 46, roomAt(46, 14), 2);  // "Professor Kukui  Round 1/3"
   label(T(chRoundWon ? S_ROUND_WON : S_ROUND_LOST), 76, 3, chRoundWon ? UI_BAR_OK : UI_BAR_BAD);
   for (int i = 0; i < 2; i++) {
     int x = i == 0 ? CX - 90 : CX + 90;
@@ -859,8 +859,8 @@ void renderSports() {
     label(T(EV_BONUS[chEv]), 216, 2, UI_INK);
     if (chGym) snprintf(vs, sizeof(vs), "%s  vs  %s", athName[0], athName[1]);
     else snprintf(vs, sizeof(vs), T(S_VS_FMT), athName[1], athName[2]);
-    label(chGym ? chTitle : vs, 242, 2, UI_INK);
-    if (chGym) label(vs, 268, 2, UI_INK);
+    fitText(chGym ? chTitle : vs, CX, 242, 384, 2);
+    if (chGym) fitText(vs, CX, 268, 384, 2);
     else {
       float tb = typeBonus(chEv, typeOf(pet.speciesId));  // lo que le toca al compañero por su tipo
       if (tb != 1.0f) {

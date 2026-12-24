@@ -242,26 +242,6 @@ static void muFooter(const char *t, bool pill) {
   printT(t);
 }
 
-static void muFit(const char *text, int cx, int y, int width, uint8_t size) {
-  while (size > 1 && textW(text, size) > width) size--;
-  setSize(size);
-  setCur(cx - textW(text, size) / 2, y);
-  printT(text);
-}
-
-static void muGuestRow(int row, uint16_t fill, const char *const *icon, const char *title, const char *sub) {
-  int y = HUB_ROW_Y0 + row * HUB_ROW_STEP;
-  hubRow(row, fill, icon, true, "", "");
-  int x = HUB_ROW_X + 72, width = HUB_ROW_W - 84;
-  uint8_t size = textW(title, 3) <= width ? 3 : 2;
-  setSize(size);
-  setCur(x, y + 5);
-  printT(title);
-  setSize(textW(sub, 2) <= width ? 2 : 1);
-  setCur(x, y + 34);
-  printT(sub);
-}
-
 static void renderFriendsList() {
   muTitle(T(S_HUB_LINK));
   hubRow(0, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_LINK_TITLE), T(S_HUB_LINK_HINT));
@@ -285,7 +265,7 @@ static void renderFriendsList() {
       } else {
         snprintf(sub, sizeof(sub), T(S_G_TRAVEL_FMT), dexName(gst.abroad.dex));
       }
-      muGuestRow(i + 1, 0xB6F2, SPR_ICON_PLAY, shownName(f.name), sub);
+      hubRow(i + 1, 0xB6F2, SPR_ICON_PLAY, true, shownName(f.name), sub);
       continue;
     }
     uint8_t enCamino = mailOutCount(f.pid);
@@ -302,7 +282,7 @@ static void renderFriendMail() {
   hubRow(MUR_VISIT, C565(0xf8, 0xd0, 0xc8), SPR_ICON_LINK, !pet.isEgg(), T(S_ML_VISIT), T(S_ML_VISIT_SUB));
   hubRow(MUR_CARD, 0xFF2E, SPR_ICON_STAR, true, T(S_ML_CARD), T(S_ML_CARD_SUB));
   hubRow(MUR_GIFT, 0xB6F2, SPR_ICON_CANDY, true, T(S_ML_GIFT), T(S_FR_GIFT_SUB));
-  muGuestRow(MUR_GUEST, 0xAEFF, SPR_ICON_PLAY, T(S_G_INVITE), muHostStatus(guestNow()));
+  hubRow(MUR_GUEST, 0xAEFF, SPR_ICON_PLAY, true, T(S_G_INVITE), muHostStatus(guestNow()));
   uint8_t enCamino = mailOutCount(muPid());
   if (enCamino) {
     char t[40];
@@ -337,11 +317,11 @@ static void renderGuestModes() {
       drawMap(SPR_ICON_PLAY, 16, x - 4, y + 38, 2, !on);
     }
     gfx->setTextColor(on ? UI_INK : UI_HINT);
-    muFit(T(MU_MODE_NAME[m]), 261, y + 13, 246, 3);
+    fitText(T(MU_MODE_NAME[m]), 261, y + 13, 246, 3);
     char line[128];
     if (on) muBackText(line, sizeof(line), guestEndHour(m, wall), wall);
     else snprintf(line, sizeof(line), T(S_G_FROM_FMT), (unsigned)MU_START_HOUR[m]);
-    muFit(line, 261, y + 49, 246, 2);  // 20 letras a tamaño 2 (el icono acaba en x=135)
+    fitText(line, 261, y + 49, 246, 2);  // 20 letras a tamaño 2 (el icono acaba en x=135)
   }
   muFooter(T(S_SWIPE_R_BACK), false);
 }
@@ -369,7 +349,7 @@ static void renderMessengers() {
       if (t) drawThumbIn(t, x, y, 2, dim, FARM_CELL);
       else {
         gfx->setTextColor(UI_INK);
-        muFit(dexName(dex), x + FARM_CELL / 2, y + 40, FARM_CELL - 10, 2);
+        fitText(dexName(dex), x + FARM_CELL / 2, y + 40, FARM_CELL - 10, 2);
       }
     }
     if (sh) {
@@ -464,10 +444,7 @@ void renderFriends() {
       else
         snprintf(l1, sizeof(l1), T(S_G_GO_FMT), dexName(muDex), guestFriendName(mv.m.from));
       muBackText(back, sizeof(back), guestEndHour(muMode, wall), wall);
-      drawAskBox("", "");
-      gfx->setTextColor(UI_INK);
-      muFit(l1, CX, 184, 324, 2);
-      muFit(back, CX, 214, 324, 2);
+      drawAskBox(l1, back);
     } else if (muKind == MT_VISIT) {
       snprintf(l1, sizeof(l1), T(S_ML_VISIT_Q_FMT), shownName(linkFriendAt(muFi).name));
       drawAskBox(l1, pet.nick[0] ? pet.nick : dexName(pet.speciesId));
@@ -670,7 +647,7 @@ static void muSend() {
     m.phrase = muPhrase;
     m.sticker = muSticker;
   } else if (muKind == MT_GIFT) {
-    if (!pet.bag[muItem]) { toast(T(S_NONE_LEFT)); return; }
+    if (!pet.bag[muItem]) { toast(noneLeft(muItem)); return; }
     m.item = muItem;
     m.qty = 1;
   }
@@ -1091,7 +1068,7 @@ void drawMailVisitor(uint32_t now) {
     gfx->fillRect((int)mv.x - 17, suelo - 25, 34, 3, UI_INK);
     gfx->fillCircle((int)mv.x, suelo - 24, 5, UI_WHITE);
   }
-  if (yardOn() && top < 168) top = 168;  // su cartel, por debajo de la hora y las monedas
+  top = max(top, 188);  // su cartel, por debajo de la hora y las monedas, o del estado
   if (mv.phase == MV_WAIT) {
     int bob = (int)(sinf(now / 220.0f) * 4);
     mvBadge((int)mv.x, top - 26 + bob, mv.m.type, mv.invite);
@@ -1112,16 +1089,7 @@ void drawMailVisitor(uint32_t now) {
     snprintf(nb, sizeof(nb), "%s", dexName(mv.m.species));
     snprintf(t, sizeof(t), T(S_ML_VISITED_FMT), guestFriendName(mv.m.from), nb);
     setSize(2);
-    const char *l2 = nullptr;
-    if (textW(t, 2) > 366) {
-      int n = strlen(t), best = -1;
-      for (int i = 1; i < n - 1; i++)
-        if (t[i] == ' ' && (best < 0 || abs(i - n / 2) < abs(best - n / 2))) best = i;
-      if (best > 0) {
-        t[best] = 0;
-        l2 = t + best + 1;
-      }
-    }
+    const char *l2 = textW(t, 2) > 366 ? splitText(t) : nullptr;
     int tw = textW(t, 2);
     if (l2 && textW(l2, 2) > tw) tw = textW(l2, 2);
     int w = tw + 20, h = l2 ? 52 : 30, x = (int)mv.x - w / 2, y = top - 20 - h;
@@ -1151,17 +1119,17 @@ void drawMailPanel() {
     char back[128];
     muBackText(back, sizeof(back), guestEndHour(mode, wall), wall);
     snprintf(l1, sizeof(l1), T(S_G_INVITED_FMT), guestFriendName(mv.m.from));
-    gfx->fillRoundRect(46, 111, 374, 212, 18, UI_WHITE);
-    gfx->drawRoundRect(46, 111, 374, 212, 18, UI_INK);
+    gfx->fillRoundRect(36, 111, 394, 212, 18, UI_WHITE);
+    gfx->drawRoundRect(36, 111, 394, 212, 18, UI_INK);
     gfx->setTextColor(UI_INK);
-    muFit(l1, CX, 136, 354, 2);
-    muFit(T(MU_MODE_NAME[mode]), CX, 174, 354, 3);
-    muFit(back, CX, 213, 354, 2);
+    fitText(l1, CX, 136, 376, 2);
+    fitText(T(MU_MODE_NAME[mode]), CX, 174, 376, 3);
+    fitText(back, CX, 213, 376, 2);
     gfx->fillRoundRect(64, 254, 162, 49, 14, UI_BAR_OK);
     gfx->fillRoundRect(240, 254, 162, 49, 14, UI_HINT);
     gfx->setTextColor(UI_WHITE);
-    muFit(T(S_G_PICK), 145, 270, 152, 2);
-    muFit(T(S_G_NEXT_TIME), 321, 270, 152, 2);
+    fitText(T(S_G_PICK), 145, 270, 152, 2);
+    fitText(T(S_G_NEXT_TIME), 321, 270, 152, 2);
     if (muDeclineAsk) {  // ¿下次吧? (el SI no queda debajo de "下次吧": dos toques seguidos no contestan)
       char q[64];
       snprintf(q, sizeof(q), "%s?", T(S_G_NEXT_TIME));
@@ -1170,12 +1138,11 @@ void drawMailPanel() {
     return;
   }
   snprintf(l1, sizeof(l1), T(mv.m.type == MT_GIFT ? S_ML_FROM_GIFT_FMT : S_ML_FROM_CARD_FMT), guestFriendName(mv.m.from));
-  gfx->fillRoundRect(64, 120, 338, 200, 18, UI_WHITE);
-  gfx->drawRoundRect(64, 120, 338, 200, 18, UI_INK);
+  const int w = min(400, boxFor(338, textW(l1, 2)));
+  gfx->fillRoundRect(CX - w / 2, 120, w, 200, 18, UI_WHITE);
+  gfx->drawRoundRect(CX - w / 2, 120, w, 200, 18, UI_INK);
   gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(l1, 2), 138);
-  printT(l1);
+  fitText(l1, CX, 138, w - 20, 2);
   if (mv.m.type == MT_CARD) {
     const char *ph = T(PHRASE[mv.m.phrase < MAIL_PHRASES ? mv.m.phrase : 0]);
     int ts = textW(ph, 3) <= 310 ? 3 : 2;
@@ -1223,7 +1190,7 @@ bool mailVisitorTap(int16_t x, int16_t y) {
         muAsk = false;
         friendsOpen = true;
         tapGuard(700);  // la rejilla sale bajo el dedo: un toque seguido elegia a uno sin verlo
-      } else if (x < 46 || x >= 420 || y < 111 || y >= 323) {
+      } else if (x < 36 || x >= 430 || y < 111 || y >= 323) {
         // fuera del panel: se cierra y el mensajero se queda esperando ("点一下打开"); si hay otra
         // invitacion, entra la suya. En el panel pero no en un boton (el texto, el modo): nada
         MailMsg next;

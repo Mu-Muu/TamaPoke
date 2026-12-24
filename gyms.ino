@@ -95,9 +95,7 @@ static void renderGymList() {
   char t[48];
   snprintf(t, sizeof(t), T(S_GYMS_TITLE_FMT), T((StrId)(S_REGION_1 + gyRegion)));
   gfx->setTextColor(abierta ? UI_INK : UI_HINT);
-  setSize(3);
-  setCur(centerX(t, 3), 34);
-  printT(t);
+  fitText(t, CX, 34, roomAt(34, 21), 3);
   snprintf(t, sizeof(t), T(S_BADGES_FMT), (unsigned)pet.badgeCount(gyRegion));
   setSize(2);
   setCur(centerX(t, 2), 70);
@@ -113,10 +111,11 @@ static void renderGymList() {
     if (!open && !won) drawGymLock(x + 26, y + 26);
     gfx->setTextColor(open || won ? UI_INK : UI_HINT);
     const char *n = gymLeaderName(gyRegion, k);
-    int ts = textW(n, 2) <= 108 ? 2 : 1;  // "Professor Kukui", "Crasher Wake"...
-    setSize(ts);
-    setCur(x + 50, y + (ts == 2 ? 16 : 20));
-    printT(n);
+    char l1[48];  // "Crasher Wake", "Wellenbrecher Marinus": si no cabe, en dos lineas
+    snprintf(l1, sizeof(l1), "%s", n);
+    const char *l2 = textW(l1, 2) > 108 ? splitText(l1) : nullptr;
+    fitLeft(l1, x + 50, y + (l2 ? 7 : 16), 110, 2);
+    if (l2) fitLeft(l2, x + 50, y + 27, 110, 2);
   }
   // la liga: con las 8 medallas
   bool liga = pet.leagueOpen(gyRegion), campeon = pet.leagueChampion(gyRegion);
@@ -157,7 +156,7 @@ static void gymListTap(int16_t x, int16_t y) {
 // por que no se puede retar ahora (nullptr = si se puede)
 static const char *gymBlocked() {
   uint8_t granja = gyFriend >= 0 ? 1 : 2;  // con un amigo, el tercero lo pone el
-  if (gyPractice) return farmHomeCount() < granja ? T(S_NEED_FARM2) : nullptr;
+  if (gyPractice) return farmHomeCount() < granja ? T(granja > 1 ? S_NEED_FARM2 : S_FARM_EMPTY) : nullptr;
   const char *s = sportsBlocked();
   if (s) return s;
   if (gyRegion >= pet.unlockedRegions()) return T(S_REGION_LOCKED);
@@ -168,7 +167,7 @@ static const char *gymBlocked() {
     if (!pet.gymOpen(gyRegion, gySel)) return T(S_GYM_NEED_BADGE);
     if (pet.gymTriedToday(gyRegion, gySel)) return T(S_GYM_TRIED);
   }
-  if (farmHomeCount() < granja) return T(S_NEED_FARM2);
+  if (farmHomeCount() < granja) return T(granja > 1 ? S_NEED_FARM2 : S_FARM_EMPTY);
   return nullptr;
 }
 
@@ -298,9 +297,7 @@ static void renderGymTeam() {
   gfx->setTextColor(UI_INK);
   bool juntos = gyFriend >= 0;
   const char *h = T(juntos ? S_PICK_ONE : S_PICK_TWO);
-  setSize(3);
-  setCur(centerX(h, 3), 34);
-  printT(h);
+  fitText(h, CX, 34, roomAt(34, 21), 3);
   // el compañero siempre va (y con un amigo, el suyo)
   int xc = juntos ? CX - 88 : CX - 32;
   const uint8_t *t = thumbs.get(pet.speciesId);
@@ -410,10 +407,7 @@ static void renderGymOrder() {
   if (gyLeague) snprintf(t, sizeof(t), "%s  %s", T(S_LINEUP), foeName());
   else snprintf(t, sizeof(t), "%s", T(S_LINEUP));
   gfx->setTextColor(UI_INK);
-  int ts = textW(t, 2) <= 276 ? 2 : 1;  // arriba el circulo es estrecho
-  setSize(ts);
-  setCur(centerX(t, ts), ts == 2 ? 40 : 44);
-  printT(t);
+  fitText(t, CX, 46, roomAt(46, 14), 2);
   setSize(2);
   setCur(centerX(T(S_LINEUP_HINT), 2), 66);
   gfx->setTextColor(UI_HINT);
@@ -560,16 +554,9 @@ void gymRoundDone(bool won) {
                 gyPrize.item[0], gyPrize.item[1], gyPrize.capped, gyPractice);
 }
 
-// lo ancho que es el circulo en una linea de texto de 16 px que empieza en y
-static int gymLineWidth(int y) {
-  int dy = max(abs(y - CY), abs(y + 16 - CY));
-  return dy >= 231 ? 0 : 2 * (int)sqrtf(231 * 231 - dy * dy) - 8;
-}
-
 static void gymResultLine(const char *t, int y, int size, uint16_t color) {
-  int w = min(gymLineWidth(y), 380);  // y no mas de 380 aunque el circulo deje: pegado al borde se lee mal
-  while (size > 1 && textW(t, size) > w) size--;
-  label(t, y, size, color);
+  gfx->setTextColor(color);
+  fitText(t, CX, y, min(roomAt(y, 7 * size), 380), size);  // no mas de 380 aunque el circulo deje: pegado al borde se lee mal
 }
 
 // la victoria, igual en la pantalla del que invito y en la del amigo que ayudo (helper): la medalla

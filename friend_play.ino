@@ -788,10 +788,7 @@ static void fpMenuRow(int row, uint16_t fill, const char *const *icon, bool on, 
 static void renderFriendMenu() {
   pageBlank();
   gfx->setTextColor(UI_INK);
-  setSize(3);
-  const char *n = friendName(fpFi);
-  setCur(centerX(n, 3), 50);
-  printT(n);
+  fitText(friendName(fpFi), CX, 50, roomAt(50, 21), 3);
   bool cerca = fpPeer(fpFi) != nullptr;
   char ph[24];
   snprintf(ph, sizeof(ph), T(S_FR_PHOTO_SUB_FMT), (unsigned)fpPhotoN);

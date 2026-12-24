@@ -434,8 +434,8 @@ static void onTapRoute(int16_t x, int16_t y) {
   }
   if (actionUntil) {         // dialogo de pulsacion larga: RECOGER / SOLTAR
     if (timeLeft(actionUntil) && y >= 252 && y <= 304) {
-      if (x >= 118 && x <= 218) collectCurrent();
-      else if (x >= 248 && x <= 348) confirmUntil = millis() + 10000;  // soltar: confirmar
+      if (x >= ACT_X0 && x <= ACT_X0 + ACT_W) collectCurrent();
+      else if (x >= ACT_X1 && x <= ACT_X1 + ACT_W) confirmUntil = millis() + 10000;  // soltar: confirmar
     }
     actionUntil = 0;
     return;

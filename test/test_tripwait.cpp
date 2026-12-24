@@ -188,7 +188,7 @@ static uint32_t toastUntil = 0, lastInteract = 0, sdEpoch = 0;
 static const char *const *SPR_ICON_FOOTPRINTS, *const *SPR_ICON_GO_HOME, *const *SPR_ICON_DEPART;
 bool gCjkFont = false, gCyrFont = false;
 uint8_t gTextSize = 1, gReqSize = 1;
-int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAscCyr = 0;
+int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAlt16 = 0, gAlt12 = 0, gAscCyr = 0;
 #define CJK_FONT_ZH u8g2_font_tp_zh16
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
 #define CYR_FONT u8g2_font_tp_cyr
@@ -919,9 +919,9 @@ TEST(tripwait, la_linea_de_los_ajustes_en_cada_idioma) {
     CHECK(!papel.dice.empty());
     const Letrero &t = papel.dice[0];
     const int w = textW(t.s.c_str(), 1), h = l == LANG_KO ? 16 : LANG_IS_CJK(l) ? 12 : 8;
-    const int abajo = t.y - gFontAscent * gTextSize + h - CY, dx = std::max(CX - t.x, t.x + w - CX);
+    const int abajo = t.y - gFontAscent + h - CY, dx = std::max(CX - t.x, t.x + w - CX);
     CHECK(dx * dx + abajo * abajo < 231 * 231);  // dentro del circulo
-    CHECK(t.y - gFontAscent * gTextSize >= 422 + h);  // y debajo de la version
+    CHECK(t.y - gFontAscent >= 422 + h);  // y debajo de la version
   }
 }
 

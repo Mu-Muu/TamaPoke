@@ -8,8 +8,8 @@
 // fuente todo el texto subiria. setCur() compensa esa diferencia en un solo
 // sitio, para que la Y siga significando "arriba" con cualquier fuente.
 //
-// setSize() existe solo porque la libreria tiene textsize_x protegido y setCur()
-// necesita saber la escala activa para multiplicar el ascenso.
+// setSize() existe porque la libreria tiene textsize_x protegido y la bajada
+// depende de la escala activa.
 //
 // Con la fuente clasica gFontAscent es 0, asi que setCur(x,y) es exactamente
 // setCur(x,y): esto no mueve un pixel en los seis idiomas actuales.
@@ -28,7 +28,7 @@
 // caracteres que de verdad se pintan (textos de i18n.cpp y los 1025 nombres):
 // unos 80 KB en vez de 500, y con los que GB2312 no tenia (椪 de Ogerpon).
 // Se regeneran con tools/make_zh_font.py al cambiar textos o nombres. El
-// ascenso de cada una se mide en applyLangFont().
+// ascenso y el alto de cada una se miden en applyLangFont().
 
 // los nombres de los sitios traen sus letras en la tarjeta (tripName): nameFont(&n) antes de medirlo y pintarlo, y
 // nameFont(nullptr) despues. Salen de las mismas que las de la placa: el ascenso es el mismo
@@ -44,6 +44,7 @@ void setSize(uint8_t n) {
   if (!gCjkFont) {
     gTextSize = n;
     gfx->setTextSize(n);
+    gFontAscent = gCyrFont ? gAscCyr * n : 0;
     return;
   }
   // la fuente y la escala cuya altura mas se acerca a la del latino (7n px)
@@ -59,15 +60,14 @@ void setSize(uint8_t n) {
   }
   if (gName16) gfx->setFont(chica ? gName12 : gName16);
   else gfx->setFont(chica ? CJK_FONT_ZH_S : CJK_FONT_ZH);
-  gFontAscent = chica ? gAsc12 : gAsc16;
-  // gTextSize guarda la escala REALMENTE aplicada: setCur() multiplica el
-  // ascenso por ella y tiene que cuadrar con lo que se pinta
   gTextSize = escala;
+  // la letra queda centrada en los 7n px de la latina: asi lo que esta puesto a mano para una vale para la otra
+  gFontAscent = (chica ? gAsc12 : gAsc16) * escala - ((chica ? gAlt12 : gAlt16) * escala - objetivo) / 2;
   gfx->setTextSize(escala);
 }
 
 void setCur(int x, int y) {
-  gfx->setCursor(x, y + gFontAscent * gTextSize);
+  gfx->setCursor(x, y + gFontAscent);
 }
 
 // Fija la fuente del idioma activo. Es el UNICO sitio que la toca: el resto del
@@ -92,7 +92,6 @@ void applyLangFont() {
     gfx->setTextSize(1);
     gfx->getTextBounds("\xD0\x99", 0, 0, &x1, &y1, &w, &h);  // Й en UTF-8
     gAscCyr = -y1;
-    gFontAscent = gAscCyr;
     setSize(gReqSize);
     return;
   }
@@ -107,11 +106,11 @@ void applyLangFont() {
   uint16_t w, h;
   gfx->setTextSize(1);
   gfx->setFont(CJK_FONT_ZH_S);
-  gfx->getTextBounds("A", 0, 0, &x1, &y1, &w, &h);
-  gAsc12 = -y1;                // y1 negativo: subir desde la linea base
+  gfx->getTextBounds("\xE4\xB8\xAD", 0, 0, &x1, &y1, &w, &h);  // 中 en UTF-8; no con la "A": es 2 o 3 px mas baja
+  gAsc12 = -y1, gAlt12 = h;    // y1 negativo: subir desde la linea base
   gfx->setFont(CJK_FONT_ZH);
-  gfx->getTextBounds("A", 0, 0, &x1, &y1, &w, &h);
-  gAsc16 = -y1;
+  gfx->getTextBounds("\xE4\xB8\xAD", 0, 0, &x1, &y1, &w, &h);
+  gAsc16 = -y1, gAlt16 = h;
   setSize(gReqSize);           // vuelve a la fuente y escala del tamano activo
 }
 
@@ -162,6 +161,54 @@ void printT(const char *s) {
     gfx->setCursor(x + 1, y);
   }
   gfx->print(s);
+}
+
+// ---------- que quepa ----------
+
+// lo que deja el cristal redondo a un texto de alto h que empieza en y
+int roomAt(int y, int h) {
+  int dy = max(abs(y - CY), abs(y + h - CY));
+  return dy >= 231 ? 0 : 2 * (int)sqrtf(231 * 231 - dy * dy) - 4;  // 231: el papel de pageBlank
+}
+
+// el ancho de una caja para un texto de w px: el suyo de siempre o lo que pida, sin salirse del cristal
+int boxFor(int base, int w) { return min(420, max(base, w + 28)); }
+
+// el mayor tamaño, de `size` para abajo, al que cabe en w px
+uint8_t fitSize(const char *s, uint8_t size, int w) {
+  while (size > 1 && textW(s, size) > w) size--;
+  return size;
+}
+
+// en una linea de w px, como si fuera de tamaño `size`: mas pequeño si no cabe y, si ni asi (un nombre larguisimo), recortado
+static void fitLine(const char *s, int x, int y, int w, uint8_t size, bool centro) {
+  const uint8_t z = fitSize(s, size, w);
+  char b[128];
+  if (textW(s, z) > w) {
+    snprintf(b, sizeof(b) - 2, "%s", s);
+    size_t n = strlen(b);
+    do {
+      do n--;
+      while (n && (gCjkFont || gCyrFont) && ((uint8_t)b[n] & 0xC0) == 0x80);  // la letra entera (UTF-8)
+      strcpy(b + n, "..");
+    } while (n && textW(b, z) > w);
+    s = b;
+  }
+  setSize(z);
+  setCur(centro ? x - textW(s, z) / 2 : x, y + 7 * (size - z) / 2);
+  printT(s);
+}
+void fitText(const char *s, int cx, int y, int w, uint8_t size) { fitLine(s, cx, y, w, size, true); }
+void fitLeft(const char *s, int x, int y, int w, uint8_t size) { fitLine(s, x, y, w, size, false); }
+
+// lo parte en dos por el espacio mas centrado y devuelve la segunda linea (nullptr: no tiene por donde)
+char *splitText(char *s) {
+  int mid = strlen(s) / 2, best = -1;
+  for (int i = 1; s[i]; i++)
+    if (s[i] == ' ' && s[i + 1] && (best < 0 || abs(i - mid) < abs(best - mid))) best = i;
+  if (best < 0) return nullptr;
+  s[best] = 0;
+  return s + best + 1;
 }
 
 // el papel de cada pagina: el circulo claro, y fuera de el, negro
