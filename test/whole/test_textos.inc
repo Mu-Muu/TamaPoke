@@ -45,7 +45,7 @@ static void txAvisos(const std::vector<int> &dex) {
     S_FRUIT_FULL, S_MAXED, S_ASLEEP, S_FRUIT_STA_UP, S_FRUIT_RES_UP, S_FRUIT_VIT_UP, S_FRUIT_GOLD_UP, S_PEARL_HAPPY, S_PUT_ON, S_TAKE_OFF, S_MEGA_NO_FORM,
     S_MEGA_ALREADY, S_PLACE_OK, S_PLACE_BAD, S_PICK_ONE, S_PICK_TWO, S_TRIP_NO_MAPS, S_TRIP_OLD_MAPS, S_TRIP_CHECK_SD, S_TRIP_RESTART, S_BK_SAVED, S_BK_FAIL,
     S_WIFI_SAVED, S_WATERED, S_TRIP_BACK, S_SYNC_NONE, S_SYNC_FAIL, S_SHARD_AUTO, S_NO_SHINY_ART, S_NO_BACKUP, S_NOT_SICK, S_NEST_NONE, S_NEST_LOCKED,
-    S_NEED_CHESS, S_ML_SYNCING, S_ML_NO_WIFI, S_ML_LIMIT, S_ML_BACK, S_MAP_NO_CARDS, S_MAP_LOCKED, S_LINK_UPDATE, S_LINK_FULL, S_LINK_FAR, S_LEAGUE_LOCKED,
+    S_NEED_CHESS, S_ML_SYNCING, S_ML_NO_WIFI, S_VZ_SHORT, S_VZ_MUTE, S_VZ_NOMIC, S_ML_LIMIT, S_ML_BACK, S_MAP_NO_CARDS, S_MAP_LOCKED, S_LINK_UPDATE, S_LINK_FULL, S_LINK_FAR, S_LEAGUE_LOCKED,
     S_IS_SHINY, S_HATCH_FIRST, S_GYM_TRIED, S_FR_OLD, S_FR_GIFT_SENT, S_FARM_HAS_ONE, S_FARM_EMPTY, S_CHARM_AUTO, S_BOUGHT, S_VIEW_EGGS, S_VIEW_TRIP,
     S_NEED_GARDEN, S_NEED_FISH, S_NEED_MINE, S_NEED_QUEST, S_SICK, S_EVOLVING, S_TOO_TIRED, S_REGION_LOCKED, S_GYM_NEED_BADGE, S_NEED_FARM2, S_NEST_FULL,
     S_NEST_READY, S_NEST_TODAY, S_FAREWELL, S_G_NEED_COMP, S_NAT_EASY, S_NAT_GLUTTON, S_NAT_PLAYFUL, S_NAT_TIDY, S_NAT_LAZY, S_G_READY };
@@ -605,6 +605,12 @@ static void txAmigos(const std::vector<int> &dex) {
     mv.on = true, mv.phase = MV_OPEN, mv.invite = false, mv.m.from = linkFriendAt(f).pid;
     for (int k = 0; k < MAIL_PHRASES; k++) { mv.m.type = MT_CARD, mv.m.phrase = k; pageBlank(); drawMailPanel(); ve(); }
     for (int k = 0; k < ITEM_COUNT; k++) { mv.m.type = MT_GIFT, mv.m.item = k, mv.m.qty = 10; pageBlank(); drawMailPanel(); ve(); }
+    mv.m.type = MT_VOICE, mv.m.qty = 10; pageBlank(); drawMailPanel(); ve();
+    // la pagina de la voz: lista, hablando y por mandar
+    muStage = MU_VOICE, vzHayUltimo = true;
+    for (int e : { VZ_READY, VZ_REC, VZ_REVIEW }) { vzSt = e; ve([] { renderFriends(); }); }
+    vzSt = VZ_READY, vzHayUltimo = false, muStage = MU_FRIEND;
+    for (auto &s : { std::string(T(S_VZ_HOLD)), pon(S_ML_ONWAY_FMT, 8u) }) { pageBlank(); hubRow(MUR_VOICE, 0xAEFF, SPR_ICON_FUN, true, T(S_VZ_TITLE), s.c_str()); ve(); }
     mv.m.type = MT_CARD, mv.invite = true;
     for (int m : { GS_STAY, GS_NIGHT, GS_WORK })
       for (int si = 0; si < 2; si++) { mv.m.gx = m, muDeclineAsk = si; pageBlank(); drawMailPanel(); ve(); }

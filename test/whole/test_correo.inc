@@ -35,9 +35,10 @@ static Respuesta buzonFichero(const std::string &metodo, const std::string &url,
   return out;
 }
 
+static Respuesta (*gBuzonDe)(const std::string &, const std::string &, const std::string &) = buzonFichero;  // test_voz.inc pone el suyo
 static void enRed() {
   hayWifi();
-  gRed.servidor = buzonFichero;
+  gRed.servidor = gBuzonDe;
   gRed.internet = gModoRed != RED_CAIDA;
 }
 

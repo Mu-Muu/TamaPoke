@@ -38,3 +38,12 @@ void audioSetIdle(bool idle);          // sin uso reciente: amplificador apagado
 // el correo), y la tarea de audio la libera al acabar. false si ahora no puede sonar (sin sonido,
 // cola llena): entonces la libera quien llama
 bool voicePlay(int16_t *pcm, uint32_t n);
+void voiceStop();  // calla las voces que suenan o esperan (los efectos no)
+// los microfonos (ES7210), para los mensajes de voz (voice_ui.ino). Todo desde el bucle principal: los enciende por
+// I2C y la tarea de audio va dejando en pcm (PSRAM, de quien llama) hasta cap muestras mono a 16 kHz. Mientras graba,
+// ni efectos ni amplificador. false: no contestan
+bool micStart(int16_t *pcm, uint32_t cap);
+void micStop();       // para y apaga. Si aun asi micOn() (la tarea atascada), pcm sigue siendo suyo: no se libera
+bool micOn();         // aun graba (se para sola al llenarse; hay que llamar igual a micStop, que los apaga)
+uint32_t micCount();  // muestras grabadas
+int micPeak();        // lo mas fuerte desde la ultima vez que se pregunto (0-32767)

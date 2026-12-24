@@ -60,6 +60,7 @@
 #include "photos.h"
 #include "guest.h"
 #include "mailbox.h"  // correo con amigos lejos (mail_ui.ino)
+#include "voicemsg.h"
 #include "voice.h"    // la voz de los amigos en el correo
 #include "holiday.h"
 #include "memoir.h"
@@ -794,6 +795,7 @@ void loop() {
   }
   if (!pet.frozen || guestFake.on) guestTick(now);
   if (!pet.frozen) mailVisitTick(now);
+  vozTick(now);
   if (linkOpen && !linkActive()) linkOpen = false;
 
   // hora del NTP (al arrancar y cada hora): si el reloj se ha ido mas de 10 s

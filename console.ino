@@ -604,6 +604,20 @@ void handleSerial() {
     Serial.printf("voz: %s (%lu ms)\n", !pcm ? "no hay" : ok ? "suena" : "ahora no puede sonar",
                   (unsigned long)(n / (VOICE_RATE / 1000)));
     Serial.println("DONE");
+  } else if (line.startsWith("MIC ")) {  // MIC <ms>: graba, dice como ha quedado y lo toca (prueba de los microfonos)
+    uint32_t cap = min((uint32_t)line.substring(4).toInt() * (VOICE_RATE / 1000), VOX_MAX_N), t0 = millis();
+    int16_t *pcm = cap ? (int16_t *)ps_malloc(cap * 2) : nullptr;
+    bool ok = pcm && micStart(pcm, cap);
+    while (ok && micOn() && millis() - t0 < VOX_MAX_S * 1000 + 3000) delay(5);
+    if (ok) micStop();
+    uint32_t n = ok ? micCount() : 0, tr = millis() - t0;
+    double suma = 0, media = 0;
+    for (uint32_t i = 0; i < n; i++) media += pcm[i];
+    for (uint32_t i = 0; i < n; i++) suma += (pcm[i] - media / n) * (pcm[i] - media / n);
+    Serial.printf("mic: %s, %lu de %lu muestras en %lu ms, pico %d, rms %.0f\n", ok ? "bien" : "no contesta", (unsigned long)n,
+                  (unsigned long)cap, (unsigned long)tr, micPeak(), n ? sqrt(suma / n) : 0.0);
+    if (!micOn() && !(n && voicePlay(pcm, n))) free(pcm);
+    Serial.println("DONE");
   } else if (line == "POWER") {  // carga y ultimos arranques (por que se apago / reinicio)
     powerReport();
     Serial.println("DONE");

@@ -270,7 +270,30 @@ void audioSetSleeping(bool) {}
 bool audioBusy() { return false; }
 void audioSetIdle(bool) {}
 uint32_t gVoces = 0;
-bool voicePlay(int16_t *pcm, uint32_t) { free(pcm); gVoces++; return true; }
+std::vector<int16_t> gVozOida;
+bool voicePlay(int16_t *pcm, uint32_t n) { gVozOida.assign(pcm, pcm + n); free(pcm); gVoces++; return true; }
+uint32_t gVozCortes = 0;
+void voiceStop() { gVozCortes++; }
+// el microfono: un tono que cambia con cada grabacion, al ritmo del reloj
+bool gMicRoto = false;
+static int16_t *micPcm = nullptr;
+static uint32_t micCap = 0, micT0 = 0, micN = 0, micVez = 0;
+static bool micVa = false;
+static void micAvanza() {
+  if (!micVa) return;
+  const uint32_t hay = min((millis() - micT0) * 16, micCap);
+  for (; micN < hay; micN++) micPcm[micN] = (int16_t)(200 + 3000 * sinf(micN * (0.10f + 0.013f * (micVez % 7))));
+  if (micN == micCap) micVa = false;
+}
+bool micStart(int16_t *pcm, uint32_t cap) {
+  if (gMicRoto || micVa) return false;
+  micPcm = pcm, micCap = cap, micT0 = millis(), micN = 0, micVez++, micVa = true;
+  return true;
+}
+void micStop() { micAvanza(); micVa = false; }
+bool micOn() { micAvanza(); return micVa; }
+uint32_t micCount() { micAvanza(); return micN; }
+int micPeak() { return micVa ? 3000 : 0; }
 
 // ---------- los mapas grabados en la particion ----------
 static FILE *mapas = nullptr;

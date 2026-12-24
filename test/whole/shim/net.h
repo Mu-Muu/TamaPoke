@@ -90,6 +90,7 @@ struct HTTPClient {
   int manda(const char *metodo, const std::string &body);
   int POST(const String &b) { return manda("POST", b); }
   int GET() { return manda("GET", ""); }
+  int sendRequest(const char *metodo, uint8_t *d, size_t n) { return manda(metodo, std::string((const char *)d, d ? n : 0)); }
   int getSize() { return (int)r.body.size(); }
   WiFiClient *getStreamPtr() { return cuerpo.in.empty() ? nullptr : &cuerpo; }
   void end() {}

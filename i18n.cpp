@@ -283,6 +283,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "update %s",  // S_TRIP_UPDATE
     "None left",  // S_NONE
     "Full for today",  // S_FRUIT_FULL_FARM
+    "VOICE",  // S_VZ_TITLE
+    "Hold to talk",  // S_VZ_HOLD
+    "Let go to stop",  // S_VZ_REC
+    "Hold it longer",  // S_VZ_SHORT
+    "Tap to listen",  // S_VZ_TAP
+    "Again",  // S_VZ_AGAIN
+    "Send",  // S_VZ_SEND
+    "Last message",  // S_VZ_LAST
+    "Turn the sound on",  // S_VZ_MUTE
+    "Microphone error",  // S_VZ_NOMIC
+    "Voice from %s",  // S_VZ_FROM_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -602,6 +613,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s 要更新",  // S_TRIP_UPDATE
     "没有了",  // S_NONE
     "今天吃够了",  // S_FRUIT_FULL_FARM
+    "语音",  // S_VZ_TITLE
+    "按住说话",  // S_VZ_HOLD
+    "松手结束",  // S_VZ_REC
+    "按久一点再松手",  // S_VZ_SHORT
+    "点一下再听",  // S_VZ_TAP
+    "重录",  // S_VZ_AGAIN
+    "寄出",  // S_VZ_SEND
+    "听上一条",  // S_VZ_LAST
+    "先打开声音",  // S_VZ_MUTE
+    "录不了音",  // S_VZ_NOMIC
+    "%s的语音",  // S_VZ_FROM_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1263,6 +1285,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "cambiar %s",  // S_TRIP_UPDATE
     "No quedan",  // S_NONE
     "Lleno por hoy",  // S_FRUIT_FULL_FARM
+    "VOZ",  // S_VZ_TITLE
+    "Mant\202n y habla",  // S_VZ_HOLD
+    "Suelta para acabar",  // S_VZ_REC
+    "Mant\202n m\240s rato",  // S_VZ_SHORT
+    "Toca para o\241rlo",  // S_VZ_TAP
+    "Repetir",  // S_VZ_AGAIN
+    "Enviar",  // S_VZ_SEND
+    "Mensaje anterior",  // S_VZ_LAST
+    "Activa el sonido",  // S_VZ_MUTE
+    "Falla el micr\242fono",  // S_VZ_NOMIC
+    "Voz de %s",  // S_VZ_FROM_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1921,6 +1954,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s \205 changer",  // S_TRIP_UPDATE
     "Plus rien",  // S_NONE
     "Assez pour aujourd'hui",  // S_FRUIT_FULL_FARM
+    "VOIX",  // S_VZ_TITLE
+    "Appuie et parle",  // S_VZ_HOLD
+    "L\203che pour finir",  // S_VZ_REC
+    "Appuie plus longtemps",  // S_VZ_SHORT
+    "Touche pour \202couter",  // S_VZ_TAP
+    "Refaire",  // S_VZ_AGAIN
+    "Envoyer",  // S_VZ_SEND
+    "Dernier message",  // S_VZ_LAST
+    "Active le son",  // S_VZ_MUTE
+    "Micro en panne",  // S_VZ_NOMIC
+    "Voix de %s",  // S_VZ_FROM_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2579,6 +2623,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s ist veraltet",  // S_TRIP_UPDATE
     "Keins mehr",  // S_NONE
     "Heute satt",  // S_FRUIT_FULL_FARM
+    "STIMME",  // S_VZ_TITLE
+    "Halten und reden",  // S_VZ_HOLD
+    "Loslassen = fertig",  // S_VZ_REC
+    "L\204nger halten",  // S_VZ_SHORT
+    "Tippen zum H\224ren",  // S_VZ_TAP
+    "Nochmal",  // S_VZ_AGAIN
+    "Senden",  // S_VZ_SEND
+    "Letzte Nachricht",  // S_VZ_LAST
+    "Schalte den Ton an",  // S_VZ_MUTE
+    "Mikrofon defekt",  // S_VZ_NOMIC
+    "Stimme von %s",  // S_VZ_FROM_FMT
   },
   // ---------------- IT ----------------
   {
@@ -3237,6 +3292,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "aggiorna %s",  // S_TRIP_UPDATE
     "Finito",  // S_NONE
     "Pieno per oggi",  // S_FRUIT_FULL_FARM
+    "VOCE",  // S_VZ_TITLE
+    "Tieni e parla",  // S_VZ_HOLD
+    "Lascia per finire",  // S_VZ_REC
+    "Tieni pi\227 a lungo",  // S_VZ_SHORT
+    "Tocca per ascoltare",  // S_VZ_TAP
+    "Rifai",  // S_VZ_AGAIN
+    "Invia",  // S_VZ_SEND
+    "Ultimo messaggio",  // S_VZ_LAST
+    "Attiva il suono",  // S_VZ_MUTE
+    "Errore microfono",  // S_VZ_NOMIC
+    "Voce di %s",  // S_VZ_FROM_FMT
   },
   // ---------------- PT ----------------
   {
@@ -3895,6 +3961,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "atualizar %s",  // S_TRIP_UPDATE
     "Acabou",  // S_NONE
     "Cheio hoje",  // S_FRUIT_FULL_FARM
+    "VOZ",  // S_VZ_TITLE
+    "Segure e fale",  // S_VZ_HOLD
+    "Solte para acabar",  // S_VZ_REC
+    "Segure mais tempo",  // S_VZ_SHORT
+    "Toque para ouvir",  // S_VZ_TAP
+    "Refazer",  // S_VZ_AGAIN
+    "Enviar",  // S_VZ_SEND
+    "Mensagem anterior",  // S_VZ_LAST
+    "Ligue o som",  // S_VZ_MUTE
+    "Falha no microfone",  // S_VZ_NOMIC
+    "Voz de %s",  // S_VZ_FROM_FMT
   },
   // ---------------- JA ----------------
   {
@@ -4553,6 +4630,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s が ふるい",  // S_TRIP_UPDATE
     "もう ないよ",  // S_NONE
     "きょうは まんぷく",  // S_FRUIT_FULL_FARM
+    "ボイス",  // S_VZ_TITLE
+    "おしながら はなす",  // S_VZ_HOLD
+    "はなすと おわり",  // S_VZ_REC
+    "もうすこし ながく おして",  // S_VZ_SHORT
+    "タップで きく",  // S_VZ_TAP
+    "とりなおす",  // S_VZ_AGAIN
+    "おくる",  // S_VZ_SEND
+    "まえの ボイス",  // S_VZ_LAST
+    "おとを オンにしてね",  // S_VZ_MUTE
+    "ろくおん できない",  // S_VZ_NOMIC
+    "%sの ボイス",  // S_VZ_FROM_FMT
   },
   // ---------------- KO ----------------
   {
@@ -5211,6 +5299,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s 업데이트 필요",  // S_TRIP_UPDATE
     "다 썼어요",  // S_NONE
     "오늘은 배불러요",  // S_FRUIT_FULL_FARM
+    "음성",  // S_VZ_TITLE
+    "누르고 말해요",  // S_VZ_HOLD
+    "놓으면 끝나요",  // S_VZ_REC
+    "더 길게 눌러요",  // S_VZ_SHORT
+    "눌러서 들어요",  // S_VZ_TAP
+    "다시 녹음",  // S_VZ_AGAIN
+    "보내기",  // S_VZ_SEND
+    "지난 음성 듣기",  // S_VZ_LAST
+    "소리를 켜 주세요",  // S_VZ_MUTE
+    "녹음이 안 돼요",  // S_VZ_NOMIC
+    "%s의 음성",  // S_VZ_FROM_FMT
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5872,6 +5971,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "обновить %s",  // S_TRIP_UPDATE
     "Больше нет",  // S_NONE
     "Сегодня уже сыт",  // S_FRUIT_FULL_FARM
+    "ГОЛОС",  // S_VZ_TITLE
+    "Держи и говори",  // S_VZ_HOLD
+    "Отпусти в конце",  // S_VZ_REC
+    "Держи подольше",  // S_VZ_SHORT
+    "Нажми и слушай",  // S_VZ_TAP
+    "Заново",  // S_VZ_AGAIN
+    "Отправить",  // S_VZ_SEND
+    "Прошлое письмо",  // S_VZ_LAST
+    "Включи звук",  // S_VZ_MUTE
+    "Сбой микрофона",  // S_VZ_NOMIC
+    "Голос от %s",  // S_VZ_FROM_FMT
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6533,6 +6643,17 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s is te oud",  // S_TRIP_UPDATE
     "Op!",  // S_NONE
     "Vandaag vol",  // S_FRUIT_FULL_FARM
+    "STEM",  // S_VZ_TITLE
+    "Houd vast en praat",  // S_VZ_HOLD
+    "Laat los om te stoppen",  // S_VZ_REC
+    "Houd langer vast",  // S_VZ_SHORT
+    "Tik om te luisteren",  // S_VZ_TAP
+    "Opnieuw",  // S_VZ_AGAIN
+    "Stuur",  // S_VZ_SEND
+    "Vorig bericht",  // S_VZ_LAST
+    "Zet het geluid aan",  // S_VZ_MUTE
+    "Microfoon werkt niet",  // S_VZ_NOMIC
+    "Stem van %s",  // S_VZ_FROM_FMT
   },
 };
 

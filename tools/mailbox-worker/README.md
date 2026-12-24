@@ -8,6 +8,10 @@ API as ntfy.sh, keeps messages for 30 days and can require a key.
 Everything the boards put in a mailbox is encrypted and signed with the key they
 agreed on when they met, so the mailbox never sees names or contents.
 
+Voice messages between friends need this Worker (ntfy.sh is too small for them):
+the board only offers them when the friend's mailbox is one. They are deleted as
+soon as the friend's board has them, or after 15 days.
+
 ```bash
 npx wrangler login                        # once, opens the browser
 npx wrangler kv namespace create MAIL     # put the printed id in wrangler.toml

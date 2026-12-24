@@ -6,8 +6,8 @@
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
 enum : uint8_t { MU_LIST = 0, MU_FRIEND, MU_MESSENGER, MU_PHRASE, MU_STICKER, MU_ITEM,
-                 MU_GUESTMODE, MU_GUESTSEND, MU_GUESTSWAP };
-enum : uint8_t { MUR_VISIT = 0, MUR_CARD, MUR_GIFT, MUR_GUEST, MUR_ROWS };
+                 MU_GUESTMODE, MU_GUESTSEND, MU_GUESTSWAP, MU_VOICE };
+enum : uint8_t { MUR_VISIT = 0, MUR_CARD, MUR_GIFT, MUR_GUEST, MUR_VOICE, MUR_ROWS };
 static uint8_t muStage = MU_LIST, muFi = 0, muKind = MT_CARD, muPage = 0;
 static int16_t muDex = 0;        // el mensajero elegido
 static uint8_t muShiny = 0;
@@ -91,6 +91,7 @@ static bool muFindInvite(MailMsg &m, uint32_t wall) {
 // nuestro de viaje: al volver se puede contestar), cualquier "voy" (lo decide guestReplies: se recibe o
 // se devuelve) y, sin hora, cualquier correo de estancias (aun no se sabe si vale; como postal se perdia)
 static bool muHeldBack(const MailMsg &m, uint32_t wall) {
+  if (m.type == MT_VOICE) return vozEspera(m);
   if (m.type != MT_CARD || guestKind(m.gx) == GX_NORMAL) return false;
   return !wall || guestKind(m.gx) == GX_GUEST || (guestKind(m.gx) == GX_INVITE && muInviteAlive(m, wall));
 }
@@ -284,9 +285,11 @@ static void renderFriendMail() {
   hubRow(MUR_GIFT, 0xB6F2, SPR_ICON_CANDY, true, T(S_ML_GIFT), T(S_FR_GIFT_SUB));
   hubRow(MUR_GUEST, 0xAEFF, SPR_ICON_PLAY, true, T(S_G_INVITE), muHostStatus(guestNow()));
   uint8_t enCamino = mailOutCount(muPid());
-  if (enCamino) {
-    char t[40];
-    snprintf(t, sizeof(t), T(S_ML_ONWAY_FMT), (unsigned)enCamino);
+  char t[40];
+  if (enCamino) snprintf(t, sizeof(t), T(S_ML_ONWAY_FMT), (unsigned)enCamino);
+  if (mailFriendVoice(muPid())) {  // la quinta fila ocupa el sitio de "en camino": lo dice ella
+    hubRow(MUR_VOICE, C565(0xd8, 0xd8, 0xf8), SPR_ICON_FUN, true, T(S_VZ_TITLE), enCamino ? t : T(S_VZ_HOLD));
+  } else if (enCamino) {
     gfx->setTextColor(UI_HINT);
     setSize(2);
     setCur(centerX(t, 2), 348);
@@ -432,6 +435,7 @@ void renderFriends() {
     case MU_PHRASE: renderPhrases(); break;
     case MU_STICKER: renderStickers(); break;
     case MU_ITEM: renderMailItems(); break;
+    case MU_VOICE: renderVoice(); break;
     default: renderFriendsList();
   }
   if (muAsk) {  // ¿lo mando?
@@ -667,6 +671,7 @@ static void muSend() {
 }
 
 void friendsTap(int16_t x, int16_t y) {
+  if (muStage == MU_VOICE) { vzTap(x, y); return; }
   if (muAsk) {
     muAsk = false;
     if (askTap(x, y) == 1) {
@@ -701,11 +706,15 @@ void friendsTap(int16_t x, int16_t y) {
   if (muStage == MU_FRIEND) {
     if (x < HUB_ROW_X || x >= HUB_ROW_X + HUB_ROW_W || y < HUB_ROW_Y0) return;
     int row = (y - HUB_ROW_Y0) / HUB_ROW_STEP;
-    if (row >= MUR_ROWS || y - HUB_ROW_Y0 - row * HUB_ROW_STEP > HUB_ROW_H) return;
+    if (row >= MUR_ROWS || (row == MUR_VOICE && !mailFriendVoice(muPid())) || y - HUB_ROW_Y0 - row * HUB_ROW_STEP > HUB_ROW_H) return;
     sfxPlay(SFX_TAP);
     muPage = 0;
     if (!wifiHasCreds()) { toast(T(S_ML_NO_WIFI)); return; }  // antes de elegir nada: sin Wi-Fi no saldria
-    if (row == MUR_GUEST) {
+    if (row == MUR_VOICE) {
+      if (!sdReady) { toast(T(S_NEED_SD)); return; }
+      if (!muCandidates()) { toast(T(S_NO_PARTNER)); return; }
+      vzAbre();
+    } else if (row == MUR_GUEST) {
       const char *why = muInviteReason(guestNow());
       if (why) { toast(why); return; }
       muInviteTo = muPid();
@@ -807,6 +816,7 @@ void friendsTap(int16_t x, int16_t y) {
 }
 
 void friendsSwipe(int dir) {
+  if (muStage == MU_VOICE && (vozGrabando() || dir < 0)) return;  // hablando, el dedo se mueve
   if (muAsk) { muAsk = false; return; }
   if (dir < 0) {  // izquierda: mas
     if (muStage == MU_MESSENGER || muStage == MU_GUESTSEND || muStage == MU_GUESTSWAP)
@@ -822,7 +832,7 @@ void friendsSwipe(int dir) {
   muPage = 0;  // derecha: atras
   switch (muStage) {
     case MU_FRIEND: muStage = MU_LIST; break;
-    case MU_GUESTMODE: case MU_MESSENGER: muStage = MU_FRIEND; break;
+    case MU_GUESTMODE: case MU_MESSENGER: case MU_VOICE: muStage = MU_FRIEND; break;
     case MU_PHRASE: case MU_ITEM: muStage = MU_MESSENGER; break;
     case MU_STICKER: muStage = MU_PHRASE; break;
     default: closeFriends();
@@ -1039,6 +1049,14 @@ static void mvBadge(int x, int y, uint8_t type, bool invite) {
     gfx->drawLine(x - 16, y - 11, x, y + 2, UI_INK);
     gfx->drawLine(x + 16, y - 11, x, y + 2, UI_INK);
     gfx->fillCircle(x, y + 2, 3, UI_BAR_BAD);
+  } else if (type == MT_VOICE) {  // un bocadillo con ondas
+    gfx->fillTriangle(x - 6, y + 9, x + 4, y + 9, x - 8, y + 17, UI_WHITE);
+    gfx->fillRoundRect(x - 18, y - 13, 36, 24, 8, UI_WHITE);
+    gfx->drawRoundRect(x - 18, y - 13, 36, 24, 8, UI_INK);
+    for (int k = 0; k < 5; k++) {
+      static const int8_t H[5] = { 3, 7, 5, 8, 3 };
+      gfx->fillRect(x - 11 + k * 5, y - 1 - H[k], 3, H[k] * 2, C565(0x38, 0x90, 0xe0));
+    }
   } else {
     gfx->fillRect(x - 14, y - 10, 28, 22, C565(0xf0, 0x80, 0x90));
     gfx->drawRect(x - 14, y - 10, 28, 22, UI_INK);
@@ -1137,7 +1155,7 @@ void drawMailPanel() {
     }
     return;
   }
-  snprintf(l1, sizeof(l1), T(mv.m.type == MT_GIFT ? S_ML_FROM_GIFT_FMT : S_ML_FROM_CARD_FMT), guestFriendName(mv.m.from));
+  snprintf(l1, sizeof(l1), T(mv.m.type == MT_GIFT ? S_ML_FROM_GIFT_FMT : mv.m.type == MT_VOICE ? S_VZ_FROM_FMT : S_ML_FROM_CARD_FMT), guestFriendName(mv.m.from));
   const int w = min(400, boxFor(338, textW(l1, 2)));
   gfx->fillRoundRect(CX - w / 2, 120, w, 200, 18, UI_WHITE);
   gfx->drawRoundRect(CX - w / 2, 120, w, 200, 18, UI_INK);
@@ -1150,6 +1168,8 @@ void drawMailPanel() {
     setCur(centerX(ph, ts), 176);
     printT(ph);
     drawMap(STICKER[mv.m.sticker < MAIL_STICKERS ? mv.m.sticker : 0], 16, CX - 32, 228, 4, false);
+  } else if (mv.m.type == MT_VOICE) {
+    drawVozPanel();
   } else {
     uint8_t it = mv.m.item < ITEM_COUNT ? mv.m.item : 0;
     drawItemIcon(it, CX - 24, 176);
@@ -1202,7 +1222,7 @@ bool mailVisitorTap(int16_t x, int16_t y) {
         }
         tapGuard(600);  // lo de debajo (un boton grande del compañero) no recoge el toque siguiente
       }
-    } else {
+    } else if (!mvVozOtra(x, y)) {
       mv.until = now;  // se cierra la postal: lo de debajo vuelve a verse
       tapGuard(600);
     }
@@ -1216,12 +1236,14 @@ bool mailVisitorTap(int16_t x, int16_t y) {
     // la mochila a la NVS antes de borrar la llegada: un corte entre las dos escrituras repite el
     // regalo (vuelve a llegar), al reves se perdia
     if (regalo) pet.flushSave();
+    if (mv.m.type == MT_VOICE && !vozAbre(mv.m)) return true;  // antes de salir de la bandeja: un corte la repite, no la pierde
     if (!mv.invite) mailPopArrivalId(mv.m.id);
+    if (mv.m.type == MT_VOICE) vozAbierta(mv.m);
     mv.phase = MV_OPEN;
-    mv.until = now + 8000;
+    mv.until = now + (mv.m.type == MT_VOICE ? mvVozMs(mv.m) : 8000);
     muDeclineAsk = false;
     tapGuard(700);  // el panel sale bajo el dedo: el segundo toque de un doble toque pulsaba "下次吧" o "选一个"
-    sfxPlay(SFX_MEDAL);
+    if (mv.m.type != MT_VOICE) sfxPlay(SFX_MEDAL);
     mailVoice(mv.m);  // y, si grabo una para esto, la voz del amigo (voice.h)
     wakeScreen(now);
     Serial.printf("correo: abierto (tipo %u, objeto %u)%s\n", mv.m.type, mv.m.item, friendTestMode() ? " (prueba)" : "");

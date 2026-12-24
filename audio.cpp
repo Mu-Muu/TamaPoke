@@ -14,6 +14,7 @@
 // ---------------------------------------------------------------------------
 
 #define ES8311_ADDR 0x18
+#define ES7210_ADDR 0x40  // los microfonos
 #define SAMPLE_RATE 16000
 
 static I2SClass i2s;
@@ -32,7 +33,13 @@ struct AudioReq {
   uint8_t id;    // efecto (SFX_*)
   int16_t *pcm;  // o una voz: muestras mono en PSRAM, que se liberan al acabar
   uint32_t n;
+  uint32_t voz;  // la cuenta de voiceStop al pedirla: si ya es otra, no suena
+  bool graba;    // al reves: llenar pcm con los microfonos (y no es suyo: no lo libera)
 };
+static volatile uint32_t gVoz = 0;
+static volatile bool gMic = false, gMicStop = false;  // grabando (o a punto); que pare
+static volatile uint32_t gMicN = 0;
+static volatile int gMicPeak = 0;
 
 // El NS4150B tarda bastante mas de 8 ms en estabilizarse tras cada apagado, asi
 // que encenderlo justo antes de cada efecto se comia los cortos: el jingle de
@@ -46,7 +53,7 @@ static void updateAmplifierPower() {
   if (gVoiceHold && (int32_t)(gVoiceUntil - millis()) <= 0) gVoiceHold = false;
   bool idleOff = gIdle && !gAmpHold;
   static int last = -1;  // solo se escribe el pin si cambia
-  int want = (gReady && gOn && ((!gSleeping && !idleOff) || gVoiceHold)) ? HIGH : LOW;
+  int want = (gReady && gOn && !gMic && ((!gSleeping && !idleOff) || gVoiceHold)) ? HIGH : LOW;
   if (want != last) {
     last = want;
     if (want == HIGH) gAmpOnAt = millis();
@@ -55,12 +62,13 @@ static void updateAmplifierPower() {
 }
 
 // ---- I2C del códec ----
-static bool esW(uint8_t reg, uint8_t val) {
-  Wire.beginTransmission(ES8311_ADDR);
+static bool chipW(uint8_t chip, uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(chip);
   Wire.write(reg);
   Wire.write(val);
   return Wire.endTransmission() == 0;
 }
+static bool esW(uint8_t reg, uint8_t val) { return chipW(ES8311_ADDR, reg, val); }
 static uint8_t esR(uint8_t reg) {
   Wire.beginTransmission(ES8311_ADDR);
   Wire.write(reg);
@@ -106,6 +114,26 @@ static bool es8311Init() {
   esW(0x32, 0xBF);                                    // volumen DAC ~0 dB
   { uint8_t r = esR(0x31); r &= 0x9F; esW(0x31, r); }  // unmute
   return true;
+}
+
+// Los microfonos: los registros del driver de Espressif (esp-bsp, es7210.c) para 16 kHz, 16 bits, I2S y MCLK de
+// 4,096 MHz, con 30 dB de ganancia. Probado en esta placa: en silencio -65 dBFS, y una voz normal 30 dB por encima
+static bool es7210Init() {
+  static const uint8_t R[][2] = {
+    { 0x00, 0xFF }, { 0x00, 0x32 }, { 0x09, 0x30 }, { 0x0A, 0x30 }, { 0x23, 0x2A }, { 0x22, 0x0A }, { 0x21, 0x2A },
+    { 0x20, 0x0A }, { 0x11, 0x60 }, { 0x12, 0x00 }, { 0x40, 0xC3 }, { 0x41, 0x70 }, { 0x42, 0x70 },
+    { 0x43, 0x1A }, { 0x44, 0x1A }, { 0x45, 0x1A }, { 0x46, 0x1A },  // ganancia
+    { 0x47, 0x08 }, { 0x48, 0x08 }, { 0x49, 0x08 }, { 0x4A, 0x08 },
+    { 0x07, 0x20 }, { 0x02, 0xC1 }, { 0x04, 0x01 }, { 0x05, 0x00 }, { 0x06, 0x04 }, { 0x4B, 0x0F }, { 0x4C, 0x0F },
+    { 0x00, 0x71 }, { 0x00, 0x41 } };
+  for (auto &r : R)
+    if (!chipW(ES7210_ADDR, r[0], r[1])) return false;
+  return true;
+}
+static void es7210Off() {  // apagados del todo: solo gastan mientras se graba
+  static const uint8_t R[][2] = { { 0x47, 0xFF }, { 0x48, 0xFF }, { 0x49, 0xFF }, { 0x4A, 0xFF }, { 0x4B, 0xFF },
+                                  { 0x4C, 0xFF }, { 0x40, 0xC0 }, { 0x01, 0x7F }, { 0x06, 0x07 } };
+  for (auto &r : R) chipW(ES7210_ADDR, r[0], r[1]);
 }
 
 // ---- sintetizador de tono cuadrado ----
@@ -157,9 +185,9 @@ static void playTone(uint16_t f, uint16_t ms) {
 
 // una voz grabada (16 kHz mono): al volumen de ajustes (el mismo escalon que los efectos, sfxAmp
 // sobre el alto) y con rampa al principio y al final, que no chasque. Se corta si se silencia
-static void playPcm(const int16_t *s, uint32_t total) {
+static void playPcm(const int16_t *s, uint32_t total, uint32_t voz) {
   const int32_t amp = sfxAmp(gVol);
-  for (uint32_t done = 0; done < total && gOn;) {
+  for (uint32_t done = 0; done < total && gOn && gVoz == voz;) {
     uint32_t n = total - done;
     if (n > 256) n = 256;
     for (uint32_t i = 0; i < n; i++) {
@@ -175,17 +203,43 @@ static void playPcm(const int16_t *s, uint32_t total) {
   }
 }
 
+// los dos microfonos juntos, a mono
+static void recPcm(int16_t *pcm, uint32_t cap) {
+  // lo que ya estaba en la cola del I2S es de antes (y al encenderse, un chasquido): fuera, 128 ms
+  for (int k = 0; k < 8 && !gMicStop; k++) i2s.readBytes((char *)buf, sizeof(buf));
+  int vacio = 0;
+  uint32_t n = 0;
+  while (n < cap && !gMicStop && vacio < 3) {
+    uint32_t b = i2s.readBytes((char *)buf, sizeof(buf)) / 4;
+    vacio = b ? 0 : vacio + 1;  // no llega nada: no se queda esperando para siempre
+    int top = 0;
+    for (uint32_t i = 0; i < b && n < cap; i++, n++) {
+      int v = (buf[i * 2] + buf[i * 2 + 1]) / 2;
+      pcm[n] = (int16_t)v;
+      if (v < 0) v = -v;
+      if (v > top) top = v;
+    }
+    if (top > gMicPeak) gMicPeak = top;
+    gMicN = n;
+  }
+  gMic = false;
+}
+
 static void audioTask(void *) {
   AudioReq r;
   for (;;) {
     if (!xQueueReceive(gQ, &r, portMAX_DELAY)) continue;
+    if (r.graba) {
+      recPcm(r.pcm, r.n);
+      continue;
+    }
     // los efectos callan con la mascota dormida; la voz de un amigo no: la pide quien abre su correo
     bool suena = gOn && gReady && (r.pcm ? true : !gSleeping && r.id < SFX_COUNT);
     if (suena) {
       // el NS4150B tarda mas de 8 ms en estabilizarse: si se acaba de encender, el efecto espera
       int32_t since = (int32_t)(millis() - gAmpOnAt);
       if (since >= 0 && since < 50) vTaskDelay(pdMS_TO_TICKS(50 - since));
-      if (r.pcm) playPcm(r.pcm, r.n);
+      if (r.pcm) playPcm(r.pcm, r.n, r.voz);
       else
         for (uint8_t i = 0; i < SFX[r.id].len; i++) playTone(SFX[r.id].n[i].f, SFX[r.id].n[i].ms);
     }
@@ -220,24 +274,24 @@ void audioBegin() {
 }
 
 bool audioBusy() {
-  return (gAmpHold && (int32_t)(gAmpHoldUntil - millis()) > 0) ||
+  return gMic || (gAmpHold && (int32_t)(gAmpHoldUntil - millis()) > 0) ||
          (gVoiceHold && (int32_t)(gVoiceUntil - millis()) > 0);  // una voz sonando tampoco deja dormir la CPU
 }
 
 void sfxPlay(uint8_t id) {
-  if (gReady && gOn && gQ) {
+  if (gReady && gOn && gQ && !gMic) {
     if (gIdle) {  // un aviso en reposo (p. ej. "listo para evolucionar") tiene que oirse
       gAmpHoldUntil = millis() + 4000;
       gAmpHold = true;
       updateAmplifierPower();
     }
-    AudioReq r = { id, nullptr, 0 };
+    AudioReq r = { id, nullptr, 0, 0, false };
     xQueueSend(gQ, &r, 0);  // descarta si la cola esta llena
   }
 }
 
 bool voicePlay(int16_t *pcm, uint32_t n) {
-  if (!pcm || !n || !gReady || !gOn || !gQ) return false;
+  if (!pcm || !n || !gReady || !gOn || !gQ || gMic) return false;
   // en reposo, o con la mascota dormida, el amplificador esta apagado: que se encienda lo que dura
   // la voz, contando desde lo que ya tenga por delante (otra voz en cola: nunca se acorta)
   uint32_t now = millis(), antes = gVoiceUntil;
@@ -245,12 +299,45 @@ bool voicePlay(int16_t *pcm, uint32_t n) {
   gVoiceUntil = (habia ? gVoiceUntil : now) + n / (SAMPLE_RATE / 1000) + 1500;
   gVoiceHold = true;
   updateAmplifierPower();
-  AudioReq r = { 0, pcm, n };
+  AudioReq r = { 0, pcm, n, gVoz, false };
   if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
   gVoiceUntil = antes;  // no entro en la cola: lo de antes, como estaba
   gVoiceHold = habia;
   updateAmplifierPower();
   return false;
+}
+
+void voiceStop() {
+  gVoz = gVoz + 1;
+  gVoiceHold = false;
+}
+
+bool micStart(int16_t *pcm, uint32_t cap) {
+  if (!pcm || !gReady || !gQ || gMic) return false;
+  voiceStop();
+  if (!es7210Init()) return false;
+  gMicStop = false;
+  gMicN = 0;
+  gMicPeak = 0;
+  gMic = true;
+  updateAmplifierPower();  // el altavoz, callado
+  AudioReq r = { 0, pcm, cap, 0, true };
+  if (xQueueSend(gQ, &r, 0) == pdTRUE) return true;
+  gMic = false;
+  es7210Off();
+  return false;
+}
+void micStop() {
+  gMicStop = true;
+  for (int i = 0; i < 100 && gMic; i++) delay(2);  // acaba el trozo que lleva (16 ms) antes de apagarlos
+  es7210Off();
+}
+bool micOn() { return gMic; }
+uint32_t micCount() { return gMicN; }
+int micPeak() {
+  int p = gMicPeak;
+  gMicPeak = 0;
+  return p;
 }
 
 void audioSetEnabled(bool on) {

@@ -3,6 +3,7 @@
 //
 //   POST /<box>                         body: text (up to 4 KB) -> {"id","time","event":"message","topic"}
 //   GET  /<box>/json?poll=1&since=<t>   one JSON line per message with time >= t (unix seconds), or since=all
+//   POST/GET/DELETE /<box>/blob/<id>    one voice message (up to 100 KB, binary, id: 8 hex digits)
 //
 // Boxes are random names that each board tells its friends when they meet; the
 // boards encrypt and sign every message with their pairing key, so the mailbox
@@ -13,6 +14,11 @@
 // using your Worker).
 const BOX = /^[A-Za-z0-9_-]{8,40}$/;
 const TTL = 30 * 86400;
+// A voice message: the sender uploads it before the letter that announces it, and deletes it once the
+// friend's board has it. If that never happens it expires a day after the sender gives up (14 days).
+const BLOB_ID = /^[0-9a-f]{8}$/;
+const BLOB_MAX = 100 * 1024;
+const BLOB_TTL = 15 * 86400;
 const KEEP_READ = 86400;  // a read message (time < since) stays this long after it was sent
 const DEL_MAX = 300;      // deletions per poll (KV allows 1000 operations per request); the rest next time
 // Messages per reply, oldest first (keys sort by time). A board reads ~16 KB of a reply (~85 lines) and
@@ -67,6 +73,25 @@ export default {
       // after the reply, so a poll is not slower for it
       if (read.length) ctx.waitUntil(Promise.all(read.map((n) => env.MAIL.delete(n))));
       return new Response(out, { headers: { 'content-type': 'application/x-ndjson' } });
+    }
+
+    if (parts.length === 3 && parts[1] === 'blob' && BLOB_ID.test(parts[2])) {
+      const key = `blob:${box}/${parts[2]}`;  // never starts like a box name: not in the list of letters
+      if (req.method === 'POST') {
+        const body = await req.arrayBuffer();
+        if (!body.byteLength || body.byteLength > BLOB_MAX) return new Response('bad body\n', { status: 400 });
+        await env.MAIL.put(key, body, { expirationTtl: BLOB_TTL });
+        return new Response('ok\n');
+      }
+      if (req.method === 'GET') {
+        const body = await env.MAIL.get(key, 'arrayBuffer');
+        if (!body) return new Response('not found\n', { status: 404 });
+        return new Response(body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(body.byteLength) } });
+      }
+      if (req.method === 'DELETE') {
+        await env.MAIL.delete(key);
+        return new Response('ok\n');
+      }
     }
 
     return new Response('not found\n', { status: 404 });

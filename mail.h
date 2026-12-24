@@ -13,7 +13,9 @@
 // manda) y con acuse (MT_ACK). Nada da puntos.
 
 #define MAIL_VER 1
-enum : uint8_t { MT_VISIT = 1, MT_CARD = 2, MT_GIFT = 3, MT_ACK = 4 };
+// MT_VOICE: un mensaje de voz. La carta solo avisa (qty: segundos); la voz va aparte en el buzon (voicemsg.h), y el
+// acuse sale cuando ya esta en la tarjeta de quien la recibe
+enum : uint8_t { MT_VISIT = 1, MT_CARD = 2, MT_GIFT = 3, MT_ACK = 4, MT_VOICE = 5 };
 #define MAIL_PHRASES 12
 #define MAIL_STICKERS 8
 
@@ -104,6 +106,7 @@ struct MailSeen {
   uint8_t n = 0, pos = 0;
   bool seen(uint32_t id) const;
   void add(uint32_t id);
+  void forget(uint32_t id);  // como si no hubiera llegado (una voz que no se pudo bajar)
   bool repair();  // leido de la NVS: n o pos fuera de rango (estropeado) leerian o escribirian fuera; true si se vacio
 };
 

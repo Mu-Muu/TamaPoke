@@ -261,6 +261,9 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_TRIP_CHECK_SD, S_TRIP_RESTART, S_TRIP_PACKS, S_TRIP_MISSING, S_TRIP_UPDATE,
   S_NONE,             // no queda, y en la tienda no lo hay (noneLeft, shop.ino)
   S_FRUIT_FULL_FARM,  // a los de la granja no les llena la barriga
+  // mensajes de voz (voice_ui.ino)
+  S_VZ_TITLE, S_VZ_HOLD, S_VZ_REC, S_VZ_SHORT, S_VZ_TAP, S_VZ_AGAIN, S_VZ_SEND,
+  S_VZ_LAST, S_VZ_MUTE, S_VZ_NOMIC, S_VZ_FROM_FMT,
   STR_COUNT
 };
 

@@ -37,8 +37,20 @@ int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada
 // plazo de horas: pueden usar los MAIL_OUT_RESERVE huecos que las postales y regalos no llenan
 bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId = nullptr, bool control = false);
 #define MAIL_OUT_RESERVE 2
+// mensajes de voz (voicemsg.h). La tarjeta solo la toca el bucle principal, asi que la voz pasa de uno a otra por
+// memoria: buf es de PSRAM (malloc) con el vox en buf + VOX_PRE + MAIL_NONCE, y cambia de dueño al darlo o tomarlo
+bool mailFriendVoice(uint64_t pid);              // su buzon guarda voces (un Worker propio; ntfy.sh no)
+uint32_t mailNewId();                            // para un MT_VOICE: su fichero va antes que la carta (mailSend no se lo cambia)
+uint32_t mailVoiceWanted();                      // el id de la que toca mandar y hay que traer de la tarjeta; 0: ninguna
+void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n);        // aqui esta
+bool mailVoiceTake(uint32_t &id, uint8_t *&buf, uint32_t &n);     // ha llegado una: guardala...
+void mailVoiceSaved(uint32_t id);                // ...y ya esta en la tarjeta: se puede enseñar, y sale el acuse
+#define MAIL_VOICE_READY 1                       // MailMsg::sticker de una voz recibida: ya esta en la tarjeta
+#define MAIL_VOICE_TRIES 5                       // veces que se intenta bajar antes de esperar a que la repitan
+#define MAIL_VOICE_RETRY_MS 30000UL
 uint8_t mailOutCount(uint64_t to);               // postales y regalos aun sin acuse
 bool mailOutHas(uint32_t id);
+bool mailInHas(uint32_t id);
 bool mailOutCancel(uint32_t id);
 bool mailFindArrival(uint8_t kind, MailMsg &m, uint8_t skip = 0);
 bool mailPopArrivalId(uint32_t id);

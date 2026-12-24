@@ -42,8 +42,9 @@ python3 test_send_sd.py || fail=1
 python3 test_rules.py || fail=1
 if command -v node >/dev/null; then
   node --test test_sendmaps.mjs || fail=1
+  node --test test_mailbox_worker.mjs || fail=1
 else
-  echo "NO SE HA CORRIDO test_sendmaps.mjs (el boton de los mapas de la web): no hay node"
+  echo "NO SE HAN CORRIDO test_sendmaps.mjs ni test_mailbox_worker.mjs: no hay node"
 fi
 wait $trips1 || fail=1
 wait $trips2 || fail=1

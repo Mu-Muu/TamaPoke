@@ -2,6 +2,8 @@
 #include "blobsafe.h"
 #include "link.h"
 #include "config.h"
+#include "sdmon.h"  // sdReady
+#include "voicemsg.h"
 #include "pet.h"  // ITEM_COUNT, PET_DEX_MAX: lo que llega tiene que existir en esta placa
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -42,6 +44,19 @@ static bool loaded = false;
 static bool sinAmigos = false;  // no hay ninguno, y alguno no se deja leer: se vuelve a mirar cada minuto (amigosAt)
 static uint32_t amigosAt = 0;
 static bool outPend = false, inPend = false;  // lo de la RAM no esta (entero) en la NVS: lo guarda mailTick
+
+// la voz que sale y la que entra, de paso entre la tarjeta (bucle principal) y la red. De una en una
+struct Voz {
+  uint32_t id = 0, n = 0;
+  uint8_t *buf = nullptr;
+};
+static Voz sale, entra;
+static uint32_t pideVoz = 0;     // la que sale y no esta en memoria
+static uint32_t fallaId = 0;     // la que no se deja bajar, cuantas veces y cuando fue la ultima
+static uint8_t fallaN = 0;
+static uint32_t fallaAt = 0;
+static uint32_t subeFallo = 0;   // cuando fallo la ultima subida (0: no): un minuto sin pedir otra, que con dos en cola
+                                 // cada una pedia la siguiente y la red no descansaba
 
 static void lock() { if (mx) xSemaphoreTake(mx, portMAX_DELAY); }
 static void unlock() { if (mx) xSemaphoreGive(mx); }
@@ -342,7 +357,8 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
   bool ok = false;
   if (slot >= 0) {
     m.from = self;
-    do m.id = esp_random(); while (!m.id);
+    if (m.type != MT_VOICE || !m.id)
+      do m.id = esp_random(); while (!m.id);
     MailOut &o = outq[slot];
     o = MailOut();
     o.on = true;
@@ -359,6 +375,83 @@ bool mailSend(uint64_t to, MailMsg m, uint32_t *sentId, bool control) {
   }
   unlock();
   return ok;
+}
+
+uint32_t mailNewId() {
+  uint32_t id;
+  do id = esp_random(); while (!id);
+  return id;
+}
+
+bool mailFriendVoice(uint64_t pid) {
+  lock();
+  bool ok = false;
+  for (uint8_t i = 0; i < frN; i++)
+    if (fr[i].pid == pid) ok = fr[i].hasBox && !strstr(fr[i].box.url, "//ntfy.sh");
+  unlock();
+  return ok;
+}
+
+uint32_t mailVoiceWanted() {
+  lock();
+  uint32_t id = pideVoz;
+  unlock();
+  return id;
+}
+
+void mailVoiceGive(uint32_t id, uint8_t *buf, uint32_t n) {
+  lock();
+  free(sale.buf);
+  sale.id = id;
+  sale.buf = buf;
+  sale.n = n;
+  if (pideVoz == id) pideVoz = 0;
+  wantNow = true;
+  unlock();
+}
+
+bool mailVoiceTake(uint32_t &id, uint8_t *&buf, uint32_t &n) {
+  lock();
+  bool hay = entra.buf;
+  if (hay) {
+    id = entra.id;
+    buf = entra.buf;
+    n = entra.n;
+    entra = Voz();
+  }
+  unlock();
+  return hay;
+}
+
+// una voz recibida que aun no esta en la tarjeta (con el cerrojo): su sitio en la bandeja, o -1
+static int vozPendiente() {
+  for (uint8_t i = 0; i < inN; i++)
+    if (inq[i].type == MT_VOICE && inq[i].sticker != MAIL_VOICE_READY) return i;
+  return -1;
+}
+
+static void ponAcuse(uint64_t to, uint32_t de) {  // con el cerrojo
+  uint32_t id;
+  do id = esp_random(); while (!id);
+  if (mailQueueAck(outq, MAIL_OUTQ, to, self, de, id, wallNow) > 0) saveOut();
+}
+
+void mailVoiceSaved(uint32_t id) {
+  lock();
+  for (uint8_t i = 0; i < inN; i++) {
+    MailMsg &m = inq[i];
+    if (m.id != id || m.type != MT_VOICE || m.sticker == MAIL_VOICE_READY) continue;
+    m.sticker = MAIL_VOICE_READY;
+    if (!saveIn()) {  // no quedo apuntado: sin acuse. Se vuelve a bajar
+      m.sticker = 0;
+      break;
+    }
+    for (uint8_t k = 0; k < frN; k++)
+      if (fr[k].pid == m.from && fr[k].hasBox) ponAcuse(m.from, id);
+    wantNow = true;  // que salga el acuse, y a por la siguiente
+    break;
+  }
+  unlock();
 }
 
 uint8_t mailOutCount(uint64_t to) {
@@ -425,6 +518,14 @@ void mailPopArrival() {
   unlock();
 }
 
+bool mailInHas(uint32_t id) {
+  lock();
+  bool found = !loaded;  // sin leer no se sabe: no se borra nada
+  for (uint8_t i = 0; i < inN; i++) found |= inq[i].id == id;
+  unlock();
+  return found;
+}
+
 bool mailPopArrivalId(uint32_t id) {
   lock();
   int i = 0;
@@ -469,10 +570,12 @@ bool mailTakeRefund(uint8_t &item) {
 }
 
 void mailSyncSoon() { lock(); wantNow = true; unlock(); }
-void mailSyncCancel() { lock(); wantNow = false; unlock(); }
+void mailSyncCancel() { lock(); wantNow = false; fallaId = 0; unlock(); }
 bool mailSyncDue(bool usb) {
   lock();
   bool due = wantNow || (usb && (!synced || millis() - lastSync >= MAIL_EVERY_USB_MS));
+  // una voz a medio bajar no espera a la proxima vez: otra vez a los 30 s (pocas veces: MAIL_VOICE_TRIES)
+  due |= fallaId && millis() - fallaAt >= MAIL_VOICE_RETRY_MS;
   unlock();
   return due;
 }
@@ -524,14 +627,18 @@ static bool leerCuerpo(HTTPClient &h, String &out) {  // true: llego entero
   return entero;
 }
 
+static void cabeceras(HTTPClient &h) {
+  h.setTimeout(8000);
+  h.setUserAgent("TamaPoke/2026.11 (+https://github.com/Mu-Muu/TamaPoke)");
+}
+
 static int http(bool post, const String &url, const char *auth, const String &body, String *resp, bool *whole = nullptr) {
   bool tls = url.startsWith("https://");
   WiFiClientSecure sc;
   WiFiClient pc;
   if (tls) sc.setInsecure();  // da igual quien conteste: el contenido va cifrado y firmado
   HTTPClient h;
-  h.setTimeout(8000);
-  h.setUserAgent("TamaPoke/2026.11 (+https://github.com/Mu-Muu/TamaPoke)");
+  cabeceras(h);
   if (resp) h.useHTTP10(true);  // la respuesta se lee a mano (leerCuerpo): entera, sin trozos
   if (!h.begin(tls ? (WiFiClient &)sc : pc, url)) return -1;
   if (auth && *auth) h.addHeader("X-Key", auth);
@@ -556,6 +663,139 @@ static String boxUrl(const MailBox &b) {
   return u + b.box;
 }
 
+// la voz `id` de un buzon (tools/mailbox-worker). metodo "POST": sube los n bytes de d; "GET": baja en d como mucho
+// n, y n queda con los que hay; "DELETE": la borra. El codigo HTTP; -1 tambien si no llego entera
+static int httpVoz(const char *metodo, const MailBox &b, uint32_t id, uint8_t *d, uint32_t &n) {
+  char cola[20];
+  snprintf(cola, sizeof(cola), "/blob/%08lx", (unsigned long)id);
+  String url = boxUrl(b) + cola;
+  bool tls = url.startsWith("https://"), baja = !strcmp(metodo, "GET");
+  WiFiClientSecure sc;
+  WiFiClient pc;
+  if (tls) sc.setInsecure();  // va cerrada y firmada (voxSeal)
+  HTTPClient h;
+  cabeceras(h);
+  if (baja) h.useHTTP10(true);
+  if (!h.begin(tls ? (WiFiClient &)sc : pc, url)) return -1;
+  if (b.auth[0]) h.addHeader("X-Key", b.auth);
+  h.addHeader("Content-Type", "application/octet-stream");
+  uint32_t t0 = millis();
+  int code = h.sendRequest(metodo, baja ? nullptr : d, baja ? 0 : n);
+  if (baja && code == 200) {
+    int len = h.getSize();  // -1: hasta que cierren
+    WiFiClient *st = h.getStreamPtr();
+    uint32_t got = 0, ult = millis();
+    while (st && got < n && (len < 0 || got < (uint32_t)len) && millis() - ult < MAIL_BODY_MS) {
+      int k = st->available();
+      if (k <= 0) {
+        if (!st->connected()) break;
+        delay(5);
+        continue;
+      }
+      k = st->read(d + got, (int)min((uint32_t)k, n - got));
+      if (k <= 0) { delay(1); continue; }
+      got += k;
+      ult = millis();
+    }
+    if (len > (int)n || (len >= 0 && got < (uint32_t)len)) code = -1;  // demasiado larga, o cortada
+    n = got;
+  }
+  h.end();
+  Serial.printf("voz: %s http %d, %lu B en %lu ms\n", metodo, code, (unsigned long)(n), (unsigned long)(millis() - t0));
+  return code;
+}
+
+// sube la voz de una carta que toca mandar: el codigo HTTP, o 0 si aun no esta en memoria (la pide a la tarjeta)
+static int subeVoz(const Friend &f, uint32_t id) {
+  lock();
+  Voz v;
+  if (sale.id == id && sale.buf) {
+    v = sale;
+    sale = Voz();
+  } else if (!subeFallo || millis() - subeFallo >= 60000) pideVoz = id;
+  unlock();
+  if (!v.buf) return 0;
+  uint8_t nonce[MAIL_NONCE];
+  for (int k = 0; k < MAIL_NONCE; k += 4) linkPut32(nonce + k, esp_random());
+  uint32_t n = voxSeal(f.key, nonce, v.buf, v.n);
+  int code = httpVoz("POST", f.box, id, v.buf + VOX_PRE, n);
+  free(v.buf);  // si hay que repetir, se vuelve a pedir
+  subeFallo = code == 200 ? 0 : failNow();
+  return code;
+}
+
+// baja la primera voz que falte (una por vuelta). Si su sitio en el buzon no la tiene, o no se deja, unas cuantas
+// veces, se olvida la carta como si no hubiera llegado: sin acuse, el amigo la repite entera
+static void bajaVoz() {
+  lock();
+  int i = entra.buf ? -1 : vozPendiente();
+  MailMsg m;
+  if (i >= 0) m = inq[i];
+  uint8_t key[LINK_KEY];
+  bool amigo = false;
+  for (uint8_t k = 0; k < frN && i >= 0; k++)
+    if (fr[k].pid == m.from) {
+      memcpy(key, fr[k].key, LINK_KEY);
+      amigo = true;
+    }
+  if (i < 0) fallaId = 0;
+  unlock();
+  if (i < 0) return;
+  uint32_t n = 0;
+  uint8_t *buf = amigo ? (uint8_t *)ps_malloc(VOX_PRE + VOX_SEAL + VOX_MAX + 1) : nullptr;
+  if (buf) {
+    MailBox me;
+    mailMyBox(me);
+    uint32_t cap = VOX_SEAL + VOX_MAX + 1;  // uno de mas: una mas larga no se toma por buena
+    if (httpVoz("GET", me, m.id, buf + VOX_PRE, cap) == 200) n = voxOpen(key, buf, cap);
+    if (n && !voxOk(buf + VOX_PRE + MAIL_NONCE, n, m.id)) n = 0;
+  }
+  lock();
+  if (n) {
+    entra.id = m.id;
+    entra.buf = buf;
+    entra.n = n;
+    fallaId = 0;
+  } else {
+    free(buf);
+    if (fallaId != m.id) fallaN = 0;
+    fallaId = m.id;
+    fallaAt = millis();
+    if (++fallaN >= MAIL_VOICE_TRIES || !amigo) {
+      fallaId = 0;
+      for (uint8_t k = 0; k < inN; k++)
+        if (inq[k].id == m.id) {
+          seen.forget(m.id);
+          popAt(k);
+          break;
+        }
+      Serial.println("voz: no se deja bajar, se espera a que la repita");
+    }
+  }
+  unlock();
+}
+
+// un acuse de voz recibido: ya no hace falta en el buzon del amigo (si no se borra, caduca sola)
+#define VOZ_BORRA 4
+static struct { uint64_t to; uint32_t id; } borra[VOZ_BORRA];
+static uint8_t borraN = 0;
+static void borraVoces() {
+  for (uint8_t i = 0; i < borraN; i++) {
+    lock();
+    MailBox b;
+    bool hay = false;
+    for (uint8_t k = 0; k < frN; k++)
+      if (fr[k].pid == borra[i].to && fr[k].hasBox) {
+        b = fr[k].box;
+        hay = true;
+      }
+    unlock();
+    uint32_t n = 0;
+    if (hay) httpVoz("DELETE", b, borra[i].id, nullptr, n);
+  }
+  borraN = 0;
+}
+
 // manda lo que toque (copia fuera del cerrojo: la red tarda). fallos: lo que ya fallo en esta vuelta,
 // que no se reintenta en la misma (cada intento sin respuesta tarda hasta 8 s con la radio cogida); sin
 // conexion con el buzon, nada mas hasta la proxima vuelta
@@ -575,6 +815,8 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
       }
     unlock();
     if (!due || !found) continue;
+    int voz = o.msg.type == MT_VOICE ? subeVoz(f, o.msg.id) : 200;  // primero la voz; con ella alli, la carta
+    if (!voz) continue;
     uint8_t plain[MAIL_MSG_LEN], nonce[MAIL_NONCE], sealed[MAIL_SEALED_MAX];
     o.msg.from = mailSelf();  // pudo entrar en la cola sin saberse aun
     mailEncode(plain, o.msg);
@@ -582,7 +824,7 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     size_t sn = mailSeal(f.key, nonce, plain, sizeof(plain), sealed);
     char b64[(MAIL_SEALED_MAX + 2) / 3 * 4 + 1];
     if (!sn || !b64Encode(sealed, sn, b64, sizeof(b64))) continue;
-    int code = http(true, boxUrl(f.box), f.box.auth, String(b64), nullptr);
+    int code = voz == 200 ? http(true, boxUrl(f.box), f.box.auth, String(b64), nullptr) : voz;
     Serial.printf("correo: manda tipo %u a %08lx: http %d\n", o.msg.type, (unsigned long)(o.to >> 32), code);
     if (code != 200) {
       fallos |= (uint8_t)(1u << i);
@@ -639,12 +881,22 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
   bool cambio = false;
   if (m.type == MT_ACK) {
     for (auto &o : outq)
-      if (o.to == m.from) cambio |= mailOutAcked(o, m.ackOf);
+      if (o.to == m.from && mailOutAcked(o, m.ackOf)) {
+        cambio = true;
+        if (o.msg.type == MT_VOICE && borraN < VOZ_BORRA) borra[borraN++] = { o.to, m.ackOf };
+      }
     if (cambio) saveOut();
     unlock();
     return;
   }
   bool nuevo = !seen.seen(m.id);
+  if (m.type == MT_VOICE) {
+    if (nuevo && !sdReady) {  // sin tarjeta no hay donde guardarla: como si no hubiera llegado
+      unlock();
+      return;
+    }
+    m.sticker = 0;  // aun no esta aqui (lo pone mailVoiceSaved, no quien manda)
+  }
   if (!nuevo && otraVez) {
     unlock();
     return;
@@ -659,13 +911,11 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
       seen = antes;
     }
   }
+  bool falta = false;  // una voz sin bajar: su acuse sale cuando este en la tarjeta (mailVoiceSaved)
+  for (uint8_t k = 0; k < inN; k++) falta |= inq[k].id == m.id && m.type == MT_VOICE && inq[k].sticker != MAIL_VOICE_READY;
   // acuse (tambien a un repetido: se perdio el anterior). Sin su buzon no saldria nunca y llenaba la cola de
   // salida (14 dias): se guarda igual y se confirma cuando lo repita, ya con el buzon (al veros)
-  if (m.type != MT_VISIT && fr[who].hasBox && (!nuevo || seen.seen(m.id))) {
-    uint32_t id;
-    do id = esp_random(); while (!id);
-    if (mailQueueAck(outq, MAIL_OUTQ, m.from, self, m.id, id, now) > 0) saveOut();
-  }
+  if (m.type != MT_VISIT && fr[who].hasBox && !falta && (!nuevo || seen.seen(m.id))) ponAcuse(m.from, m.id);
   unlock();
 }
 
@@ -729,6 +979,8 @@ void mailNetSync() {
     }
     Serial.printf("correo: recoge http %d, %d mensajes\n", code, lines);
   }
+  bajaVoz();
+  borraVoces();
   sendDue(now, fallos);  // los acuses de lo que acaba de llegar (lo que fallo arriba, la proxima vuelta)
 }
 

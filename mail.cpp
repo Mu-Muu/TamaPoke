@@ -22,7 +22,7 @@ size_t mailEncode(uint8_t *b, const MailMsg &m) {
 }
 
 bool mailDecode(const uint8_t *b, size_t n, MailMsg &m) {
-  if (n < MAIL_MSG_LEN || b[0] != MAIL_VER || b[1] < MT_VISIT || b[1] > MT_ACK) return false;
+  if (n < MAIL_MSG_LEN || b[0] != MAIL_VER || b[1] < MT_VISIT || b[1] > MT_VOICE) return false;
   m.type = b[1];
   m.id = linkGet32(b + 2);
   m.from = linkGet64(b + 6);
@@ -43,7 +43,7 @@ bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {
   if (m.species < 1 || m.species > dexMax) return false;
   if (m.type == MT_CARD) return m.phrase < MAIL_PHRASES && m.sticker < MAIL_STICKERS;
   if (m.type == MT_GIFT) return m.item < itemCount;
-  return m.type == MT_VISIT;
+  return m.type == MT_VISIT || m.type == MT_VOICE;
 }
 
 int mailArrivalIndex(const MailMsg *q, int n, uint8_t kind, uint8_t skip) {
@@ -255,6 +255,11 @@ void MailSeen::add(uint32_t id) {
   ids[pos] = id;
   pos = (uint8_t)((pos + 1) % MAIL_SEEN);
   if (n < MAIL_SEEN) n++;
+}
+
+void MailSeen::forget(uint32_t id) {
+  for (uint8_t i = 0; i < n; i++)
+    if (ids[i] == id) ids[i] = 0;  // ningun mensaje tiene el id 0
 }
 
 bool MailSeen::repair() {
