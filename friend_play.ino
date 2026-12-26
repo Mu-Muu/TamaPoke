@@ -54,7 +54,7 @@ static char fpToastBuf[64];
 #define FPM_STEP 53
 #define FPM_H 49
 
-const char *friendName(uint8_t fi) { return fi < linkFriendCount() ? shownName(linkFriendAt(fi).name) : "?"; }
+const char *friendName(uint8_t fi) { return fi < linkFriendCount() ? shownName(linkFriendShown(fi)) : "?"; }
 
 static const LinkPeer *fpPeer(uint8_t fi) {
   int k = linkFriendNearby(fi);
@@ -511,7 +511,9 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     case FM_MAILBOX: {  // su buzon: desde ahora se le puede escribir de lejos
       MailBox mb;
       uint8_t caps;
-      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb, &caps)) {
+      char nombre[LINK_NAME + 1];
+      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb, &caps, nombre)) {
+        linkSetFriendName(linkFriendAt(fi).pid, nombre);
         mailSetFriendBox(linkFriendAt(fi).pid, mb);
         mailSetFriendCaps(linkFriendAt(fi).pid, caps);
       }
@@ -616,7 +618,7 @@ void friendLoop(uint32_t now) {
     if (!fpBoxSent[fi] && (p.caps & CAP_MAIL) && !linkFriendRam(fi)) {  // mi buzon, para el correo de lejos
       MailBox mb;
       mailMyBox(mb);
-      uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1];
+      uint8_t w[MAIL_WIRE_MAX];
       size_t wn = mailBoxToWire(mb, w, sizeof(w));
       if (wn) fpBoxSent[fi] = linkSendGame(fi, FM_MAILBOX, w, wn, true);
     }
@@ -628,7 +630,7 @@ void friendLoop(uint32_t now) {
       ph.frSpecies = p.species;
       ph.frShiny = p.shiny;
       ph.epoch = rtcEpoch();
-      strncpy(ph.name, linkFriendAt(fi).name, LINK_NAME);
+      strncpy(ph.name, linkFriendShown(fi), LINK_NAME);
       Serial.printf("amigo: foto con %s %s\n", ph.name, photoAdd(ph) ? "guardada" : "sin SD");
       fpPhotoN = photoCount();
     }

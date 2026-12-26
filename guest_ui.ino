@@ -18,7 +18,7 @@ GuestHere &guestHost() { return guestFake.on ? guestFake : gst.here; }
 
 const char *guestFriendName(uint64_t pid) {
   for (uint8_t i = 0; i < linkFriendCount(); i++)
-    if (linkFriendAt(i).pid == pid) return shownName(linkFriendAt(i).name);
+    if (linkFriendAt(i).pid == pid) return shownName(linkFriendShown(i));
   return T(S_LINK_FRIEND);
 }
 

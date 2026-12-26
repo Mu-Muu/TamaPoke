@@ -159,6 +159,7 @@ uint8_t linkFriendCount() { return 1; }
 bool linkFriendRam(uint8_t) { return false; }
 LinkFriend amigoFr;
 const LinkFriend &linkFriendAt(uint8_t) { return amigoFr.pid = 101 - yo, amigoFr; }
+const char *linkFriendShown(uint8_t) { return amigoFr.name; }
 LinkPeer amigoCerca;
 LinkPair pareja;
 const LinkPair &linkPairing() { return pareja; }

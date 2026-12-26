@@ -875,6 +875,7 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_COOP_GIFT_FMT': ('regalo_equipo',),
         'S_GOOD_AT_FMT': ('prueba', 'prueba'),  # las dos pruebas del torneo en que destaca
         'S_LINK_ASK_FMT': ('nombre_o_dueño',),  # "见面": el compañero de otra placa, o el dueño si es amigo
+        'S_ME_FMT': ('dueño',),
         'S_LINK_DONE_FMT': ('dueño',),           # el nombre que manda la otra placa (LINK_NAME = 16)
         'S_FR_GIFT_IN_FMT': ('dueño',),          # juegos con un amigo (friend_play.ino)
         'S_FR_GIFT_IN2_FMT': ('objeto',),

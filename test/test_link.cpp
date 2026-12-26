@@ -290,3 +290,20 @@ TEST(link, el_reloj_que_da_la_vuelta_no_rompe_los_plazos) {
   CHECK_EQ(t.a.tick(casi + 2000), (uint8_t)LP_IDLE);  // millis() dio la vuelta: aun no
   CHECK_EQ(t.a.tick(casi + LINK_ASK_MS), (uint8_t)LP_ASKING);
 }
+
+TEST(link, un_nombre_que_llega_se_limpia) {
+  auto limpio = [](const std::string &s) {
+    char o[LINK_NAME + 1];
+    memset(o, 'x', sizeof(o));
+    const size_t n = linkCleanName((const uint8_t *)s.data(), s.size(), o);
+    CHECK(n <= LINK_NAME && o[n] == 0 && strlen(o) == n);
+    return std::string(o);
+  };
+  CHECK(limpio("Trainer") == "Trainer");
+  CHECK(limpio("") == "" && limpio("    ") == "");
+  CHECK(limpio("  A B  ") == "A B");
+  CHECK(limpio(std::string("A\0\n\x7f\xc3\xa9" "B", 7)) == "AB");
+  CHECK(limpio("ABCDEFGHIJKLMNOPQRST") == "ABCDEFGHIJKLMNOP");
+  CHECK(limpio("ABCDEFGHIJKLMNO PQ") == "ABCDEFGHIJKLMNO");  // cortado justo en el espacio
+  CHECK(limpio("%s%n") == "%s%n");
+}

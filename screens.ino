@@ -743,7 +743,7 @@ void renderCard() {
   gfx->flush();
 }
 
-// ---------- teclado para renombrar ----------
+// ---------- teclado para los nombres: el del bicho, el mio y los apodos de los amigos (mail_ui.ino) ----------
 
 static const char KB_KEYS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.-";  // 28 + DEL + OK = 30
 #define KB_COLS 6
@@ -759,14 +759,18 @@ void openKeyboard() {
   nameLen = strlen(nameBuf);
 }
 
-void renderKeyboard() {
-  pageTitle(T(S_NAME), 2, 56);
+// vacio: en gris, el nombre que queda si se deja asi
+void drawKeyboard(const char *title, const char *vacio) {
+  pageTitle(title, 2, 56);
   // buffer actual
   gfx->fillRoundRect(83, 84, 300, 40, 8, UI_WHITE);
   gfx->drawRoundRect(83, 84, 300, 40, 8, UI_INK);
-  setSize(3);
-  setCur(95, 94);
-  printT(nameLen ? nameBuf : "_");
+  const char *t = nameLen ? nameBuf : vacio;
+  const uint8_t z = fitSize(t, 3, 276);
+  if (!nameLen && *t != '_') gfx->setTextColor(UI_HINT);
+  setSize(z);
+  setCur(95, 104 - z * 10 / 3);
+  printT(t);
 
   for (int i = 0; i < 30; i++) {
     int x = KB_X + (i % KB_COLS) * KB_W, y = KB_Y + (i / KB_COLS) * KB_H;
@@ -784,25 +788,35 @@ void renderKeyboard() {
       printT(lab);
     }
   }
+}
+
+void renderKeyboard() {
+  drawKeyboard(T(S_NAME), "_");
   gfx->flush();
 }
 
-void keyboardTap(int16_t x, int16_t y) {
+bool keyboardKey(int16_t x, int16_t y) {  // true: OK
   // filtra ANTES de dividir: con x/y menores que KB_X/KB_Y la resta da negativo
   // y la division entera trunca hacia cero (no hacia -inf), asi que col/row
   // saldria 0 en vez de negativo y el filtro de abajo no lo detectaria
-  if (x < KB_X || y < KB_Y) return;
+  if (x < KB_X || y < KB_Y) return false;
   int col = (x - KB_X) / KB_W, row = (y - KB_Y) / KB_H;
-  if (col >= KB_COLS || row >= 5) return;
+  if (col >= KB_COLS || row >= 5) return false;
   int i = row * KB_COLS + col;
-  if (i >= 30) return;
+  if (i >= 30) return false;
   if (i == 28) {  // borrar
     if (nameLen) nameBuf[--nameLen] = 0;
-  } else if (i == 29) {  // OK
-    pet.rename(nameBuf);
-    kbOpen = false;
+  } else if (i == 29) {
+    return true;
   } else if (nameLen < sizeof(nameBuf) - 1) {
     nameBuf[nameLen++] = KB_KEYS[i];
     nameBuf[nameLen] = 0;
   }
+  return false;
+}
+
+void keyboardTap(int16_t x, int16_t y) {
+  if (!keyboardKey(x, y)) return;
+  pet.rename(nameBuf);
+  kbOpen = false;
 }

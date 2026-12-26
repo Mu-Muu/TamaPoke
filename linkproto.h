@@ -69,6 +69,10 @@ bool linkGetHello(const uint8_t *b, size_t n, LinkHello &h);  // uno mas largo (
 void linkFillPing(uint8_t *b, uint16_t len, uint16_t seq, uint32_t t0);
 bool linkCheckPing(const uint8_t *b, uint16_t len, uint16_t seq);
 
+// un nombre que llega (o que se escribe): solo ASCII imprimible, sin espacios a los lados, LINK_NAME como mucho.
+// Largo de lo que queda; 0: no hay nombre
+size_t linkCleanName(const uint8_t *b, size_t n, char out[LINK_NAME + 1]);
+
 void linkPut16(uint8_t *p, uint16_t v);
 void linkPut32(uint8_t *p, uint32_t v);
 void linkPut64(uint8_t *p, uint64_t v);

@@ -404,3 +404,31 @@ TEST(mail, lo_que_sabe_recibir_va_detras) {
   CHECK_EQ((int)mailCaps(claro, n), MAIL_CAP_VOICE);
   CHECK_EQ((int)mailCaps(claro, MAIL_MSG_LEN), 0);
 }
+
+// el nombre va detras de lo que sabe recibir; lo que no cuadra es como si no viniera
+TEST(mail, el_nombre_va_detras) {
+  MailMsg m, r;
+  m.type = MT_ACK, m.id = 78, m.from = 6;
+  uint8_t b[MAIL_PLAIN_MAX], clave[16] = { 9 }, nonce[MAIL_NONCE] = {}, sellado[MAIL_SEALED_MAX], claro[64];
+  char nom[17];
+  for (const char *s : { "", "A", "ABCDEFGHIJKLMNOP" }) {
+    mailEncode(b, m);
+    const size_t l = mailTail(b, MAIL_CAP_VOICE, s);
+    CHECK_EQ(l, MAIL_MSG_LEN + 2 + strlen(s));
+    size_t n = 0;
+    CHECK(mailOpen(clave, sellado, mailSeal(clave, nonce, b, l, sellado), claro, n) && n == l);
+    CHECK(mailDecode(claro, n, r) && r.id == 78 && mailCaps(claro, n) == MAIL_CAP_VOICE);
+    CHECK(mailName(claro, n, nom) == (*s != 0));
+    CHECK_STREQ(nom, s);
+    for (size_t k = 0; k < n; k++) CHECK(!mailName(claro, k, nom) && !nom[0]);  // cortada: sin nombre, no medio
+  }
+  b[MAIL_MSG_LEN + 1] = 255;  // un largo que no cuadra
+  CHECK(!mailName(b, sizeof(b), nom));
+  uint32_t x = 1;  // cualquier cosa: ni se sale ni deja letras raras (con asan)
+  for (int v = 0; v < 20000; v++) {
+    std::vector<uint8_t> z(x % 65);
+    for (auto &c : z) x = x * 1103515245u + 12345u, c = (uint8_t)(x >> 16);
+    x = x * 1103515245u + 12345u;
+    if (mailName(z.data(), z.size(), nom)) CHECK(nom[0] > ' ' && strlen(nom) <= 16);
+  }
+}

@@ -43,7 +43,7 @@ static void txAvisos(const std::vector<int> &dex) {
     S_FR_GONE, S_NO_POINTS, S_NEED_SD, S_FR_TRADE_NO, S_ML_FULL, S_TIME_UNSET, S_NONE_LEFT, S_NONE, S_FRUIT_FULL_FARM, S_ML_SENT, S_ML_NEED_MEET, S_LINK_FAIL, S_STAMP_NEW, S_STAMP_HAD,
     S_FR_BUSY, S_FR_CANT, S_LINK_SAID_NO, S_USED, S_NO_PARTNER, S_FR_TRADE_SAME, S_FR_GIFT_BACK, S_FISH_YUM, S_CANT_USE, S_AWAY, S_NEST_POTION,
     S_FRUIT_FULL, S_MAXED, S_ASLEEP, S_FRUIT_STA_UP, S_FRUIT_RES_UP, S_FRUIT_VIT_UP, S_FRUIT_GOLD_UP, S_PEARL_HAPPY, S_PUT_ON, S_TAKE_OFF, S_MEGA_NO_FORM,
-    S_MEGA_ALREADY, S_PLACE_OK, S_PLACE_BAD, S_PICK_ONE, S_PICK_TWO, S_TRIP_NO_MAPS, S_TRIP_OLD_MAPS, S_TRIP_CHECK_SD, S_TRIP_RESTART, S_BK_SAVED, S_BK_FAIL,
+    S_MEGA_ALREADY, S_PLACE_OK, S_PLACE_BAD, S_PICK_ONE, S_PICK_TWO, S_TRIP_NO_MAPS, S_TRIP_OLD_MAPS, S_TRIP_CHECK_SD, S_TRIP_RESTART, S_BK_SAVED, S_BK_FAIL, S_NAME_SAVED, S_NAME_FAIL,
     S_WIFI_SAVED, S_WATERED, S_TRIP_BACK, S_SYNC_NONE, S_SYNC_FAIL, S_SHARD_AUTO, S_NO_SHINY_ART, S_NO_BACKUP, S_NOT_SICK, S_NEST_NONE, S_NEST_LOCKED,
     S_NEED_CHESS, S_ML_SYNCING, S_ML_NO_WIFI, S_VZ_SHORT, S_VZ_MUTE, S_VZ_NOMIC, S_ML_LIMIT, S_ML_BACK, S_MAP_NO_CARDS, S_MAP_LOCKED, S_LINK_UPDATE, S_LINK_FULL, S_LINK_FAR, S_LEAGUE_LOCKED,
     S_IS_SHINY, S_HATCH_FIRST, S_GYM_TRIED, S_FR_OLD, S_FR_GIFT_SENT, S_FARM_HAS_ONE, S_FARM_EMPTY, S_CHARM_AUTO, S_BOUGHT, S_VIEW_EGGS, S_VIEW_TRIP,
@@ -599,6 +599,16 @@ static void txAmigos(const std::vector<int> &dex) {
     muFi = f;
     friendsOpen = true, linkOpen = false;
     muStage = MU_FRIEND; ve([] { renderFriends(); });
+    // mi nombre en la lista, y el teclado: vacio (en gris, el que queda) y lleno
+    CHECK(linkSetMyName(linkFriendAt(f).name));
+    muStage = MU_LIST; ve([] { renderFriends(); });
+    for (int e : { MU_MYNAME, MU_NICK })
+      for (const char *t : { "", "WWWWWWWWWWW" }) {
+        snprintf(nameBuf, sizeof(nameBuf), "%s", t), nameLen = strlen(nameBuf), muStage = e;
+        ve([] { renderFriends(); });
+      }
+    CHECK(linkSetMyName(""));
+    muStage = MU_FRIEND;
     muAsk = true, muKind = MT_VISIT; ve([] { renderFriends(); });
     muAsk = false;
     // el correo abierto: cada frase y cada regalo

@@ -18,6 +18,8 @@ static uint32_t rtcEpoch() { return 1800000000u; }
 static void netRadioTake() {}
 static void netRadioGive() {}
 static void mailForget(uint64_t) {}
+static int dicho;  // veces que hubo que decir mi nombre a los amigos
+static void mailTellName() { dicho++; }
 #include "../link.cpp"
 }  // namespace enlace
 using enlace::frN;
@@ -43,6 +45,8 @@ static void enciende() {  // solo queda lo que hay en la NVS
   enlace::frBad = (1 << LINK_FRIENDS) - 1;
   enlace::self = 0;
   frN = 0;
+  memset(enlace::frNick, 0, sizeof(enlace::frNick));
+  memset(enlace::myName, 0, sizeof(enlace::myName));
   enlace::linkFriendsLoad();
 }
 static void limpia() {
@@ -174,5 +178,118 @@ TEST(linksave, el_hueco_que_no_se_deja_leer_cuenta_como_ocupado) {
   CHECK(ram() == "ABCD" && enlace::frFull());
   CHECK(enlace::linkForget(0));
   CHECK(!enlace::frFull());
+  limpia();
+}
+
+// ---- los nombres ----
+
+static std::string vistos() {  // como se enseñan
+  std::string s;
+  for (int i = 0; i < frN; i++) s += std::string(i ? "," : "") + enlace::linkFriendShown(i);
+  return s;
+}
+static int claves() {  // entradas de la NVS "link"
+  int n = 0;
+  nvs_iterator_t it = nullptr;
+  for (esp_err_t e = nvs_entry_find("nvs", "link", NVS_TYPE_ANY, &it); e == ESP_OK; e = nvs_entry_next(&it)) n++;
+  nvs_release_iterator(it);
+  return n;
+}
+
+TEST(linksave, una_partida_de_antes_se_ve_igual) {
+  limpia();
+  for (int i = 0; i < 4; i++) clave(i, false, (char)('A' + i));
+  enciende();
+  CHECK_STREQ(enlace::linkMyName(), OWNER_NAME);
+  CHECK(!enlace::linkMyNameSet());
+  CHECK_MSG(vistos() == "A,B,C,D", vistos());
+  entraYsale();
+  CHECK_EQ(claves(), 5);  // ellos y mi numero: nada nuevo
+  limpia();
+}
+
+TEST(linksave, nombres_y_apodos_se_guardan_y_se_van_con_el_amigo) {
+  limpia();
+  for (int i = 0; i < 3; i++) clave(i, false, (char)('A' + i));
+  enciende();
+  enlace::dicho = 0;
+  CHECK(enlace::linkSetMyName("  BOB ") && enlace::dicho == 1);
+  CHECK(enlace::linkSetMyName("BOB") && enlace::dicho == 1);  // el mismo: nada que decir
+  CHECK(enlace::linkSetFriendNick(1, "PIP"));
+  enlace::linkSetFriendName(0x1000 + 'B', "ZED");  // cambia el suyo: sigue el apodo
+  enlace::linkSetFriendName(0x1000 + 'C', "CLEO");
+  for (const char *malo : { "", "   ", "\x01\x80" }) enlace::linkSetFriendName(0x1000 + 'A', malo);
+  enlace::linkSetFriendName(0x9999, "NADIE");
+  for (int k = 0; k < 2; k++) {
+    CHECK_STREQ(enlace::linkMyName(), "BOB");
+    CHECK_MSG(vistos() == "A,PIP,CLEO", vistos());
+    CHECK_STREQ(enlace::linkFriendAt(1).name, "ZED");
+    enciende();
+  }
+  const int n = claves();
+  CHECK(enlace::linkForget(0));
+  CHECK_MSG(vistos() == "PIP,CLEO", vistos());  // el apodo se corre con su amigo
+  CHECK(enlace::linkForget(0));
+  CHECK_MSG(vistos() == "CLEO", vistos());
+  CHECK_EQ(claves(), n - 3);  // dos amigos y un apodo
+  clave(1, false, 'B');       // otra vez amigos: sin el apodo de antes
+  enciende();
+  CHECK_MSG(vistos() == "CLEO,B", vistos());
+  CHECK(enlace::linkSetFriendNick(1, "PIP") && enlace::linkSetFriendNick(1, ""));
+  CHECK(enlace::linkSetMyName(""));
+  CHECK_STREQ(enlace::linkMyName(), OWNER_NAME);
+  enciende();
+  CHECK_MSG(vistos() == "CLEO,B" && !enlace::linkMyNameSet(), vistos());
+  limpia();
+}
+
+TEST(linksave, si_no_se_puede_guardar_un_nombre_queda_el_de_antes) {
+  limpia();
+  clave(0, false, 'A');
+  enciende();
+  CHECK(enlace::linkSetMyName("BOB") && enlace::linkSetFriendNick(0, "PIP"));
+  mockNvsFull(true);
+  CHECK(!enlace::linkSetMyName("ANA") && !enlace::linkSetFriendNick(0, "LOLA"));
+  CHECK_STREQ(enlace::linkMyName(), "BOB");
+  CHECK(vistos() == "PIP");
+  mockNvsFull(false);
+  char k[16];
+  enlace::nickKey(0x1000 + 'A', k);
+  mockNvsFail(k, 1000);  // no se deja leer: el que habia
+  enlace::linkFriendsLoad();
+  CHECK_MSG(vistos() == "PIP", vistos());
+  limpia();
+}
+
+TEST(linksave, un_corte_al_cambiar_un_nombre_deja_el_viejo_o_el_nuevo) {
+  for (int que = 0; que < 3; que++) {
+    int cortes = 0;
+    for (int n = 1;; n++) {
+      limpia();
+      for (int i = 0; i < 4; i++) clave(i, false, (char)('A' + i));
+      enciende();
+      CHECK(enlace::linkSetMyName("BOB") && enlace::linkSetFriendNick(1, "PIP"));
+      bool cortado = false;
+      enlace::dicho = 0;
+      mockNvsCutAt(n);
+      try {
+        if (que == 0) enlace::linkSetMyName("ANA");
+        else if (que == 1) enlace::linkSetFriendNick(1, "LOLA");
+        else enlace::linkSetFriendName(0x1000 + 'C', "CLEO");
+      } catch (MockCut &) { cortado = true; }
+      mockNvsCutAt(0);
+      enciende();
+      const std::string yo = enlace::linkMyName(), v = vistos();
+      CHECK_MSG(yo == "BOB" || (que == 0 && yo == "ANA"), yo);
+      CHECK(que || enlace::dicho);  // antes de guardarlo ya se apunto que hay que decirlo
+      CHECK_MSG(v == "A,PIP,C,D" || (que == 1 && v == "A,LOLA,C,D") || (que == 2 && v == "A,PIP,CLEO,D"), v);
+      if (!cortado) {
+        CHECK(que ? v != "A,PIP,C,D" : yo == "ANA");
+        break;
+      }
+      cortes++;
+    }
+    CHECK(cortes >= 3);  // de verdad hubo cortes
+  }
   limpia();
 }

@@ -6,7 +6,7 @@
 // (pestaña de TamaPoke.ino: Arduino la une al final del principal)
 
 enum : uint8_t { MU_LIST = 0, MU_FRIEND, MU_MESSENGER, MU_PHRASE, MU_STICKER, MU_ITEM,
-                 MU_GUESTMODE, MU_GUESTSEND, MU_GUESTSWAP, MU_VOICE };
+                 MU_GUESTMODE, MU_GUESTSEND, MU_GUESTSWAP, MU_VOICE, MU_MYNAME, MU_NICK };
 enum : uint8_t { MUR_VISIT = 0, MUR_CARD, MUR_GIFT, MUR_GUEST, MUR_VOICE, MUR_ROWS };
 static uint8_t muStage = MU_LIST, muFi = 0, muKind = MT_CARD, muPage = 0;
 static int16_t muDex = 0;        // el mensajero elegido
@@ -229,6 +229,69 @@ static void muTitle(const char *t) {
   printT(t);
 }
 
+static const char *const MU_ICON_PEN[16] = {
+  "................",
+  "...........kk...",
+  "..........krrk..",
+  ".........kyrrrk.",
+  "........kyyyrrk.",
+  ".......kyyyyyk..",
+  "......kyyyyyk...",
+  ".....kyyyyyk....",
+  "....kyyyyyk.....",
+  "...kyyyyyk......",
+  "..kwyyyyk.......",
+  "..kwwyyk........",
+  ".kwwwkk.........",
+  ".kkkk...........",
+  ".kk.............",
+  "................",
+};
+
+// el nombre del amigo, con su lapiz: tocarlo le pone un apodo
+#define MU_NAME_Y1 78  // hasta aqui, el toque es del nombre (las filas empiezan en 80)
+static void muNameTitle(const char *t) {
+  pageBlank();
+  gfx->setTextColor(UI_INK);
+  uint8_t ts = textW(t, 3) <= 232 ? 3 : 2;
+  const int w = textW(t, ts) + 24, x = CX - w / 2;
+  setSize(ts);
+  setCur(x, ts == 3 ? 44 : 50);
+  printT(t);
+  drawMap(MU_ICON_PEN, 16, x + w - 16, 46, 1, false);
+}
+
+static void muOpenName(uint8_t stage) {
+  const char *s = stage == MU_NICK ? linkFriendNick(muFi) : linkMyNameSet() ? linkMyName() : "";
+  strncpy(nameBuf, s, sizeof(nameBuf) - 1);
+  nameBuf[sizeof(nameBuf) - 1] = 0;
+  nameLen = strlen(nameBuf);
+  muStage = stage;
+  sfxPlay(SFX_TAP);
+  tapGuard(400);  // las teclas salen bajo el dedo
+}
+
+static void renderNameKeys() {
+  if (muStage == MU_NICK) drawKeyboard(T(S_NICK), shownName(muFi < linkFriendCount() ? linkFriendAt(muFi).name : ""));
+  else drawKeyboard(T(S_MY_NAME), shownName(OWNER_NAME));  // vacio: el de fabrica
+}
+
+static void nameKeysTap(int16_t x, int16_t y) {
+  if (!keyboardKey(x, y)) return;
+  const bool nick = muStage == MU_NICK;
+  if (nick) {
+    if (!linkSetFriendNick(muFi, nameBuf)) toast(T(S_NAME_FAIL));
+  } else {
+    char antes[LINK_NAME + 1];
+    snprintf(antes, sizeof(antes), "%s", linkMyName());
+    if (!linkSetMyName(nameBuf)) toast(T(S_NAME_FAIL));
+    else if (strcmp(antes, linkMyName()) && linkFriendCount()) toast(T(S_NAME_SAVED));
+  }
+  muStage = nick ? MU_FRIEND : MU_LIST;
+  sfxPlay(SFX_TAP);
+  tapGuard(500);
+}
+
 static void muFooter(const char *t, bool pill) {
   setSize(2);
   if (pill) {
@@ -244,7 +307,18 @@ static void muFooter(const char *t, bool pill) {
 }
 
 static void renderFriendsList() {
-  muTitle(T(S_HUB_LINK));
+  pageBlank();
+  gfx->setTextColor(UI_INK);
+  setSize(2);
+  setCur(centerX(T(S_HUB_LINK), 2), 20);
+  printT(T(S_HUB_LINK));
+  char yo[64];  // como me ven los amigos, y su lapiz
+  snprintf(yo, sizeof(yo), T(S_ME_FMT), shownName(linkMyName()));
+  const int yt = min((int)textW(yo, 2), 216), yw = yt + 24, yx = CX - yw / 2;  // 216: con el lapiz, lo que deja el cristal
+  gfx->fillRoundRect(yx - 12, 42, yw + 24, 32, 12, UI_WHITE);
+  gfx->drawRoundRect(yx - 12, 42, yw + 24, 32, 12, UI_INK);
+  fitText(yo, yx + yt / 2, 51, yt, 2);
+  drawMap(MU_ICON_PEN, 16, yx + yw - 16, 50, 1, false);
   hubRow(0, C565(0xd8, 0xd8, 0xf8), SPR_ICON_LINK, true, T(S_LINK_TITLE), T(S_HUB_LINK_HINT));
   uint8_t n = linkFriendCount();
   if (!n) {
@@ -299,7 +373,7 @@ static const char *const MU_ICON_VOICE[16] = {
 };
 
 static void renderFriendMail() {
-  muTitle(guestFriendName(muPid()));
+  muNameTitle(guestFriendName(muPid()));
   hubRow(MUR_VISIT, C565(0xf8, 0xd0, 0xc8), SPR_ICON_LINK, !pet.isEgg(), T(S_ML_VISIT), T(S_ML_VISIT_SUB));
   hubRow(MUR_CARD, 0xFF2E, SPR_ICON_STAR, true, T(S_ML_CARD), T(S_ML_CARD_SUB));
   hubRow(MUR_GIFT, 0xB6F2, SPR_ICON_CANDY, true, T(S_ML_GIFT), T(S_FR_GIFT_SUB));
@@ -456,6 +530,7 @@ void renderFriends() {
     case MU_STICKER: renderStickers(); break;
     case MU_ITEM: renderMailItems(); break;
     case MU_VOICE: renderVoice(); break;
+    case MU_MYNAME: case MU_NICK: renderNameKeys(); break;
     default: renderFriendsList();
   }
   if (muAsk) {  // ¿lo mando?
@@ -692,6 +767,7 @@ static void muSend() {
 
 void friendsTap(int16_t x, int16_t y) {
   if (muStage == MU_VOICE) { vzTap(x, y); return; }
+  if (muStage == MU_MYNAME || muStage == MU_NICK) { nameKeysTap(x, y); return; }
   if (muAsk) {
     muAsk = false;
     if (askTap(x, y) == 1) {
@@ -708,6 +784,10 @@ void friendsTap(int16_t x, int16_t y) {
     if (!wifiHasCreds()) { toast(T(S_ML_NO_WIFI)); return; }  // la tarea de red no hace nada sin Wi-Fi
     mailSyncSoon();
     toast(T(S_ML_SYNCING));
+    return;
+  }
+  if ((muStage == MU_LIST || muStage == MU_FRIEND) && y < MU_NAME_Y1) {
+    muOpenName(muStage == MU_LIST ? MU_MYNAME : MU_NICK);
     return;
   }
   if (muStage == MU_LIST) {
@@ -851,7 +931,8 @@ void friendsSwipe(int dir) {
   if (muStage == MU_GUESTSWAP && gst.abroad.needSwap) return;
   muPage = 0;  // derecha: atras
   switch (muStage) {
-    case MU_FRIEND: muStage = MU_LIST; break;
+    case MU_FRIEND: case MU_MYNAME: muStage = MU_LIST; break;
+    case MU_NICK: muStage = MU_FRIEND; break;
     case MU_GUESTMODE: case MU_MESSENGER: case MU_VOICE: muStage = MU_FRIEND; break;
     case MU_PHRASE: case MU_ITEM: muStage = MU_MESSENGER; break;
     case MU_STICKER: muStage = MU_PHRASE; break;

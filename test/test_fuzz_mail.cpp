@@ -125,7 +125,7 @@ static void echa(const std::string &buzon, const std::string &cuerpo, uint32_t t
     cosas[c.m.id].tipo = c.m.type;
     if (c.m.type == MT_CARD && guestKind(c.m.gx)) cosas[c.m.id].estancia = true;
     cosas[c.m.id].pendNota = sanasDe(c.m.from);
-  } else cosas[c.m.ackOf].acuse = t;
+  } else if (c.m.ackOf) cosas[c.m.ackOf].acuse = t;  // 0: de nada, el saludo (saluda)
   red.push_back(c);
 }
 
@@ -181,7 +181,7 @@ static int redGet(const std::string &url, std::string &resp, int &largo) {
   if (!redBuena && !resp.empty() && !azar(8)) resp.resize(azar((uint32_t)resp.size()));  // se corta
   const size_t llega = resp.size() < 16000 ? resp.size() : 0;
   for (size_t i = 0; i < hay.size(); i++)
-    if (fin[i] <= llega && hay[i]->m.type == MT_ACK && clavesHoy.count(hay[i]->clave)) servidos.push_back(hay[i]->m.ackOf), cosas[hay[i]->m.ackOf].llave = hay[i]->clave;
+    if (fin[i] <= llega && hay[i]->m.type == MT_ACK && hay[i]->m.ackOf && clavesHoy.count(hay[i]->clave)) servidos.push_back(hay[i]->m.ackOf), cosas[hay[i]->m.ackOf].llave = hay[i]->clave;
   entera = (int)resp.size() == largo && hay.size() < MAIL_GET_MAX;
   return 200;
 }
@@ -217,6 +217,10 @@ struct Placa {  // lo que las pruebas hacen con una placa (abajo, una copia por 
   void (*invita)(uint64_t, uint8_t);
   void (*contesta)(bool);
   bool (*todosEnCasa)();
+  void (*llama)(const char *);           // el niño se cambia el nombre
+  std::string (*yoSoy)();
+  bool (*listo)(uint64_t);
+  std::string (*comoLlama)(uint64_t);    // el que tiene apuntado de un amigo
 };
 static Placa placas[2];
 static int deQuien(uint64_t numero) { return numero == placas[1].numero; }
@@ -279,7 +283,7 @@ static void seVen() {  // "见面": si hace falta se hacen amigos (otra clave), 
         for (int i = 0; i < 2; i++) actual = i, placas[i].empareja(n[!i], (const uint8_t *)k.data());
       }
       for (int i = 0; i < 2; i++) {
-        uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1];
+        uint8_t w[MAIL_WIRE_MAX];
         actual = i;
         size_t wn = placas[i].miBuzon(w, sizeof(w));
         actual = !i;
@@ -316,6 +320,7 @@ static void vueltas() {
     }
 }
 
+static const char *const NOMBRES[] = { "", "A", "BOB", "ABCDEFGHIJKLMNOP", "%s" };
 static void paso(uint32_t x, bool estancias) {
   suerte = x;
   const int i = x >> 4 & 1;
@@ -333,7 +338,10 @@ static void paso(uint32_t x, bool estancias) {
         else p.contesta(n < 750);
         break;
       case 3: case 4: case 5: if (p.on) p.recoge(); break;
-      case 6: if (p.on) p.abre(); break;
+      case 6:
+        if (p.on) p.abre();
+        if (p.on && n < 400) p.llama(NOMBRES[n % 5]);
+        break;
       case 7: real += 600 + n * 18; mockAdvanceMillis(600000); break;
       case 8: real += n < 850 || estancias ? 3600 + n * 40 : 15 * 86400; mockAdvanceMillis(3600000); break;
       case 9:
@@ -427,6 +435,23 @@ static std::string tanda(const FuzzSteps &s, bool estancias) {
     for (int k = 0; k < MAIL_OUTQ + 1; k++) vueltas();  // devuelve uno cada vez
     revisa();
     real += r == 5 ? 15 * 86400 : 5 * 3600;
+  }
+  // se cambian el nombre y no se escriben nada: los dos se enteran
+  const std::string k0 = placas[0].claveDe(placas[1].numero);
+  for (int i = 0; i < 2; i++) actual = i, placas[i].llama(i ? "ZED" : "YAN");
+  for (int r = 0; r < 4; r++) {
+    actual = r & 1;
+    placas[actual].recoge();
+    while (placas[actual].abre()) {}
+    mockAdvanceMillis(61000);
+    vueltas();
+    real += 60;
+  }
+  for (int i = 0; i < 2; i++) {
+    const uint64_t otro = placas[!i].numero;
+    if (placas[i].yoSoy() != (i ? "ZED" : "YAN")) mal("el nombre no se cambio");
+    if (!k0.empty() && k0 == placas[1].claveDe(placas[0].numero) && placas[0].listo(placas[1].numero) && placas[1].listo(placas[0].numero) &&
+        placas[i].comoLlama(otro) != placas[!i].yoSoy()) mal("el amigo no se entera del nombre nuevo");
   }
   for (int i = 0; i < 2; i++) {
     Placa &p = placas[i];
@@ -733,12 +758,14 @@ using nv::blobRepair;
 
 namespace correo {
 void mailForget(uint64_t pid);
+void mailTellName();
 int nvsReadBlob(uint32_t h, const char *key, void *d, size_t n);
 }
 namespace enlace {
 static void netRadioTake() {}
 static void netRadioGive() {}
 using correo::mailForget;
+using correo::mailTellName;
 using correo::nvsReadBlob;
 #include "../link.cpp"
 }
@@ -749,6 +776,9 @@ using enlace::linkFriendCount;
 using enlace::linkFriendRam;
 using enlace::linkFriendsLost;
 using enlace::linkFriendsLoad;
+using enlace::linkMyName;
+using enlace::linkMyNameSet;
+using enlace::linkSetFriendName;
 struct WiFiClient {
   std::string d;
   size_t at = 0;
@@ -792,7 +822,7 @@ int HTTPClient::POST(const String &b) {  // el acuse que sale: lo suyo tiene que
     if (!o.on || o.msg.type != MT_ACK) continue;
     const size_t sn = b64Decode(b.c_str(), s, sizeof(s));
     for (uint8_t k = 0; k < frN; k++)
-      if (mailOpen(fr[k].key, s, sn, p, pn) && mailDecode(p, pn, m) && m.id == o.msg.id) cosas[m.ackOf].confirmada = true;
+      if (mailOpen(fr[k].key, s, sn, p, pn) && mailDecode(p, pn, m) && m.id == o.msg.id && m.ackOf) cosas[m.ackOf].confirmada = true;
   }
   return redPost(url, b);
 }
@@ -802,6 +832,7 @@ namespace visita {
 using namespace correo;
 using enlace::linkFriendAt;
 using enlace::linkFriendCount;
+using enlace::linkFriendShown;
 static GuestState gst;
 static GuestHere guestFake;
 static int32_t guestTimeOffset = 0;
@@ -985,7 +1016,9 @@ static size_t miBuzon(uint8_t *w, size_t cap) {
 static void suBuzon(uint64_t pid, const uint8_t *w, size_t n) {
   MailBox b;
   uint8_t caps;
-  if (!tiene(pid) || !mailBoxFromWire(w, n, b, &caps)) return;
+  char nombre[LINK_NAME + 1];
+  if (!tiene(pid) || !mailBoxFromWire(w, n, b, &caps, nombre)) return;
+  enlace::linkSetFriendName(pid, nombre);
   mailSetFriendBox(pid, b);
   mailSetFriendCaps(pid, caps);
 }
@@ -1110,13 +1143,20 @@ static void contesta(bool si) {  // muReply
   visita::guestSave();
 }
 
+static void llama(const char *s) { enlace::linkSetMyName(s); }
+static std::string yoSoy() { return enlace::linkMyName(); }
+static bool listo(uint64_t pid) { return mailFriendReady(pid); }
+static std::string comoLlama(uint64_t pid) {
+  const int f = amigo(pid);
+  return f < 0 ? "" : enlace::linkFriendAt((uint8_t)f).name;
+}
 static bool todosEnCasa() { return !visita::gst.abroad.on && !visita::gst.here.on && !visita::gst.pending.id; }
 
 static bool pon() {
   yo.arranca = arranca, yo.vuelta = vuelta, yo.abreLink = abreLink, yo.cierraLink = cierraLink, yo.empareja = empareja;
   yo.claveDe = claveDe, yo.tiene = tiene, yo.olvida = olvida, yo.miBuzon = miBuzon, yo.suBuzon = suBuzon, yo.manda = manda;
   yo.recoge = recoge, yo.abre = abre, yo.sale = sale, yo.hay = hay, yo.cola = cola, yo.invita = invita, yo.contesta = contesta;
-  yo.todosEnCasa = todosEnCasa;
+  yo.todosEnCasa = todosEnCasa, yo.llama = llama, yo.yoSoy = yoSoy, yo.comoLlama = comoLlama, yo.listo = listo;
   return true;
 }
 static const bool puesta = pon();

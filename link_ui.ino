@@ -50,7 +50,7 @@ static void lkSort() {
 
 // el nombre con el que se enseña otra placa: el del dueño si es amigo; si no, su compañero
 static const char *lkName(const LinkPeer &p) {
-  if (p.fr >= 0) return shownName(linkFriendAt(p.fr).name);
+  if (p.fr >= 0) return shownName(linkFriendShown(p.fr));
   return p.species > 0 ? dexName(p.species) : "TamaPoke";
 }
 

@@ -344,7 +344,7 @@ const char *pickBubble() {
   if (r < 90) return T(pet.nature == NAT_EASY || pet.nature >= NAT_COUNT ? S_SAY_EASY
                                                                           : (StrId)(S_SAY_GLUTTON + pet.nature - 1));
   if (r >= 96) return petSay(PS_HELLO, S_SAY_HI);
-  snprintf(bubbleBuf, sizeof(bubbleBuf), petSay(PS_LOVE, S_SAY_LOVE), shownName(OWNER_NAME));  // con el nombre del dueño (config.h)
+  snprintf(bubbleBuf, sizeof(bubbleBuf), petSay(PS_LOVE, S_SAY_LOVE), shownName(linkMyName()));  // con el nombre del dueño (config.h)
   return bubbleBuf;
 }
 

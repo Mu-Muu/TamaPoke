@@ -17,4 +17,5 @@
 #include "test_juegos.inc"
 #include "test_correo.inc"
 #include "test_voz.inc"
+#include "test_nombre.inc"
 #include "test_textos.inc"

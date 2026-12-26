@@ -62,6 +62,8 @@ static LinkPeer near[LINK_NEARBY];
 static uint8_t nearN = 0;
 static LinkFriend fr[LINK_FRIENDS];
 static bool frRam[LINK_FRIENDS], frSeen[LINK_FRIENDS];
+static char frNick[LINK_FRIENDS][LINK_NAME + 1];  // apodos (solo de esta placa)
+static char myName[LINK_NAME + 1] = "";           // "": OWNER_NAME
 static uint8_t frN = 0;
 static bool frPend = false;  // la lista de la RAM no esta (entera) en la NVS: saveFriends no pudo
 // huecos que no se dejan leer: ni se escriben ni se quitan, que ahi hay un amigo (todos, hasta que se lee la primera vez)
@@ -198,6 +200,26 @@ static void dropNear(int i) {
 // ---------- amigos en la NVS ----------
 
 static void frKey(uint8_t i, char *k) { snprintf(k, 4, "f%u", i); }
+static void nickKey(uint64_t pid, char *k) { snprintf(k, 15, "n%012llx", (unsigned long long)(pid & 0xFFFFFFFFFFFFull)); }
+
+// un nombre guardado. Si esta y no se deja leer, se queda el que hubiera en la RAM
+static void readName(nvs_handle_t h, const char *key, char out[LINK_NAME + 1]) {
+  char b[LINK_NAME + 1];
+  int r = nvsReadBlob(h, key, b, sizeof(b));
+  if (r < 0) return;
+  if (r) linkCleanName((const uint8_t *)b, strnlen(b, LINK_NAME), out);
+  else out[0] = 0;
+}
+
+static bool saveName(const char *key, const char *s) {  // "": se quita
+  Preferences p;
+  if (!p.begin("link", false)) return false;
+  char b[LINK_NAME + 1] = {};
+  strncpy(b, s, LINK_NAME);
+  bool ok = b[0] ? blobPut(p, key, b, sizeof(b)) == sizeof(b) : !p.isKey(key) || p.remove(key);
+  p.end();
+  return ok;
+}
 
 static esp_err_t openLinkNvs(nvs_handle_t &h) {  // un fallo puede ser de una vez
   esp_err_t e = ESP_FAIL;
@@ -218,8 +240,14 @@ static void loadFriends() {
     memset(frSeen, 0, sizeof(frSeen));
     return;
   }
+  LinkFriend antes[LINK_FRIENDS];  // para no perder un apodo que esta vez no se deje leer
+  char apodo[LINK_FRIENDS][LINK_NAME + 1];
+  const uint8_t antesN = frN;
+  memcpy(antes, fr, sizeof(fr));
+  memcpy(apodo, frNick, sizeof(frNick));
   frN = frBad = 0;
   if (e != ESP_OK) return;  // aun sin crear
+  readName(h, "name", myName);
   for (uint8_t i = 0; i < LINK_FRIENDS; i++) {
     char k[4];
     frKey(i, k);
@@ -234,6 +262,12 @@ static void loadFriends() {
     f.name[LINK_NAME] = 0;
     fr[frN] = f;
     frRam[frN] = frSeen[frN] = false;
+    frNick[frN][0] = 0;
+    for (uint8_t j = 0; j < antesN; j++)
+      if (antes[j].pid == f.pid) memcpy(frNick[frN], apodo[j], sizeof(apodo[j]));
+    char nk[16];
+    nickKey(f.pid, nk);
+    readName(h, nk, frNick[frN]);
     frN++;
   }
   nvs_close(h);
@@ -396,6 +430,7 @@ static void pairDone() {
       return;
     }
     f = frN++;
+    frNick[f][0] = 0;
   }
   LinkFriend &x = fr[f];
   memset(&x, 0, sizeof(x));
@@ -602,10 +637,7 @@ static void handle(const RxItem &it, uint32_t now) {
     case LT_CARD:
       if (rep || pair.peer != p.pid || pair.st != LP_CARDS) break;
       {
-        uint16_t n = h.len < LINK_NAME ? h.len : LINK_NAME, k = 0;
-        for (uint16_t j = 0; j < n; j++)
-          if (b[j] >= 0x20 && b[j] < 0x7F) pairName[k++] = (char)b[j];  // solo ASCII imprimible
-        pairName[k] = 0;
+        linkCleanName(b, h.len, pairName);
       }
       if (pair.onCard()) pairDone();
       break;
@@ -721,8 +753,8 @@ void linkLoop(uint32_t now) {
   else if (was != LP_IDLE) pairFailed();
   if (pair.readyToEncrypt(now)) {
     setPeer(pairMac, pair.key);
-    const uint8_t n = sizeof(OWNER_NAME) - 1;  // config.h: 16 como mucho (LINK_NAME)
-    sendReliable(pairMac, pair.peer, LT_CARD, (const uint8_t *)OWNER_NAME, n);
+    const char *yo = linkMyName();  // 16 como mucho (LINK_NAME)
+    sendReliable(pairMac, pair.peer, LT_CARD, (const uint8_t *)yo, (uint16_t)strlen(yo));
     Serial.printf("link: clave puesta, codigo %04u\n", pair.code());
   }
   // los que se fueron; los amigos que llegan se comprueban (¿tienen aun nuestra clave?)
@@ -779,6 +811,44 @@ void linkFriendsLoad() {
 const LinkFriend &linkFriendAt(uint8_t i) { return fr[i]; }
 bool linkFriendRam(uint8_t i) { return i < frN && frRam[i]; }
 
+const char *linkMyName() { return myName[0] ? myName : OWNER_NAME; }
+bool linkMyNameSet() { return myName[0]; }
+bool linkSetMyName(const char *s) {
+  char antes[LINK_NAME + 1], b[LINK_NAME + 1];
+  linkCleanName((const uint8_t *)s, strlen(s), b);
+  if (!strcmp(b, myName)) return true;
+  memcpy(antes, myName, sizeof(antes));
+  memcpy(myName, b, sizeof(b));
+  // primero el correo apunta que hay que decirselo a los amigos: si se va la luz entre lo uno y lo otro, como mucho se
+  // les repite el de antes. Al reves, no se enterarian del nuevo hasta la proxima carta
+  mailTellName();
+  if (saveName("name", b)) return true;
+  memcpy(myName, antes, sizeof(antes));
+  mailTellName();
+  return false;
+}
+
+const char *linkFriendNick(uint8_t i) { return i < frN ? frNick[i] : ""; }
+const char *linkFriendShown(uint8_t i) { return i >= frN ? "?" : frNick[i][0] ? frNick[i] : fr[i].name; }
+bool linkSetFriendNick(uint8_t i, const char *s) {
+  if (i >= frN) return false;
+  char b[LINK_NAME + 1], k[16];
+  linkCleanName((const uint8_t *)s, strlen(s), b);
+  if (!strcmp(b, frNick[i])) return true;
+  nickKey(fr[i].pid, k);
+  if (!frRam[i] && !saveName(k, b)) return false;
+  memcpy(frNick[i], b, sizeof(b));
+  return true;
+}
+
+void linkSetFriendName(uint64_t pid, const char *s) {
+  int i = friendOf(pid);
+  char b[LINK_NAME + 1];
+  if (i < 0 || !linkCleanName((const uint8_t *)s, strlen(s), b) || !strcmp(b, fr[i].name)) return;
+  memcpy(fr[i].name, b, sizeof(b));
+  if (!frRam[i]) saveFriends();
+}
+
 bool linkForget(uint8_t i) {
   if (i >= frN) return false;
   bool ram = frRam[i];
@@ -796,10 +866,14 @@ bool linkForget(uint8_t i) {
     fr[k] = fr[k + 1];
     frRam[k] = frRam[k + 1];
     frSeen[k] = frSeen[k + 1];
+    memcpy(frNick[k], frNick[k + 1], sizeof(frNick[k]));
   }
   frN--;
   if (!ram) {
     saveFriends();
+    char nk[16];
+    nickKey(pid, nk);
+    saveName(nk, "");
     mailForget(pid);
   }
   return true;

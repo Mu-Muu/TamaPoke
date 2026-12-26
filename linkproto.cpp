@@ -274,3 +274,12 @@ uint8_t LinkPair::tick(uint32_t now) {
   st = was == LP_PROMPT ? LP_IDLE : LP_FAILED;
   return was;
 }
+
+size_t linkCleanName(const uint8_t *b, size_t n, char out[LINK_NAME + 1]) {
+  size_t k = 0;
+  for (size_t i = 0; i < n && k < LINK_NAME; i++)
+    if (b[i] >= 0x20 && b[i] < 0x7F && (k || b[i] != ' ')) out[k++] = (char)b[i];
+  while (k && out[k - 1] == ' ') k--;
+  out[k] = 0;
+  return k;
+}

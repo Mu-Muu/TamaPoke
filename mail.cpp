@@ -40,6 +40,21 @@ bool mailDecode(const uint8_t *b, size_t n, MailMsg &m) {
 
 uint8_t mailCaps(const uint8_t *b, size_t n) { return n > MAIL_MSG_LEN ? b[MAIL_MSG_LEN] : 0; }
 
+size_t mailTail(uint8_t *b, uint8_t caps, const char *name) {
+  const size_t l = strnlen(name, LINK_NAME);
+  b[MAIL_MSG_LEN] = caps;
+  b[MAIL_MSG_LEN + 1] = (uint8_t)l;
+  memcpy(b + MAIL_MSG_LEN + 2, name, l);
+  return MAIL_MSG_LEN + 2 + l;
+}
+
+bool mailName(const uint8_t *b, size_t n, char out[17]) {
+  static_assert(LINK_NAME == 16 && MAIL_PLAIN_MAX <= 64, "el nombre va en la carta sellada (mailSeal: 64)");
+  out[0] = 0;
+  const size_t at = MAIL_MSG_LEN + 2;
+  return n > at && b[at - 1] <= n - at && linkCleanName(b + at, b[at - 1], out);
+}
+
 bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {
   if (m.type == MT_ACK) return true;
   if (m.species < 1 || m.species > dexMax) return false;

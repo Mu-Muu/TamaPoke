@@ -28,11 +28,14 @@ void mailTick(uint32_t wallEpoch);               // el bucle principal: la hora 
 void mailRefreshFriends();                       // amigos y claves (link.h) para la tarea de red
 void mailMyBox(MailBox &b);                      // el mio, para decirselo a un amigo al verse
 // lo que llega por "见面": su buzon y, detras, lo que sabe recibir (0 si es un programa de antes)
-bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps = nullptr);
+// y su nombre ("" si no lo dice)
+bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps = nullptr, char *name = nullptr);
+#define MAIL_WIRE_MAX (MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1 + 1 + 16)
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
 extern uint8_t mailMyCaps;                       // lo que se puede mandar a esta placa (MAIL_CAP_*)
 void mailSetFriendCaps(uint64_t pid, uint8_t caps);  // lo que se le puede mandar a el
+void mailTellName();                             // el mio cambio (linkMyName): se le dice a cada amigo, una vez
 void mailForget(uint64_t pid);                   // deja de ser amigo: se borra su buzon
 bool mailFriendReady(uint64_t pid);              // ya sabemos su buzon
 int8_t mailFriendGuestCaps(uint64_t pid);        // -1 si aun no ha llegado nada de ese amigo

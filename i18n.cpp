@@ -294,6 +294,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Turn the sound on",  // S_VZ_MUTE
     "Microphone error",  // S_VZ_NOMIC
     "Voice from %s",  // S_VZ_FROM_FMT
+    // mi nombre y los apodos
+    "Me: %s", "MY NAME:", "NICKNAME:", "Saved! Friends will see it", "Couldn't save it",
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -624,6 +626,8 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "先打开声音",  // S_VZ_MUTE
     "录不了音",  // S_VZ_NOMIC
     "%s的语音",  // S_VZ_FROM_FMT
+    // mi nombre y los apodos
+    "我：%s", "我的名字：", "给好友起名字：", "存好了，好友会看到", "没存上，再试一次",
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1296,6 +1300,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Activa el sonido",  // S_VZ_MUTE
     "Falla el micr\242fono",  // S_VZ_NOMIC
     "Voz de %s",  // S_VZ_FROM_FMT
+    "Yo: %s",  // S_ME_FMT
+    "MI NOMBRE:",  // S_MY_NAME
+    "APODO:",  // S_NICK
+    "Guardado: lo ver\240n",  // S_NAME_SAVED
+    "No se pudo guardar",  // S_NAME_FAIL
   },
   // ---------------- FR ----------------
   {
@@ -1965,6 +1974,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Active le son",  // S_VZ_MUTE
     "Micro en panne",  // S_VZ_NOMIC
     "Voix de %s",  // S_VZ_FROM_FMT
+    "Moi: %s",  // S_ME_FMT
+    "MON NOM:",  // S_MY_NAME
+    "SURNOM:",  // S_NICK
+    "OK, tes amis le verront",  // S_NAME_SAVED
+    "Pas enregistr\202",  // S_NAME_FAIL
   },
   // ---------------- DE ----------------
   {
@@ -2634,6 +2648,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Schalte den Ton an",  // S_VZ_MUTE
     "Mikrofon defekt",  // S_VZ_NOMIC
     "Stimme von %s",  // S_VZ_FROM_FMT
+    "Ich: %s",  // S_ME_FMT
+    "MEIN NAME:",  // S_MY_NAME
+    "SPITZNAME:",  // S_NICK
+    "Freunde sehen ihn bald",  // S_NAME_SAVED
+    "Nicht gespeichert",  // S_NAME_FAIL
   },
   // ---------------- IT ----------------
   {
@@ -3303,6 +3322,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Attiva il suono",  // S_VZ_MUTE
     "Errore microfono",  // S_VZ_NOMIC
     "Voce di %s",  // S_VZ_FROM_FMT
+    "Io: %s",  // S_ME_FMT
+    "IL MIO NOME:",  // S_MY_NAME
+    "SOPRANNOME:",  // S_NICK
+    "Fatto! Gli amici lo vedranno",  // S_NAME_SAVED
+    "Non salvato",  // S_NAME_FAIL
   },
   // ---------------- PT ----------------
   {
@@ -3972,6 +3996,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ligue o som",  // S_VZ_MUTE
     "Falha no microfone",  // S_VZ_NOMIC
     "Voz de %s",  // S_VZ_FROM_FMT
+    "Eu: %s",  // S_ME_FMT
+    "MEU NOME:",  // S_MY_NAME
+    "APELIDO:",  // S_NICK
+    "Salvo para os amigos",  // S_NAME_SAVED
+    "Falha ao salvar",  // S_NAME_FAIL
   },
   // ---------------- JA ----------------
   {
@@ -4641,6 +4670,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "おとを オンにしてね",  // S_VZ_MUTE
     "ろくおん できない",  // S_VZ_NOMIC
     "%sの ボイス",  // S_VZ_FROM_FMT
+    "わたし: %s",  // S_ME_FMT
+    "じぶんの なまえ:",  // S_MY_NAME
+    "ニックネーム:",  // S_NICK
+    "ともだちにも とどくよ",  // S_NAME_SAVED
+    "ほぞん できなかった",  // S_NAME_FAIL
   },
   // ---------------- KO ----------------
   {
@@ -5310,6 +5344,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "소리를 켜 주세요",  // S_VZ_MUTE
     "녹음이 안 돼요",  // S_VZ_NOMIC
     "%s의 음성",  // S_VZ_FROM_FMT
+    "나: %s",  // S_ME_FMT
+    "내 이름:",  // S_MY_NAME
+    "친구 이름:",  // S_NICK
+    "저장! 친구도 보게 돼요",  // S_NAME_SAVED
+    "저장하지 못했어요",  // S_NAME_FAIL
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -5982,6 +6021,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Включи звук",  // S_VZ_MUTE
     "Сбой микрофона",  // S_VZ_NOMIC
     "Голос от %s",  // S_VZ_FROM_FMT
+    "Я: %s",  // S_ME_FMT
+    "МОЕ ИМЯ:",  // S_MY_NAME
+    "ПРОЗВИЩЕ:",  // S_NICK
+    "Готово! Друзья увидят",  // S_NAME_SAVED
+    "Не сохранилось",  // S_NAME_FAIL
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6654,6 +6698,11 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Zet het geluid aan",  // S_VZ_MUTE
     "Microfoon defect",  // S_VZ_NOMIC
     "Stem van %s",  // S_VZ_FROM_FMT
+    "Ik: %s",  // S_ME_FMT
+    "MIJN NAAM:",  // S_MY_NAME
+    "BIJNAAM:",  // S_NICK
+    "Klaar! Vrienden zien het",  // S_NAME_SAVED
+    "Niet opgeslagen",  // S_NAME_FAIL
   },
 };
 

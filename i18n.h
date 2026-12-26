@@ -264,6 +264,8 @@ enum StrId : uint16_t {  // mas de 256 textos
   // mensajes de voz (voice_ui.ino)
   S_VZ_TITLE, S_VZ_HOLD, S_VZ_REC, S_VZ_SHORT, S_VZ_TAP, S_VZ_AGAIN, S_VZ_SEND,
   S_VZ_LAST, S_VZ_MUTE, S_VZ_NOMIC, S_VZ_FROM_FMT,
+  // mi nombre y los apodos de los amigos (mail_ui.ino)
+  S_ME_FMT, S_MY_NAME, S_NICK, S_NAME_SAVED, S_NAME_FAIL,
   STR_COUNT
 };
 

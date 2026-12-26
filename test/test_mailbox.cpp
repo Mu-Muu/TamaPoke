@@ -11,12 +11,18 @@ uint8_t linkFriendCount() { return 2; }
 bool linkFriendRam(uint8_t) { return false; }
 bool linkFriendsLost() { return false; }
 const LinkFriend &linkFriendAt(uint8_t i) { return amigos[i]; }
+static std::string yo;  // el nombre que puso el niño ("": ninguno)
+const char *linkMyName() { return yo.empty() ? "Trainer" : yo.c_str(); }
+bool linkMyNameSet() { return !yo.empty(); }
+static std::vector<std::pair<uint64_t, std::string>> dichos;  // lo que se le dice a link.cpp
+void linkSetFriendName(uint64_t pid, const char *s) { dichos.push_back({ pid, s }); }
 
 static void enciende() {  // como un arranque: solo queda lo que hay en la NVS
   frN = inN = 0;
   memset(inq, 0, sizeof(inq));
   memset(outq, 0, sizeof(outq));
   seen = MailSeen();
+  miNombre[0] = 0, miPropio = false;
   cursor = 0;
   outPend = inPend = false;
   outFailAt = 0;
@@ -248,9 +254,12 @@ TEST(mailbox, un_amigo_recien_hecho_tambien_lo_dice) {  // al verse aun no esta 
 TEST(mailbox, al_verse_se_dice_lo_que_se_sabe_recibir) {
   empieza();
   MailBox b = fr[0].box, r;
-  uint8_t w[MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1], caps = 9;
+  uint8_t w[MAIL_WIRE_MAX], caps = 9;
+  char nom[LINK_NAME + 1];
   mailMyCaps = MAIL_CAP_VOICE;
-  size_t n = mailBoxToWire(b, w, sizeof(w));
+  const size_t todo = mailBoxToWire(b, w, sizeof(w)), n = todo - 1 - strlen("Trainer");
+  CHECK(mailBoxFromWire(w, todo, r, &caps, nom) && !strcmp(nom, "Trainer"));
+  for (size_t k = n; k < todo; k++) CHECK(mailBoxFromWire(w, k, r, &caps, nom) && !nom[0]);  // cortado, o sin nombre
   mailMyCaps = 0;
   CHECK(mailBoxFromWire(w, n, r, &caps) && !strcmp(r.url, b.url) && !strcmp(r.box, b.box));
   CHECK_EQ((int)caps, MAIL_CAP_VOICE);
@@ -258,8 +267,11 @@ TEST(mailbox, al_verse_se_dice_lo_que_se_sabe_recibir) {
   CHECK_EQ((int)caps, 0);
   memset(b.url, 'a', sizeof(b.url) - 1), memcpy(b.url, "https://", 8);  // lo mas largo tambien cabe
   memset(b.box, 'b', sizeof(b.box) - 1), memset(b.auth, 'c', sizeof(b.auth) - 1);
+  yo = "ABCDEFGHIJKLMNOP";
+  mailRefreshFriends();
   CHECK_EQ(mailBoxToWire(b, w, sizeof(w)), sizeof(w));
-  CHECK(mailBoxFromWire(w, sizeof(w), r, &caps));
+  CHECK(mailBoxFromWire(w, sizeof(w), r, &caps, nom) && nom == yo && !strcmp(r.auth, b.auth));
+  yo = "";
   mailSetFriendCaps(amigos[1].pid, MAIL_CAP_VOICE);
   CHECK(mailFriendVoice(amigos[1].pid) && !mailFriendVoice(amigos[0].pid));
 }
@@ -364,4 +376,78 @@ TEST(mailbox, un_buzon_que_rechaza_la_voz_solo_para_a_ese_amigo) {
   gMockHttp = nullptr;
   self = 0;
   mockSetMillis(0);
+}
+
+// ---- los nombres ----
+
+static void escribeN(uint32_t id, const char *nombre, bool otraVez = false) {  // el primer amigo, con su nombre detras
+  MailMsg m;
+  m.type = MT_ACK, m.id = id, m.from = amigos[0].pid;
+  uint8_t claro[MAIL_PLAIN_MAX], nonce[MAIL_NONCE] = { (uint8_t)id }, cerrado[MAIL_SEALED_MAX];
+  mailEncode(claro, m);
+  char b64[(MAIL_SEALED_MAX + 2) / 3 * 4 + 1];
+  b64Encode(cerrado, mailSeal(amigos[0].key, nonce, claro, mailTail(claro, 0, nombre), cerrado), b64, sizeof(b64));
+  received(1000, b64, otraVez);
+}
+static std::string ultimo() {  // lo que se le dijo a link.cpp en esta vuelta del bucle
+  dichos.clear();
+  mailTick(1000);
+  CHECK(dichos.size() <= 1);
+  CHECK(dichos.empty() || dichos[0].first == amigos[0].pid);
+  return dichos.empty() ? "-" : dichos[0].second;
+}
+
+TEST(mailbox, el_nombre_que_dice_un_amigo_en_una_carta) {
+  empieza();
+  CHECK(ultimo() == "-");
+  escribeN(1, "BOB");
+  mailRefreshFriends();  // entre medias no se pierde
+  CHECK(ultimo() == "BOB" && ultimo() == "-");
+  escribe(2, 0);   // de un programa de antes: no dice nada, y no lo quita
+  escribeN(3, "");
+  CHECK(ultimo() == "-");
+  escribeN(1, "BOB", true);  // la misma, releida: puede que al verse ya dijera otro
+  CHECK(ultimo() == "-");
+  escribeN(4, "ANA", true);  // una que llego en el mismo segundo que la ultima
+  CHECK(ultimo() == "ANA");
+  escribeN(5, "BOB");  // y vuelve al de antes
+  CHECK(ultimo() == "BOB");
+}
+
+TEST(mailbox, mi_nombre_nuevo_se_dice_una_vez_a_cada_amigo) {
+  for (uint8_t caps : { (uint8_t)0, (uint8_t)MAIL_CAP_VOICE }) {  // con ntfy tambien
+    empieza();
+    yo = "";
+    self = 0x99;
+    int cartas = 0, codigo = 200;
+    gMockHttp = [&](const std::string &m, const std::string &) { return m == "POST" ? cartas += codigo == 200, codigo : 500; };
+    mailMyCaps = caps;
+    mailRefreshFriends();
+    mailNetSync();
+    CHECK_EQ(cartas, caps ? 2 : 0);  // el saludo de siempre
+    cartas = 0;
+    yo = "BOB";
+    mailTellName();
+    CHECK_STREQ(miNombre, "BOB");
+    CHECK(mailSyncWanted());
+    codigo = 500;
+    mailNetSync();  // no sale: se queda esperando, tambien tras apagar
+    enciende();
+    self = 0x99;
+    codigo = 200;
+    mailNetSync();
+    CHECK_EQ(cartas, 2);
+    mailNetSync();
+    enciende();
+    self = 0x99;
+    mailNetSync();
+    CHECK_EQ(cartas, 2);
+    yo = "";  // otra vez el de fabrica: ellos tienen "BOB", hay que decirlo
+    mailTellName();
+    mailNetSync();
+    CHECK_EQ(cartas, 4);
+  }
+  mailMyCaps = 0;
+  gMockHttp = nullptr;
+  self = 0;
 }
