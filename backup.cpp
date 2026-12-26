@@ -306,11 +306,13 @@ bool backupPetRec(PetRec &r, uint32_t now) {
 // Volver a una copia de ESTA placa (el mismo buzon): lo que va y viene por la red se queda como esta
 // ahora. Con el cursor, lo ya visto y las colas de antes, volvian cartas ya leidas y se reenviaban las ya
 // entregadas (regalos repetidos); con las estancias de antes, el amigo y esta placa dejaban de cuadrar
-// (un invitado que ya se fue, o el nuestro "de visita" sin que el amigo lo sepa)
+// (un invitado que ya se fue, o el nuestro "de visita" sin que el amigo lo sepa). Y mi nombre, que los amigos ya saben
 static const char *const MAIL_KEEP[] = { "cur", "seen", "in", "inN", "out", "gk", "gst" };
 
-static bool mailKeepKey(const char *k) {
+static bool mailKeepKey(uint8_t ns, const char *k) {
   if (*k == '~') k++;  // su copia a medio guardar (blobsafe.h): al arrancar pasaria a ser la clave
+  if (!strcmp(NS[ns], "link")) return !strcmp(k, "name");
+  if (strcmp(NS[ns], "mail")) return false;
   if (*k == 'c' && strlen(k) == 13) return true;  // lo que sabe recibir un amigo (capsPon): no lo repite
   for (const char *m : MAIL_KEEP)
     if (!strcmp(k, m)) return true;
@@ -402,7 +404,6 @@ static bool pon(Preferences &p, nvs_handle_t h, const Ent &e, const uint8_t *d) 
 static bool aplica(const Lote &de, const Lote &hay, bool correo, bool vuelta = false) {
   bool ok = true;
   for (uint8_t ns = 0; ok && ns < NS_COUNT; ns++) {
-    const bool fijo = correo && !strcmp(NS[ns], "mail");
     Preferences p;
     nvs_handle_t h;
     if (!p.begin(NS[ns], false)) return false;
@@ -413,9 +414,10 @@ static bool aplica(const Lote &de, const Lote &hay, bool correo, bool vuelta = f
     for (uint16_t i = 0; i < hay.n; i++) {  // primero lo que sobra: hace sitio
       const Ent &x = hay.e[i];
       if (x.ns != ns) continue;
-      const Ent *q = busca(fijo && mailKeepKey(x.key) ? hay : de, ns, sinTilde(x.key));
+      const bool fijo = correo && mailKeepKey(ns, x.key);
+      const Ent *q = busca(fijo ? hay : de, ns, sinTilde(x.key));
       const bool copia = x.key[0] == '~';
-      if (fijo && mailKeepKey(x.key)) {  // lo que un corte dejo solo en su copia vuelve con su nombre, como al arrancar
+      if (fijo) {  // lo que un corte dejo solo en su copia vuelve con su nombre, como al arrancar
         if (vuelta || !copia || !x.len) continue;
         if (q == &x) pon(p, h, x, hay.data + x.off);
         else if (q->len) p.remove(x.key);
@@ -426,7 +428,7 @@ static bool aplica(const Lote &de, const Lote &hay, bool correo, bool vuelta = f
     for (int box = 0; box < 2; box++)  // el buzon, lo ultimo: con un corte antes, se puede volver a restaurar entero
       for (uint16_t i = 0; ok && i < de.n; i++) {
         const Ent &x = de.e[i];
-        if (x.ns != ns || !x.len || (fijo && mailKeepKey(x.key)) || busca(de, ns, sinTilde(x.key)) != &x) continue;
+        if (x.ns != ns || !x.len || (correo && mailKeepKey(ns, x.key)) || busca(de, ns, sinTilde(x.key)) != &x) continue;
         if ((strcmp(x.key, "box") ? 0 : 1) == box) ok = pon(p, h, x, de.data + x.off);
       }
     if (nvs_commit(h) != ESP_OK) ok = false;

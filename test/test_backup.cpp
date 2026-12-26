@@ -19,7 +19,7 @@ static void *ps_malloc(size_t n) { return malloc(n); }
 #include "../backup.cpp"
 }  // namespace copiasd
 
-static const uint8_t TAMAPOKE = 0, MAIL = 4;  // su puesto en NS
+static const uint8_t TAMAPOKE = 0, LINK = 3, MAIL = 4;  // su puesto en NS
 static const char *const COLAS[] = { "in", "out", "seen", "gst" };
 
 struct Fichero {  // /backup.bin a mano
@@ -139,4 +139,22 @@ TEST(backup, lo_que_sabe_recibir_un_amigo_se_queda) {
     CHECK(copiasd::backupRestore());
     CHECK_EQ((int)p.getUChar("c0000000012ab", 9), 0x81);
   }
+}
+
+// los amigos ya saben el de ahora: con el de la copia, y su hora de antes, no lo cambiarian hasta verse
+TEST(backup, mi_nombre_se_queda_y_los_apodos_vuelven) {
+  for (bool otra : { false, true })  // de otra placa vale todo lo del fichero
+    for (bool enCopia : { false, true }) {
+      empieza("tpbuzon");
+      escribe("link", "name", "ZED");
+      escribe("link", "n0000000012ab", "PIP");
+      Fichero f;
+      f.pon(MAIL, NVS_TYPE_STR, "box", std::string(otra ? "tpotro." : "tpbuzon", 8));
+      if (enCopia) f.pon(LINK, NVS_TYPE_BLOB, "name", "BOB");
+      f.pon(LINK, NVS_TYPE_BLOB, "n0000000012ab", "LOLA");
+      f.graba();
+      CHECK(copiasd::backupRestore());
+      CHECK_MSG(lee("link", "name") == (!otra ? "ZED" : enCopia ? "BOB" : ""), lee("link", "name"));
+      CHECK(lee("link", "n0000000012ab") == "LOLA");
+    }
 }

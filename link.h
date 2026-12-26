@@ -83,7 +83,8 @@ bool linkSetMyName(const char *s);           // "": otra vez OWNER_NAME. false: 
 const char *linkFriendShown(uint8_t i);      // como se enseña: su apodo o, si no tiene, su nombre
 const char *linkFriendNick(uint8_t i);       // "" si no tiene
 bool linkSetFriendNick(uint8_t i, const char *s);   // "": sin apodo. false: no se pudo guardar
-// ese amigo dice que se llama asi. En persona vale siempre; en una carta, solo si es mas nuevo que el que se sabe
+// ese amigo dice que se llama asi. En persona vale siempre; en una carta, solo si es mas
+// nuevo que todos los que se saben
 void linkSetFriendName(uint64_t pid, const LinkTag &t, bool enPersona);
 bool linkForget(uint8_t i);
 

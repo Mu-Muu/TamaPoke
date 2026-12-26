@@ -6,7 +6,7 @@
 // una sola copia a la vez: la partida se guarda en el bucle y el correo en la tarea de red, y dos copias no caben. Es el
 // ultimo que se coge (el del correo va antes) y dentro solo se toca la NVS
 static SemaphoreHandle_t mx = nullptr;
-static char mias[32][16];  // claves cuya copia es de este arranque (finish no pudo ponerlas): caben todas las que hay
+static char mias[40][16];  // claves cuya copia es de este arranque (finish no pudo ponerlas): caben todas las que hay
 #define TRIES 5  // un fallo al leer puede ser de una vez
 
 static bool same(Preferences &p, const char *key, const void *d, size_t n) {

@@ -1,3 +1,4 @@
+#include <fstream>
 // Reglas del firmware que nadie mas mira (las que se ven en el codigo fuente, en test_rules.py)
 #include "framework.h"
 #include "fuzz.h"
@@ -230,6 +231,8 @@ static void llena() {  // todo lo que el juego puede llegar a guardar, y lo mas 
   pon("fest", "bm", 1);
   pon("fest", "bd", 1);
   for (int i = 0; i < LINK_FRIENDS; i++) pon("link", ("f" + std::to_string(i)).c_str(), sizeof(LinkFriend));
+  pon("link", "name", sizeof(LinkTag));
+  for (int i = 0; i < LINK_FRIENDS; i++) pon("link", ("n00000000000" + std::to_string(i)).c_str(), LINK_NAME + 1), pon("link", ("v00000000000" + std::to_string(i)).c_str(), 4);
   correo::empieza();
   memset((void *)correo::outq, 0x5A, sizeof(correo::outq));
   memset((void *)correo::inq, 0x5A, sizeof(correo::inq));
@@ -246,7 +249,12 @@ static bool guardaCopia(uint32_t ahora) {
   return copia::backupSave(ahora);
 }
 
-static bool esCorreoDeAhora(const std::string &k) { return k.compare(0, 5, "mail/") == 0 && copia::mailKeepKey(k.c_str() + 5); }
+static bool esCorreoDeAhora(const std::string &k) {  // "ns/clave"
+  const size_t b = k.find('/');
+  for (uint8_t i = 0; i < NS_COUNT; i++)
+    if (k.substr(0, b) == copia::NS[i]) return copia::mailKeepKey(i, k.c_str() + b + 1);
+  return false;
+}
 
 // Al restaurar hay topes (Lote, y 1024 bytes por clave) y al guardar nadie los mira. Tiene que sobrar bastante: lo que guardan los .ino no se ve desde aqui
 TEST(rules, con_todo_lleno_la_copia_se_puede_restaurar) {
@@ -264,13 +272,18 @@ TEST(rules, con_todo_lleno_la_copia_se_puede_restaurar) {
                              " (" + std::to_string(mayor) + "); correo de ahora: " + std::to_string(quedan) + " y " +
                              std::to_string(quedanBytes) + " bytes";
   if (getenv("RULES_INFO")) printf("    %s\n", cuanto.c_str());
-  CHECK_MSG(lleno.size() > 120 && quedan == 7, cuanto);  // de verdad esta lleno
+  CHECK_MSG(lleno.size() > 120 && quedan == 8, cuanto);  // de verdad esta lleno
   CHECK_MSG(lleno.size() <= 192 && bytes <= 6144 && mayor <= 768 && quedanBytes <= 1536, cuanto);
 
-  // cada bloque lleva su copia apuntada en mias[32] (blobsafe.cpp): el que no quepa, tras un corte no se pone
+  // cada bloque lleva su copia apuntada en mias (blobsafe.cpp): el que no quepa, tras un corte no se pone
   int bloques = 0;
   for (auto &e : lleno) bloques += e.second.size() != 1 && e.second.size() != 2 && e.second.size() != 4 && e.second.size() != 8;
-  CHECK_MSG(bloques > 20 && bloques <= 32, std::to_string(bloques) + " bloques");
+  // el tope, del propio blobsafe.cpp
+  std::ifstream bs("../blobsafe.cpp");
+  const std::string src((std::istreambuf_iterator<char>(bs)), {});
+  const size_t at = src.find("static char mias[");
+  const int tope = at == std::string::npos ? 0 : atoi(src.c_str() + at + 17);
+  CHECK_MSG(bloques > 20 && bloques <= tope, std::to_string(bloques) + " bloques");
 
   CHECK(guardaCopia(1800000000));
   mockNvsReset();  // en una placa nueva

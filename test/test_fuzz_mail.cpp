@@ -324,6 +324,7 @@ static void vueltas() {
     }
 }
 
+static int enterados;  // veces que se miro si el amigo sabia el nombre nuevo
 static const char *const NOMBRES[] = { "", "A", "BOB", "ABCDEFGHIJKLMNOP", "%s" };
 static void paso(uint32_t x, bool estancias) {
   suerte = x;
@@ -454,8 +455,9 @@ static std::string tanda(const FuzzSteps &s, bool estancias) {
   for (int i = 0; i < 2; i++) {
     const uint64_t otro = placas[!i].numero;
     if (placas[i].yoSoy() != (i ? "ZED" : "YAN")) mal("el nombre no se cambio");
-    if (!k0.empty() && k0 == placas[1].claveDe(placas[0].numero) && placas[0].listo(placas[1].numero) && placas[1].listo(placas[0].numero) &&
-        placas[i].comoLlama(otro) != placas[!i].yoSoy()) mal("el amigo no se entera del nombre nuevo");
+    if (k0.empty() || k0 != placas[1].claveDe(placas[0].numero) || !placas[0].listo(placas[1].numero) || !placas[1].listo(placas[0].numero)) continue;
+    enterados++;
+    if (placas[i].comoLlama(otro) != placas[!i].yoSoy()) mal("el amigo no se entera del nombre nuevo");
   }
   for (int i = 0; i < 2; i++) {
     Placa &p = placas[i];
@@ -681,7 +683,9 @@ TEST(fuzz_mail, un_reloj_que_va_y_vuelve_no_devuelve_sin_mirar_el_buzon) {
 // ---------- las tandas ----------
 
 TEST(fuzz_mail, cartas_y_regalos_ni_se_pierden_ni_se_repiten) {
+  enterados = 0;
   fuzz("cartas", 300, 60, [](const FuzzSteps &s) { return tanda(s, false); });
+  if (!getenv("FUZZ_STEPS")) CHECK_MSG(enterados > 100, std::to_string(enterados));
   cura();
 }
 

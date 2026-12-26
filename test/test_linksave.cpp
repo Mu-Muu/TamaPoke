@@ -332,7 +332,9 @@ TEST(linksave, entre_dos_nombres_de_un_amigo_vale_el_mas_nuevo) {
   es("BOB");
   dice('A', "YAN", 50, true);  // el amigo volvio a una copia: en persona vale lo que diga
   es("YAN");
-  dice('A', "ZED", 60);
+  dice('A', "BOB", 201);  // y su carta de antes, releida, no lo deshace
+  es("YAN");
+  dice('A', "ZED", 202);
   es("ZED");
   limpia();
 }

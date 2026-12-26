@@ -879,7 +879,7 @@ void linkSetFriendName(uint64_t pid, const LinkTag &t, bool enPersona) {
     memcpy(fr[i].name, t.s, sizeof(t.s));
     if (!frRam[i]) saveFriends();
   }
-  if (t.v == frNameV[i]) return;
+  if (t.v <= frNameV[i]) return;  // si dice uno de antes (volvio a una copia), que no vuelva a valer la carta de despues
   frNameV[i] = t.v;
   char k[16];
   nickKey(pid, k, 'v');

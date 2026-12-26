@@ -164,7 +164,7 @@ TEST(nombre, sin_sitio_en_la_memoria_lo_dice) {
   });
 }
 
-TEST(nombre, la_copia_los_lleva) {
+TEST(nombre, al_volver_a_la_copia_sigo_llamandome_igual) {  // y el apodo, el de la copia
   Par p = nuevas();
   ses(p.a, [] {
     CHECK(linkSetMyName("BOB") && linkSetFriendNick(0, "PIP"));
@@ -175,7 +175,7 @@ TEST(nombre, la_copia_los_lleva) {
   CHECK_EQ((int)f, (int)F_REINICIO);
   p.a.enciende([] {
     pasa(1000);
-    CHECK_STREQ(linkMyName(), "BOB");
+    CHECK_STREQ(linkMyName(), "ANA");
     CHECK_STREQ(friendName(0), "PIP");
   });
 }
@@ -203,11 +203,16 @@ TEST(nombre, cada_pagina_tapa_la_de_antes) {  // venga de donde venga, sale igua
 }
 
 bool diarioLee(int de, uint32_t &p, uint8_t &que, std::string &s, uint32_t &t);  // board.cpp: lo que ha salido por la radio (1)
-static std::string nSalio() {  // todo lo que ha mandado esta placa, por la radio y (ya abierto) por el correo
+static std::string nRadio() {  // todo lo que ha mandado esta placa por la radio
   std::string todo, x, tm;
   uint32_t p = 0, t;
   for (uint8_t que; diarioLee(0, p, que, x, t);)
     if (que == 1) todo += x + "\n";
+  return todo;
+}
+static std::string nCartas() {  // y lo que hay en el buzon de todos, abierto
+  std::string todo, x, tm;
+  uint32_t t;
   std::ifstream f(BUZON);
   while (f >> t >> tm >> x) {
     uint8_t s[MAIL_SEALED_MAX], claro[64];
@@ -224,7 +229,7 @@ TEST(nombre, el_apodo_no_sale_de_aqui) {
     recoge();
     CHECK(mailSend(linkFriendAt(0).pid, [] { MailMsg m; m.type = MT_CARD, m.species = 25, m.level = 5; return m; }()));
     recoge();
-    const std::string s = nSalio();
+    const std::string s = nCartas();
     CHECK(s.find("BOB") != std::string::npos);  // se mira donde es
     CHECK(s.find("PIP") == std::string::npos);
   });
@@ -233,7 +238,7 @@ TEST(nombre, el_apodo_no_sale_de_aqui) {
     if (turnoDe() == 0) CHECK_STREQ(friendName(0), "PIP");
     CHECK(seVen());
     pasa(8000);
-    const std::string s = nSalio();
+    const std::string s = nRadio();
     if (turnoDe() == 0) CHECK(s.find("BOB") != std::string::npos && s.find("PIP") == std::string::npos);
     closeLink();
     pasa(1000);
@@ -243,7 +248,7 @@ TEST(nombre, el_apodo_no_sale_de_aqui) {
 
 TEST(nombre, una_carta_de_antes_no_quita_el_nombre_que_dijo_al_verse) {
   Par p = nuevas();
-  ses(p.a, [] { CHECK(linkSetMyName("BOB")); recoge(); });  // B aun no la recoge
+  ses(p.a, [] { CHECK(linkSetMyName("BOB")); recoge(); CHECK(nCartas().find("BOB") != std::string::npos); });  // B aun no la recoge
   auto uno = [] {
     pasa(3000);
     if (turnoDe() == 0) CHECK(linkSetMyName("ZED"));  // sin wifi
@@ -261,4 +266,27 @@ TEST(nombre, una_carta_de_antes_no_quita_el_nombre_que_dijo_al_verse) {
       recoge();
       CHECK_STREQ(friendName(0), "ZED");
     });
+}
+
+TEST(nombre, una_carta_que_llega_con_el_teclado_abierto_espera) {
+  Par p = nuevas();
+  ses(p.a, [] {
+    CHECK(mailSend(linkFriendAt(0).pid, [] { MailMsg m; m.type = MT_CARD, m.species = 25, m.level = 5; return m; }()));
+    recoge();
+  });
+  ses(p.b, [] {
+    abreAmigos(-1);
+    toca(233, 58);
+    espera();
+    nTecla('B');
+    recoge();
+    MailMsg m;
+    CHECK(mailPeekArrival(m));  // ya esta aqui
+    CHECK(muStage == MU_MYNAME && !mv.on && !strcmp(nameBuf, "B"));
+    nTecla('O');
+    nTecla('!');
+    CHECK_STREQ(linkMyName(), "BO");
+    nSale();
+    CHECK(llegaMensajero());
+  });
 }
