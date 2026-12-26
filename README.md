@@ -635,6 +635,11 @@ Tap the other board and say yes on both; the two screens show the same 4-digit c
 are friends. While the page is open the boards talk directly over radio (ESP-NOW) and home Wi-Fi pauses; it
 comes back when the page closes or after 3 idle minutes.
 
+**Names**: friends see you under the name on the white label at the top of the **FRIENDS** page. Tap it to choose
+your own, up to 11 letters. Friends get it at your next meeting or sync, once their board also has a version with
+this feature. Two friends with the same name? Open one and tap the name at the top to give a nickname; only your
+board shows it. To go back to the original name, clear the box and tap **OK**.
+
 With a friend nearby:
 
 - **Play**: the two Pokémon run, catch and dance together; when both kids tap their own Pokémon at once, they high-five.

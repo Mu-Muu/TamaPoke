@@ -635,6 +635,12 @@ Tik op het andere bord en zeg op allebei ja; beide schermen tonen dezelfde code 
 vrienden. Zolang de pagina open is, praten de borden rechtstreeks via radio (ESP-NOW) en pauzeert de wifi thuis; die
 komt terug als de pagina sluit of na 3 minuten zonder iets te doen.
 
+**Namen**: vrienden zien je onder de naam op het witte label bovenaan de pagina **MAATJES**. Tik erop om je
+eigen naam te kiezen, met maximaal 11 letters. Je vrienden krijgen hem als jullie elkaar weer ontmoeten of bij
+het volgende bijwerken, zodra hun bord ook een versie met deze functie heeft. Twee vrienden met dezelfde naam?
+Open er een en tik bovenaan op de naam om een bijnaam te geven; alleen jouw bord laat die zien. Wil je de
+oorspronkelijke naam terug, maak het vak dan leeg en tik op **OK**.
+
 Met een vriend vlakbij:
 
 - **Spelen**: de twee Pokémon rennen, vangen en dansen samen; tikken beide kinderen tegelijk op hun eigen Pokémon, dan geven ze elkaar een high five.

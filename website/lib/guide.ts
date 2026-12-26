@@ -519,6 +519,7 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "p", t: t("While the Meet page is open the boards talk to each other directly by radio and home Wi-Fi pauses; it comes back when you close the page or after 3 idle minutes.", "见面页开着时，两块板子用无线电直接连接，家里的 Wi-Fi 先暂停；关掉页面或 3 分钟没操作就恢复。") },
+      { k: "p", t: t("**Names**: friends see you under the name on the white label at the top of the **Friends** page. Tap it to choose your own, up to 11 letters. Friends get it at your next meeting or sync, once their board also has a version with this feature. Two friends with the same name? Open one and tap the name at the top to give a nickname; only your board shows it. To go back to the original name, clear the box and tap **OK**.", "**名字**：**好友**页最上面的白色小牌子写着好友看到的你的名字。点一下就能自己起，最长 11 个字母。下次见面或收发信件时好友就会看到新名字（对方的板子也要更新到有这个功能的版本）。两个好友重名？点开其中一个，再点最上面的名字，给对方起个小名，只有你的板子上能看到。想换回原来的名字，把字母删光再点 **OK**。") },
       { k: "h", t: t("With a friend nearby", "好友就在旁边时") },
       {
         k: "list",

@@ -635,6 +635,12 @@ Toca la otra placa y di que sí en las dos; las dos pantallas muestran el mismo 
 ya sois amigos. Mientras la página está abierta, las placas hablan directamente por radio (ESP-NOW) y el Wi-Fi de casa se pausa;
 vuelve cuando se cierra la página o tras 3 minutos sin uso.
 
+**Nombres**: tus amigos te ven con el nombre de la etiqueta blanca que está arriba en la página **AMIGOS**.
+Tócala para elegir el tuyo, de hasta 11 letras. A tus amigos les llega la próxima vez que quedéis o en la
+próxima sincronización, cuando su placa también tenga una versión con esta función. ¿Dos amigos con el mismo
+nombre? Abre uno y toca el nombre de arriba para ponerle un apodo; solo se ve en tu placa. Para volver al nombre
+original, borra todo el texto y toca **OK**.
+
 Con un amigo cerca:
 
 - **Jugar**: los dos Pokémon corren, atrapan y bailan juntos; cuando los dos niños tocan su propio Pokémon a la vez, chocan los cinco.

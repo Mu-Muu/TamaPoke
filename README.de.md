@@ -635,6 +635,12 @@ Tippe auf das andere Gerät und sagt auf beiden Ja; beide Bildschirme zeigen den
 Freunde. Solange die Seite offen ist, funken die Geräte direkt miteinander (ESP-NOW) und das WLAN zu Hause pausiert; es
 kommt zurück, wenn die Seite geschlossen wird oder nach 3 Minuten ohne Aktivität.
 
+**Namen**: Deine Freunde sehen dich unter dem Namen auf dem weißen Schild oben auf der Seite **FREUNDE**. Tippe
+darauf, um einen eigenen Namen zu wählen, mit bis zu 11 Buchstaben. Deine Freunde bekommen ihn beim nächsten
+Treffen oder Sync, sobald auch ihr Gerät eine Version mit dieser Funktion hat. Zwei Freunde heißen gleich? Öffne
+einen davon und tippe oben auf den Namen, um ihm einen Spitznamen zu geben; nur dein Gerät zeigt ihn an. Um zum
+ursprünglichen Namen zurückzukehren, leere das Feld und tippe auf **OK**.
+
 Mit einem Freund in der Nähe:
 
 - **Spielen**: Die beiden Pokémon rennen, fangen und tanzen zusammen; wenn beide Kinder gleichzeitig ihr eigenes Pokémon antippen, klatschen sie ab.

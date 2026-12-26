@@ -635,6 +635,12 @@ Toque no outro aparelho e diga sim nos dois; as duas telas mostram o mesmo códi
 ficam amigos. Com a página aberta, os aparelhos falam direto por rádio (ESP-NOW) e o Wi-Fi de casa pausa; ele
 volta quando a página fecha ou após 3 minutos sem uso.
 
+**Nomes**: os amigos veem você com o nome da etiqueta branca no topo da página **AMIGOS**. Toque nela para
+escolher o seu, com até 11 letras. Os amigos recebem o nome no próximo encontro ou na próxima sincronização,
+quando o aparelho deles também tiver uma versão com esta função. Dois amigos com o mesmo nome? Abra um deles e
+toque no nome no topo para dar um apelido; só o seu aparelho mostra. Para voltar ao nome original, apague todo o
+texto e toque em **OK**.
+
 Com um amigo por perto:
 
 - **Brincar**: os dois Pokémon correm, apanham e dançam juntos; quando as duas crianças tocam no seu Pokémon ao mesmo tempo, eles batem as mãos.

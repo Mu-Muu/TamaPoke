@@ -635,6 +635,12 @@ Touchez l'autre appareil et dites oui sur les deux ; les deux écrans affichent 
 êtes amis. Tant que la page est ouverte, les appareils se parlent directement par radio (ESP-NOW) et le Wi-Fi de la maison se met en pause ; il
 revient quand la page se ferme ou après 3 minutes d'inactivité.
 
+**Noms** : vos amis vous voient sous le nom inscrit sur l'étiquette blanche en haut de la page **AMIS**.
+Touchez-la pour choisir le vôtre, 11 lettres au maximum. Vos amis le reçoivent la prochaine fois que vous vous
+voyez ou à la prochaine synchro, dès que leur appareil a lui aussi une version avec cette fonction. Deux amis
+portent le même nom ? Ouvrez la page de l'un d'eux et touchez le nom en haut pour lui donner un surnom ; seul
+votre appareil l'affiche. Pour revenir au nom d'origine, videz le champ et touchez **OK**.
+
 Avec un ami à côté :
 
 - **Jouer** : les deux Pokémon courent, attrapent et dansent ensemble ; quand les deux enfants touchent leur propre Pokémon en même temps, ils se tapent dans la main.

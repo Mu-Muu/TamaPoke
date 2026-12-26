@@ -1303,7 +1303,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Yo: %s",  // S_ME_FMT
     "MI NOMBRE:",  // S_MY_NAME
     "APODO:",  // S_NICK
-    "Guardado: lo ver\240n",  // S_NAME_SAVED
+    "Guardado! Lo ver\240n",  // S_NAME_SAVED
     "No se pudo guardar",  // S_NAME_FAIL
   },
   // ---------------- FR ----------------
@@ -2651,7 +2651,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Ich: %s",  // S_ME_FMT
     "MEIN NAME:",  // S_MY_NAME
     "SPITZNAME:",  // S_NICK
-    "Freunde sehen ihn bald",  // S_NAME_SAVED
+    "OK! Freunde sehen ihn",  // S_NAME_SAVED
     "Nicht gespeichert",  // S_NAME_FAIL
   },
   // ---------------- IT ----------------
@@ -3999,7 +3999,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Eu: %s",  // S_ME_FMT
     "MEU NOME:",  // S_MY_NAME
     "APELIDO:",  // S_NICK
-    "Salvo para os amigos",  // S_NAME_SAVED
+    "Salvo! Amigos veem",  // S_NAME_SAVED
     "Falha ao salvar",  // S_NAME_FAIL
   },
   // ---------------- JA ----------------
@@ -4670,7 +4670,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "おとを オンにしてね",  // S_VZ_MUTE
     "ろくおん できない",  // S_VZ_NOMIC
     "%sの ボイス",  // S_VZ_FROM_FMT
-    "わたし: %s",  // S_ME_FMT
+    "じぶん: %s",  // S_ME_FMT
     "じぶんの なまえ:",  // S_MY_NAME
     "ニックネーム:",  // S_NICK
     "ともだちにも とどくよ",  // S_NAME_SAVED
@@ -5347,7 +5347,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "나: %s",  // S_ME_FMT
     "내 이름:",  // S_MY_NAME
     "친구 이름:",  // S_NICK
-    "저장! 친구도 보게 돼요",  // S_NAME_SAVED
+    "저장! 친구에게 보여요",  // S_NAME_SAVED
     "저장하지 못했어요",  // S_NAME_FAIL
   },
   // ---------------- RU ----------------
@@ -6022,7 +6022,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Сбой микрофона",  // S_VZ_NOMIC
     "Голос от %s",  // S_VZ_FROM_FMT
     "Я: %s",  // S_ME_FMT
-    "МОЕ ИМЯ:",  // S_MY_NAME
+    "МОЁ ИМЯ:",  // S_MY_NAME
     "ПРОЗВИЩЕ:",  // S_NICK
     "Готово! Друзья увидят",  // S_NAME_SAVED
     "Не сохранилось",  // S_NAME_FAIL
