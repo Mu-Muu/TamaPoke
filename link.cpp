@@ -63,7 +63,8 @@ static uint8_t nearN = 0;
 static LinkFriend fr[LINK_FRIENDS];
 static bool frRam[LINK_FRIENDS], frSeen[LINK_FRIENDS];
 static char frNick[LINK_FRIENDS][LINK_NAME + 1];  // apodos (solo de esta placa)
-static char myName[LINK_NAME + 1] = "";           // "": OWNER_NAME
+static uint32_t frNameV[LINK_FRIENDS];            // de cuando es el nombre que se sabe de cada uno (LinkTag)
+static LinkTag mio;                               // "": OWNER_NAME
 static uint8_t frN = 0;
 static bool frPend = false;  // la lista de la RAM no esta (entera) en la NVS: saveFriends no pudo
 // huecos que no se dejan leer: ni se escriben ni se quitan, que ahi hay un amigo (todos, hasta que se lee la primera vez)
@@ -200,7 +201,8 @@ static void dropNear(int i) {
 // ---------- amigos en la NVS ----------
 
 static void frKey(uint8_t i, char *k) { snprintf(k, 4, "f%u", i); }
-static void nickKey(uint64_t pid, char *k) { snprintf(k, 15, "n%012llx", (unsigned long long)(pid & 0xFFFFFFFFFFFFull)); }
+// "n": el apodo; "v": de cuando es su nombre
+static void nickKey(uint64_t pid, char *k, char que = 'n') { snprintf(k, 15, "%c%012llx", que, (unsigned long long)(pid & 0xFFFFFFFFFFFFull)); }
 
 // un nombre guardado. Si esta y no se deja leer, se queda el que hubiera en la RAM
 static void readName(nvs_handle_t h, const char *key, char out[LINK_NAME + 1]) {
@@ -219,6 +221,14 @@ static bool saveName(const char *key, const char *s) {  // "": se quita
   bool ok = b[0] ? blobPut(p, key, b, sizeof(b)) == sizeof(b) : !p.isKey(key) || p.remove(key);
   p.end();
   return ok;
+}
+
+static void saveNameV(const char *key, uint32_t v) {  // 0: se quita
+  Preferences p;
+  if (!p.begin("link", false)) return;
+  if (v) p.putUInt(key, v);
+  else if (p.isKey(key)) p.remove(key);
+  p.end();
 }
 
 static esp_err_t openLinkNvs(nvs_handle_t &h) {  // un fallo puede ser de una vez
@@ -242,12 +252,17 @@ static void loadFriends() {
   }
   LinkFriend antes[LINK_FRIENDS];  // para no perder un apodo que esta vez no se deje leer
   char apodo[LINK_FRIENDS][LINK_NAME + 1];
+  uint32_t antesV[LINK_FRIENDS];
   const uint8_t antesN = frN;
   memcpy(antes, fr, sizeof(fr));
   memcpy(apodo, frNick, sizeof(frNick));
+  memcpy(antesV, frNameV, sizeof(frNameV));
   frN = frBad = 0;
   if (e != ESP_OK) return;  // aun sin crear
-  readName(h, "name", myName);
+  LinkTag t;
+  const int rt = nvsReadBlob(h, "name", &t, sizeof(t));
+  if (rt >= 0) mio = {};
+  if (rt > 0) mio.v = t.v, linkCleanName((const uint8_t *)t.s, strnlen(t.s, LINK_NAME), mio.s);
   for (uint8_t i = 0; i < LINK_FRIENDS; i++) {
     char k[4];
     frKey(i, k);
@@ -263,11 +278,14 @@ static void loadFriends() {
     fr[frN] = f;
     frRam[frN] = frSeen[frN] = false;
     frNick[frN][0] = 0;
+    frNameV[frN] = 0;
     for (uint8_t j = 0; j < antesN; j++)
-      if (antes[j].pid == f.pid) memcpy(frNick[frN], apodo[j], sizeof(apodo[j]));
+      if (antes[j].pid == f.pid) memcpy(frNick[frN], apodo[j], sizeof(apodo[j])), frNameV[frN] = antesV[j];
     char nk[16];
     nickKey(f.pid, nk);
     readName(h, nk, frNick[frN]);
+    nickKey(f.pid, nk, 'v');
+    nvs_get_u32(h, nk, &frNameV[frN]);  // si no se deja, el que hubiera
     frN++;
   }
   nvs_close(h);
@@ -431,6 +449,7 @@ static void pairDone() {
     }
     f = frN++;
     frNick[f][0] = 0;
+    frNameV[f] = 0;
   }
   LinkFriend &x = fr[f];
   memset(&x, 0, sizeof(x));
@@ -811,19 +830,31 @@ void linkFriendsLoad() {
 const LinkFriend &linkFriendAt(uint8_t i) { return fr[i]; }
 bool linkFriendRam(uint8_t i) { return i < frN && frRam[i]; }
 
-const char *linkMyName() { return myName[0] ? myName : OWNER_NAME; }
-bool linkMyNameSet() { return myName[0]; }
+const char *linkMyName() { return mio.s[0] ? mio.s : OWNER_NAME; }
+bool linkMyNameSet() { return mio.s[0]; }
+LinkTag linkMyTag() {
+  LinkTag t = { mio.v, "" };
+  strncpy(t.s, linkMyName(), LINK_NAME);
+  return t;
+}
+static bool saveMine() {
+  Preferences p;
+  bool ok = p.begin("link", false) && blobPut(p, "name", &mio, sizeof(mio)) == sizeof(mio);
+  p.end();
+  return ok;
+}
 bool linkSetMyName(const char *s) {
-  char antes[LINK_NAME + 1], b[LINK_NAME + 1];
-  linkCleanName((const uint8_t *)s, strlen(s), b);
-  if (!strcmp(b, myName)) return true;
-  memcpy(antes, myName, sizeof(antes));
-  memcpy(myName, b, sizeof(b));
+  LinkTag b = {};
+  linkCleanName((const uint8_t *)s, strlen(s), b.s);
+  if (!strcmp(b.s, mio.s)) return true;
+  b.v = max(mio.v + 1, rtcEpoch());  // con el reloj sin poner, al menos mas que el de antes
+  const LinkTag antes = mio;
+  mio = b;
   // primero el correo apunta que hay que decirselo a los amigos: si se va la luz entre lo uno y lo otro, como mucho se
   // les repite el de antes. Al reves, no se enterarian del nuevo hasta la proxima carta
   mailTellName();
-  if (saveName("name", b)) return true;
-  memcpy(myName, antes, sizeof(antes));
+  if (saveMine()) return true;
+  mio = antes;
   mailTellName();
   return false;
 }
@@ -841,12 +872,18 @@ bool linkSetFriendNick(uint8_t i, const char *s) {
   return true;
 }
 
-void linkSetFriendName(uint64_t pid, const char *s) {
+void linkSetFriendName(uint64_t pid, const LinkTag &t, bool enPersona) {
   int i = friendOf(pid);
-  char b[LINK_NAME + 1];
-  if (i < 0 || !linkCleanName((const uint8_t *)s, strlen(s), b) || !strcmp(b, fr[i].name)) return;
-  memcpy(fr[i].name, b, sizeof(b));
-  if (!frRam[i]) saveFriends();
+  if (i < 0 || !t.s[0] || (!enPersona && t.v <= frNameV[i])) return;
+  if (strcmp(t.s, fr[i].name)) {
+    memcpy(fr[i].name, t.s, sizeof(t.s));
+    if (!frRam[i]) saveFriends();
+  }
+  if (t.v == frNameV[i]) return;
+  frNameV[i] = t.v;
+  char k[16];
+  nickKey(pid, k, 'v');
+  if (!frRam[i] && !frPend) saveNameV(k, t.v);  // detras del nombre: con un corte en medio, la carta vuelve a valer
 }
 
 bool linkForget(uint8_t i) {
@@ -867,6 +904,7 @@ bool linkForget(uint8_t i) {
     frRam[k] = frRam[k + 1];
     frSeen[k] = frSeen[k + 1];
     memcpy(frNick[k], frNick[k + 1], sizeof(frNick[k]));
+    frNameV[k] = frNameV[k + 1];
   }
   frN--;
   if (!ram) {
@@ -874,6 +912,8 @@ bool linkForget(uint8_t i) {
     char nk[16];
     nickKey(pid, nk);
     saveName(nk, "");
+    nickKey(pid, nk, 'v');
+    saveNameV(nk, 0);
     mailForget(pid);
   }
   return true;

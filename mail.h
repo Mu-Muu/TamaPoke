@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include "linkproto.h"
 
 // Correo con amigos lejos (mailbox.cpp, mail_ui.ino): un buzon en internet (ntfy.sh en la version
 // publica, o un Worker propio con la misma API: tools/mailbox-worker). Cada placa tiene su buzon
@@ -40,9 +41,9 @@ size_t mailEncode(uint8_t *b, const MailMsg &m);
 #define MAIL_CAP_VOICE 1  // mensajes de voz: su programa los conoce y su buzon los guarda
 uint8_t mailCaps(const uint8_t *b, size_t n);
 // y detras, el nombre de quien la manda (largo y letras): asi el amigo ve el nuevo si lo cambia. Tampoco lo leen los de antes
-#define MAIL_PLAIN_MAX (MAIL_MSG_LEN + 1 + 1 + 16)
-size_t mailTail(uint8_t *b, uint8_t caps, const char *name);  // lo pone tras mailEncode (b: MAIL_PLAIN_MAX). Largo de todo
-bool mailName(const uint8_t *b, size_t n, char out[17]);      // false: no lo trae
+#define MAIL_PLAIN_MAX (MAIL_MSG_LEN + 1 + LINK_TAG_MAX)
+size_t mailTail(uint8_t *b, uint8_t caps, const LinkTag &yo);  // lo pone tras mailEncode (b: MAIL_PLAIN_MAX). Largo de todo
+bool mailTag(const uint8_t *b, size_t n, LinkTag &t);          // false: no lo trae
 bool mailDecode(const uint8_t *b, size_t n, MailMsg &m);  // false: version o tipo que no se conoce
 // ¿se puede enseñar tal cual? (un objeto o una frase que esta placa no tiene, de un amigo con un
 // firmware mas nuevo, o un mensajero que no existe). Si no, ni se guarda ni se confirma: quien lo

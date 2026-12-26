@@ -46,7 +46,8 @@ static void enciende() {  // solo queda lo que hay en la NVS
   enlace::self = 0;
   frN = 0;
   memset(enlace::frNick, 0, sizeof(enlace::frNick));
-  memset(enlace::myName, 0, sizeof(enlace::myName));
+  memset(enlace::frNameV, 0, sizeof(enlace::frNameV));
+  enlace::mio = {};
   enlace::linkFriendsLoad();
 }
 static void limpia() {
@@ -183,6 +184,13 @@ TEST(linksave, el_hueco_que_no_se_deja_leer_cuenta_como_ocupado) {
 
 // ---- los nombres ----
 
+static LinkTag tag(const char *s, uint32_t v) {
+  LinkTag t = { v, "" };
+  strncpy(t.s, s, LINK_NAME);
+  return t;
+}
+static void dice(char quien, const char *s, uint32_t v, bool enPersona = false) { enlace::linkSetFriendName(0x1000 + quien, tag(s, v), enPersona); }
+
 static std::string vistos() {  // como se enseñan
   std::string s;
   for (int i = 0; i < frN; i++) s += std::string(i ? "," : "") + enlace::linkFriendShown(i);
@@ -216,10 +224,10 @@ TEST(linksave, nombres_y_apodos_se_guardan_y_se_van_con_el_amigo) {
   CHECK(enlace::linkSetMyName("  BOB ") && enlace::dicho == 1);
   CHECK(enlace::linkSetMyName("BOB") && enlace::dicho == 1);  // el mismo: nada que decir
   CHECK(enlace::linkSetFriendNick(1, "PIP"));
-  enlace::linkSetFriendName(0x1000 + 'B', "ZED");  // cambia el suyo: sigue el apodo
-  enlace::linkSetFriendName(0x1000 + 'C', "CLEO");
-  for (const char *malo : { "", "   ", "\x01\x80" }) enlace::linkSetFriendName(0x1000 + 'A', malo);
-  enlace::linkSetFriendName(0x9999, "NADIE");
+  dice('B', "ZED", 5);  // cambia el suyo: sigue el apodo
+  dice('C', "CLEO", 5);
+  dice('A', "", 9);
+  enlace::linkSetFriendName(0x9999, tag("NADIE", 9), true);
   for (int k = 0; k < 2; k++) {
     CHECK_STREQ(enlace::linkMyName(), "BOB");
     CHECK_MSG(vistos() == "A,PIP,CLEO", vistos());
@@ -231,7 +239,7 @@ TEST(linksave, nombres_y_apodos_se_guardan_y_se_van_con_el_amigo) {
   CHECK_MSG(vistos() == "PIP,CLEO", vistos());  // el apodo se corre con su amigo
   CHECK(enlace::linkForget(0));
   CHECK_MSG(vistos() == "CLEO", vistos());
-  CHECK_EQ(claves(), n - 3);  // dos amigos y un apodo
+  CHECK_EQ(claves(), n - 4);  // dos amigos, un apodo y de cuando era su nombre
   clave(1, false, 'B');       // otra vez amigos: sin el apodo de antes
   enciende();
   CHECK_MSG(vistos() == "CLEO,B", vistos());
@@ -275,14 +283,20 @@ TEST(linksave, un_corte_al_cambiar_un_nombre_deja_el_viejo_o_el_nuevo) {
       try {
         if (que == 0) enlace::linkSetMyName("ANA");
         else if (que == 1) enlace::linkSetFriendNick(1, "LOLA");
-        else enlace::linkSetFriendName(0x1000 + 'C', "CLEO");
+        else dice('C', "CLEO", 5);
       } catch (MockCut &) { cortado = true; }
       mockNvsCutAt(0);
       enciende();
-      const std::string yo = enlace::linkMyName(), v = vistos();
+      const std::string yo = enlace::linkMyName();
+      std::string v = vistos();
       CHECK_MSG(yo == "BOB" || (que == 0 && yo == "ANA"), yo);
       CHECK(que || enlace::dicho);  // antes de guardarlo ya se apunto que hay que decirlo
       CHECK_MSG(v == "A,PIP,C,D" || (que == 1 && v == "A,LOLA,C,D") || (que == 2 && v == "A,PIP,CLEO,D"), v);
+      if (que == 2) {  // la misma carta, vuelta a leer, lo termina
+        dice('C', "CLEO", 5);
+        v = vistos();
+        CHECK_MSG(v == "A,PIP,CLEO,D", v);
+      }
       if (!cortado) {
         CHECK(que ? v != "A,PIP,C,D" : yo == "ANA");
         break;
@@ -290,6 +304,52 @@ TEST(linksave, un_corte_al_cambiar_un_nombre_deja_el_viejo_o_el_nuevo) {
       cortes++;
     }
     CHECK(cortes >= 3);  // de verdad hubo cortes
+  }
+  limpia();
+}
+
+TEST(linksave, entre_dos_nombres_de_un_amigo_vale_el_mas_nuevo) {
+  limpia();
+  clave(0, false, 'A');
+  enciende();
+  auto es = [](const char *s) {
+    for (int k = 0; k < 2; k++) {  // y tras apagar
+      CHECK_STREQ(enlace::linkFriendAt(0).name, s);
+      enciende();
+    }
+  };
+  dice('A', "BOB", 0);  // sin hora es el de fabrica, que ya se sabe de emparejar
+  es("A");
+  dice('A', "BOB", 100);
+  es("BOB");
+  dice('A', "ZED", 200, true);  // al verse
+  es("ZED");
+  dice('A', "BOB", 100);  // la carta de antes, que llega despues o se vuelve a leer
+  es("ZED");
+  dice('A', "ANA", 200);
+  es("ZED");
+  dice('A', "BOB", 201);
+  es("BOB");
+  dice('A', "YAN", 50, true);  // el amigo volvio a una copia: en persona vale lo que diga
+  es("YAN");
+  dice('A', "ZED", 60);
+  es("ZED");
+  limpia();
+}
+
+TEST(linksave, cada_nombre_mio_es_mas_nuevo_que_el_anterior) {
+  limpia();
+  enciende();
+  CHECK_EQ(enlace::linkMyTag().v, 0u);
+  CHECK_STREQ(enlace::linkMyTag().s, OWNER_NAME);
+  uint32_t v = 0;
+  for (const char *s : { "BOB", "ANA", "", "BOB" }) {
+    CHECK(enlace::linkSetMyName(s));
+    CHECK(enlace::linkMyTag().v > v);
+    v = enlace::linkMyTag().v;
+    enciende();
+    CHECK_EQ(enlace::linkMyTag().v, v);
+    CHECK_STREQ(enlace::linkMyTag().s, *s ? s : OWNER_NAME);  // el de fabrica tambien se dice
   }
   limpia();
 }

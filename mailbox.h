@@ -29,8 +29,8 @@ void mailRefreshFriends();                       // amigos y claves (link.h) par
 void mailMyBox(MailBox &b);                      // el mio, para decirselo a un amigo al verse
 // lo que llega por "见面": su buzon y, detras, lo que sabe recibir (0 si es un programa de antes)
 // y su nombre ("" si no lo dice)
-bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps = nullptr, char *name = nullptr);
-#define MAIL_WIRE_MAX (MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1 + 1 + 16)
+bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps = nullptr, LinkTag *tag = nullptr);
+#define MAIL_WIRE_MAX (MAIL_URL_MAX + MAIL_BOX_MAX + MAIL_AUTH_MAX + 1 + LINK_TAG_MAX)
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap);
 void mailSetFriendBox(uint64_t pid, const MailBox &b);
 extern uint8_t mailMyCaps;                       // lo que se puede mandar a esta placa (MAIL_CAP_*)

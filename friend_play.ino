@@ -511,9 +511,9 @@ void friendRx(uint8_t fi, uint8_t type, const uint8_t *b, uint16_t n) {
     case FM_MAILBOX: {  // su buzon: desde ahora se le puede escribir de lejos
       MailBox mb;
       uint8_t caps;
-      char nombre[LINK_NAME + 1];
-      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb, &caps, nombre)) {
-        linkSetFriendName(linkFriendAt(fi).pid, nombre);
+      LinkTag nombre;
+      if (fi < linkFriendCount() && !linkFriendRam(fi) && mailBoxFromWire(b, n, mb, &caps, &nombre)) {
+        linkSetFriendName(linkFriendAt(fi).pid, nombre, true);
         mailSetFriendBox(linkFriendAt(fi).pid, mb);
         mailSetFriendCaps(linkFriendAt(fi).pid, caps);
       }

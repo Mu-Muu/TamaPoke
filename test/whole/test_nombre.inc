@@ -28,6 +28,13 @@ static void nApodo(const char *s) {  // desde la pagina del amigo
 }
 static void nSale() { friendsOpen = false; hubOpen = false; pasa(600); }
 
+static bool nSeLee(const char *s) {  // en la pantalla, ahora
+  pasa(200);
+  for (auto &t : gVolcado)
+    if (t.que == Pintado::TEXTO && t.s.find(s) != std::string::npos) return true;
+  return false;
+}
+
 TEST(nombre, por_carta_y_con_apodo) {
   Par p = nuevas();
   ses(p.a, [] {
@@ -48,6 +55,13 @@ TEST(nombre, por_carta_y_con_apodo) {
     nApodo("PIP");
     CHECK_STREQ(friendName(0), "PIP");
     CHECK_STREQ(guestFriendName(linkFriendAt(0).pid), "PIP");
+    CHECK(nSeLee("PIP"));
+    fila(MUR_VISIT);
+    CHECK(muAsk && nSeLee("PIP") && !nSeLee("BOB"));
+    contesta(false);
+    espera();
+    atras();
+    CHECK(muStage == MU_LIST && nSeLee("PIP") && !nSeLee("BOB"));  // y en la lista, que es donde hay que distinguirlos
     CHECK_STREQ(pet.nick, "");  // el teclado es el mismo que el del bicho
   });
   ses(p.a, [] {
@@ -186,4 +200,65 @@ TEST(nombre, cada_pagina_tapa_la_de_antes) {  // venga de donde venga, sale igua
     }
     muStage = MU_LIST, friendsOpen = false;
   });
+}
+
+bool diarioLee(int de, uint32_t &p, uint8_t &que, std::string &s, uint32_t &t);  // board.cpp: lo que ha salido por la radio (1)
+static std::string nSalio() {  // todo lo que ha mandado esta placa, por la radio y (ya abierto) por el correo
+  std::string todo, x, tm;
+  uint32_t p = 0, t;
+  for (uint8_t que; diarioLee(0, p, que, x, t);)
+    if (que == 1) todo += x + "\n";
+  std::ifstream f(BUZON);
+  while (f >> t >> tm >> x) {
+    uint8_t s[MAIL_SEALED_MAX], claro[64];
+    size_t n = b64Decode(x.c_str(), s, sizeof(s)), l = 0;
+    if (n && mailOpen(linkFriendAt(0).key, s, n, claro, l)) todo += std::string((char *)claro, l) + "\n";
+  }
+  return todo;
+}
+
+TEST(nombre, el_apodo_no_sale_de_aqui) {
+  Par p = nuevas();
+  ses(p.a, [] {
+    CHECK(linkSetMyName("BOB") && linkSetFriendNick(0, "PIP"));
+    recoge();
+    CHECK(mailSend(linkFriendAt(0).pid, [] { MailMsg m; m.type = MT_CARD, m.species = 25, m.level = 5; return m; }()));
+    recoge();
+    const std::string s = nSalio();
+    CHECK(s.find("BOB") != std::string::npos);  // se mira donde es
+    CHECK(s.find("PIP") == std::string::npos);
+  });
+  auto uno = [] {
+    pasa(3000);
+    if (turnoDe() == 0) CHECK_STREQ(friendName(0), "PIP");
+    CHECK(seVen());
+    pasa(8000);
+    const std::string s = nSalio();
+    if (turnoDe() == 0) CHECK(s.find("BOB") != std::string::npos && s.find("PIP") == std::string::npos);
+    closeLink();
+    pasa(1000);
+  };
+  enciendeDos(p.a, uno, p.b, uno);
+}
+
+TEST(nombre, una_carta_de_antes_no_quita_el_nombre_que_dijo_al_verse) {
+  Par p = nuevas();
+  ses(p.a, [] { CHECK(linkSetMyName("BOB")); recoge(); });  // B aun no la recoge
+  auto uno = [] {
+    pasa(3000);
+    if (turnoDe() == 0) CHECK(linkSetMyName("ZED"));  // sin wifi
+    CHECK(seVen());
+    pasa(8000);
+    closeLink();
+    pasa(1000);
+    CHECK_STREQ(friendName(0), turnoDe() ? "ZED" : OWNER_NAME);
+  };
+  enciendeDos(p.a, uno, p.b, uno);
+  for (int k = 0; k < 2; k++)  // al llegar, y al releerla tras apagar
+    ses(p.b, [] {
+      recoge();
+      CHECK_STREQ(friendName(0), "ZED");
+      recoge();
+      CHECK_STREQ(friendName(0), "ZED");
+    });
 }

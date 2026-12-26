@@ -283,3 +283,18 @@ size_t linkCleanName(const uint8_t *b, size_t n, char out[LINK_NAME + 1]) {
   out[k] = 0;
   return k;
 }
+
+size_t linkTagPut(uint8_t *b, const LinkTag &t) {
+  const size_t l = strnlen(t.s, LINK_NAME);
+  linkPut32(b, t.v);
+  b[4] = (uint8_t)l;
+  memcpy(b + 5, t.s, l);
+  return 5 + l;
+}
+
+bool linkTagGet(const uint8_t *b, size_t n, LinkTag &t) {
+  t = {};
+  if (n < 6 || b[4] > n - 5 || !linkCleanName(b + 5, b[4], t.s)) return false;
+  t.v = linkGet32(b);
+  return true;
+}

@@ -40,19 +40,15 @@ bool mailDecode(const uint8_t *b, size_t n, MailMsg &m) {
 
 uint8_t mailCaps(const uint8_t *b, size_t n) { return n > MAIL_MSG_LEN ? b[MAIL_MSG_LEN] : 0; }
 
-size_t mailTail(uint8_t *b, uint8_t caps, const char *name) {
-  const size_t l = strnlen(name, LINK_NAME);
+size_t mailTail(uint8_t *b, uint8_t caps, const LinkTag &yo) {
+  static_assert(MAIL_PLAIN_MAX <= 64, "el nombre va en la carta sellada (mailSeal: 64)");
   b[MAIL_MSG_LEN] = caps;
-  b[MAIL_MSG_LEN + 1] = (uint8_t)l;
-  memcpy(b + MAIL_MSG_LEN + 2, name, l);
-  return MAIL_MSG_LEN + 2 + l;
+  return MAIL_MSG_LEN + 1 + linkTagPut(b + MAIL_MSG_LEN + 1, yo);
 }
 
-bool mailName(const uint8_t *b, size_t n, char out[17]) {
-  static_assert(LINK_NAME == 16 && MAIL_PLAIN_MAX <= 64, "el nombre va en la carta sellada (mailSeal: 64)");
-  out[0] = 0;
-  const size_t at = MAIL_MSG_LEN + 2;
-  return n > at && b[at - 1] <= n - at && linkCleanName(b + at, b[at - 1], out);
+bool mailTag(const uint8_t *b, size_t n, LinkTag &t) {
+  const size_t at = MAIL_MSG_LEN + 1;
+  return linkTagGet(b + at, n > at ? n - at : 0, t);
 }
 
 bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {

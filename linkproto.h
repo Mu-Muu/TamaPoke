@@ -72,6 +72,15 @@ bool linkCheckPing(const uint8_t *b, uint16_t len, uint16_t seq);
 // un nombre que llega (o que se escribe): solo ASCII imprimible, sin espacios a los lados, LINK_NAME como mucho.
 // Largo de lo que queda; 0: no hay nombre
 size_t linkCleanName(const uint8_t *b, size_t n, char out[LINK_NAME + 1]);
+// un nombre y cuando se puso (0: el de fabrica): entre dos, vale el mas nuevo, llegue cuando llegue. Va detras de otros
+// mensajes, que los programas de antes leen hasta donde saben: hora, largo y letras
+struct LinkTag {
+  uint32_t v;
+  char s[LINK_NAME + 1];
+};
+#define LINK_TAG_MAX (4 + 1 + LINK_NAME)
+size_t linkTagPut(uint8_t *b, const LinkTag &t);           // b: LINK_TAG_MAX
+bool linkTagGet(const uint8_t *b, size_t n, LinkTag &t);  // false: no viene, o esta mal (t, vacio)
 
 void linkPut16(uint8_t *p, uint16_t v);
 void linkPut32(uint8_t *p, uint32_t v);

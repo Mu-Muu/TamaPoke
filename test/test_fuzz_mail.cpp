@@ -37,7 +37,11 @@
 #include "../friendmsg.h"
 #include "../guest.h"
 #include "../i18n.h"
+#define linkMyTag fuera_linkMyTag  // llevan LinkTag
+#define linkSetFriendName fuera_linkSetFriendName
 #include "../link.h"
+#undef linkMyTag
+#undef linkSetFriendName
 #include "../pet.h"
 #include "../rtcbat.h"
 #include "../sdmon.h"
@@ -777,7 +781,7 @@ using enlace::linkFriendRam;
 using enlace::linkFriendsLost;
 using enlace::linkFriendsLoad;
 using enlace::linkMyName;
-using enlace::linkMyNameSet;
+using enlace::linkMyTag;
 using enlace::linkSetFriendName;
 struct WiFiClient {
   std::string d;
@@ -909,6 +913,7 @@ static void arranca() {
   // la RAM, de cero
   correo::frN = inN = 0;
   memset((void *)correo::fr, 0, sizeof(correo::fr));
+  enlace::mio = {};
   memset((void *)inq, 0, sizeof(inq));
   memset((void *)outq, 0, sizeof(outq));
   seen = MailSeen();
@@ -1016,9 +1021,9 @@ static size_t miBuzon(uint8_t *w, size_t cap) {
 static void suBuzon(uint64_t pid, const uint8_t *w, size_t n) {
   MailBox b;
   uint8_t caps;
-  char nombre[LINK_NAME + 1];
-  if (!tiene(pid) || !mailBoxFromWire(w, n, b, &caps, nombre)) return;
-  enlace::linkSetFriendName(pid, nombre);
+  LinkTag nombre;
+  if (!tiene(pid) || !mailBoxFromWire(w, n, b, &caps, &nombre)) return;
+  enlace::linkSetFriendName(pid, nombre, true);
   mailSetFriendBox(pid, b);
   mailSetFriendCaps(pid, caps);
 }

@@ -340,14 +340,14 @@ static void renderFriendsList() {
       } else {
         snprintf(sub, sizeof(sub), T(S_G_TRAVEL_FMT), dexName(gst.abroad.dex));
       }
-      hubRow(i + 1, 0xB6F2, SPR_ICON_PLAY, true, shownName(f.name), sub);
+      hubRow(i + 1, 0xB6F2, SPR_ICON_PLAY, true, shownName(linkFriendShown(i)), sub);
       continue;
     }
     uint8_t enCamino = mailOutCount(f.pid);
     if (!listo) snprintf(sub, sizeof(sub), "%s", T(S_ML_NEED_MEET));
     else if (enCamino) snprintf(sub, sizeof(sub), T(S_ML_ONWAY_FMT), (unsigned)enCamino);
     else snprintf(sub, sizeof(sub), "%s", T(S_ML_READY));
-    hubRow(i + 1, 0xB6F2, SPR_ICON_PLAY, listo, shownName(f.name), sub);
+    hubRow(i + 1, 0xB6F2, SPR_ICON_PLAY, listo, shownName(linkFriendShown(i)), sub);
   }
   muFooter(T(S_ML_SYNC), true);
 }
@@ -545,7 +545,7 @@ void renderFriends() {
       muBackText(back, sizeof(back), guestEndHour(muMode, wall), wall);
       drawAskBox(l1, back);
     } else if (muKind == MT_VISIT) {
-      snprintf(l1, sizeof(l1), T(S_ML_VISIT_Q_FMT), shownName(linkFriendAt(muFi).name));
+      snprintf(l1, sizeof(l1), T(S_ML_VISIT_Q_FMT), guestFriendName(muPid()));
       drawAskBox(l1, pet.nick[0] ? pet.nick : dexName(pet.speciesId));
     } else {
       snprintf(l1, sizeof(l1), T(S_ML_CARRIES_FMT), muMessengerName(nb, sizeof(nb)));

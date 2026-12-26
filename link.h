@@ -75,14 +75,16 @@ bool linkFriendRam(uint8_t i);  // de prueba (LINK PAIRTEST): no se guarda
 
 // nombres. El mio: el que puso el niño en "好友" o, si no puso ninguno, OWNER_NAME. Va a los amigos al emparejarse, al
 // verse y detras de cada carta (mail.h). El apodo de un amigo es solo de esta placa: no sale de aqui.
-// En la NVS "link", en bloques aparte ("name" y "n" + 12 hex): LinkFriend se lee por su tamaño y no puede crecer
+// En la NVS "link", en bloques aparte ("name"; "n" + 12 hex, y "v" con la hora del suyo): LinkFriend se lee por su tamaño y no puede crecer
 const char *linkMyName();
+LinkTag linkMyTag();                         // con su hora, para mandarlo
 bool linkMyNameSet();                        // lo puso el niño
 bool linkSetMyName(const char *s);           // "": otra vez OWNER_NAME. false: no se pudo guardar (queda el de antes)
 const char *linkFriendShown(uint8_t i);      // como se enseña: su apodo o, si no tiene, su nombre
 const char *linkFriendNick(uint8_t i);       // "" si no tiene
 bool linkSetFriendNick(uint8_t i, const char *s);   // "": sin apodo. false: no se pudo guardar
-void linkSetFriendName(uint64_t pid, const char *s);  // ese amigo dice que ahora se llama asi
+// ese amigo dice que se llama asi. En persona vale siempre; en una carta, solo si es mas nuevo que el que se sabe
+void linkSetFriendName(uint64_t pid, const LinkTag &t, bool enPersona);
 bool linkForget(uint8_t i);
 
 // emparejar

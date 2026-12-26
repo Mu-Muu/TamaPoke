@@ -21,8 +21,8 @@ struct Friend {
   bool hasBox;
   int8_t guestCaps;
   uint8_t caps;      // lo que sabe recibir (MAIL_CAP_*), de su ultima carta, y CAPS_DICHO. En la NVS: "c" + 12 hex
-  char nombre[LINK_NAME + 1];  // el ultimo que dijo en una carta
-  bool nombreNuevo;            // y aun no lo sabe link.cpp, que es del bucle principal (mailTick)
+  LinkTag tag;       // el nombre mas nuevo que dijo en una carta
+  bool tagNuevo;     // y aun no lo sabe link.cpp, que es del bucle principal (mailTick)
   uint32_t subeFallo, subeEspera;  // cuando fallo la ultima voz que se le subio (0: no), y cuanto se espera
 };
 #define VOZ_NO_MS (4 * 3600000UL)  // su buzon la rechazo (4xx: un Worker de antes)
@@ -30,8 +30,7 @@ static bool vozEsperando(const Friend &f) { return f.subeFallo && millis() - f.s
 #define CAPS_DICHO 0x80  // ya se le ha dicho lo que sabe recibir esta placa
 uint8_t mailMyCaps = strstr(MAILBOX_URL, "//ntfy.sh") ? 0 : MAIL_CAP_VOICE;
 
-static char miNombre[LINK_NAME + 1] = "";  // linkMyName(), para la tarea de red
-static bool miPropio = false;              // lo puso el niño: hay que decirlo aunque no haya nada mas que decir
+static LinkTag miTag;  // linkMyTag(), para la tarea de red
 
 static SemaphoreHandle_t mx = nullptr;
 static Friend fr[MAIL_FRIENDS];
@@ -212,23 +211,22 @@ void mailTick(uint32_t wall) {
   }
   const bool otra = sinAmigos && millis() - amigosAt >= 60000;
   uint64_t de[MAIL_FRIENDS];
-  char nom[MAIL_FRIENDS][LINK_NAME + 1];
+  LinkTag nom[MAIL_FRIENDS];
   uint8_t n = 0;
   for (uint8_t k = 0; k < frN; k++)
-    if (fr[k].nombreNuevo) {
-      fr[k].nombreNuevo = false;
+    if (fr[k].tagNuevo) {
+      fr[k].tagNuevo = false;
       de[n] = fr[k].pid;
-      memcpy(nom[n++], fr[k].nombre, sizeof(nom[0]));
+      nom[n++] = fr[k].tag;
     }
   unlock();
-  for (uint8_t k = 0; k < n; k++) linkSetFriendName(de[k], nom[k]);
+  for (uint8_t k = 0; k < n; k++) linkSetFriendName(de[k], nom[k], false);
   if (otra) mailRefreshFriends();
 }
 
 void mailTellName() {
   lock();
-  strncpy(miNombre, linkMyName(), LINK_NAME);
-  miPropio = true;  // tambien al volver al de fabrica: ellos tienen el otro
+  miTag = linkMyTag();
   for (uint8_t k = 0; k < frN; k++) capsPon(fr[k], fr[k].caps & ~CAPS_DICHO);  // saluda() lo lleva
   wantNow = true;
   unlock();
@@ -238,8 +236,7 @@ void mailRefreshFriends() {
   amigosAt = millis();
   linkFriendsLoad();
   lock();
-  strncpy(miNombre, linkMyName(), LINK_NAME);
-  miPropio |= linkMyNameSet();
+  miTag = linkMyTag();
   Friend tmp[MAIL_FRIENDS] = {};
   uint8_t n = 0;
   Preferences p;
@@ -254,8 +251,8 @@ void mailRefreshFriends() {
       if (fr[j].pid == d.pid) {
         d.guestCaps = fr[j].guestCaps;
         d.caps = fr[j].caps;
-        memcpy(d.nombre, fr[j].nombre, sizeof(d.nombre));
-        d.nombreNuevo = fr[j].nombreNuevo;
+        d.tag = fr[j].tag;
+        d.tagNuevo = fr[j].tagNuevo;
         d.subeFallo = fr[j].subeFallo;
         d.subeEspera = fr[j].subeEspera;
       }
@@ -318,7 +315,7 @@ void mailMyBox(MailBox &b) {
   unlock();
 }
 
-// por "见面": url\0box\0auth\0, lo que sabe recibir, y el nombre (largo y letras). Los programas de antes no leen el final
+// por "见面": url\0box\0auth\0, lo que sabe recibir, y el nombre (LinkTag). Los programas de antes no leen el final
 size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap) {
   size_t n = 0;
   for (const char *s : { b.url, b.box, b.auth }) {
@@ -328,16 +325,11 @@ size_t mailBoxToWire(const MailBox &b, uint8_t *out, size_t cap) {
     n += l;
   }
   if (n < cap) out[n++] = mailMyCaps;
-  const size_t l = strlen(miNombre);
-  if (n + 1 + l <= cap) {
-    out[n++] = (uint8_t)l;
-    memcpy(out + n, miNombre, l);
-    n += l;
-  }
+  if (n + LINK_TAG_MAX <= cap) n += linkTagPut(out + n, miTag);
   return n;
 }
 
-bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps, char *name) {
+bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps, LinkTag *tag) {
   memset(&out, 0, sizeof(out));
   char *dst[3] = { out.url, out.box, out.auth };
   size_t cap[3] = { sizeof(out.url), sizeof(out.box), sizeof(out.auth) };
@@ -350,10 +342,7 @@ bool mailBoxFromWire(const uint8_t *b, size_t n, MailBox &out, uint8_t *caps, ch
     pos += l + 1;
   }
   if (caps) *caps = pos < n ? b[pos] : 0;
-  if (name) {
-    name[0] = 0;
-    if (pos + 2 < n && b[pos + 1] <= n - pos - 2) linkCleanName(b + pos + 2, b[pos + 1], name);
-  }
+  if (tag) linkTagGet(b + pos + 1, n > pos + 1 ? n - pos - 1 : 0, *tag);
   bool http = !strncmp(out.url, "https://", 8) || !strncmp(out.url, "http://", 7);
   return http && mailBoxValid(out.box);
 }
@@ -938,7 +927,7 @@ static void sendDue(uint32_t now, uint8_t &fallos) {
     o.msg.from = mailSelf();  // pudo entrar en la cola sin saberse aun
     mailEncode(plain, o.msg);
     lock();
-    const size_t pn = mailTail(plain, mailMyCaps, miNombre);
+    const size_t pn = mailTail(plain, mailMyCaps, miTag);
     unlock();
     for (int k = 0; k < MAIL_NONCE; k += 4) linkPut32(nonce + k, esp_random());
     size_t sn = mailSeal(f.key, nonce, plain, pn, sealed);
@@ -994,11 +983,10 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
   fr[who].guestCaps = (m.gx & 0x80) ? 1 : 0;
   // (lo que se relee del buzon solo añade: puede ser una que llego tarde, o una de antes de ponerse al dia)
   capsPon(fr[who], (mailCaps(plain, pn) & ~CAPS_DICHO) | (fr[who].caps & (otraVez ? 0xFF : CAPS_DICHO)));
-  // lo releido, solo si dice otro: una carta de antes, vuelta a leer, no deshace el nombre que dio despues al verse
-  char nom[LINK_NAME + 1];
-  if (mailName(plain, pn, nom) && (!otraVez || strcmp(nom, fr[who].nombre))) {
-    memcpy(fr[who].nombre, nom, sizeof(nom));
-    fr[who].nombreNuevo = true;
+  LinkTag t;
+  if (mailTag(plain, pn, t) && t.v > fr[who].tag.v) {
+    fr[who].tag = t;
+    fr[who].tagNuevo = true;
   }
   if (!mailMsgUsable(m, ITEM_COUNT, PET_DEX_MAX)) {  // de un firmware mas nuevo: sin acuse, que no se pierda
     unlock();
@@ -1049,10 +1037,10 @@ static void received(uint32_t now, const char *b64, bool otraVez) {
   unlock();
 }
 
-// a cada amigo, una vez (y otra cuando cambia mi nombre): lo que sabe recibir esta placa y como me llamo, en un acuse de nada (alli no se ve). Asi, con las dos al
-// dia, la voz se ofrece sin esperar a la primera carta
+// a cada amigo, una vez (y otra cuando cambia mi nombre): lo que sabe recibir esta placa y como me llamo, en un acuse
+// de nada (alli no se ve). Asi, con las dos al dia, la voz se ofrece sin esperar a la primera carta
 static void saluda() {
-  if (!mailMyCaps && !miPropio) return;
+  if (!mailMyCaps && !miTag.v) return;  // el de fabrica ya lo saben, de emparejar
   lock();
   for (uint8_t k = 0; k < frN; k++) {
     uint8_t libres = 0;
