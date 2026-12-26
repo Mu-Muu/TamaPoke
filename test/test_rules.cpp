@@ -238,6 +238,7 @@ static void llena() {  // todo lo que el juego puede llegar a guardar, y lo mas 
   memset((void *)correo::inq, 0x5A, sizeof(correo::inq));
   correo::inN = MAIL_INQ;
   correo::cursor = 7;
+  for (int i = 0; i < MAIL_FRIENDS; i++) pon("mail", ("b00000000000" + std::to_string(i)).c_str(), sizeof(MailBox));
   correo::saveOut();
   correo::saveIn();
   correo::saveCursor();

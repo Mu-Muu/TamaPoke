@@ -48,7 +48,8 @@ size_t mailTail(uint8_t *b, uint8_t caps, const LinkTag &yo) {
 
 bool mailTag(const uint8_t *b, size_t n, LinkTag &t) {
   const size_t at = MAIL_MSG_LEN + 1;
-  return linkTagGet(b + at, n > at ? n - at : 0, t);
+  t = {};
+  return n > at && linkTagGet(b + at, n - at, t);
 }
 
 bool mailMsgUsable(const MailMsg &m, uint16_t itemCount, int16_t dexMax) {
