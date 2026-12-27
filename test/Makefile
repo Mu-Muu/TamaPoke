@@ -35,7 +35,7 @@ VPATH := $(sort $(dir $(SOURCES)))
 
 $(OBJ)/%.o: %.cpp Makefile
 	@mkdir -p $(OBJ)
-	@$(CXX) $(CXXFLAGS) -MMD -MP -I shim -I $(ARDUINOJSON) -c -o $@ $<
+	@$(CXX) $(CXXFLAGS) -DSIN_CONFIG_PRIVADA -MMD -MP -I shim -I $(ARDUINOJSON) -c -o $@ $<
 
 $(BIN): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(LDFLAGS)
