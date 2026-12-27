@@ -52,10 +52,10 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.275 aspectos distintos. |
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
-| **11** | idiomas, con 666 textos en pantalla en cada uno |
-| **1.248** | pruebas automáticas que comprueban las reglas del juego |
+| **11** | idiomas, con 671 textos en pantalla en cada uno |
+| **1.269** | pruebas automáticas que comprueban las reglas del juego |
 
-Contado con un script a partir de los archivos de la versión 2026.12.25. Los otros 42 Pokémon todavía
+Contado con un script a partir de los archivos de la versión 2026.12.26. Los otros 42 Pokémon todavía
 no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
