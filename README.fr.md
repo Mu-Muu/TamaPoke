@@ -636,8 +636,8 @@ Touchez l'autre appareil et dites oui sur les deux ; les deux écrans affichent 
 revient quand la page se ferme ou après 3 minutes d'inactivité.
 
 **Noms** : vos amis vous voient sous le nom inscrit sur l'étiquette blanche en haut de la page **AMIS**.
-Touchez-la pour choisir le vôtre, 11 lettres au maximum. Vos amis le reçoivent la prochaine fois que vous vous
-voyez ou à la prochaine synchro, dès que leur appareil a lui aussi une version avec cette fonction. Deux amis
+Touchez-la pour choisir le vôtre, 11 lettres au maximum. Vos amis le recevront la prochaine fois que vous vous
+verrez ou à la prochaine synchro, dès que leur appareil aura lui aussi une version avec cette fonction. Deux amis
 portent le même nom ? Ouvrez la page de l'un d'eux et touchez le nom en haut pour lui donner un surnom ; seul
 votre appareil l'affiche. Pour revenir au nom d'origine, videz le champ et touchez **OK**.
 
