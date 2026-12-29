@@ -52,10 +52,10 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **201** | lieux où voyager, sur des cartes originales en pixel art. Le crépuscule, la nuit, la pluie et l'hiver leur donnent 1 275 apparences différentes. |
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
-| **11** | langues, avec 671 textes à l'écran dans chacune |
-| **1 269** | tests automatisés qui vérifient les règles du jeu |
+| **11** | langues, avec 696 textes à l'écran dans chacune |
+| **1 324** | tests automatisés qui vérifient les règles du jeu |
 
-Compté par script à partir des fichiers de la version 2026.12.26. Les 42 autres Pokémon n'ont pas
+Compté par script à partir des fichiers de la version 2026.12.29. Les 42 autres Pokémon n'ont pas
 encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet
@@ -103,6 +103,7 @@ potions → le lendemain matin, le Pokémon se réjouit des parties de la veille
 | Écran principal | fonds selon le biome et le moment de la journée | un jardin en pixels vu de dessus (l'ancienne vue rapprochée reste dans les réglages) |
 | Vie au jardin | — | trois amis de la ferme à la maison avec 29 scènes ensemble, œufs à minuterie, voyages vers 201 lieux originaux, un atlas avec tampons et cartes postales |
 | Monde | — | vraie météo, lever et coucher du soleil, saisons, fêtes, paysages de chaque région |
+| Parents | — | un minuteur de jeu : on joue un moment, puis la carte se verrouille pour un temps de repos ; seul le code parent y met fin plus tôt |
 | Extras | batterie, atténuation de l'écran, installateur web | ajoute horloge de veille, heure NTP, copie sur SD (quotidienne ou à la demande), contrôle de Stack-chan en option |
 
 ## Matériel
@@ -321,7 +322,7 @@ Depuis l'écran principal :
 | glisser à **droite** | Pokédex : une couverture par région, glissez encore pour la région suivante, touchez une couverture pour ouvrir sa grille (haut/bas pour les pages, touchez un Pokémon pour ses détails) |
 | glisser à **gauche** | activités : la ferme (bouton album en bas), le tournoi, les arènes, les jeux, les amis et l'atlas |
 | glisser vers le **haut** | la fiche du Pokémon : profil, aptitudes, médailles (glissez à gauche/droite pour les pages) |
-| glisser vers le **bas** | réglages : horloge (24 heures, ou 12 heures avec AM/PM), unité de température (°C/°F), écran principal (**JARDIN**, ou **VUE** pour le gros plan de votre compagnon seul), pourcentage de batterie toujours affiché dans le jardin (désactivé au départ), son (fort, moyen, doux ou coupé), Wi-Fi, langue, copie (en faire une maintenant ou la restaurer), stats, luminosité de l'écran (trois niveaux), synchro des échecs immédiate |
+| glisser vers le **bas** | réglages : horloge (24 heures, ou 12 heures avec AM/PM), unité de température (°C/°F), écran principal (**JARDIN**, ou **VUE** pour le gros plan de votre compagnon seul), pourcentage de batterie toujours affiché dans le jardin (désactivé au départ), son (fort, moyen, doux ou coupé), Wi-Fi, langue, copie (en faire une maintenant ou la restaurer), stats, luminosité de l'écran (trois niveaux), synchro des échecs immédiate, et un cadenas pour le [minuteur de jeu](#minuteur-de-jeu-pour-les-parents) des parents |
 | toucher les **points** en haut | magasin (objets, oeufs, accessoires) |
 | **appui long** sur le Pokémon | l'envoyer à la ferme, ou le relâcher |
 
@@ -773,6 +774,32 @@ Dans l'app **Shortcuts**, un nouveau raccourci avec :
 3. **Show Result** (facultatif) : la carte répond `{"ok":true,"pts":5}`.
 
 Mêmes conditions que pour les pas : carte branchée ou allumée, téléphone sur le même Wi-Fi que la carte.
+
+### Minuteur de jeu pour les parents
+
+Un parent peut choisir combien de temps on joue et combien de temps la carte se repose ensuite. Glissez vers le bas pour ouvrir
+les réglages et touchez le **cadenas** :
+
+1. La première fois, choisissez un code parent à 4 chiffres et tapez-le deux fois. Ce ne peut pas être le code des pas du mobile, car les enfants peuvent le voir sur la page des statistiques.
+2. Choisissez **Jouer** (jusqu'à 4 heures, ou **Repos immédiat**) et **Repos** (de 5 minutes à 12 heures), puis touchez **LANCER**.
+
+La carte prévient quand il reste 5 minutes, puis 1 minute. Ensuite, elle se verrouille : l'écran montre votre
+compagnon endormi et le temps qui reste avant de pouvoir rejouer, et seul le cadenas en bas fonctionne,
+pour terminer le repos plus tôt avec le code. Pendant ce temps, on prend soin de votre compagnon. Si un échange,
+une épreuve d'arène avec un ami ou autre chose est en cours, le repos attend jusqu'à 3 minutes que ce soit fini.
+
+Redémarrer la carte ou changer son heure ne raccourcit pas le repos. Après 5 mauvais codes de suite,
+il faut attendre une minute.
+
+Cela marche aussi depuis un téléphone, une fois le code choisi sur la carte (mêmes conditions que pour les pas) :
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + le code parent : 30 minutes de jeu, puis 60 de repos. `play=0` lance le repos tout de suite.
+- `http://tamapoke.local/timer?off=1&k=` + le code parent : l'arrête.
+
+Code oublié ? Branchez la carte à un ordinateur, ouvrez une console série à 115200 bauds et envoyez
+`TIMER CLEAR`. Cela efface le minuteur et le code ; votre partie est conservée.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Temps de jeu"><br>Temps de jeu</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Temps de repos"><br>Temps de repos</td></tr></table>
 
 ### Monde et alimentation
 

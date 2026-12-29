@@ -52,10 +52,10 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 | **201** | luoghi in cui viaggiare, su mappe originali in pixel art. Crepuscolo, notte, pioggia e inverno danno loro 1.275 aspetti diversi. |
 | **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
 | **11** | prove sportive, 13 feste e 15 medaglie |
-| **11** | lingue, con 671 testi a schermo in ciascuna |
-| **1.269** | test automatici che controllano le regole del gioco |
+| **11** | lingue, con 696 testi a schermo in ciascuna |
+| **1.324** | test automatici che controllano le regole del gioco |
 
-Contati tramite script dai file della versione 2026.12.26. Gli altri 42 Pokémon non hanno
+Contati tramite script dai file della versione 2026.12.29. Gli altri 42 Pokémon non hanno
 ancora sprite animati: hanno solo un numero e un nome nel Pokédex.
 
 ## Perché questo progetto
@@ -103,6 +103,7 @@ pozioni → la mattina dopo il Pokémon festeggia le partite del giorno prima.**
 | Schermata principale | sfondi per bioma e ora del giorno | un prato in pixel visto dall'alto (la vecchia vista ravvicinata è ancora nelle opzioni) |
 | Vita nel prato | — | tre amici del ranch a casa con 29 scene insieme, uova a tempo, viaggi in 201 luoghi originali, un atlante con timbri e cartoline |
 | Mondo | — | meteo reale, alba/tramonto, stagioni, feste, paesaggi delle regioni |
+| Genitori | — | un timer di gioco: si gioca per un po', poi la scheda si blocca per una pausa; solo il codice genitore la fa finire prima |
 | Extra | batteria, luminosità ridotta, installer web | aggiunge orologio in standby, ora NTP, backup su SD (giornaliero o su richiesta), controllo opzionale di Stack-chan |
 
 ## Hardware
@@ -318,7 +319,7 @@ Dalla schermata principale:
 | scorri a **destra** | Pokédex: una copertina per regione, continua a scorrere per la regione successiva, tocca una copertina per aprirne la griglia (su/giù per le pagine, tocca un Pokémon per i dettagli) |
 | scorri a **sinistra** | attività: il ranch (pulsante album in basso), il torneo, le sfide, i giochi, gli amici e l'atlante |
 | scorri in **su** | la scheda del Pokémon: profilo, abilità, medaglie (scorri a sinistra/destra per le pagine) |
-| scorri in **giù** | opzioni: orologio (24 ore, o 12 ore con AM/PM), unità di temperatura (°C/°F), schermata principale (**PRATO**, o **VISTA** per il primo piano del tuo compagno da solo), percentuale della batteria sempre visibile nel prato (all'inizio disattivata), audio (alto, medio, basso o spento), Wi-Fi, lingua, backup (salvane uno ora o ripristinalo), dati, luminosità dello schermo (tre livelli), aggiorna subito gli scacchi |
+| scorri in **giù** | opzioni: orologio (24 ore, o 12 ore con AM/PM), unità di temperatura (°C/°F), schermata principale (**PRATO**, o **VISTA** per il primo piano del tuo compagno da solo), percentuale della batteria sempre visibile nel prato (all'inizio disattivata), audio (alto, medio, basso o spento), Wi-Fi, lingua, backup (salvane uno ora o ripristinalo), dati, luminosità dello schermo (tre livelli), aggiorna subito gli scacchi, e un lucchetto per il [timer di gioco](#timer-di-gioco-per-i-genitori) dei genitori |
 | tocca i **punti** in alto | negozio (oggetti, uova, accessori) |
 | **tieni premuto** il Pokémon | mandalo al ranch, oppure liberalo |
 
@@ -771,6 +772,32 @@ Nell'app **Shortcuts**, un nuovo comando con:
 3. **Show Result** (facoltativo): la scheda risponde `{"ok":true,"pts":5}`.
 
 Stesse condizioni dei passi: scheda collegata alla corrente o accesa, telefono sullo stesso Wi-Fi della scheda.
+
+### Timer di gioco per i genitori
+
+Un genitore può scegliere quanto tempo si gioca e quanto riposa poi la scheda. Scorri in giù per aprire
+le opzioni e tocca il **lucchetto**:
+
+1. La prima volta, scegli un codice genitore di 4 cifre e inseriscilo due volte. Non può essere il codice passi del telefono, perché quello i bambini lo vedono nella pagina dei dati.
+2. Scegli **Gioco** (fino a 4 ore, oppure **Pausa subito**) e **Pausa** (da 5 minuti a 12 ore), poi tocca **AVVIA**.
+
+La scheda avvisa quando mancano 5 minuti e quando manca 1 minuto. Poi si blocca: lo schermo mostra il tuo
+compagno che dorme e quanto manca per poter giocare di nuovo, e funziona solo il lucchetto in basso,
+per finire prima la pausa con il codice. Nel frattempo qualcuno si prende cura del tuo compagno. Se uno scambio,
+una sfida in palestra con un amico o qualcos'altro è a metà, la pausa aspetta fino a 3 minuti che finisca.
+
+Riavviare la scheda o cambiare l'ora non accorcia la pausa. Dopo 5 codici sbagliati di fila
+bisogna aspettare un minuto.
+
+Funziona anche da un telefono, dopo aver scelto il codice sulla scheda (stesse condizioni dei passi):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + il codice genitore: 30 minuti di gioco, poi 60 di pausa. `play=0` fa iniziare subito la pausa.
+- `http://tamapoke.local/timer?off=1&k=` + il codice genitore: lo ferma.
+
+Hai dimenticato il codice? Collega la scheda a un computer, apri una console seriale a 115200 baud e invia
+`TIMER CLEAR`. Cancella il timer e il codice; il tuo gioco resta.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Tempo di gioco"><br>Tempo di gioco</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Ora di riposo"><br>Ora di riposo</td></tr></table>
 
 ### Mondo e alimentazione
 

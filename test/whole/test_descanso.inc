@@ -780,6 +780,29 @@ TEST(descanso, el_valor_cero_dice_descansar_ya) {
   });
 }
 
+// 13b. Sin tarjeta tambien se ve al compañero dormido, con el dibujo de la flash (salia vacia: visto en la placa)
+TEST(descanso, sin_tarjeta_se_ve_al_companero) {
+  Placa p;
+  p.enciende([] {
+    conCompa(4);
+    pet.markDirty();  // lo que pone SPEC no se guarda solo
+    pet.flushSave();
+  });
+  p.conTarjeta = false;
+  p.enciende([] {
+    CHECK(!sdReady && !pmd.loaded);
+    CHECK_EQ((int)pet.speciesId, 4);
+    CHECK(playTimerStart(0, 5, millis(), rtcEpoch()));
+    pasa(1500);
+    CHECK(restActive());
+    const uint16_t *fb = gfx->getFramebuffer();
+    int n = 0;
+    for (int y = 146; y < 242; y++) for (int x = CX - 48; x < CX + 48; x++) n += fb[y * LCD_WIDTH + x] != C565(0x10, 0x18, 0x28);
+    CHECK_MSG(n > 2000, "puntos dibujados: " + std::to_string(n));
+    if (const char *f = getenv("VE_PPM")) foto(f);
+  });
+}
+
 // 14. El aviso se ve en todas las pantallas, y al irse no deja rastro
 TEST(descanso, el_aviso_se_ve_en_todas_las_pantallas) {
   Placa p;

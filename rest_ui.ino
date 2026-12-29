@@ -510,6 +510,11 @@ void renderRest() {
       drawPmdAct(pmd.has(PMD_SLEEP) ? PMD_SLEEP : PMD_IDLE, CX, 250, 0, true, false, 4);
     } else if (const uint8_t *th = thumbs.get(pet.speciesId)) {
       drawThumbIn(th, CX - 48, 146, 2, false, 96);
+    } else if (int fi = flashIdxForDex(pet.speciesId); fi >= 0) {  // sin tarjeta: el de la flash, como en casa
+      const Species &sp = SPECIES[fi];
+      drawMap(sp.sprite, SPRITE_H, CX - 48, 146, 3, false);
+      overlayEye(sp, CX - 48, 146, 3, sp.eyeColL);
+      overlayEye(sp, CX - 48, 146, 3, sp.eyeColR);
     }
   }
 

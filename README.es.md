@@ -52,10 +52,10 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **201** | lugares a los que viajar, en mapas originales de pixel art. El atardecer, la noche, la lluvia y el invierno les dan 1.275 aspectos distintos. |
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
-| **11** | idiomas, con 671 textos en pantalla en cada uno |
-| **1.269** | pruebas automáticas que comprueban las reglas del juego |
+| **11** | idiomas, con 696 textos en pantalla en cada uno |
+| **1.324** | pruebas automáticas que comprueban las reglas del juego |
 
-Contado con un script a partir de los archivos de la versión 2026.12.26. Los otros 42 Pokémon todavía
+Contado con un script a partir de los archivos de la versión 2026.12.29. Los otros 42 Pokémon todavía
 no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
@@ -103,6 +103,7 @@ pociones → a la mañana siguiente la mascota celebra las partidas de ayer.**
 | Pantalla principal | fondos de bioma y de hora del día | un patio de píxeles visto desde arriba (la antigua vista de cerca sigue en ajustes) |
 | Vida en el patio | — | tres amigos de la granja en casa con 29 escenas juntos, huevos con tiempo de espera, viajes a 201 lugares originales, mapas con sellos y postales |
 | Mundo | — | tiempo real, amanecer/atardecer, estaciones, festivos, paisajes de cada región |
+| Padres | — | un temporizador de juego: se juega un rato y luego la placa se bloquea para descansar; solo la clave de padres termina antes el descanso |
 | Extras | batería, atenuación de brillo, instalador web | añade reloj en reposo, hora NTP, copia de seguridad en la SD (diaria o cuando quieras), control opcional de Stack-chan |
 
 ## Hardware
@@ -321,7 +322,7 @@ Desde la pantalla principal:
 | desliza a la **derecha** | Pokédex: una portada por región, sigue deslizando para pasar a la siguiente región, toca una portada para abrir su cuadrícula (arriba/abajo para cambiar de página, toca un Pokémon para ver detalles) |
 | desliza a la **izquierda** | actividades: la granja (botón del álbum abajo), el torneo, los líderes de gimnasio, los juegos, los amigos y los mapas |
 | desliza hacia **arriba** | la ficha de la mascota: perfil, habilidades, medallas (desliza a izquierda/derecha para cambiar de página) |
-| desliza hacia **abajo** | ajustes: reloj (24 horas, o 12 horas con AM/PM), unidad de temperatura (°C/°F), pantalla principal (**PATIO**, o **VISTA** para el primer plano de tu compañero solo), porcentaje de batería siempre visible en el patio (desactivado al principio), sonido (alto, medio, bajo o apagado), Wi-Fi, idioma, copia (guarda una ahora o restáurala), datos, brillo de pantalla (tres niveles), sincronizar ajedrez ahora |
+| desliza hacia **abajo** | ajustes: reloj (24 horas, o 12 horas con AM/PM), unidad de temperatura (°C/°F), pantalla principal (**PATIO**, o **VISTA** para el primer plano de tu compañero solo), porcentaje de batería siempre visible en el patio (desactivado al principio), sonido (alto, medio, bajo o apagado), Wi-Fi, idioma, copia (guarda una ahora o restáurala), datos, brillo de pantalla (tres niveles), sincronizar ajedrez ahora, y un candado para el [temporizador de juego](#temporizador-de-juego-para-padres) de los padres |
 | toca los **puntos** de arriba | tienda (objetos, huevos, accesorios) |
 | **mantén pulsada** la mascota | mándala a la granja o suéltala |
 
@@ -773,6 +774,32 @@ En la app **Shortcuts**, un atajo nuevo con:
 3. **Show Result** (opcional): la placa responde `{"ok":true,"pts":5}`.
 
 Mismas condiciones que con los pasos: placa enchufada o despierta, móvil en el mismo Wi-Fi que la placa.
+
+### Temporizador de juego para padres
+
+Los padres pueden elegir cuánto tiempo se juega y cuánto descansa la placa después. Desliza hacia abajo para ir a
+los ajustes y toca el **candado**:
+
+1. La primera vez, elige una clave de padres de 4 cifras y escríbela dos veces. No puede ser el código de pasos del móvil, porque los niños pueden verlo en la página de datos.
+2. Elige **Jugar** (hasta 4 horas, o **Descansar ya**) y **Descanso** (de 5 minutos a 12 horas), y luego toca **EMPEZAR**.
+
+La placa avisa cuando quedan 5 minutos y cuando queda 1 minuto. Después se bloquea: la pantalla muestra a tu
+compañero dormido y cuánto falta para volver a jugar, y solo funciona el candado de abajo,
+para terminar antes el descanso con la clave. Mientras tanto, tu compañero está bien cuidado. Si hay a medias un intercambio,
+una ronda de gimnasio con un amigo u otra cosa, el descanso espera hasta 3 minutos a que termine.
+
+Reiniciar la placa o cambiarle la hora no acorta el descanso. Tras 5 claves incorrectas seguidas
+hay que esperar un minuto.
+
+También funciona desde un móvil, una vez elegida la clave en la placa (mismas condiciones que con los pasos):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + la clave de padres: 30 minutos para jugar y luego 60 de descanso. `play=0` empieza el descanso al momento.
+- `http://tamapoke.local/timer?off=1&k=` + la clave de padres: lo para.
+
+¿Has olvidado la clave? Conecta la placa a un ordenador, abre una consola serie a 115200 baudios y envía
+`TIMER CLEAR`. Borra el temporizador y la clave; tu partida se conserva.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Tiempo de juego"><br>Tiempo de juego</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Hora de descansar"><br>Hora de descansar</td></tr></table>
 
 ### Mundo y energía
 

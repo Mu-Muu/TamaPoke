@@ -13,6 +13,7 @@ enum Fin { F_BIEN, F_REINICIO, F_CORTE, F_APAGADA, F_ROTA };  // como acabo el e
 struct Placa {
   MockNvs nvs;
   MockSdCopy sd;
+  bool conTarjeta = true;     // si no, se enciende sin ella en la ranura (lo que lleva escrito sigue en sd)
   int64_t hora = 1797771600;  // 2026-12-20 13:00, hora de pared
   uint8_t id = 1;             // cual es (su MAC, sus numeros al azar)
   uint32_t semilla = 1;

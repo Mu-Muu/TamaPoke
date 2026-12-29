@@ -634,6 +634,25 @@ export const GUIDE: Chapter[] = [
         ],
       },
       { k: "p", t: t("0 to 100 points at a time, for chores, reading or a good day, with no daily limit. The board wakes up and shows the reward; the points book has a line for it. Same conditions: board plugged in or awake, phone on the same Wi-Fi.", "每次 0 到 100 分，做家务、读书、表现好都可以奖励，每天不设上限。板子会亮屏显示加分，积分本里也有一项。条件一样：板子插着电或者醒着，手机和板子连着同一个 Wi-Fi。") },
+      { k: "h", t: t("Play timer for parents", "家长定时器") },
+      { k: "p", t: t("A parent can choose how long to play and how long the board rests afterwards. When the time is up, the board locks.", "家长可以设定玩多久、之后休息多久。时间一到，板子就锁住。") },
+      {
+        k: "steps",
+        items: [
+          t("Swipe down to settings and tap the **padlock**. The first time, choose a 4-digit parent code and type it twice.", "向下滑打开设置，点**小锁**。第一次用时，设一个 4 位数的家长密码，要输两次。"),
+          t("Choose how long to **play** (up to 4 hours, or rest now) and how long to **rest** (from 5 minutes to 12 hours), then tap **START**.", "选**游玩**时间（最长 4 小时，也可以马上休息）和**休息**时间（5 分钟到 12 小时），再点**开始**。"),
+        ],
+      },
+      { k: "p", t: t("The board tells you when 5 minutes and 1 minute are left. During the rest the screen shows your companion asleep, and it is looked after. Only the padlock at the bottom works, to end the rest early with the code. Restarting the board or changing its clock does not shorten it.", "还剩 5 分钟和 1 分钟时，板子会提醒。休息时屏幕上是睡着的伙伴，它有人照顾。只有下面的小锁能点，输对密码可以提前结束。重启板子或者改时间，都不会让休息变短。") },
+      { k: "p", t: t("Once the code is set, a phone on the same Wi-Fi can start it too: http://tamapoke.local/timer?play=30&rest=60&k= + the parent code. To stop it: http://tamapoke.local/timer?off=1&k= + the parent code.", "设好密码以后，连着同一个 Wi-Fi 的手机也能设：http://tamapoke.local/timer?play=30&rest=60&k= + 家长密码。取消：http://tamapoke.local/timer?off=1&k= + 家长密码。") },
+      { k: "p", t: t("Forgot the code? The README explains how to clear it from a computer without losing your game.", "忘了密码？说明文档里写了怎么用电脑清掉它，游戏进度不变。") },
+      {
+        k: "shots",
+        items: [
+          { name: "play_timer", cap: t("Play timer", "设定时间") },
+          { name: "rest_time", cap: t("Rest time", "休息时间") },
+        ],
+      },
       { k: "h", t: t("Voice control", "语音控制") },
       { k: "p", t: t("With a Stack-chan or another xiaozhi voice assistant, the board can be asked how the pet is and told to feed it, play, bathe it or put it to bed. The setup is in the README.", "有 Stack-chan 或其他小智语音设备时，可以用语音问宠物的状态，让它吃饭、玩耍、洗澡或睡觉。设置方法见说明文档。") },
       {

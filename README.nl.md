@@ -52,10 +52,10 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **201** | plekken om naartoe te reizen, op eigen pixelartkaarten. Schemering, nacht, regen en winter geven ze 1.275 verschillende aanzichten. |
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
-| **11** | talen, met elk 671 teksten op het scherm |
-| **1.269** | automatische tests die de spelregels controleren |
+| **11** | talen, met elk 696 teksten op het scherm |
+| **1.324** | automatische tests die de spelregels controleren |
 
-Met een script geteld uit de bestanden van versie 2026.12.26. De overige 42 Pokémon hebben nog
+Met een script geteld uit de bestanden van versie 2026.12.29. De overige 42 Pokémon hebben nog
 geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
 
 ## Waarom dit project
@@ -103,6 +103,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 | Hoofdscherm | achtergronden per biotoop en tijd van de dag | een pixeltuin van bovenaf gezien (het oude close-upbeeld staat nog in de opties) |
 | Tuinleven | — | drie vriendjes uit de wei thuis met 29 scènes samen, eieren met een timer, reizen naar 201 eigen plekken, een kaartboek met stempels en postkaarten |
 | Wereld | — | echt weer, zonsopgang/-ondergang, seizoenen, feestdagen, landschappen per regio |
+| Ouders | — | een speeltimer: een tijdje spelen, daarna gaat het bordje op slot om te rusten; alleen met de oudercode stopt de rust eerder |
 | Extra's | batterij, dimmen, web-installer | plus standby-klok, NTP-tijd, SD-kopie (dagelijks of wanneer je wilt), optionele Stack-chan-besturing |
 
 ## Hardware
@@ -321,7 +322,7 @@ Vanaf het hoofdscherm:
 | veeg naar **rechts** | Pokédex: één omslag per regio, veeg door naar de volgende regio, tik op een omslag voor het raster (omhoog/omlaag voor pagina's, tik op een Pokémon voor details) |
 | veeg naar **links** | eropuit: de wei (albumknop onderaan), het toernooi, de Gyms, spelen, vrienden en het kaartboek |
 | veeg **omhoog** | de kaart van je Pokémon: profiel, krachten, medailles (veeg naar links/rechts voor pagina's) |
-| veeg **omlaag** | opties: klok (24 uur, of 12 uur met AM/PM), temperatuureenheid (°C/°F), hoofdscherm (**TUIN**, of **ZICHT** voor de close-up van je maatje alleen), batterijpercentage altijd zichtbaar in de tuin (staat eerst uit), geluid (hard, gewoon, zacht of stil), wifi, taal, kopie (nu maken of terugzetten), cijfers, helderheid van het scherm (drie standen), schaakuitslagen nu bijwerken |
+| veeg **omlaag** | opties: klok (24 uur, of 12 uur met AM/PM), temperatuureenheid (°C/°F), hoofdscherm (**TUIN**, of **ZICHT** voor de close-up van je maatje alleen), batterijpercentage altijd zichtbaar in de tuin (staat eerst uit), geluid (hard, gewoon, zacht of stil), wifi, taal, kopie (nu maken of terugzetten), cijfers, helderheid van het scherm (drie standen), schaakuitslagen nu bijwerken, en een hangslotje voor de [speeltimer](#speeltimer-voor-ouders) van de ouders |
 | tik op de **punten** bovenaan | winkel (spullen, eieren, verkleedspullen) |
 | **houd** je Pokémon **ingedrukt** | stuur hem naar de wei, of laat hem vrij |
 
@@ -773,6 +774,32 @@ In de app **Shortcuts** maak je een nieuwe opdracht met:
 3. **Show Result** (optioneel): het board antwoordt `{"ok":true,"pts":5}`.
 
 Dezelfde voorwaarden als bij de stappen: board aan de stroom of wakker, telefoon op dezelfde wifi als het board.
+
+### Speeltimer voor ouders
+
+Een ouder kan kiezen hoelang er gespeeld wordt en hoelang het board daarna rust. Veeg omlaag naar
+de opties en tik op het **hangslotje**:
+
+1. Kies de eerste keer een oudercode van 4 cijfers en voer hem twee keer in. Het mag niet de code van de stappenteller zijn, want die kunnen kinderen op de cijferpagina zien.
+2. Kies **Spelen** (tot 4 uur, of **Nu rusten**) en **Rust** (van 5 minuten tot 12 uur) en tik dan op **START**.
+
+Het board waarschuwt als er nog 5 minuten en nog 1 minuut over zijn. Daarna gaat het op slot: het scherm toont je
+slapende maatje en hoelang het duurt tot je weer kunt spelen. Alleen het hangslotje onderaan werkt dan nog,
+om de rust met de code eerder te stoppen. Intussen wordt er voor je maatje gezorgd. Is een ruil,
+een Gym-ronde met een vriend of iets anders nog bezig, dan wacht de rust maximaal 3 minuten tot dat klaar is.
+
+Het board opnieuw starten of de klok verzetten maakt de rust niet korter. Na 5 foute codes achter elkaar
+moet je een minuut wachten.
+
+Het werkt ook vanaf een telefoon, zodra de code op het board is gekozen (dezelfde voorwaarden als bij de stappen):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + de oudercode: 30 minuten spelen, dan 60 minuten rust. Met `play=0` begint de rust meteen.
+- `http://tamapoke.local/timer?off=1&k=` + de oudercode: zet de timer uit.
+
+Code vergeten? Sluit het board aan op een computer, open een seriële console op 115200 baud en stuur
+`TIMER CLEAR`. Dat wist de timer en de code; je spel blijft bewaard.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Speeltijd"><br>Speeltijd</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Rusttijd"><br>Rusttijd</td></tr></table>
 
 ### Wereld en stroom
 

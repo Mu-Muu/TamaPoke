@@ -52,10 +52,10 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **201** | lugares para viajar, em mapas originais de pixel art. Entardecer, noite, chuva e inverno dão a eles 1.275 visuais diferentes. |
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
-| **11** | idiomas, com 671 textos na tela em cada um |
-| **1.269** | testes automatizados que verificam as regras do jogo |
+| **11** | idiomas, com 696 textos na tela em cada um |
+| **1.324** | testes automatizados que verificam as regras do jogo |
 
-Contado por script a partir dos arquivos da versão 2026.12.26. Os outros 42 Pokémon ainda não têm
+Contado por script a partir dos arquivos da versão 2026.12.29. Os outros 42 Pokémon ainda não têm
 sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto
@@ -103,6 +103,7 @@ poções → na manhã seguinte o bichinho festeja as partidas de ontem.**
 | Tela principal | fundos de bioma e hora do dia | um pátio de pixels visto de cima (a antiga vista de perto continua nos ajustes) |
 | Vida no pátio | — | três amigos da fazenda em casa com 29 cenas juntos, ovos que eclodem com o tempo, viagens a 201 lugares originais, um mapa com carimbos e cartões-postais |
 | Mundo | — | meteorologia real, nascer/pôr do sol, estações, feriados, paisagens de cada região |
+| Pais | — | um controle do tempo de jogo: joga-se por um tempo, depois a placa bloqueia para uma pausa; só o código dos pais a termina antes da hora |
 | Extras | bateria, brilho reduzido, instalador web | acrescenta relógio em repouso, hora NTP, backup no SD (diário ou quando quiser), integração opcional com Stack-chan |
 
 ## Hardware
@@ -321,7 +322,7 @@ Na tela principal:
 | deslize para a **direita** | Pokédex: uma capa por região, deslize de novo para a região seguinte, toque numa capa para abrir a grade (para cima/baixo muda a página, toque num Pokémon para ver detalhes) |
 | deslize para a **esquerda** | atividades: a fazenda (botão do álbum embaixo), o torneio, os ginásios, o lazer, os amigos e o mapa |
 | deslize para **cima** | a ficha do bichinho: perfil, habilidades, medalhas (deslize para os lados para mudar de página) |
-| deslize para **baixo** | ajustes: relógio (24 horas, ou 12 horas com AM/PM), unidade de temperatura (°C/°F), tela principal (**PATIO**, ou **VISTA** para a vista de perto do seu parceiro sozinho), porcentagem da bateria sempre visível no pátio (desligada no início), som (alto, médio, baixo ou desligado), Wi-Fi, idioma, backup (salvar um agora ou restaurá-lo), números, brilho da tela (três níveis), atualizar o xadrez agora |
+| deslize para **baixo** | ajustes: relógio (24 horas, ou 12 horas com AM/PM), unidade de temperatura (°C/°F), tela principal (**PATIO**, ou **VISTA** para a vista de perto do seu parceiro sozinho), porcentagem da bateria sempre visível no pátio (desligada no início), som (alto, médio, baixo ou desligado), Wi-Fi, idioma, backup (salvar um agora ou restaurá-lo), números, brilho da tela (três níveis), atualizar o xadrez agora, e um cadeado para o [controle do tempo de jogo](#controle-do-tempo-de-jogo-para-os-pais) dos pais |
 | toque nos **pontos** no topo | loja (itens, ovos, acessórios) |
 | **toque longo** no bichinho | mandá-lo para a fazenda, ou soltá-lo |
 
@@ -773,6 +774,32 @@ No app **Shortcuts**, um atalho novo com:
 3. **Show Result** (opcional): o aparelho responde `{"ok":true,"pts":5}`.
 
 Mesmas condições dos passos: aparelho ligado à tomada ou acordado, celular no mesmo Wi-Fi que o aparelho.
+
+### Controle do tempo de jogo para os pais
+
+Os pais podem escolher quanto tempo se joga e quanto tempo o aparelho descansa depois. Deslize para baixo
+para abrir os ajustes e toque no **cadeado**:
+
+1. Na primeira vez, escolha um código dos pais de 4 dígitos e digite-o duas vezes. Não pode ser o código dos passos do celular, porque esse as crianças veem na página de números.
+2. Escolha **Jogar** (até 4 horas, ou **Pausa já**) e **Pausa** (de 5 minutos a 12 horas), depois toque em **INICIAR**.
+
+O aparelho avisa quando faltam 5 minutos e quando falta 1 minuto. Depois ele bloqueia: a tela mostra o seu
+parceiro dormindo e quanto falta para poder jogar de novo, e só o cadeado embaixo funciona,
+para terminar a pausa antes da hora com o código. Enquanto isso, o seu parceiro é bem cuidado. Se uma troca,
+uma prova de ginásio com um amigo ou outra coisa estiver pela metade, a pausa espera até 3 minutos para que ela termine.
+
+Reiniciar o aparelho ou mudar o relógio não encurta a pausa. Depois de 5 códigos errados seguidos,
+é preciso esperar um minuto.
+
+Também funciona pelo celular, depois de escolher o código no aparelho (mesmas condições dos passos):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + o código dos pais: 30 minutos de jogo, depois 60 de pausa. `play=0` começa a pausa na hora.
+- `http://tamapoke.local/timer?off=1&k=` + o código dos pais: cancela o tempo de jogo e a pausa.
+
+Esqueceu o código? Ligue o aparelho a um computador, abra um console serial a 115200 baud e envie
+`TIMER CLEAR`. Isso apaga o tempo programado e o código; o seu jogo continua.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Tempo de jogo"><br>Tempo de jogo</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Hora de descansar"><br>Hora de descansar</td></tr></table>
 
 ### Mundo e energia
 

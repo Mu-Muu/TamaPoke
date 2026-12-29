@@ -52,10 +52,10 @@ own, where friends from its farm come to play, eggs hatch and trips start.
 | **201** | places to travel to, on original pixel-art maps. Dusk, night, rain and winter give them 1,275 different looks. |
 | **72** | gyms, plus an Elite Four and a Champion in each of the nine regions |
 | **11** | sports events, 13 holidays and 15 medals |
-| **11** | languages, with 671 on-screen texts in each |
-| **1,269** | automated tests that check the game's rules |
+| **11** | languages, with 696 on-screen texts in each |
+| **1,324** | automated tests that check the game's rules |
 
-Counted by script from the files of version 2026.12.26. The other 42 Pokémon have no
+Counted by script from the files of version 2026.12.29. The other 42 Pokémon have no
 animated sprites yet: they only have a number and a name in the Pokédex.
 
 ## Why this project
@@ -103,6 +103,7 @@ potions → the next morning the pet cheers about yesterday's games.**
 | Main screen | biome and time-of-day backgrounds | a pixel yard seen from above (the old close-up view is still in settings) |
 | Yard life | — | three farm friends at home with 29 scenes together, timed eggs, travel to 201 original places, a map book with stamps and postcards |
 | World | — | real weather, sunrise/sunset, seasons, holidays, region landscapes |
+| Parents | — | a play timer: play for a while, then the board locks for a rest; only the parent code ends it early |
 | Extras | battery, dimming, web installer | adds standby clock, NTP time, SD backup (daily or on demand), optional Stack-chan control |
 
 ## Hardware
@@ -321,7 +322,7 @@ From the main screen:
 | swipe **right** | Pokédex: one cover per region, swipe on to the next region, tap a cover to open its grid (up/down for pages, tap a Pokémon for details) |
 | swipe **left** | activities: the farm (album button at the bottom), the tournament, the gyms, fun, friends and the map book |
 | swipe **up** | the pet's card: profile, abilities, medals (swipe left/right for pages) |
-| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), battery percentage always in the yard (off at first), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now |
+| swipe **down** | settings: clock (24-hour, or 12-hour with AM/PM), temperature unit (°C/°F), main screen (**YARD**, or **SCENE** for the close-up of your companion alone), battery percentage always in the yard (off at first), sound (high, medium, low or off), Wi-Fi, language, backup (save one now or restore it), stats, screen brightness (three levels), sync chess now, and a padlock for the parents' [play timer](#play-timer-for-parents) |
 | tap the **points** at the top | shop (items, eggs, accessories) |
 | **long press** the pet | send it to the farm, or release it |
 
@@ -772,6 +773,32 @@ In the **Shortcuts** app, a new shortcut with:
 3. **Show Result** (optional): the board answers `{"ok":true,"pts":5}`.
 
 Same conditions as the steps: board plugged in or awake, phone on the same Wi-Fi as the board.
+
+### Play timer for parents
+
+A parent can choose how long to play and how long the board rests afterwards. Swipe down to
+settings and tap the **padlock**:
+
+1. The first time, choose a 4-digit parent code and type it twice. It can't be the phone steps code, because children can see that one on the stats page.
+2. Choose **Play** (up to 4 hours, or **Rest now**) and **Rest** (from 5 minutes to 12 hours), then tap **START**.
+
+The board tells you when 5 minutes and 1 minute are left. Then it locks: the screen shows your
+companion asleep and how long until you can play again, and only the padlock at the bottom works,
+to end the rest early with the code. Your companion is looked after in the meantime. If a trade,
+a gym round with a friend or something else is halfway, the rest waits up to 3 minutes for it to finish.
+
+Restarting the board or changing its clock does not shorten the rest. After 5 wrong codes in a row
+you have to wait a minute.
+
+It also works from a phone, once the code has been chosen on the board (same conditions as the steps):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + the parent code: 30 minutes to play, then 60 to rest. `play=0` starts the rest at once.
+- `http://tamapoke.local/timer?off=1&k=` + the parent code: stops it.
+
+Forgot the code? Plug the board into a computer, open a serial console at 115200 baud and send
+`TIMER CLEAR`. It removes the timer and the code; your game stays.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Play timer"><br>Play timer</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Rest time"><br>Rest time</td></tr></table>
 
 ### World and power
 

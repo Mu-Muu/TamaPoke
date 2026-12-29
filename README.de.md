@@ -52,10 +52,10 @@ aufwächst, wo Freunde von seiner Farm zum Spielen kommen, Eier schlüpfen und R
 | **201** | Reiseziele auf eigenen Pixel-Art-Karten. Dämmerung, Nacht, Regen und Winter geben ihnen 1.275 verschiedene Ansichten. |
 | **72** | Arenen, dazu Top Vier und ein Champ in jeder der neun Regionen |
 | **11** | Sportdisziplinen, 13 Feiertage und 15 Medaillen |
-| **11** | Sprachen, mit jeweils 671 Bildschirmtexten |
-| **1.269** | automatisierte Tests, die die Spielregeln prüfen |
+| **11** | Sprachen, mit jeweils 696 Bildschirmtexten |
+| **1.324** | automatisierte Tests, die die Spielregeln prüfen |
 
-Per Skript aus den Dateien von Version 2026.12.26 gezählt. Die übrigen 42 Pokémon haben noch
+Per Skript aus den Dateien von Version 2026.12.29 gezählt. Die übrigen 42 Pokémon haben noch
 keine animierten Sprites: Sie haben im Pokédex nur eine Nummer und einen Namen.
 
 ## Warum dieses Projekt
@@ -103,6 +103,7 @@ Tränke → am nächsten Morgen jubelt das Haustier über die Partien von gester
 | Hauptbildschirm | Hintergründe nach Biom und Tageszeit | ein Pixelgarten von oben (die alte Nahansicht gibt es noch in den Optionen) |
 | Gartenleben | — | drei Farm-Freunde zu Hause mit 29 gemeinsamen Szenen, Eier mit Brutzeit, Reisen zu 201 eigenen Orten, ein Kartenbuch mit Stempeln und Postkarten |
 | Welt | — | echtes Wetter, Sonnenauf- und -untergang, Jahreszeiten, Feiertage, Regionslandschaften |
+| Eltern | — | ein Spielzeit-Timer: eine Weile spielen, dann sperrt sich das Gerät für eine Pause; nur der Elterncode beendet sie früher |
 | Extras | Akku, Dimmen, Web-Installer | dazu Standby-Uhr, NTP-Zeit, SD-Backup (täglich oder auf Wunsch), optionale Stack-chan-Steuerung |
 
 ## Hardware
@@ -321,7 +322,7 @@ Vom Hauptbildschirm aus:
 | nach **rechts** wischen | Pokédex: ein Titelbild pro Region, weiterwischen zur nächsten Region, auf ein Titelbild tippen öffnet sein Raster (hoch/runter zum Blättern, auf ein Pokémon tippen für Details) |
 | nach **links** wischen | Abenteuer: die Farm (Album-Knopf unten), das Turnier, die Arenen, Spaß, Freunde und das Kartenbuch |
 | nach **oben** wischen | die Karte deines Pokémon: Profil, Werte, Medaillen (links/rechts wischen zum Blättern) |
-| nach **unten** wischen | Optionen: Uhr (24 Stunden oder 12 Stunden mit AM/PM), Temperatureinheit (°C/°F), Hauptbildschirm (**GARTEN** oder **NATUR** für die Nahansicht deines Partners allein), Akkustand in Prozent immer im Garten anzeigen (anfangs aus), Ton (laut, mittel, leise oder aus), Wi-Fi, Sprache, Backup (jetzt speichern oder laden), Statistik, Bildschirmhelligkeit (drei Stufen), Schach jetzt syncen |
+| nach **unten** wischen | Optionen: Uhr (24 Stunden oder 12 Stunden mit AM/PM), Temperatureinheit (°C/°F), Hauptbildschirm (**GARTEN** oder **NATUR** für die Nahansicht deines Partners allein), Akkustand in Prozent immer im Garten anzeigen (anfangs aus), Ton (laut, mittel, leise oder aus), Wi-Fi, Sprache, Backup (jetzt speichern oder laden), Statistik, Bildschirmhelligkeit (drei Stufen), Schach jetzt syncen, und ein Vorhängeschloss für den [Spielzeit-Timer](#spielzeit-timer-für-eltern) der Eltern |
 | oben auf die **Punkte** tippen | Shop (Items, Eier, Accessoires) |
 | **lange drücken** auf dein Pokémon | auf die Farm schicken oder freilassen |
 
@@ -773,6 +774,32 @@ In der App **Shortcuts** ein neuer Kurzbefehl mit:
 3. **Show Result** (optional): Das Gerät antwortet `{"ok":true,"pts":5}`.
 
 Gleiche Bedingungen wie bei den Schritten: Gerät am Strom oder wach, Handy im selben WLAN wie das Gerät.
+
+### Spielzeit-Timer für Eltern
+
+Eltern können festlegen, wie lange gespielt wird und wie lange das Gerät danach Pause macht. Wische nach unten zu den
+Optionen und tippe auf das **Vorhängeschloss**:
+
+1. Beim ersten Mal wählst du einen 4-stelligen Elterncode und gibst ihn zweimal ein. Der Handy-Schrittcode geht dafür nicht, denn den können Kinder auf der Statistikseite sehen.
+2. Wähle **Spielen** (bis zu 4 Stunden oder **Sofort Pause**) und **Pause** (von 5 Minuten bis 12 Stunden) und tippe dann auf **START**.
+
+Das Gerät sagt Bescheid, wenn noch 5 Minuten und noch 1 Minute übrig sind. Dann sperrt es sich: Der Bildschirm zeigt deinen
+Partner schlafend und wie lange es dauert, bis du wieder spielen kannst. Nur das Vorhängeschloss unten funktioniert noch,
+um die Pause mit dem Code früher zu beenden. Dein Partner wird in der Zwischenzeit versorgt. Wenn gerade ein Tausch,
+eine Arenarunde mit einem Freund oder etwas anderes läuft, wartet die Pause bis zu 3 Minuten, bis es fertig ist.
+
+Ein Neustart des Geräts oder eine verstellte Uhr verkürzt die Pause nicht. Nach 5 falschen Codes hintereinander
+musst du eine Minute warten.
+
+Es geht auch vom Handy aus, sobald der Code auf dem Gerät festgelegt ist (gleiche Bedingungen wie bei den Schritten):
+
+- `http://tamapoke.local/timer?play=30&rest=60&k=` + der Elterncode: 30 Minuten spielen, dann 60 Minuten Pause. `play=0` startet die Pause sofort.
+- `http://tamapoke.local/timer?off=1&k=` + der Elterncode: schaltet den Timer aus.
+
+Code vergessen? Schließ das Gerät an einen Computer an, öffne eine serielle Konsole mit 115200 Baud und sende
+`TIMER CLEAR`. Das löscht den Timer und den Code; dein Spielstand bleibt erhalten.
+
+<table><tr><td align="center"><img src="docs/screenshots/en/play_timer.png" width="220" alt="Spielzeit"><br>Spielzeit</td><td align="center"><img src="docs/screenshots/en/rest_time.png" width="220" alt="Ruhezeit"><br>Ruhezeit</td></tr></table>
 
 ### Welt und Strom
 

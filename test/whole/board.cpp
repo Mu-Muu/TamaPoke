@@ -410,6 +410,7 @@ static Hijo nace(Placa &p, const std::function<void()> &que, int cual) {
   mockSerialSilence(!getenv("WHOLE_SERIAL"));
   mockNvsPaste(p.nvs);
   mockSdPaste(p.sd);
+  mockSdCard(p.conTarjeta);
   miId = p.id;
   rnd = p.semilla * 2654435761u + p.id;
   randomSeed(p.semilla * 31 + p.id);

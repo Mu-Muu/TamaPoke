@@ -996,12 +996,13 @@ TEST(correo, sin_tarjeta_el_cambio_de_companero_espera) {
     pet.give(ITEM_CANDY, 1);  // lo que pone SPEC no se guarda solo
     pet.flushSave();
   });
-  mockSdCard(false);
+  p.conTarjeta = false;
   p.enciende([] {
+    CHECK(!sdReady);
     pasa(8000);
     CHECK(gst.abroad.needSwap);  // sin ver la granja no se da por hecho
   });
-  mockSdCard(true);
+  p.conTarjeta = true;
   p.enciende([] { CHECK(pasaHasta(30000, [] { wakeScreen(millis()); return friendsOpen && muStage == MU_GUESTSWAP; })); });
 }
 
