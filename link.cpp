@@ -421,6 +421,11 @@ void linkStop() {
 bool linkActive() { return active; }
 void linkTouch() { lastTouch = millis(); }
 uint64_t linkSelfId() { return self; }
+bool linkSending() {
+  for (const auto &o : outs)
+    if (o.on) return true;
+  return false;
+}
 
 void linkSetSelf(int16_t species, bool shiny, uint16_t level) {
   me.species = species;

@@ -48,7 +48,8 @@ static void txAvisos(const std::vector<int> &dex) {
     S_NEED_CHESS, S_ML_SYNCING, S_ML_NO_WIFI, S_VZ_SHORT, S_VZ_MUTE, S_VZ_NOMIC, S_ML_LIMIT, S_ML_BACK, S_MAP_NO_CARDS, S_MAP_LOCKED, S_LINK_UPDATE, S_LINK_FULL, S_LINK_FAR, S_LEAGUE_LOCKED,
     S_IS_SHINY, S_HATCH_FIRST, S_GYM_TRIED, S_FR_OLD, S_FR_GIFT_SENT, S_FARM_HAS_ONE, S_FARM_EMPTY, S_CHARM_AUTO, S_BOUGHT, S_VIEW_EGGS, S_VIEW_TRIP,
     S_NEED_GARDEN, S_NEED_FISH, S_NEED_MINE, S_NEED_QUEST, S_SICK, S_EVOLVING, S_TOO_TIRED, S_REGION_LOCKED, S_GYM_NEED_BADGE, S_NEED_FARM2, S_NEST_FULL,
-    S_NEST_READY, S_NEST_TODAY, S_FAREWELL, S_G_NEED_COMP, S_NAT_EASY, S_NAT_GLUTTON, S_NAT_PLAYFUL, S_NAT_TIDY, S_NAT_LAZY, S_G_READY };
+    S_NEST_READY, S_NEST_TODAY, S_FAREWELL, S_G_NEED_COMP, S_NAT_EASY, S_NAT_GLUTTON, S_NAT_PLAYFUL, S_NAT_TIDY, S_NAT_LAZY, S_G_READY,
+    S_PT_STARTED, S_PT_STOPPED, S_PT_CODE_OK, S_PT_WARN5, S_PT_WARN1, S_PT_DONE };
   auto di = [](const char *s) { pageBlank(); toast(s); drawToast(); ve(); };
   for (StrId s : FIJOS) di(T(s));
   const char *amigo = friendName(0);
@@ -676,6 +677,48 @@ static void txInicio() {
   pet.vacant = antes;
 }
 
+static void txDescanso() {
+  // ajustes con el candado en verde (temporizador en marcha)
+  CHECK(playTimerStart(30, 30, millis(), rtcEpoch()));
+  clockOpen = true;
+  ve([] { renderClock(); });
+  clockOpen = false;
+  // teclado numerico: elegir, repetir, entrar, y cada mensaje de error
+  for (uint8_t m : { PIN_SET1, PIN_SET2, PIN_ENTER }) {
+    for (StrId msg : { STR_COUNT, S_PT_MISMATCH, S_PT_WRONG, S_PT_WAIT, S_PT_OTHER }) {
+      ptPinMode = m;
+      ptPinLen = msg == STR_COUNT ? 4 : 0;
+      ptPinMsg = msg;
+      ve([] { renderRestUi(); });
+    }
+  }
+  ptPinMode = PIN_NONE;
+  ptPinMsg = STR_COUNT;
+  // pagina de los padres: parado (con "Ahora", minutos, horas y horas+min) y en marcha (con boton de parar)
+  ptParentOpen = true;
+  CHECK(playTimerStop());
+  for (int pi : { 0, 5, 7, 8, 11 }) {
+    for (int ri : { 0, 3, 5, 6, 10 }) {
+      ptPlayIdx = pi;
+      ptRestIdx = ri;
+      ve([] { renderRestUi(); });
+    }
+  }
+  CHECK(playTimerStart(90, 60, millis(), rtcEpoch()));
+  ve([] { renderRestUi(); });
+  ptParentOpen = false;
+  // pantalla de descanso: minutos (<= 60), horas+min (> 60) y horas exactas
+  for (uint16_t mins : { 45u, 135u, 720u }) {
+    CHECK(playTimerStart(0, mins, millis(), rtcEpoch()));
+    playTimerTick(millis() + 1000, rtcEpoch() + 1, false);
+    CHECK(restActive());
+    ve([] { renderRest(); });
+  }
+  CHECK(playTimerStop());
+  ptPlayIdx = 5;
+  ptRestIdx = 3;
+}
+
 static void todosLosTextos(int lang) {
   Placa p;
   // tres amigos: el nombre mas largo que cabe, el de fabrica y uno en chino
@@ -714,7 +757,7 @@ static void todosLosTextos(int lang) {
     txPokedex(dex); paso("pokedex");
     txMapas(); paso("mapas");
     txAmigos(dex); paso("amigos");
-    txGranja(dex); txInicio(); paso("granja");
+    txGranja(dex); txInicio(); txDescanso(); paso("granja");
     // y no se ha quedado ninguna sin mirar: estas no las usa nadie, y las otras dos salen sin amigos o sin recuerdos (textos.nada)
     CHECK_EQ(textosFaltan({ S_LANG_LABEL, S_QUEST_BUSY, S_LINK_NOBODY, S_ML_NO_FRIENDS, S_ALBUM_EMPTY }), std::string());
   });

@@ -248,6 +248,10 @@ static void tripOpen(uint8_t ask);
 void tripLost();
 void tripRepaint();
 uint32_t tripFilesKey();
+static bool restActive() { return false; }
+static bool restUiOpen() { return false; }
+static uint32_t restScreenKey() { return 0; }
+#include "../playtimer.h"
 bool tripOn();
 int16_t tripMap();
 int16_t tripToday();

@@ -159,13 +159,13 @@ void handleSerial() {
     Serial.println("DONE");
   } else if (line.startsWith("TIME ")) {
     uint32_t e = (uint32_t)line.substring(5).toInt();
-    rtcSetEpoch(e);
+    rtcMoveTo(e);
     pet.setClock(e);
     clockSure();
     Serial.printf("rtc=%u\n", rtcEpoch());
     Serial.println("DONE");
   } else if (line.startsWith("RTCSET ")) {  // solo RTC (simular apagados en pruebas)
-    rtcSetEpoch((uint32_t)line.substring(7).toInt());
+    rtcMoveTo((uint32_t)line.substring(7).toInt());
     Serial.printf("rtc=%u\n", rtcEpoch());
     Serial.println("DONE");
   } else if (line == "TIME") {
@@ -631,6 +631,8 @@ void handleSerial() {
   } else if (line == "SDBENCH" || line.startsWith("SDBENCH ")) {  // SDBENCH [n]: velocidad de la SD con el paquete de mapas (solo lee)
     sdBench(line.length() > 8 ? (int)line.substring(8).toInt() : 0);
     Serial.println("DONE");
+  } else if (line == "TIMER" || line.startsWith("TIMER ")) {
+    consoleTimer(line.length() > 5 ? line.substring(6) : String());
   } else if (line == "STATS") {
     Serial.printf("spec=%d nv=%u com=%u fel=%u ene=%u lim=%u desc=%u sd=%d mon=%d bat=%d usb=%d rtc=%u\n",
                   pet.speciesId, pet.level(), pet.fullness, pet.joy, pet.energy,
@@ -648,6 +650,31 @@ void handleSerial() {
                   pet.totalMedals, pet.nick);
     Serial.println("DONE");
   }
+}
+
+void consoleTimer(String a) {
+  a.trim();
+  static const char *const FASE[3] = { "off", "play", "rest" };
+  if (a.length() == 0) {
+    // nunca se escribe el codigo en el puerto serie
+    Serial.printf("timer=%s left=%lu pin=%d\n", FASE[playTimerPhase()], (unsigned long)playTimerLeft(), playPinSet() ? 1 : 0);
+  } else if (a.startsWith("START ")) {
+    int p = -1, r = -1;
+    bool ok = sscanf(a.c_str() + 6, "%d %d", &p, &r) == 2 && p >= 0 && p <= PT_PLAY_MAX && r >= PT_REST_MIN &&
+              r <= PT_REST_MAX && playTimerStart((uint16_t)p, (uint16_t)r, millis(), rtcEpoch());
+    Serial.printf("timer: %s\n", ok ? "ok" : "error");
+  } else if (a == "STOP") {
+    bool ok = playTimerStop();
+    if (ok) restOnStopped();
+    Serial.printf("timer: %s\n", ok ? "off" : "error");
+  } else if (a == "CLEAR") {
+    bool ok = playTimerClear();
+    if (ok) restOnCleared();
+    Serial.printf("timer: %s\n", ok ? "cleared" : "error");
+  } else {
+    Serial.println("TIMER | TIMER START p r | TIMER STOP | TIMER CLEAR");
+  }
+  Serial.println("DONE");
 }
 
 // LINK ON [min] / OFF / INFO / PAIRTEST / PING n [bytes] / BIG n / VER [a.b] / FORGET i|ALL / PAGE

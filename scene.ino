@@ -1017,7 +1017,6 @@ void renderStarterSelect() {
   setSize(2);
   setCur(centerX(lp, 2), STARTER_LANG_Y + (STARTER_LANG_H - 14) / 2);
   printT(lp);
-  drawToast();
   if (starterAskRestore) drawBackupDialog(BK_ASK_RESTORE, nullptr);
   gfx->flush();
 }

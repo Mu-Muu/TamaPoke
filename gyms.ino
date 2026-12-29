@@ -51,8 +51,20 @@ void openGyms() {
     if (!pet.leagueChampion(r)) { gyRegion = r; break; }
 }
 
+// un reto empezado y sin decidir que corta el descanso de los padres: vuelve el intento de hoy
+void gymsGiveBack() {
+  bool won;
+  if (gymsOpen && gyStage == GY_ORDER && sportsRoundShown(won) && (won ? gyWins : gyLost) >= 1) {
+    chOpen = false;  // ya decidido y a la vista: cuenta. Si no, quien pierde espera al descanso y repite
+    gymRoundDone(won);
+  }
+  if (!gymsOpen || gyPractice || gyStage != GY_ORDER || !(chOpen || (gyLeague && lgMember > 0))) return;
+  pet.unstartGym(gyRegion, gyLeague ? 8 : gySel);
+  pet.flushSave();
+}
+
 static void closeGyms() {
-  if (gyFriend >= 0 && gyStage == GY_WAIT) friendCancel(gyFriend);
+  if (gyFriend >= 0 && (gyStage == GY_WAIT || gyStage == GY_TEAM || gyStage == GY_ORDER)) friendCancel(gyFriend);
   gyFriend = -1;
   gymsOpen = false;
   for (int i = 0; i < 2; i++) rivalPmd[i].unload();
@@ -129,7 +141,6 @@ static void renderGymList() {
   gfx->setTextColor(UI_HINT);
   setCur(centerX(T(S_GYMS_HINT), 2), 396);
   printT(T(S_GYMS_HINT));
-  drawToast();
 }
 
 static void gymListTap(int16_t x, int16_t y) {
@@ -237,7 +248,6 @@ static void renderGymDetail() {
     setCur(centerX(no, 2), 360);
     printT(no);
   }
-  drawToast();
 }
 
 // a elegir de la granja: en el orden de la lista (los favoritos primero), fijo mientras se elige
@@ -326,7 +336,6 @@ static void renderGymTeam() {
   setSize(2);
   setCur(CX - textW(T(S_NEXT), 2) / 2, 353);
   printT(T(S_NEXT));
-  drawToast();
 }
 
 // el atleta de uno de la granja: sus genes y su entrenamiento (de su ficha en la SD)
@@ -436,7 +445,6 @@ static void renderGymOrder() {
   setSize(2);
   setCur(CX - textW(T(S_START), 2) / 2, OR_Y0 + 3 * OR_H + 17);
   printT(T(S_START));
-  drawToast();
 }
 
 static void startRound();

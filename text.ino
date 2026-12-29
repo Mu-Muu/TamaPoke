@@ -228,6 +228,7 @@ void pageTitle(const char *t, int size, int y) {  // y su titulo, centrado
 // mientras su "clave" no cambie no se repintan ni se vuelcan por QSPI.
 static bool staticScreen() {
   if (pet.awaitingStarter()) return true;
+  if (restActive() || restUiOpen()) return true;
   if (pageOn() >= 0) return false;  // gestionan su propio repintado
   if (kbOpen || clockOpen) return true;
   return cardOpen && cardPage != 0;  // la pagina 0 tiene el retrato animado
@@ -236,11 +237,11 @@ static uint32_t mixKey(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 static uint32_t screenKey() {
   uint32_t h = 2166136261u;
   bool starter = pet.awaitingStarter();
+  if (!starter && (restActive() || restUiOpen())) return restScreenKey();
   h = mixKey(h, starter ? 1 + starterAskRestore * 1000 : kbOpen ? 2 : clockOpen ? 3 + statsOpen * 100 : 4 + cardPage);
   h = mixKey(h, sdEpoch);
   if (starter) h = mixKey(h, gLang);
-  if (starter || clockOpen)
-    h = mixKey(h, toastMsg && timeLeft(toastUntil) ? (uint32_t)(uintptr_t)toastMsg : 0);
+  h = mixKey(h, toastMsg && timeLeft(toastUntil) ? (uint32_t)(uintptr_t)toastMsg : 0);
   if (kbOpen) {
     h = mixKey(h, nameLen);
     for (int i = 0; i < nameLen; i++) h = mixKey(h, (uint8_t)nameBuf[i]);
@@ -257,6 +258,7 @@ static uint32_t screenKey() {
     // el menu de la copia: sin esto solo cambiaba al cambiar el minuto
     h = mixKey(h, backupAsk);
     h = mixKey(h, tripFilesKey());
+    h = mixKey(h, playTimerPhase() != PT_OFF ? 1 : 0);  // candado verde/blanco
   } else if (cardOpen) {
     for (uint32_t v : { (uint32_t)pet.speciesId, (uint32_t)pet.shiny, (uint32_t)pet.ageMinutes, (uint32_t)pet.streak,
                         (uint32_t)pet.bestStreak, (uint32_t)pet.bond, (uint32_t)pet.medals, (uint32_t)pet.weight,

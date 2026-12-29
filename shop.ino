@@ -444,7 +444,6 @@ void renderShop() {
     drawAskBox(shopAskAcc ? T((StrId)(S_ACC_BOW + shopAsk)) : T(ITEM_NAME[shopAsk]), l2);
   }
   drawEggAsk();
-  drawToast();
   gfx->flush();
 }
 

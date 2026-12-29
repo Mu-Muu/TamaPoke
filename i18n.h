@@ -266,6 +266,12 @@ enum StrId : uint16_t {  // mas de 256 textos
   S_VZ_LAST, S_VZ_MUTE, S_VZ_NOMIC, S_VZ_FROM_FMT,
   // mi nombre y los apodos de los amigos (mail_ui.ino)
   S_ME_FMT, S_MY_NAME, S_NICK, S_NAME_SAVED, S_NAME_FAIL,
+  // descanso de los padres (rest_ui.ino)
+  S_PT_TITLE, S_PT_CHOOSE, S_PT_AGAIN, S_PT_CODE, S_PT_MISMATCH, S_PT_WRONG, S_PT_WAIT, S_PT_OTHER,
+  S_PT_PLAY, S_PT_REST, S_PT_NOW, S_PT_START, S_PT_STOP, S_PT_CHG,
+  S_PT_STARTED, S_PT_STOPPED, S_PT_CODE_OK, S_PT_WARN5, S_PT_WARN1,
+  S_PT_REST_TITLE, S_PT_BACK_M_FMT, S_PT_BACK_HM_FMT, S_PT_BACK_H_FMT, S_PT_DONE,
+  S_PT_HM_FMT,
   STR_COUNT
 };
 

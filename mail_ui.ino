@@ -552,7 +552,6 @@ void renderFriends() {
       drawAskBox(l1, T(S_ML_SEND_Q));
     }
   }
-  drawToast();
   gfx->flush();
 }
 

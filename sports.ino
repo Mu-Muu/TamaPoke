@@ -89,11 +89,22 @@ void sportsPractice(uint8_t ev) {  // consola: directo a una prueba del torneo, 
   startEvent(ev);
 }
 
-static void closeSports() {
+void closeSports() {
   chOpen = false;
   chStage = CH_MENU;
   chFriend = -1;
   for (int i = 0; i < 2; i++) rivalPmd[i].unload();
+}
+
+// el resultado de una prueba de gimnasio, en pantalla y aun sin tocar
+bool sportsRoundShown(bool &won) {
+  won = chRoundWon;
+  return chOpen && chGym && chStage == CH_DONE;
+}
+
+bool sportsBusy() {
+  return chOpen && (chGym || chStage == CH_COUNT || chStage == CH_PLAY || chStage == CH_WAIT ||
+                    (chFriend >= 0 && chStage != CH_MENU));
 }
 
 // ---------- carrera con un amigo (friend_play.ino) ----------
@@ -808,7 +819,6 @@ void renderSports() {
   uint32_t now = millis();
   if (chStage == CH_MENU) {
     renderSportsMenu();
-    drawToast();
     gfx->flush();
     return;
   }
@@ -820,7 +830,6 @@ void renderSports() {
     }
     renderSportsMenu();
     lkPanel(nullptr, T(S_FR_WAIT_FRIEND), nullptr);
-    drawToast();
     gfx->flush();
     return;
   }

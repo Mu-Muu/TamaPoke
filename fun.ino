@@ -143,6 +143,16 @@ static bool funPay(uint16_t cost) {
   return true;
 }
 
+// la caña echada o la piedra a medio picar: pagado y aun sin premio
+bool funHalfDone() { return funOpen && fnStage == FN_PLAY && (fsStage != FS_IDLE || mnRock); }
+
+// lo corta el descanso de los padres: vuelven los puntos (una vez: a continuacion se cierra)
+void funGiveBack() {
+  if (!funHalfDone() || fnPractice) return;
+  pet.unspend(FUN_COST[mnRock ? FUN_MINE : FUN_FISH]);
+  pet.flushSave();
+}
+
 static void showLoot(StrId title) {
   if (!fnPractice) {
     for (int i = 0; i < fnLoot.n; i++) pet.give(fnLoot.item[i], fnLoot.qty[i]);
@@ -767,7 +777,6 @@ void renderFun() {
     snprintf(l2, sizeof(l2), T(S_SPEND_Q_FMT), (unsigned)FUN_COST[fnAct]);
     drawAskBox(T(QUE[fnAsk]), l2);
   }
-  drawToast();
   gfx->flush();
 }
 

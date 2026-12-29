@@ -26,6 +26,7 @@ bool tripOn() { return placeMap && travelPlace(tripNow); }  // hay mapa de alli 
 bool tripView() { return tripOn() && yardOn(); }  // y se ve (el huevo va con el paisaje)
 bool tripAway() { return trip.mode != TRIP_HOME && tripOn(); }  // de viaje de verdad, no TRIPTEST
 bool tripAsking() { return tripAsk; }
+void tripCancelAsk() { tripAsk = TA_NONE; }
 bool tripSeeing() { return tripSight != SCN_NONE; }
 int16_t tripMap() { return tripOn() ? tripNow : TRAVEL_HOME; }  // de que sitio es el mapa que hay
 const TravelBook &tripBookRef() { return tripBook; }

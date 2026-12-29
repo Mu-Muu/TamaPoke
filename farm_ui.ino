@@ -189,7 +189,6 @@ void renderHub() {
   setSize(2);
   setCur(centerX(T(S_SWIPE_R_BACK), 2), 398);
   printT(T(S_SWIPE_R_BACK));
-  drawToast();
   gfx->flush();
 }
 
@@ -493,7 +492,6 @@ void renderFarm() {
     setSize(2);
     setCur(FARM_BTN_X + (FARM_BTN_W - textW(T(S_SWAP), 2)) / 2, FARM_BTN_Y + 16);
     printT(T(S_SWAP));
-    drawToast();
     gfx->flush();
     return;
   }
@@ -554,7 +552,6 @@ void renderFarm() {
   setSize(2);
   setCur(ALBUM_BTN_X + (ALBUM_BTN_W - textW(T(S_ALBUM), 2)) / 2, ALBUM_BTN_Y + 8);
   printT(T(S_ALBUM));
-  drawToast();
   gfx->flush();
 }
 
@@ -639,7 +636,6 @@ void renderAlbum() {
     setCur(centerX(pg, 2), 396);
     printT(pg);
   }
-  drawToast();
   gfx->flush();
 }
 

@@ -296,6 +296,32 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Voice from %s",  // S_VZ_FROM_FMT
     // mi nombre y los apodos
     "Me: %s", "MY NAME:", "NICKNAME:", "Saved! Friends will see it", "Couldn't save it",
+    // descanso de los padres
+    "Play timer",  // S_PT_TITLE
+    "Choose a parent code",  // S_PT_CHOOSE
+    "Type it again",  // S_PT_AGAIN
+    "Parent code",  // S_PT_CODE
+    "Codes don't match",  // S_PT_MISMATCH
+    "Wrong code",  // S_PT_WRONG
+    "Wait a minute",  // S_PT_WAIT
+    "Choose another code",  // S_PT_OTHER
+    "Play",  // S_PT_PLAY
+    "Rest",  // S_PT_REST
+    "Rest now",  // S_PT_NOW
+    "START",  // S_PT_START
+    "STOP",  // S_PT_STOP
+    "Change code",  // S_PT_CHG
+    "Timer started",  // S_PT_STARTED
+    "Timer off",  // S_PT_STOPPED
+    "Code saved",  // S_PT_CODE_OK
+    "5 more minutes",  // S_PT_WARN5
+    "1 more minute",  // S_PT_WARN1
+    "Rest time",  // S_PT_REST_TITLE
+    "Back in %u min",  // S_PT_BACK_M_FMT
+    "Back in %uh %um",  // S_PT_BACK_HM_FMT
+    "Back in %uh",  // S_PT_BACK_H_FMT
+    "Time to play!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- ZH ----------------
   // Chino simplificado. Los especificadores van en el orden de la fila
@@ -628,6 +654,32 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "%s的语音",  // S_VZ_FROM_FMT
     // mi nombre y los apodos
     "我：%s", "我的名字：", "给好友起名字：", "存好了，好友会看到", "没存上，再试一次",
+    // descanso de los padres
+    "休息时间",  // S_PT_TITLE
+    "请设家长密码",  // S_PT_CHOOSE
+    "再输一次",  // S_PT_AGAIN
+    "家长密码",  // S_PT_CODE
+    "两次不一样",  // S_PT_MISMATCH
+    "密码不对",  // S_PT_WRONG
+    "请等一分钟",  // S_PT_WAIT
+    "请换一个密码",  // S_PT_OTHER
+    "游玩",  // S_PT_PLAY
+    "休息",  // S_PT_REST
+    "马上休息",  // S_PT_NOW
+    "开始",  // S_PT_START
+    "关闭",  // S_PT_STOP
+    "改密码",  // S_PT_CHG
+    "已开始计时",  // S_PT_STARTED
+    "已关闭计时",  // S_PT_STOPPED
+    "密码已保存",  // S_PT_CODE_OK
+    "还能玩 5 分钟",  // S_PT_WARN5
+    "还能玩 1 分钟",  // S_PT_WARN1
+    "休息时间",  // S_PT_REST_TITLE
+    "%u 分钟后回来",  // S_PT_BACK_M_FMT
+    "%u小时%u分后回来",  // S_PT_BACK_HM_FMT
+    "%u 小时后回来",  // S_PT_BACK_H_FMT
+    "可以玩啦!",  // S_PT_DONE
+    "%u小时%u分",  // S_PT_HM_FMT
   },
   // Los demas idiomas: nullptr = sin traducir todavia, T() da el ingles.
   // Lo traducido viene de la version de 9 idiomas (antes de 0dce856) donde
@@ -1305,6 +1357,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "APODO:",  // S_NICK
     "Guardado! Lo ver\240n",  // S_NAME_SAVED
     "No se pudo guardar",  // S_NAME_FAIL
+    "Tiempo de juego",  // S_PT_TITLE
+    "Elige clave de padres",  // S_PT_CHOOSE
+    "Escr\241bela otra vez",  // S_PT_AGAIN
+    "Clave de padres",  // S_PT_CODE
+    "No coinciden",  // S_PT_MISMATCH
+    "Clave incorrecta",  // S_PT_WRONG
+    "Espera un minuto",  // S_PT_WAIT
+    "Elige otra clave",  // S_PT_OTHER
+    "Jugar",  // S_PT_PLAY
+    "Descanso",  // S_PT_REST
+    "Descansar ya",  // S_PT_NOW
+    "EMPEZAR",  // S_PT_START
+    "PARAR",  // S_PT_STOP
+    "Cambiar clave",  // S_PT_CHG
+    "Tiempo en marcha",  // S_PT_STARTED
+    "Tiempo parado",  // S_PT_STOPPED
+    "Clave guardada",  // S_PT_CODE_OK
+    "Quedan 5 minutos",  // S_PT_WARN5
+    "Queda 1 minuto",  // S_PT_WARN1
+    "Hora de descansar",  // S_PT_REST_TITLE
+    "Vuelve en %u min",  // S_PT_BACK_M_FMT
+    "Vuelve en %uh %um",  // S_PT_BACK_HM_FMT
+    "Vuelve en %u h",  // S_PT_BACK_H_FMT
+    "A jugar!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- FR ----------------
   {
@@ -1979,6 +2056,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SURNOM:",  // S_NICK
     "OK, tes amis le verront",  // S_NAME_SAVED
     "Pas enregistr\202",  // S_NAME_FAIL
+    "Temps de jeu",  // S_PT_TITLE
+    "Choisis un code",  // S_PT_CHOOSE
+    "Tape-le encore",  // S_PT_AGAIN
+    "Code parent",  // S_PT_CODE
+    "Codes diff\202rents",  // S_PT_MISMATCH
+    "Mauvais code",  // S_PT_WRONG
+    "Attends une minute",  // S_PT_WAIT
+    "Choisis un autre code",  // S_PT_OTHER
+    "Jouer",  // S_PT_PLAY
+    "Repos",  // S_PT_REST
+    "Repos imm\202diat",  // S_PT_NOW
+    "LANCER",  // S_PT_START
+    "STOP",  // S_PT_STOP
+    "Changer le code",  // S_PT_CHG
+    "Minuteur lanc\202",  // S_PT_STARTED
+    "Minuteur arr\210t\202",  // S_PT_STOPPED
+    "Code enregistr\202",  // S_PT_CODE_OK
+    "Encore 5 minutes",  // S_PT_WARN5
+    "Encore 1 minute",  // S_PT_WARN1
+    "Temps de repos",  // S_PT_REST_TITLE
+    "Retour dans %u min",  // S_PT_BACK_M_FMT
+    "Retour dans %uh %um",  // S_PT_BACK_HM_FMT
+    "Retour dans %u h",  // S_PT_BACK_H_FMT
+    "On peut jouer!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- DE ----------------
   {
@@ -2653,6 +2755,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SPITZNAME:",  // S_NICK
     "OK! Freunde sehen ihn",  // S_NAME_SAVED
     "Nicht gespeichert",  // S_NAME_FAIL
+    "Spielzeit",  // S_PT_TITLE
+    "Elterncode w\204hlen",  // S_PT_CHOOSE
+    "Nochmal eingeben",  // S_PT_AGAIN
+    "Elterncode",  // S_PT_CODE
+    "Codes passen nicht",  // S_PT_MISMATCH
+    "Falscher Code",  // S_PT_WRONG
+    "Warte eine Minute",  // S_PT_WAIT
+    "Anderen Code w\204hlen",  // S_PT_OTHER
+    "Spielen",  // S_PT_PLAY
+    "Pause",  // S_PT_REST
+    "Sofort Pause",  // S_PT_NOW
+    "START",  // S_PT_START
+    "STOPP",  // S_PT_STOP
+    "Code \204ndern",  // S_PT_CHG
+    "Timer gestartet",  // S_PT_STARTED
+    "Timer aus",  // S_PT_STOPPED
+    "Code gespeichert",  // S_PT_CODE_OK
+    "Noch 5 Minuten",  // S_PT_WARN5
+    "Noch 1 Minute",  // S_PT_WARN1
+    "Ruhezeit",  // S_PT_REST_TITLE
+    "Zur\201ck in %u Min.",  // S_PT_BACK_M_FMT
+    "Zur\201ck in %uh %um",  // S_PT_BACK_HM_FMT
+    "Zur\201ck in %u Std.",  // S_PT_BACK_H_FMT
+    "Weiter geht's!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- IT ----------------
   {
@@ -3327,6 +3454,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SOPRANNOME:",  // S_NICK
     "Fatto! Gli amici lo vedranno",  // S_NAME_SAVED
     "Non salvato",  // S_NAME_FAIL
+    "Tempo di gioco",  // S_PT_TITLE
+    "Scegli un codice",  // S_PT_CHOOSE
+    "Inserisci di nuovo",  // S_PT_AGAIN
+    "Codice genitore",  // S_PT_CODE
+    "Codici diversi",  // S_PT_MISMATCH
+    "Codice errato",  // S_PT_WRONG
+    "Aspetta un minuto",  // S_PT_WAIT
+    "Scegli un altro codice",  // S_PT_OTHER
+    "Gioco",  // S_PT_PLAY
+    "Pausa",  // S_PT_REST
+    "Pausa subito",  // S_PT_NOW
+    "AVVIA",  // S_PT_START
+    "FERMA",  // S_PT_STOP
+    "Cambia codice",  // S_PT_CHG
+    "Timer avviato",  // S_PT_STARTED
+    "Timer spento",  // S_PT_STOPPED
+    "Codice salvato",  // S_PT_CODE_OK
+    "Ancora 5 minuti",  // S_PT_WARN5
+    "Ancora 1 minuto",  // S_PT_WARN1
+    "Ora di riposo",  // S_PT_REST_TITLE
+    "Torna tra %u min",  // S_PT_BACK_M_FMT
+    "Torna tra %uh %um",  // S_PT_BACK_HM_FMT
+    "Torna tra %u h",  // S_PT_BACK_H_FMT
+    "Si gioca!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- PT ----------------
   {
@@ -4001,6 +4153,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "APELIDO:",  // S_NICK
     "Salvo! Amigos veem",  // S_NAME_SAVED
     "Falha ao salvar",  // S_NAME_FAIL
+    "Tempo de jogo",  // S_PT_TITLE
+    "Escolha um c\242digo",  // S_PT_CHOOSE
+    "Digite outra vez",  // S_PT_AGAIN
+    "C\242digo dos pais",  // S_PT_CODE
+    "C\242digos diferentes",  // S_PT_MISMATCH
+    "C\242digo errado",  // S_PT_WRONG
+    "Espere um minuto",  // S_PT_WAIT
+    "Escolha outro c\242digo",  // S_PT_OTHER
+    "Jogar",  // S_PT_PLAY
+    "Pausa",  // S_PT_REST
+    "Pausa j\240",  // S_PT_NOW
+    "INICIAR",  // S_PT_START
+    "PARAR",  // S_PT_STOP
+    "Trocar c\242digo",  // S_PT_CHG
+    "Tempo iniciado",  // S_PT_STARTED
+    "Tempo parado",  // S_PT_STOPPED
+    "C\242digo salvo",  // S_PT_CODE_OK
+    "Mais 5 minutos",  // S_PT_WARN5
+    "Mais 1 minuto",  // S_PT_WARN1
+    "Hora de descansar",  // S_PT_REST_TITLE
+    "Volta em %u min",  // S_PT_BACK_M_FMT
+    "Volta em %uh %um",  // S_PT_BACK_HM_FMT
+    "Volta em %u h",  // S_PT_BACK_H_FMT
+    "Hora de jogar!",  // S_PT_DONE
+    "%uh %um",  // S_PT_HM_FMT
   },
   // ---------------- JA ----------------
   {
@@ -4675,6 +4852,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ニックネーム:",  // S_NICK
     "ともだちにも とどくよ",  // S_NAME_SAVED
     "ほぞん できなかった",  // S_NAME_FAIL
+    "あそぶ時間",  // S_PT_TITLE
+    "おとなのコードをきめて",  // S_PT_CHOOSE
+    "もういちど",  // S_PT_AGAIN
+    "おとなのコード",  // S_PT_CODE
+    "コードがちがうよ",  // S_PT_MISMATCH
+    "コードがちがうよ",  // S_PT_WRONG
+    "1ふんまってね",  // S_PT_WAIT
+    "べつのコードにしてね",  // S_PT_OTHER
+    "あそぶ",  // S_PT_PLAY
+    "やすみ",  // S_PT_REST
+    "すぐやすみ",  // S_PT_NOW
+    "はじめる",  // S_PT_START
+    "やめる",  // S_PT_STOP
+    "コードをかえる",  // S_PT_CHG
+    "タイマー スタート",  // S_PT_STARTED
+    "タイマー おわり",  // S_PT_STOPPED
+    "コードをほぞん",  // S_PT_CODE_OK
+    "あと5ふんだよ",  // S_PT_WARN5
+    "あと1ふんだよ",  // S_PT_WARN1
+    "おやすみ時間",  // S_PT_REST_TITLE
+    "あと%uふん",  // S_PT_BACK_M_FMT
+    "あと%u時間%uふん",  // S_PT_BACK_HM_FMT
+    "あと%u時間",  // S_PT_BACK_H_FMT
+    "あそべるよ!",  // S_PT_DONE
+    "%u時間%uふん",  // S_PT_HM_FMT
   },
   // ---------------- KO ----------------
   {
@@ -5349,6 +5551,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "친구 이름:",  // S_NICK
     "저장! 친구에게 보여요",  // S_NAME_SAVED
     "저장하지 못했어요",  // S_NAME_FAIL
+    "놀이 시간",  // S_PT_TITLE
+    "부모 코드를 정해요",  // S_PT_CHOOSE
+    "한 번 더 입력",  // S_PT_AGAIN
+    "부모 코드",  // S_PT_CODE
+    "코드가 달라요",  // S_PT_MISMATCH
+    "코드가 아니에요",  // S_PT_WRONG
+    "1분만 기다려요",  // S_PT_WAIT
+    "다른 코드를 정해요",  // S_PT_OTHER
+    "놀이",  // S_PT_PLAY
+    "휴식",  // S_PT_REST
+    "바로 휴식",  // S_PT_NOW
+    "시작",  // S_PT_START
+    "중지",  // S_PT_STOP
+    "코드 바꾸기",  // S_PT_CHG
+    "타이머 시작",  // S_PT_STARTED
+    "타이머 끝",  // S_PT_STOPPED
+    "코드 저장됨",  // S_PT_CODE_OK
+    "5분 남았어요",  // S_PT_WARN5
+    "1분 남았어요",  // S_PT_WARN1
+    "휴식 시간",  // S_PT_REST_TITLE
+    "%u분 뒤 다시",  // S_PT_BACK_M_FMT
+    "%u시간 %u분 뒤",  // S_PT_BACK_HM_FMT
+    "%u시간 뒤 다시",  // S_PT_BACK_H_FMT
+    "이제 놀아요!",  // S_PT_DONE
+    "%u시간 %u분",  // S_PT_HM_FMT
   },
   // ---------------- RU ----------------
   // Ruso en UTF-8 con la fuente cirilica 5x8 (i18n.h). Solo ASCII y cirilico basico:
@@ -6026,6 +6253,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "ПРОЗВИЩЕ:",  // S_NICK
     "Готово! Друзья увидят",  // S_NAME_SAVED
     "Не сохранилось",  // S_NAME_FAIL
+    "Таймер игры",  // S_PT_TITLE
+    "Задай код родителя",  // S_PT_CHOOSE
+    "Введи ещё раз",  // S_PT_AGAIN
+    "Код родителя",  // S_PT_CODE
+    "Коды не совпали",  // S_PT_MISMATCH
+    "Неверный код",  // S_PT_WRONG
+    "Подожди минуту",  // S_PT_WAIT
+    "Выбери другой код",  // S_PT_OTHER
+    "Игра",  // S_PT_PLAY
+    "Отдых",  // S_PT_REST
+    "Сразу отдых",  // S_PT_NOW
+    "СТАРТ",  // S_PT_START
+    "СТОП",  // S_PT_STOP
+    "Сменить код",  // S_PT_CHG
+    "Таймер запущен",  // S_PT_STARTED
+    "Таймер выключен",  // S_PT_STOPPED
+    "Код сохранён",  // S_PT_CODE_OK
+    "Осталось 5 минут",  // S_PT_WARN5
+    "Осталась 1 минута",  // S_PT_WARN1
+    "Время отдыха",  // S_PT_REST_TITLE
+    "Через %u мин",  // S_PT_BACK_M_FMT
+    "Через %uч %uм",  // S_PT_BACK_HM_FMT
+    "Через %u ч",  // S_PT_BACK_H_FMT
+    "Пора играть!",  // S_PT_DONE
+    "%uч %uм",  // S_PT_HM_FMT
   },
   // ---------------- NL ----------------
   // Neerlandes en CP437 como los otros latinos. Lo juega un nino que aprende a leer:
@@ -6703,6 +6955,31 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "BIJNAAM:",  // S_NICK
     "Klaar! Vrienden zien het",  // S_NAME_SAVED
     "Niet opgeslagen",  // S_NAME_FAIL
+    "Speeltijd",  // S_PT_TITLE
+    "Kies een oudercode",  // S_PT_CHOOSE
+    "Typ nog een keer",  // S_PT_AGAIN
+    "Oudercode",  // S_PT_CODE
+    "Codes niet gelijk",  // S_PT_MISMATCH
+    "Verkeerde code",  // S_PT_WRONG
+    "Wacht een minuut",  // S_PT_WAIT
+    "Kies een andere code",  // S_PT_OTHER
+    "Spelen",  // S_PT_PLAY
+    "Rust",  // S_PT_REST
+    "Nu rusten",  // S_PT_NOW
+    "START",  // S_PT_START
+    "UIT",  // S_PT_STOP
+    "Code wijzigen",  // S_PT_CHG
+    "Timer gestart",  // S_PT_STARTED
+    "Timer uit",  // S_PT_STOPPED
+    "Code bewaard",  // S_PT_CODE_OK
+    "Nog 5 minuten",  // S_PT_WARN5
+    "Nog 1 minuut",  // S_PT_WARN1
+    "Rusttijd",  // S_PT_REST_TITLE
+    "Over %u min terug",  // S_PT_BACK_M_FMT
+    "Over %uu %um terug",  // S_PT_BACK_HM_FMT
+    "Over %u uur terug",  // S_PT_BACK_H_FMT
+    "Weer spelen!",  // S_PT_DONE
+    "%uu %um",  // S_PT_HM_FMT
   },
 };
 

@@ -135,9 +135,9 @@ class Reglas(unittest.TestCase):
         self.assertTrue(fs, f'ya no hay nada con {patron}: hay que poner al dia esta regla')
         return fs
 
-    def llega(self, fichero, codigo, malo):
+    def llega(self, fichero, codigo, malo, salvo=()):
         """El camino de llamadas desde ese trozo hasta algo que cumpla malo, o None. Tambien las funciones que
-        solo se nombran (se dan para que las llame otro); los metodos (x.f()), no."""
+        solo se nombran (se dan para que las llame otro); los metodos (x.f()), no. Por las de salvo no se sigue."""
         cola, visto = [(fichero, codigo, [])], set()
         while cola:
             f, s, camino = cola.pop(0)
@@ -146,7 +146,7 @@ class Reglas(unittest.TestCase):
                 return ' -> '.join(camino + [m.group(0)])
             for m in IDENT.finditer(s):
                 n = m.group(0)
-                if n not in self.libres or re.search(r'(\.|->|::)\s*$', s[max(0, m.start() - 4):m.start()]):
+                if n not in self.libres or n in salvo or re.search(r'(\.|->|::)\s*$', s[max(0, m.start() - 4):m.start()]):
                     continue
                 cand = [x for x in self.libres[n] if x.fichero == f] or self.libres[n]
                 for x in cand:
@@ -204,6 +204,7 @@ class Reglas(unittest.TestCase):
         'wifi': 'las claves del wifi no salen de la placa (backup.h)',
         'place': 'la ciudad y su desfase: se ponen con el wifi',
         'phone': 'el codigo del movil de esta placa',
+        'ptimer': 'descanso y codigo de los padres: restaurar una copia no los quita ni los devuelve',
         'diag': 'diagnostico de los arranques',
         'nvs.net80211': 'del ESP-IDF',
     }
@@ -250,7 +251,12 @@ class Reglas(unittest.TestCase):
         fin = self.func('restartRestored')
         r = re.search(r'\bESP\s*\.\s*restart\s*\(', fin.cuerpo)
         self.assertTrue(r, 'restartRestored() tiene que reiniciar')
-        self.assertIsNone(self.llega(fin.fichero, fin.cuerpo[:r.start()], guarda), 'se guarda encima de lo restaurado')
+        # al mover la hora, el descanso de los padres (playtimer.cpp) guarda lo que le queda: solo toca su espacio, que no va en la copia
+        pt = limpia(self.src['playtimer.cpp'], textos=False)
+        self.lleva(pt, r'#define PT_NS "ptimer"', 'el espacio del descanso')
+        self.assertIn('ptimer', self.SIN_COPIA)
+        self.assertEqual(set(re.findall(r'(?:\.begin|\bnvs_open)\s*\(\s*([^,)]+)', pt)), {'PT_NS'}, 'playtimer.cpp solo escribe en lo suyo')
+        self.assertIsNone(self.llega(fin.fichero, fin.cuerpo[:r.start()], guarda, salvo=('playTimerBegin', 'playTimerClockMoves')), 'se guarda encima de lo restaurado')
         # la que dejo a medias un corte: al arrancar, antes de que haya otra tarea, y reinicia
         s = self.func('setup').cuerpo
         m = re.search(r'\bif\s*\(\s*backupResume\s*\(\s*\)\s*\)\s*restartRestored\s*\(\s*\)\s*;', s)
@@ -356,6 +362,15 @@ class Reglas(unittest.TestCase):
                 self.lleva(f.cuerpo[:m.start()], r'\bnetSleepTake\s*\(', f'{f}: se duerme sin coger la radio (netSleepTake)')
 
     # ---------- reloj ----------
+    def test_la_hora_solo_se_cambia_avisando_al_descanso(self):
+        pone = r'\brtcSetEpoch\s*\('
+        self.assertEqual(sorted(f.nombre for f in self.con(pone)), ['rtcMoveTo', 'setup'], 'con rtcMoveTo(), que avisa al descanso')
+        s = self.func('setup').cuerpo
+        self.assertEqual(len(re.findall(pone, s)), 1, 'solo la siembra de cuando no hay hora')
+        self.assertLess(re.search(pone, s).start(), re.search(r'\bplayTimerBegin\s*\(', s).start(), 'antes de leer el descanso')
+        s = self.func('rtcMoveTo').cuerpo
+        self.assertLess(s.index('playTimerClockMoves('), s.index('rtcSetEpoch('), 'el aviso, antes de cambiarla')
+
     def test_los_plazos_no_se_comparan_a_pelo_con_millis(self):
         # millis() da la vuelta a los 49,7 dias: timeLeft(x) o (int32_t)(now - x) (pet.h). Plazo: lo que se pone con
         # x = millis() + ... o x = now + ...; los de segundos (constantes _S y _SECS) son horas de verdad

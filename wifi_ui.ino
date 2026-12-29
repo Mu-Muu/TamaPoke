@@ -24,6 +24,9 @@ bool runChessSync(bool manual) {
   gfx->flush();
   ChessReport rep;
   bool ok = chessSync(pet, rep);
+  // esta pantalla tapo la que habia: que se repinte aunque sea de las quietas
+  screenKeyValid = false;
+  farmDirty = shopDirty = galleryDirty = mapbookDirty = true;
   bool nuevo = ok && (rep.games > 0 || rep.bonusPts > 0);
   if (nuevo) {
     lastReport = rep;
@@ -39,7 +42,12 @@ bool runChessSync(bool manual) {
 void stackchanService() {
   NetCmd c;
   if (!netTakeCommand(c)) return;
-  if (c.tool != MCP_STATUS) {  // que se vea lo que hace: enciende la pantalla
+  const bool soloVer = c.tool == MCP_STATUS || c.tool == MCP_CHESS || c.tool == MCP_POKEDEX || c.tool == MCP_FARM;
+  if (restActive() && !soloVer) {
+    netGiveResult(c.seq, "TamaPoke is resting right now. Try again when rest time is over.");
+    return;
+  }
+  if (c.tool != MCP_STATUS && !restActive()) {  // que se vea lo que hace: enciende la pantalla
     if (screenOff) {
       screenOff = false;
       pet.screenNap(false);

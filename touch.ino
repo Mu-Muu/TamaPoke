@@ -26,6 +26,7 @@ static uint32_t tapLayers() {
     friendOverlay(),     // la pregunta de un amigo: contestada con doble toque, el 2.o caia en el menu
     friendScreenOpen(),  // su pagina sale bajo el dedo: un doble toque en "见面" abria 交换
     eggsAsking(), hatchOn(), tripAsking(),
+    restActive(), restUiOpen(), pinPadOpen(),  // descanso y teclado/pagina de los padres
   };
   for (int i = 0; i < (int)sizeof(otras); i++) v |= (uint32_t)otras[i] << (PAGE_COUNT + i);
   return v;
@@ -177,11 +178,13 @@ void handleTouch() {
     tY0 = tYl = y;
     tStart = millis();
     holdFired = false;
-    touchOnGuest = guestTouchAt(x, y);  // al empezar: el invitado se mueve y el dedo se queda
-    touchInScene = guestSceneOn();
-    touchOnMail = mailHoldsTouch(x, y);
-    touchOnFarm = yardFarmAt(x, y);
-    touchOnEgg = eggsTouchAt(x, y);
+    bool descansando = restActive();
+    // en descanso ningun gesto sobre el patio, visitas, huevos ni mensajero cuenta
+    touchOnGuest = descansando ? false : guestTouchAt(x, y);  // al empezar: el invitado se mueve y el dedo se queda
+    touchInScene = descansando ? false : guestSceneOn();
+    touchOnMail = descansando ? false : mailHoldsTouch(x, y);
+    touchOnFarm = descansando ? false : yardFarmAt(x, y);
+    touchOnEgg = descansando ? -1 : eggsTouchAt(x, y);
     gestureMoved = false;
     strokeFired = false;
     dragOn = dragFired = earlyMove = false;
@@ -198,13 +201,15 @@ void handleTouch() {
     tXl = x;
     tYl = y;
     if (abs(x - tX0) > 30 || abs(y - tY0) > 30) gestureMoved = true;
-    if (!dragOn) strokeTrack(x, y);
-    dragTrack(x, y);
-    circleTrack(x, y);
-    // pulsacion larga sin moverse sobre el bicho -> dialogo de soltar
-    if (holdOnPet() && millis() - tStart > 3000) {
-      actionUntil = millis() + 10000;
-      holdFired = true;
+    if (!restActive()) {
+      if (!dragOn) strokeTrack(x, y);
+      dragTrack(x, y);
+      circleTrack(x, y);
+      // pulsacion larga sin moverse sobre el bicho -> dialogo de soltar
+      if (holdOnPet() && millis() - tStart > 3000) {
+        actionUntil = millis() + 10000;
+        holdFired = true;
+      }
     }
   } else if (wasPressed) {  // levanta el dedo: resolver gesto
     wakeUI();
@@ -239,6 +244,14 @@ void handleTouch() {
 void openClock();  // prototipo
 
 void onSwipeV(int dir) {
+  if (restActive()) {
+    if (pinPadOpen()) restSwipe(dir);
+    return;
+  }
+  if (restUiOpen()) {
+    restSwipe(dir);
+    return;
+  }
   if (guestSceneOn()) { guestStopScene(); return; }
   if (hatchOn()) return;
   if (eggsAsking()) { eggsCancel(); return; }
@@ -289,6 +302,14 @@ void gallerySwipe(int dir) {
 
 // deslizar: dir +1 = hacia la derecha
 void onSwipe(int dir) {
+  if (restActive()) {
+    if (pinPadOpen()) restSwipe(dir);
+    return;
+  }
+  if (restUiOpen()) {
+    restSwipe(dir);
+    return;
+  }
   if (guestSceneOn()) { guestStopScene(); return; }
   if (hatchOn()) return;
   if (eggsAsking()) { eggsCancel(); return; }
@@ -341,6 +362,14 @@ void onTap(int16_t x, int16_t y) {
 }
 
 static void onTapRoute(int16_t x, int16_t y) {
+  if (restActive()) {
+    restTap(x, y);
+    return;
+  }
+  if (restUiOpen()) {
+    restUiTap(x, y);
+    return;
+  }
   if (guestSceneOn()) { guestSceneTap(x, y); return; }
   if (hatchOn()) { hatchTap(); return; }
   if (eggsAsking()) { eggsAskTap(x, y); return; }

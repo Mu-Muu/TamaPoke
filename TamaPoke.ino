@@ -55,6 +55,7 @@
 #include "steps.h"
 #include "stackchan.h"
 #include "phonesteps.h"
+#include "playtimer.h"  // descanso de los padres (rest_ui.ino)
 #include "link.h"     // "见面": otra placa por ESP-NOW
 #include "friendmsg.h" // y los juegos con un amigo (friend_play.ino)
 #include "photos.h"
@@ -504,6 +505,7 @@ void setup() {
   // QSPI a 80MHz (por defecto 40): el flush del framebuffer es el cuello de
   // botella del fps (~56ms a 40MHz). Si el panel mostrara basura, bajar a 40M.
   if (!gfx->begin(80000000)) Serial.println("gfx->begin() fallo");
+  gfx->onTop = drawOnTop;
   {  // nivel de brillo (ya desde el primer fotograma, sin fogonazo) y unidad de temperatura
     Preferences p;
     p.begin("tamapoke", true);
@@ -601,6 +603,8 @@ void setup() {
     if (clockUnsure) Serial.println("RTC: hora aun sin confirmar (sembrada antes, sin NTP desde entonces)");
   }
   pet.syncClock(e);
+  playTimerBegin(millis(), e);  // antes del primer fotograma: un reinicio en descanso no enseña el juego
+  if (restActive()) pet.setGuardian(true, true);
   powerBootLog(e);  // por que arranco (diagnostico de apagones: consola POWER)
   // arranca con la pantalla encendida: si dormia por tenerla apagada, despierta
   // (de noche sigue dormido hasta la mañana)
@@ -752,8 +756,8 @@ void loop() {
     lastUsb = now;
     bool usb = usbPresent();
     netSetUsb(usb && !pet.frozen);  // en la prueba del nido, sin linea: lo que llegara se perderia
-    // enchufado y sin que nadie lo atienda 10 min: se cuida solo (hasta la mitad)
-    pet.setGuardian(usb && idleSince(now, lastUserAt) > 10UL * 60 * 1000);
+    // enchufado y sin que nadie lo atienda 10 min, o descansando (tambien con bateria): se cuida solo
+    pet.setGuardian(restActive() || (usb && idleSince(now, lastUserAt) > 10UL * 60 * 1000), restActive());
   }
   stackchanService();
   // "见面": la radio habla con otra placa (link.cpp). Si se cerro sola (3 min sin tocar), la pagina tambien
@@ -807,7 +811,7 @@ void loop() {
     uint32_t wall = wallFromUtc(utcNtp), rtc = rtcEpoch();
     int32_t diff = (int32_t)(wall - rtc);
     if (diff >= 10 || diff <= -10) {
-      rtcSetEpoch(wall);
+      rtcMoveTo(wall);
       pet.setClock(wall);
       Serial.printf("hora: corregida %+ld s\n", (long)diff);
     }
@@ -961,6 +965,26 @@ void loop() {
     pet.phoneSteps(movil);
     Serial.printf("pasos del movil: %lu, hoy %lu\n", (unsigned long)movil, (unsigned long)pet.stepsToday);
   }
+  // descanso de los padres pedido desde el movil (phonesteps.cpp) y cuenta de cada segundo
+  uint16_t ptPlay, ptRest;
+  uint8_t ptCmd = phoneTimerTake(ptPlay, ptRest);
+  if (ptCmd == 1) {
+    if (playTimerStart(ptPlay, ptRest, now, rtcEpoch())) {
+      if (screenOff) { screenOff = false; pet.screenNap(false); }
+      wakeScreen(now);
+      toast(T(S_PT_STARTED));
+    } else {
+      toast(T(S_NAME_FAIL));
+    }
+  } else if (ptCmd == 2) {
+    if (playTimerStop()) {
+      restOnStopped();
+      toast(T(S_PT_STOPPED));
+    } else {
+      toast(T(S_NAME_FAIL));
+    }
+  }
+  restTimerTick(now);
   // diez mil pasos hoy: premio (se ve al encender la pantalla si estaba apagada)
   if (!screenOff && pet.takeStepBonus()) {
     bubbleText = T(S_SAY_STEP_BONUS);

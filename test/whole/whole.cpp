@@ -18,4 +18,5 @@
 #include "test_correo.inc"
 #include "test_voz.inc"
 #include "test_nombre.inc"
+#include "test_descanso.inc"
 #include "test_textos.inc"

@@ -308,7 +308,7 @@ void Pet::tick() {
       sick = true;
       sickMinutes = 0;
     }
-  } else {
+  } else if (!resting) {
     fullness = clamp100(fullness - 1);
     joy = clamp100(joy - 1);
     // al rato se toma una medicina el solo, si hay en la mochila. Nunca gasta
@@ -959,6 +959,12 @@ bool Pet::startLeague(uint8_t region) {
   return true;
 }
 
+void Pet::unstartGym(uint8_t region, uint8_t gym) {
+  if (region >= 9 || gym > 8) return;
+  (gym == 8 ? leagueTry[region] : gymTry[region * 8 + gym]) = 0;
+  pendingSave = true;
+}
+
 bool Pet::winLeague(uint8_t region) {
   if (region >= 9 || leagueChampion(region)) return false;
   leagueWon |= 1 << region;
@@ -1321,6 +1327,13 @@ bool Pet::spend(uint16_t pts) {
   ptLog(*this, PT_FUN, pts);
   pendingSave = true;
   return true;
+}
+
+void Pet::unspend(uint16_t pts) {
+  points += pts;
+  ptRoll();
+  for (uint16_t *v : { &ptNow.dayOut[ptWeekday(dayNow())], &ptNow.cat[PT_FUN] }) *v -= *v < pts ? *v : pts;  // y fuera del libro
+  pendingSave = true;
 }
 
 void Pet::give(uint8_t item, uint16_t n) {

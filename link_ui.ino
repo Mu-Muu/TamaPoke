@@ -191,7 +191,6 @@ void renderLink() {
     }
   }
   friendDrawOverlay();  // lo de los juegos (un regalo, una invitacion...) va encima de todo
-  drawToast();
   gfx->flush();
 }
 

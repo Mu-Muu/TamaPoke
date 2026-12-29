@@ -33,7 +33,10 @@ public:
     return true;
   }
 
+  void (*onTop)() = nullptr;  // lo ultimo que se dibuja, sobre cualquier pantalla (el aviso)
+
   void flush(bool force = false) override {
+    if (onTop) onTop();
     if (fast && send()) return;
     if (fast) Serial.println("pantalla: fallo el volcado rapido, sigue el de la libreria");  // y este frame, entero otra vez
     fast = false;

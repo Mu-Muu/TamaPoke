@@ -13,6 +13,8 @@ static std::string textoPagina() {
     { &shopOpen, "tienda" }, { &farmOpen, "granja" }, { &chOpen, "deportes" }, { &gymsOpen, "gimnasios" }, { &mapbookOpen, "mapas" },
     { &funOpen, "ocio" }, { &linkOpen, "vernos" }, { &friendsOpen, "amigos" }, { &hubOpen, "actividades" }, { &galleryOpen, "pokedex" },
     { &kbOpen, "apodo" }, { &clockOpen, "ajustes" }, { &cardOpen, "ficha" } };
+  if (restActive()) return "descanso";
+  if (restUiOpen()) return "padres";
   for (auto &p : P)
     if (*p.open) return p.n;
   return pet.awaitingStarter() ? "inicio" : "principal";

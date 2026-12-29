@@ -473,7 +473,7 @@ static time_t ponerEnHora() {
   time_t utc = 0;
   for (int i = 0; i < 100 && (utc = time(nullptr)) < 1700000000; i++) delay(100);
   if (utc < 1700000000) return 0;
-  rtcSetEpoch(wallFromUtc((uint32_t)utc));  // con el desfase de la ciudad o la zona de config.h (walltime.cpp)
+  rtcMoveTo(wallFromUtc((uint32_t)utc));  // con el desfase de la ciudad o la zona de config.h (walltime.cpp)
   return utc;
 }
 

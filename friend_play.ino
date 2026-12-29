@@ -151,6 +151,7 @@ void openFriendMenu(uint8_t fi) {
 static void closeFriendMenu() {
   fpFi = -1;
   fpGiftAsk = -1;
+  fpStage = FP_MENU;
   visitorPmd.unload();
 }
 
@@ -162,6 +163,8 @@ void friendLinkClosed() {
   closeFriendMenu();
   fpIn = FPI_NONE;
   fpWaitHost = -1;
+  fpMsgUntil = 0;  // el cartel de una victoria tapaba la siguiente vez que se abriera
+  gymsHelperEnd();
 }
 
 // libre para lo que propone el amigo fi: en "见面" sin nada a medias. Si aqui se esta en algo con ese
@@ -1158,7 +1161,6 @@ void renderFriend() {
     default: renderFriendMenu();
   }
   friendDrawOverlay();
-  drawToast();
   gfx->flush();
 }
 

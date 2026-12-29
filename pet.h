@@ -534,6 +534,7 @@ public:
   bool leagueOpen(uint8_t region) const { return region < unlockedRegions() && badgeCount(region) == 8; }
   bool leagueChampion(uint8_t region) const { return region < 9 && (leagueWon >> region) & 1; }
   bool startLeague(uint8_t region);
+  void unstartGym(uint8_t region, uint8_t gym);        // devuelve el intento de hoy (8: el de la liga)
   bool winLeague(uint8_t region);  // campeon por primera vez: huevo legendario y amuleto shiny
   bool coopNew(uint8_t region, uint8_t gym) const;  // nunca ganado, aunque siga cerrado (8: liga)
   uint8_t coopBadgeState(uint8_t region, uint8_t gym) const;
@@ -560,6 +561,7 @@ public:
   // ocio (fun.ino / fun.h)
   uint8_t chessLuck() const;            // LUCK_*: hoy se jugo / se gano al ajedrez
   bool spend(uint16_t pts);             // paga (false: no llega)
+  void unspend(uint16_t pts);           // lo devuelve: no se pudo acabar
   void give(uint8_t item, uint16_t n);  // a la mochila (los fragmentos se juntan en piedras)
   uint8_t eatFruit(uint8_t item);       // FRUIT_*: subio / solo lleno (tope del dia) / ya al maximo
   bool eatFish();
@@ -595,7 +597,8 @@ public:
   // se tomo una medicina de la mochila el solo: true una vez, para enseñarlo
   bool takeSelfMed();
   // el sketch: con USB y sin atenderlo un rato, se cuida solo (hasta la mitad)
-  void setGuardian(bool on) { guardian = on; }
+  // rest: descanso de los padres. Nadie puede curarlo: si ya estaba malo, la enfermedad se para hasta que acabe
+  void setGuardian(bool on, bool rest = false) { guardian = on; resting = rest; }
   void eggTap();  // tocar el huevo: 3 toques y eclosiona
   void newEgg(uint8_t kind = EGG_COMMON);  // huevo nuevo (el primero: eleccion de inicial)
   void release();  // soltar (pulsacion larga + confirmar)
@@ -760,6 +763,7 @@ private:
   uint16_t coopDay = 0;
   uint8_t coopCount = 0;        // regalos de equipo ordinarios cobrados ese dia
   bool guardian = false;       // se cuida solo (ver setGuardian); asi no enferma
+  bool resting = false;        // descanso de los padres (ver setGuardian)
   void autoCare();
   uint8_t weather = PW_NONE;
   bool memoPending = false;

@@ -103,6 +103,10 @@ static int perdidas = 0, repintar = 0;
 static void tripLost() { perdidas++; }
 static void tripRepaint() { repintar++; }
 static uint32_t tripFilesKey() { return 0; }
+static bool restActive() { return false; }
+static bool restUiOpen() { return false; }
+static uint32_t restScreenKey() { return 0; }
+#include "../playtimer.h"
 static bool tripHas(int16_t) { return true; }
 static PlaceGet carga = PLG_BAD;  // como sale cargar un mapa
 // siempre aparte (out): el mapa de viaje no se toca

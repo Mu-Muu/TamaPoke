@@ -239,7 +239,8 @@ static size_t rawPut(std::map<std::string, KV> &store, const std::string &ns, bo
   const uint8_t *p = (const uint8_t *)v;
   KV::iterator it = store[ns].find(k);
   if (it != store[ns].end() && it->second == std::vector<uint8_t>(p, p + len)) return len;
-  if ((blob && gFull) || falla(std::string("+") + (k + (k[0] == '~')))) return 0;
+  if (blob && gFull) { gRefused++; return 0; }
+  if (falla(std::string("+") + (k + (k[0] == '~')))) return 0;
   if (blob && gCap) {
     int pide = mockNvsUsed() + entries(len);
     if (pide > gPeak) gPeak = pide;

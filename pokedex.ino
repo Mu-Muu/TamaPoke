@@ -90,8 +90,9 @@ void renderGallery() {
     return;
   }
 
-  if (!galleryDirty) return;  // la rejilla es estatica
-  galleryDirty = false;
+  bool avisando = toastMsg && timeLeft(toastUntil);
+  if (!galleryDirty && !avisando) return;  // la rejilla es estatica
+  galleryDirty = avisando;  // repinta una vez mas al apagarse el aviso
 
   pageBlank();
   drawRegionDots();

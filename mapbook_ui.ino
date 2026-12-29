@@ -168,7 +168,6 @@ static void renderMapPage() {
   const char *pie = T(open ? S_MAP_HINT : S_GYMS_HINT);
   setCur(centerX(pie, 2), 396);
   printT(pie);
-  drawToast();
   gfx->flush();
 }
 
@@ -260,7 +259,6 @@ static void renderPostcard() {
     setCur(centerX(T(S_SWIPE_R_BACK), 2), 392);
     printT(T(S_SWIPE_R_BACK));
   }
-  drawToast();
   gfx->flush();
 }
 

@@ -168,6 +168,10 @@ static const ExpectedFmt EXPECTED[] = {
   { S_TRIP_PACKS,      "%d,%d" },
   { S_TRIP_MISSING,    "%s" },
   { S_TRIP_UPDATE,     "%s" },
+  { S_PT_BACK_M_FMT,   "%u" },
+  { S_PT_BACK_HM_FMT,  "%u,%u" },
+  { S_PT_BACK_H_FMT,   "%u" },
+  { S_PT_HM_FMT,       "%u,%u" },
 };
 static const int NUM_EXPECTED = (int)(sizeof(EXPECTED) / sizeof(EXPECTED[0]));
 

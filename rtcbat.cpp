@@ -1,6 +1,7 @@
 #include "batcurve.h"
 #include "rtcbat.h"
 #include "power.h"
+#include "playtimer.h"
 #include "pin_config.h"  // define XPOWERS_CHIP_AXP2101
 #include <Wire.h>
 #include <time.h>
@@ -42,6 +43,12 @@ void rtcSetEpoch(uint32_t e) {
   gmtime_r(&tt, &tmv);
   rtc.setDateTime(RTC_DateTime(tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday,
                                tmv.tm_hour, tmv.tm_min, tmv.tm_sec));
+}
+
+void rtcMoveTo(uint32_t e) {
+  const int64_t d = (int64_t)e - (int64_t)rtcEpoch();
+  if (d >= 10 || d <= -10) playTimerClockMoves();  // unos segundos del NTP no merecen una escritura (congela ~1 s)
+  rtcSetEpoch(e);
 }
 
 bool batBegin() {

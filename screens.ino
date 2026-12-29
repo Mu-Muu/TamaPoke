@@ -110,7 +110,13 @@ bool backupDateText(char *out, size_t n) {
 }
 
 void renderClock() {
-  pageTitle(T(S_SET_TIME), 3, 40);
+  const char *tit = T(S_SET_TIME);
+  // si a tamano 3 el titulo queda a menos de 8 px del candado (x=318), baja a 2
+  int titSz = centerX(tit, 3) + textW(tit, 3) > PT_SET_LOCK_X - 8 ? 2 : 3;
+  pageTitle(tit, titSz, titSz == 3 ? 40 : 45);
+  bool tmOn = playTimerPhase() != PT_OFF;
+  drawPadlock(PT_SET_LOCK_X, PT_SET_LOCK_Y, PT_SET_LOCK_W, PT_SET_LOCK_H,
+              tmOn ? UI_BAR_OK : UI_WHITE, UI_INK, tmOn ? UI_WHITE : UI_INK);
 
   // la hora de ahora, en grande (se corrige sola por Wi-Fi)
   uint32_t ahora = shownClock(pet.lastSeenEpoch ? pet.lastSeenEpoch : rtcEpoch());
@@ -227,7 +233,6 @@ void renderClock() {
   printT(ver);
   drawTripFiles();
 
-  drawToast();  // "copia guardada" (o que fallo)
   drawBackupDialog(backupAsk, hayCopia ? fecha : nullptr);
   gfx->flush();
 }
@@ -324,8 +329,10 @@ void renderStats() {
 
 void restartRestored() {
   uint32_t bk;
+  // si sigue al arrancar una que se corto, la cuenta del descanso aun no se ha leido y el salto de hora se la comeria
+  if (playTimerPhase() == PT_OFF) playTimerBegin(millis(), rtcEpoch());
   // una placa nueva sin hora no debe quedar por detras de la copia
-  if (backupInfo(bk) && rtcEpoch() < bk) rtcSetEpoch(bk);
+  if (backupInfo(bk) && rtcEpoch() < bk) rtcMoveTo(bk);
   delay(500);
   ESP.restart();  // sin guardar nada mas: la mascota en RAM es la de antes
 }
@@ -383,6 +390,12 @@ void clockTap(int16_t x, int16_t y) {
   }
   if (statsOpen) {  // en las estadisticas, cualquier toque vuelve
     statsOpen = false;
+    return;
+  }
+  // candado de los padres a la derecha del titulo (sin tocar las pildoras en y=155)
+  if (x >= 304 && x <= 384 && y >= 30 && y <= 77) {
+    restOpenFromSettings();
+    sfxPlay(SFX_TAP);
     return;
   }
   uint8_t pill = pillAt(x, y);

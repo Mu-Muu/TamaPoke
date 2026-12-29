@@ -17,4 +17,7 @@ bool phoneHockeyTake(uint16_t &min);  // bucle principal: los minutos que llegar
 // Premio de casa: el Atajo del movil de un padre pregunta cuantos puntos y llama a
 // http://tamapoke.local/reward?pts=PUNTOS&k=CODIGO (de 0 a REWARD_PTS_REQ, pet.h; el mismo codigo)
 bool phoneRewardTake(uint8_t &pts);   // bucle principal: los puntos que llegaron desde la ultima vez
+// Descanso de los padres: GET /timer?play=30&rest=60&k=PIN | ?off=1&k=PIN | ?k=PIN
+// Devuelve 0 (nada), 1 (empezar con play y rest minutos) o 2 (parar)
+uint8_t phoneTimerTake(uint16_t &play, uint16_t &rest);
 uint16_t phoneStepsCode();         // el codigo (se crea al azar la primera vez, NVS "phone")

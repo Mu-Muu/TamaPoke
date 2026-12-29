@@ -22,13 +22,21 @@ int pageOn() {  // cual se ve; -1, ninguna
   return -1;
 }
 bool pageSeen(const bool &open) { return pageOn() >= 0 && PAGES[pageOn()].open == &open; }
-// algo tapa la principal entera: una pagina, la ficha, el teclado, los ajustes o el portal de la wifi
-bool mainCovered() { return pageOn() >= 0 || cardOpen || kbOpen || clockOpen || wifiPortalActive(); }
+// algo tapa la principal entera: descanso, una pagina, la ficha, el teclado, los ajustes o el portal de la wifi
+bool mainCovered() { return restActive() || restUiOpen() || pageOn() >= 0 || cardOpen || kbOpen || clockOpen || wifiPortalActive(); }
+
+// justo antes de cada volcado (FastCanvas::flush): el aviso se ve en todas las pantallas, tambien en las que vengan,
+// menos en el reloj de espera
+static bool standbySeen = false;
+void drawOnTop() {
+  if (!standbySeen) drawToast();
+}
 
 // Dibuja un frame y devuelve true si lo ha volcado al panel.
 bool render() {
   // enchufado y sin tocar: reloj de espera (antes que nada: no es una pantalla "quieta")
-  if (!pet.awaitingStarter() && !wifiPortalActive() && standbyClock(powerCtx(millis()))) {
+  standbySeen = !pet.awaitingStarter() && !wifiPortalActive() && standbyClock(powerCtx(millis()));
+  if (standbySeen) {
     screenKeyValid = false;
     // sus rejillas solo se repintan si estan sucias: al despertar seguia el reloj y el toque caia a ciegas
     farmDirty = shopDirty = galleryDirty = mapbookDirty = true;
@@ -45,6 +53,14 @@ bool render() {
   }
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial (prioridad total)
     renderStarterSelect();
+    return true;
+  }
+  if (restActive()) {
+    renderRest();
+    return true;
+  }
+  if (restUiOpen()) {
+    renderRestUi();
     return true;
   }
   if (wifiPortalActive()) {
@@ -286,7 +302,6 @@ bool render() {
   drawTripAsk();
   if (reportPending) drawReport();
   drawEggAsk();
-  drawToast();
   gfx->flush();
   return true;
 }

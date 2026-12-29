@@ -162,6 +162,7 @@ static void vzSuelta() {  // lo grabado, fuera
 }
 
 static bool vozGrabando() { return vzSt == VZ_REC; }
+bool vozBusy() { return vzSt == VZ_REC || mvVox != nullptr; }
 static bool vzPagina() { return pageSeen(friendsOpen) && muStage == MU_VOICE; }
 
 static void vzAbre() {

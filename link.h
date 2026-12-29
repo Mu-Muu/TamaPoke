@@ -61,6 +61,7 @@ void linkLoop(uint32_t now);  // cada vuelta del bucle principal
 void linkSetSelf(int16_t species, bool shiny, uint16_t level);  // lo que dice el HELLO
 void linkTouch();             // el niño toco la pagina: aleja el cierre automatico
 uint64_t linkSelfId();
+bool linkSending();           // un mensaje de los que se confirman aun espera su respuesta
 
 uint8_t linkNearbyCount();
 const LinkPeer &linkNearby(uint8_t i);
