@@ -26,22 +26,20 @@ public:
     Arduino_Canvas::drawRoundRect(x, y, w, h, r, c);
   }
   size_t write(uint8_t c) override {
-    letra_ = { Pintado::TEXTO, 9999, 9999, -9999, -9999, "", 0 };
-    escribe_ = true;
+    if (dentro_) return Arduino_Canvas::write(c);  // la apunta quien manda la frase: la letra estrecha no pasa por aqui
+    abre();
     const size_t n = Arduino_Canvas::write(c);
-    escribe_ = false;
-    if (letra_.x1 < letra_.x0) return n;
-    for (int px : { letra_.x0, letra_.x1 })
-      for (int py : { letra_.y0, letra_.y1 }) letra_.lejos = max(letra_.lejos, (int)lroundf(hypotf(px - 232.5f, py - 232.5f)));
-    if (!dentro_) { gPintado.push_back(letra_); gPintado.back().s = std::string(1, (char)c); return n; }
-    junta(frase_, letra_);
-    frase_.lejos = max(frase_.lejos, letra_.lejos);
+    if (cierra()) { gPintado.push_back(letra_); gPintado.back().s = std::string(1, (char)c); }
     return n;
   }
   size_t write(const uint8_t *p, size_t n) override {
     frase_ = { Pintado::TEXTO, 9999, 9999, -9999, -9999, std::string((const char *)p, n), 0 };
     dentro_ = true;
-    for (size_t i = 0; i < n; i++) write(p[i]);
+    for (size_t i = 0; i < n; i++) {
+      abre();
+      write(p[i]);
+      if (cierra()) junta(frase_, letra_), frase_.lejos = max(frase_.lejos, letra_.lejos);
+    }
     dentro_ = false;
     if (frase_.x1 >= frase_.x0) gPintado.push_back(frase_);
     return n;
@@ -52,6 +50,14 @@ public:
   void writeFastHLine(int16_t x, int16_t y, int16_t w, uint16_t c) override { tinta(x, y, w, 1); Arduino_Canvas::writeFastHLine(x, y, w, c); }
 
 private:
+  void abre() { letra_ = { Pintado::TEXTO, 9999, 9999, -9999, -9999, "", 0 }, escribe_ = true; }
+  bool cierra() {  // ¿pinto algo?
+    escribe_ = false;
+    if (letra_.x1 < letra_.x0) return false;
+    for (int px : { letra_.x0, letra_.x1 })
+      for (int py : { letra_.y0, letra_.y1 }) letra_.lejos = max(letra_.lejos, (int)lroundf(hypotf(px - 232.5f, py - 232.5f)));
+    return true;
+  }
   static void junta(Pintado &a, const Pintado &b) {
     a.x0 = min(a.x0, b.x0), a.y0 = min(a.y0, b.y0), a.x1 = max(a.x1, b.x1), a.y1 = max(a.y1, b.y1);
   }

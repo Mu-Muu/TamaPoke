@@ -43,6 +43,7 @@ struct Papel {  // apunta lo que se pinta
   void setTextColor(int) {}
   void flush() { volcados++; }
   void setTextSize(int n) { size = n; }
+  void setNarrow(int, bool = true) {}
   void setFont(const uint8_t *f = nullptr) { font = f; }
   void setUTF8Print(bool) {}
   void setCursor(int a, int b) { x = a, y = b; }
@@ -70,6 +71,7 @@ int gFontAscent = 0, gAsc16 = 0, gAsc12 = 0, gAlt16 = 0, gAlt12 = 0, gAscCyr = 0
 #define CJK_FONT_ZH_S u8g2_font_tp_zh12
 #define CYR_FONT u8g2_font_tp_cyr
 #define CYR_ADV 5
+#define NARROW_MIN 8
 bool kbOpen, clockOpen, cardOpen, statsOpen;
 int pageOn() { return -1; }
 bool starterAskRestore, userDim, tempF, clock12, yardView, batAlways, mapbookOpen, mapbookDirty;

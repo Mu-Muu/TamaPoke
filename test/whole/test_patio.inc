@@ -314,11 +314,11 @@ TEST(patio, corte_de_luz_con_los_huevos) {
 static std::set<std::string> gFuera;
 static std::string gPagina;
 static long gLetras = 0;
-struct Espia : FastCanvas {
-  Espia() : FastCanvas(LCD_WIDTH, LCD_HEIGHT, panel, LCD_CS) {}
+struct Espia : NarrowCanvas {
+  Espia() : NarrowCanvas(LCD_WIDTH, LCD_HEIGHT, panel, LCD_CS) {}
   size_t write(uint8_t c) override {
     const int16_t x0 = getCursorX(), y = getCursorY();
-    const size_t n = FastCanvas::write(c);
+    const size_t n = NarrowCanvas::write(c);
     const int x1 = getCursorX() - gTextSize;  // la columna de separacion no pinta
     if (c == ' ' || c == '\n' || getCursorY() != y || x1 <= x0) return n;
     const int arriba = gFontAscent ? y - gFontAscent : y;

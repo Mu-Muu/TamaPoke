@@ -95,7 +95,7 @@ drankjes → de volgende ochtend juicht het huisdier over de potjes van gisteren
 | Opgroeien | +1 level per uur, evolutie op level, gevechtsstats, balminigame | evolutie op leeftijd met passende levels, een dag Mega-evolutie, karakters, ziekte, krachten, geen gevechten |
 | Toernooi | — | elf onderdelen tegen twee willekeurige Pokémon (atletiekbaan, zwembad, springen, tillen, klimmen, duiken, schaatsen, fakkelloop, veldloop), beslist door stats en type, zonder vechten |
 | Gyms | — | 8 gyms per regio (72), 3-tegen-3 teamwedstrijden tegen de leiders en hun Pokémon uit de anime, badges, Elite Four en Kampioen |
-| Spelen | — | boomgaard, vissen, mijn en schatzoeken per type; kosten schaakpunten, leveren fruit op om mee te trainen, eieren en Mega-steenscherven |
+| Spelen | — | boomgaard, vissen, mijn en schatzoeken per type; kosten schaakpunten, leveren fruit op om mee te trainen, eieren en Megascherven |
 | Vrienden | — | zet twee bordjes naast elkaar om vrienden te worden: samen spelen, cadeaus, Pokémon uit de wei ruilen, foto's, samen racen en gyms doen; uit elkaars buurt: bezoekjes, postkaarten, cadeaus, spraakberichten (met een eigen brievenbus) en uitnodigingen om een hele dag, een logeerpartij of een werkdag te blijven (alles versleuteld) |
 | Op zichzelf | — | gedragsplanner, tekstballonnen, zorgt voor zichzelf als het aan de lader hangt |
 | Verzameling | Pokédex-galerij, reeks, band, medailles | plus wei, album, cijferpagina, accessoires |
@@ -390,10 +390,10 @@ leg je het met het scherm omlaag, dan gaat hij slapen, en flink schudden maakt h
   even samen te blijven). Daarna gaat hij naar de **wei**, waar je hem altijd
   terug kunt halen; het album bewaart de pagina en je broedt een nieuw ei uit.
 - **Krachten** (0-100, geen gevechten): kracht (krachtdrank) remt het verlies van energie
-  tot 50%, snelheid (sneldrankje) remt het verlies van blijheid tot 50%, en
+  tot 50%, snelheid (sneldrank) remt het verlies van blijheid tot 50%, en
   conditie groeit met 1 per 3 uur goede zorg (scherm uit telt overdag mee;
   nachtrust en licht uit pauzeren het) en verkleint de kans om
-  ziek te worden tot 60%. Het fitdrankje is niet te koop: het duikt op in het
+  ziek te worden tot 60%. De fitdrank is niet te koop: hij duikt op in het
   gras op het hoofdscherm en bij schattenjachten in Spelen, en wacht op de
   oogstpagina van de tas. In het toernooi en de Gyms helpt elke kracht daar waar
   zijn waarden tellen: kracht bij Aanval, snelheid bij Snelheid, conditie bij HP en
@@ -426,12 +426,12 @@ Je begint met 10 punten. Basiszorg is gratis.
 |---|---|
 | Snoepje (blij en eten, maar je wordt er dik van) | 2 |
 | Medicijn | 3 |
-| Krachtdrank / sneldrankje | 5 per stuk |
+| Krachtdrank / sneldrank | 5 per stuk |
 | Broeddrank (een ei in de tuin hoeft een dag minder te wachten; één per dag per ei) | 20 |
-| Mega-steen (ook bij goud in een toernooi, één per dag) | 150 |
+| Megasteen (ook bij goud in een toernooi, één per dag) | 150 |
 | Munt (geeft je maatje een nieuw willekeurig karakter) | 50 |
 | Shiny-amulet | 50 |
-| Shiny-snoepje (maakt je maatje meteen shiny) | 500 |
+| Shinysnoep (maakt je maatje meteen shiny) | 500 |
 | Gewoon / zeldzaam / legendarisch ei (1 / 3 / 7 dagen tot het uitkomt) | 10 / 50 / 300 |
 | Verkleedspullen (strik, bloem, pet, heksenhoed, hoge hoed, kroon) | 15-80 |
 
@@ -461,8 +461,8 @@ vorige week.
 
 Af en toe ritselt er een graspol op de grond van het hoofdscherm: tik erop om
 te vinden wat er verstopt zit. Eén per dag (twee snoepjes, een medicijn, een drankje of een
-gewoon ei), één per week vanaf maandag (een zeldzaam ei, een shiny-amulet of twee drankjes: een fitdrankje plus een krachtdrank of sneldrankje,
-met blauwe glitters) en één per maand (een legendarisch ei, een Mega-steen of
+gewoon ei), één per week vanaf maandag (een zeldzaam ei, een shiny-amulet of twee drankjes: een fitdrank plus een krachtdrank of sneldrank,
+met blauwe glitters) en één per maand (een legendarisch ei, een Megasteen of
 vijf broeddranken, met gouden glitters). De waardevolste komt eerst. Ze
 geven nooit punten.
 
@@ -566,7 +566,7 @@ onderdeel speelt een beetje geluk mee, dus de sterkste wint niet altijd.
 | Fakkelloop | conditie | Vuur +25%, Draak +10% (Water, IJs -10%) | straat in de stad |
 | Veldloop | van alles wat | Duister, Geest +15%, Gif, Gras +10% (Staal, Steen -10%) | bospad met boomstammen |
 
-Een gouden medaille maakt je maatje blij en de eerste van elke dag levert een **Mega-steen** op.
+Een gouden medaille maakt je maatje blij en de eerste van elke dag levert een **Megasteen** op.
 Meedoen maakt het een beetje moe; slapend, ziek of erg moe kan het niet meedoen.
 
 <table><tr><td align="center"><img src="docs/screenshots/en/tournament_menu.png" width="220" alt="Toernooi"><br>Toernooi</td><td align="center"><img src="docs/screenshots/en/tournament_race.png" width="220" alt="Fakkelloop"><br>Fakkelloop</td><td align="center"><img src="docs/screenshots/en/tournament_podium.png" width="220" alt="Podium"><br>Podium</td></tr></table>
@@ -607,7 +607,7 @@ types verzamelen loont dus.
 |---|---|---|---|---|
 | Boomgaard | Gras, Insect, Grond, Gif, Fee | 8 per veldje | 3 veldjes in echte tijd: planten, één keer gieten (rijp in 12 u, 24 u zonder water), oogsten | 2-3 stuks fruit |
 | Vissen | Water, IJs, Draak | 5 | gooien en dan tikken als de dobber zakt | vissen, parels, af en toe een waterei |
-| Mijn | Steen, Staal, Vechten, Vuur | 10 | tik op de steen tot hij breekt | Mega-scherven (10 maken een steen), soms een fossielei |
+| Mijn | Steen, Staal, Vechten, Vuur | 10 | tik op de steen tot hij breekt | Megascherven (10 maken een steen), soms een fossielei |
 | Schatzoeken | Normaal, Vliegen, Elektro, Psycho, Geest, Duister | 8 | het gaat een uur op pad, daarna haal je de buit op | snoepjes, medicijnen, drankjes, iets om aan te trekken, heel soms een shiny-amulet |
 
 Spelen **kost punten en levert nooit punten op**: punten komen nog steeds van schaken. Schaken
@@ -615,7 +615,7 @@ brengt ook geluk op dezelfde dag: heb je gespeeld, dan krijg je bij elke activit
 Heb je gewonnen, dan is de kans op zeldzame vondsten twee keer zo groot.
 
 - **Fruit** maakt de training beter: krachtfruit, fitfruit en tempofruit geven
-  elk +3, het gouden fruit geeft +3 op alle drie en een volle blijheid. Tot 3 per dag per
+  elk +3, het goudfruit geeft +3 op alle drie en een volle blijheid. Tot 3 per dag per
   Pokémon helpen (daarna is het alleen een hapje). Training helpt in
   het toernooi en de gyms. Ook Pokémon in de wei kunnen fruit eten (tik het aan
   bovenaan hun pagina in de wei), want teamgenoten in de gym gebruiken hun eigen training.
@@ -647,7 +647,7 @@ Met een vriend vlakbij:
 - **Spelen**: de twee Pokémon rennen, vangen en dansen samen; tikken beide kinderen tegelijk op hun eigen Pokémon, dan geven ze elkaar een high five.
 - **Cadeau**: kies iets uit de tas; het gaat alleen weg als de vriend het aanneemt, anders komt het terug.
 - **Ruilen**: elk kind kiest één Pokémon uit zijn wei, allebei zien ze het paar, en zeggen ze allebei ja, dan ruilen ze. Alleen Pokémon uit de wei (nooit het maatje), twee verschillende soorten, en nooit een soort die het andere bord al heeft: in de wei, als maatje, in het ei of uit logeren (dan staat er "<vriend> heeft die al"). Pokémon op schattenjacht zijn grijs. Raakt een bericht kwijt of loopt een vriend weg, dan gaat er nooit een Pokémon verloren: in het ergste geval houden ze allebei een kopie.
-- **Samen racen en Gyms**: een toernooirace met een derde, willekeurige tegenstander; bij een Gym neemt wie uitnodigt er twee mee en is het maatje van de vriend de derde. Win je samen, dan krijgen beide borden een teamcadeau (een ei, tot 3 per dag; had nog niemand daar gewonnen, dan een zeldzaam ei, of een legendarisch ei bij de league, plus een gouden fruit), en elk bord krijgt ook de badge als die Gym erop open is. Bij gelijke uitslagen delen ze een plek op het podium, dus beide borden tonen dezelfde volgorde.
+- **Samen racen en Gyms**: een toernooirace met een derde, willekeurige tegenstander; bij een Gym neemt wie uitnodigt er twee mee en is het maatje van de vriend de derde. Win je samen, dan krijgen beide borden een teamcadeau (een ei, tot 3 per dag; had nog niemand daar gewonnen, dan een zeldzaam ei, of een legendarisch ei bij de league, plus een goudfruit), en elk bord krijgt ook de badge als die Gym erop open is. Bij gelijke uitslagen delen ze een plek op het podium, dus beide borden tonen dezelfde volgorde.
 - **Foto**: één per vriend per dag, de eerste keer dat jullie elkaar zien, bewaard op de SD-kaart en te zien op de vriendenpagina. De Pokédex markeert ook soorten die een vriend heeft verzorgd (die tellen niet als door jou verzorgd).
 
 **Post (als jullie niet samen zijn)**: na één ontmoeting kennen beide borden elkaars brievenbus. In de lijst **MAATJES** staat bij een
@@ -717,7 +717,7 @@ spelopslag op een ander bord en je vrienden kennen hem nog steeds.
 
 ### Mega-evolutie
 
-Gebruik een **Mega-steen** uit de tas: de 41 soorten met Mega-sprites in PMD
+Gebruik een **Megasteen** uit de tas: de 41 soorten met Mega-sprites in PMD
 SpriteCollab (Charizard X, Mewtwo Y, Gengar, Lucario, Rayquaza...) Mega-evolueren
 24 uur lang en worden daarna weer normaal. Ze blijven Mega in de wei en als je
 ze daar kiest voor je Gym-team. Heeft je maatje geen Mega-vorm, dan is de steen

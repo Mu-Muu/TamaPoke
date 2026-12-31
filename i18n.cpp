@@ -6376,7 +6376,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "SNOEPJE",  // S_ITEM_CANDY
     "MEDICIJN",  // S_ITEM_MEDICINE
     "KRACHTDRANK",  // S_ITEM_POTION_STR
-    "SNELDRANKJE",  // S_ITEM_POTION_SPD
+    "SNELDRANK",  // S_ITEM_POTION_SPD
     "AMULET",  // S_ITEM_SHINY_CHARM
     "EI",  // S_ITEM_EGG_COMMON
     "ZELDZAAM EI",  // S_ITEM_EGG_RARE
@@ -6512,10 +6512,10 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "10.000 stappen +10 punten",  // S_SAY_STEP_BONUS
     "EROPUIT",  // S_HUB_TITLE
     "TOERNOOI",  // S_HUB_SPORTS
-    "Win een Mega-steen",  // S_HUB_SPORTS_HINT
+    "Win een Megasteen",  // S_HUB_SPORTS_HINT
     "Slaapt...",  // S_ASLEEP
     "Veeg rechts: terug",  // S_SWIPE_R_BACK
-    "MEGA-STEEN",  // S_ITEM_MEGA_STONE
+    "MEGASTEEN",  // S_ITEM_MEGA_STONE
     "MEGA %s%s",  // S_MEGA_NAME_FMT
     "Geen Mega-vorm",  // S_MEGA_NO_FORM
     "Al Mega",  // S_MEGA_ALREADY
@@ -6536,7 +6536,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "GOUD!",  // S_GOLD
     "ZILVER",  // S_SILVER
     "BRONS",  // S_BRONZE
-    "Mega-steen gewonnen!",  // S_GOT_STONE
+    "Megasteen gewonnen!",  // S_GOT_STONE
     "Steen van vandaag binnen",  // S_STONE_TODAY
     "%u,%u s",  // S_SECS_FMT
     "%u,%02u m",  // S_METERS_FMT
@@ -6663,14 +6663,14 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "KRACHTFRUIT",  // S_ITEM_FRUIT_STA
     "FITFRUIT",  // S_ITEM_FRUIT_RES
     "TEMPOFRUIT",  // S_ITEM_FRUIT_VIT
-    "GOUDEN FRUIT",  // S_ITEM_FRUIT_GOLD
+    "GOUDFRUIT",  // S_ITEM_FRUIT_GOLD
     "VIS",  // S_ITEM_FISH
     "PAREL",  // S_ITEM_PEARL
-    "MEGA-SCHERF",  // S_ITEM_SHARD
+    "MEGASCHERF",  // S_ITEM_SHARD
     "WATEREI",  // S_ITEM_EGG_WATER
     "FOSSIELEI",  // S_ITEM_EGG_FOSSIL
     "Vandaag vol: alleen een hapje",  // S_FRUIT_FULL
-    "10 scherven = 1 Mega-steen",  // S_SHARD_AUTO
+    "10 scherven = 1 Megasteen",  // S_SHARD_AUTO
     "KRA +3",  // S_FRUIT_STA_UP
     "FIT +3",  // S_FRUIT_RES_UP
     "SNL +3",  // S_FRUIT_VIT_UP
@@ -6813,7 +6813,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Volgende vorm zit al in de wei",  // S_EVO_FARM
     "Stad opgeslagen",  // S_PLACE_OK
     "Stad onbekend",  // S_PLACE_BAD
-    "FITDRANKJE",  // S_ITEM_POTION_END
+    "FITDRANK",  // S_ITEM_POTION_END
     "HARD",  // S_VOL_HIGH
     "GEWOON",  // S_VOL_MED
     "ZACHT",  // S_VOL_LOW
@@ -6830,7 +6830,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Deze keer geen ruil",  // S_FR_TRADE_NO
     "%s heeft die al",  // S_FR_TRADE_HAS_FMT
     "Kies een andere",  // S_FR_TRADE_SAME
-    "SHINY-SNOEPJE",  // S_ITEM_SHINY_CANDY
+    "SHINYSNOEP",  // S_ITEM_SHINY_CANDY
     "%s is nu Shiny!",  // S_SHINY_NOW_FMT
     "Geen Shiny-kleuren",  // S_NO_SHINY_ART
     "Uitnodigen",  // S_G_INVITE

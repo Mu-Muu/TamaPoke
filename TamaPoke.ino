@@ -68,7 +68,7 @@
 #include "backup.h"
 #include "walltime.h"
 #include "config.h"
-#include "fastcanvas.h"
+#include "narrowtext.h"
 #include <Preferences.h>
 
 // Version del firmware. Subir este numero en cada release (y manifest.json para
@@ -85,7 +85,7 @@ Arduino_DataBus *bus = new Arduino_ESP32QSPI(
 Arduino_CO5300 *panel = new Arduino_CO5300(
   bus, LCD_RESET, 0 /*rotation*/, LCD_WIDTH, LCD_HEIGHT, 6, 0, 0, 0);
 // Framebuffer completo en PSRAM: dibujamos todo y hacemos flush() (sin parpadeo)
-FastCanvas *gfx = new FastCanvas(LCD_WIDTH, LCD_HEIGHT, panel, LCD_CS);
+NarrowCanvas *gfx = new NarrowCanvas(LCD_WIDTH, LCD_HEIGHT, panel, LCD_CS);
 
 TouchDrvCST92xx touch;
 // fuente CJK activa: de momento siempre false, la carga llegara con el

@@ -801,3 +801,68 @@ TEST(textos, a_su_altura) {  // en todas las letras, el centro de lo pintado cae
     }
   });
 }
+TEST(textos, la_estrecha) {  // lo que no cabe a tamaño 2 se estrecha sin bajar de alto, y ninguna letra toca a la siguiente
+  Placa p;
+  p.enciende([] {
+    conDos(25, 4);
+    const int W = 121;  // la casilla de la tienda
+    for (Lang l : { LANG_EN, LANG_RU }) {
+      setLang(l), applyLangFont();
+      const std::string letra = l == LANG_RU ? "М" : "M";  // de lado a lado de su sitio
+      const int entero = l == LANG_RU ? 10 : 12, minimo = l == LANG_RU ? 9 : 8, letras = (W - 1) / minimo;
+      for (int n = W / entero; n <= letras + 1; n++) {
+        std::string s;
+        for (int i = 0; i < n; i++) s += letra;
+        for (int centro = 0; centro < 2; centro++) {
+          pageBlank(); gfx->setTextColor(UI_INK);
+          centro ? fitText(s.c_str(), 233, 200, W, 2) : fitLeft(s.c_str(), 150, 200, W, 2);
+          gfx->flush();
+          const Pintado *t = nullptr;
+          for (auto &q : gVolcado) if (q.que == Pintado::TEXTO) t = &q;
+          CHECK(t);
+          if (!t) continue;
+          const std::string caso = std::to_string(l) + " de " + std::to_string(n) + " " + donde(*t);
+          CHECK_MSG(t->s == s && t->x1 - t->x0 < W, caso);
+          CHECK_MSG((t->y1 - t->y0 >= 11) == (n <= letras), caso);
+          CHECK_MSG(centro ? abs(t->x0 + t->x1 - 466) <= 3 : t->x0 == 150, caso);
+          if (n > letras) continue;  // ya a tamaño 1
+          int huecos = 0;  // columnas en blanco: una o mas entre cada dos letras
+          bool antes = true;
+          for (int x = t->x0; x <= t->x1; x++) {
+            bool blanca = true;
+            for (int y = t->y0; y <= t->y1; y++) blanca &= gfx->getFramebuffer()[y * LCD_WIDTH + x] != UI_INK;
+            huecos += blanca && !antes, antes = blanca;
+          }
+          CHECK_MSG(huecos >= n - 1, caso + " huecos " + std::to_string(huecos));
+        }
+      }
+    }
+    // las rusas de cinco columnas (Ш, Ж, Ы...) ya iban pegadas a tamaño 2: ninguna pisa a la siguiente. Pintadas de una en una
+    // en su sitio dan la misma tinta que juntas: si dos se pisaran, faltaria
+    setLang(LANG_RU), applyLangFont();
+    auto tinta = [] {
+      gfx->flush();
+      int n = 0;
+      for (int i = 0; i < LCD_WIDTH * LCD_HEIGHT; i++) n += gfx->getFramebuffer()[i] == UI_INK;
+      return n;
+    };
+    for (StrId s : { S_ITEM_SHINY_CANDY, S_ITEM_EGG_REGION, S_ITEM_POTION_END, S_ITEM_POTION_HATCH, S_ACC_WITCH }) {
+      const std::string t = T(s);
+      pageBlank(); gfx->setTextColor(UI_INK);
+      const int fondo = tinta();
+      fitLeft(t.c_str(), 150, 200, W, 2);
+      const int juntas = tinta() - fondo;
+      int sueltas = 0;
+      for (size_t i = 0, k; i < t.size(); i += k) {
+        k = (uint8_t)t[i] >= 0xC0 ? 2 : 1;
+        pageBlank(); setSize(2); setCur(150, 200); printT(t.substr(i, k).c_str());
+        sueltas += tinta() - fondo;
+      }
+      CHECK_MSG(juntas == sueltas, t + ": " + std::to_string(juntas) + " de " + std::to_string(sueltas));
+    }
+    // y despues, la letra de siempre
+    setLang(LANG_EN), applyLangFont();
+    pageBlank(); setSize(2); setCur(100, 200); printT("MMMM"); gfx->flush();
+    for (auto &q : gVolcado) if (q.que == Pintado::TEXTO) CHECK_EQ(q.x1 - q.x0 + 1, 46);
+  });
+}

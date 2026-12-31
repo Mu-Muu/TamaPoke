@@ -385,9 +385,7 @@ void renderShop() {
     char own[16];
     snprintf(own, sizeof(own), T(S_OWN_FMT), (unsigned)__builtin_popcount(pet.regionEggs));
     gfx->setTextColor(UI_INK);
-    setSize(textW(T(S_ITEM_EGG_REGION), 2) <= SHOP_W - 56 ? 2 : 1);
-    setCur(x + 53, y + 8);
-    printT(T(S_ITEM_EGG_REGION));
+    fitLeft(T(S_ITEM_EGG_REGION), x + 53, y + 8, SHOP_W - 56, 2);
     setSize(2);
     setCur(x + SHOP_W - 8 - textW(own, 2), y + 31);
     printT(own);
@@ -402,21 +400,13 @@ void renderShop() {
     gfx->drawRoundRect(x + 2, y + 2, SHOP_W - 4, SHOP_H - 4, 10, UI_INK);
     drawItemIcon(i, x + 3, y + 3);
     gfx->setTextColor(UI_INK);
-    const char *nm = T(ITEM_NAME[i]);
-    int ns = (textW(nm, 2) <= SHOP_W - 56) ? 2 : 1;  // los largos ("CARAMELO SHINY"), a 1
-    setSize(ns);
-    setCur(x + 53, y + 8);
-    printT(nm);
+    fitLeft(T(ITEM_NAME[i]), x + 53, y + 8, SHOP_W - 56, 2);
     // debajo: precio (con su moneda) y, a la derecha, cuantos tienes
     char own[16];
     snprintf(own, sizeof(own), T(S_OWN_FMT), pet.bag[i]);
     setSize(2);
     if (agotado) {  // en vez del precio
-      const char *no = T(S_NEST_NONEW);
-      int z = textW(no, 2) <= SHOP_W - 56 ? 2 : 1;
-      setSize(z);
-      setCur(x + 53, y + (z == 2 ? 31 : 35));
-      printT(no);
+      fitLeft(T(S_NEST_NONEW), x + 53, y + 31, SHOP_W - 56, 2);
       continue;
     }
     if (shopPage == 0) {
@@ -480,12 +470,10 @@ void drawVacant() {
       bool granja = farmReady() && farmCount();
       for (int k = 0; k <= (int)granja; k++) {
         const char *t = T(k ? S_HUB_FARM : S_GO_SHOP);
-        int w = granja ? 104 : VAC_W - 80, x = granja ? CX - 107 + k * 110 : VAC_X + 40, z = textW(t, 2) <= w - 6 ? 2 : 1;
+        int w = granja ? 104 : VAC_W - 80, x = granja ? CX - 107 + k * 110 : VAC_X + 40;
         gfx->fillRoundRect(x, y + 6, w, h, 12, k ? UI_BAR_WARN : UI_BAR_OK);
         gfx->setTextColor(k ? UI_INK : UI_WHITE);
-        setSize(z);
-        setCur(x + (w - textW(t, z)) / 2, y + 6 + h / 2 - 4 * z);
-        printT(t);
+        fitText(t, x + w / 2, y + h / 2 - 2, w - 6, 2);
       }
       continue;
     }

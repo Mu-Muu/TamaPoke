@@ -124,6 +124,7 @@ static void textosMira() {
     if (t.que != Pintado::TEXTO || t.s.find_first_not_of("zZ") == std::string::npos) continue;  // las zetas flotan
     if (t.lejos > CRISTAL) textoMal("cristal", t, nullptr);
     if (t.s.find("WWWW") == std::string::npos && t.s.size() > 2 && !t.s.compare(t.s.size() - 2, 2, "..") && t.s[t.s.size() - 3] != '.') textoMal("cortado", t, nullptr);  // fitText lo recorto; solo se deja con un nombre de 16 letras de las anchas
+    if (shopOpen && !gCjkFont && t.y1 - t.y0 < 11 && std::count_if(t.s.begin(), t.s.end(), [](unsigned char c) { return isalpha(c) || c > 127; }) > 2) textoMal("chico", t, nullptr);  // en la tienda, ninguno: fitText los estrecha antes
     if (getenv("TEXTO_CHICO") && t.y1 - t.y0 < 11 && t.s.size() > 2) textoMal("chico", t, nullptr);  // para mirarlos: a tamaño 1 cuesta leer
     const int cx = (t.x0 + t.x1) / 2, cy = (t.y0 + t.y1) / 2;
     for (size_t k = i; k-- > 0;) {  // de lo ultimo que se pinto debajo a lo primero

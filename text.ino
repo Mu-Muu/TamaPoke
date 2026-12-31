@@ -180,9 +180,43 @@ uint8_t fitSize(const char *s, uint8_t size, int w) {
   return size;
 }
 
-// en una linea de w px, como si fuera de tamaño `size`: mas pequeño si no cabe y, si ni asi (un nombre larguisimo), recortado
+// lo que mide s con la letra estrecha (narrowtext.h) a `a` px por letra, con 2 px detras como textW
+static int narrowW(const char *s, int a) {
+  if (!gCyrFont) return strlen(s) * a + 1;
+  int w = 1;
+  while (*s) {
+    const char l[3] = { s[0], (uint8_t)s[0] >= 0xC0 ? s[1] : '\0', '\0' };  // una letra: uno o dos bytes
+    int16_t x1, y1;
+    uint16_t lw, lh;
+    gfx->getTextBounds(l, 0, 0, &x1, &y1, &lw, &lh);
+    w += a + (lw >= CYR_ADV * gTextSize);  // las de cinco columnas no se juntan
+    s += strlen(l);
+  }
+  return w;
+}
+
+// los px por letra a los que cabe en w con el alto del tamaño 2; 0: ni asi
+static uint8_t narrowFor(const char *s, int w) {
+  if (gCjkFont) return 0;
+  const int full = 2 * (gCyrFont ? CYR_ADV : 6);
+  for (int a = full - 1; a >= (gCyrFont ? full - 1 : NARROW_MIN); a--)
+    if (narrowW(s, a) <= w) return a;
+  return 0;
+}
+
+// en una linea de w px, como si fuera de tamaño `size`: mas pequeño si no cabe (antes de bajar al 1, que casi no se lee,
+// estrechando la letra) y, si ni asi (un nombre larguisimo), recortado
 static void fitLine(const char *s, int x, int y, int w, uint8_t size, bool centro) {
   const uint8_t z = fitSize(s, size, w);
+  const uint8_t a = z == 1 && size > 1 ? narrowFor(s, w) : 0;
+  if (a) {
+    setSize(2);
+    setCur(centro ? x - (narrowW(s, a) - 2) / 2 : x, y + 7 * (size - 2) / 2);
+    gfx->setNarrow(a, !gCyrFont);
+    printT(s);
+    gfx->setNarrow(0);
+    return;
+  }
   char b[128];
   if (textW(s, z) > w) {
     snprintf(b, sizeof(b) - 2, "%s", s);
