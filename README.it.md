@@ -53,9 +53,9 @@ suo, dove gli amici del ranch vengono a giocare, le uova si schiudono e partono 
 | **72** | palestre, più i Superquattro e un Campione in ciascuna delle nove regioni |
 | **11** | prove sportive, 13 feste e 15 medaglie |
 | **11** | lingue, con 696 testi a schermo in ciascuna |
-| **1.324** | test automatici che controllano le regole del gioco |
+| **1.325** | test automatici che controllano le regole del gioco |
 
-Contati tramite script dai file della versione 2026.12.29. Gli altri 42 Pokémon non hanno
+Contati tramite script dai file della versione 2026.12.31. Gli altri 42 Pokémon non hanno
 ancora sprite animati: hanno solo un numero e un nome nel Pokédex.
 
 ## Perché questo progetto

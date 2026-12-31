@@ -53,9 +53,9 @@ tuin, waar vriendjes uit de wei komen spelen, eieren uitkomen en reizen beginnen
 | **72** | gyms, plus een Elite Four en een Kampioen in elk van de negen regio's |
 | **11** | sportonderdelen, 13 feestdagen en 15 medailles |
 | **11** | talen, met elk 696 teksten op het scherm |
-| **1.324** | automatische tests die de spelregels controleren |
+| **1.325** | automatische tests die de spelregels controleren |
 
-Met een script geteld uit de bestanden van versie 2026.12.29. De overige 42 Pokémon hebben nog
+Met een script geteld uit de bestanden van versie 2026.12.31. De overige 42 Pokémon hebben nog
 geen geanimeerde sprites: ze hebben alleen een nummer en een naam in de Pokédex.
 
 ## Waarom dit project

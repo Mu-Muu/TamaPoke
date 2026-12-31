@@ -53,9 +53,9 @@ jardin, où des amis de sa ferme viennent jouer, des œufs éclosent et des voya
 | **72** | arènes, plus un Conseil 4 et un Maître dans chacune des neuf régions |
 | **11** | épreuves sportives, 13 fêtes et 15 médailles |
 | **11** | langues, avec 696 textes à l'écran dans chacune |
-| **1 324** | tests automatisés qui vérifient les règles du jeu |
+| **1 325** | tests automatisés qui vérifient les règles du jeu |
 
-Compté par script à partir des fichiers de la version 2026.12.29. Les 42 autres Pokémon n'ont pas
+Compté par script à partir des fichiers de la version 2026.12.31. Les 42 autres Pokémon n'ont pas
 encore de sprites animés : ils n'ont qu'un numéro et un nom dans le Pokédex.
 
 ## Pourquoi ce projet

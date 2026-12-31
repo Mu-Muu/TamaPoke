@@ -53,9 +53,9 @@ seu, onde amigos da sua fazenda vêm brincar, ovos eclodem e começam viagens.
 | **72** | ginásios, mais uma Elite dos 4 e um Campeão em cada uma das nove regiões |
 | **11** | provas esportivas, 13 feriados e 15 medalhas |
 | **11** | idiomas, com 696 textos na tela em cada um |
-| **1.324** | testes automatizados que verificam as regras do jogo |
+| **1.325** | testes automatizados que verificam as regras do jogo |
 
-Contado por script a partir dos arquivos da versão 2026.12.29. Os outros 42 Pokémon ainda não têm
+Contado por script a partir dos arquivos da versão 2026.12.31. Os outros 42 Pokémon ainda não têm
 sprites animados: só têm número e nome na Pokédex.
 
 ## Por que este projeto

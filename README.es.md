@@ -53,9 +53,9 @@ propio, donde vienen a jugar amigos de su granja, eclosionan huevos y empiezan v
 | **72** | gimnasios, además de un Alto Mando y un Campeón en cada una de las nueve regiones |
 | **11** | pruebas deportivas, 13 festivos y 15 medallas |
 | **11** | idiomas, con 696 textos en pantalla en cada uno |
-| **1.324** | pruebas automáticas que comprueban las reglas del juego |
+| **1.325** | pruebas automáticas que comprueban las reglas del juego |
 
-Contado con un script a partir de los archivos de la versión 2026.12.29. Los otros 42 Pokémon todavía
+Contado con un script a partir de los archivos de la versión 2026.12.31. Los otros 42 Pokémon todavía
 no tienen sprites animados: solo tienen número y nombre en la Pokédex.
 
 ## Por qué este proyecto
